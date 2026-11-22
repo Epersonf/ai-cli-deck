@@ -82,6 +82,14 @@ describe('chat blocks', () => {
     expect(blocks[2]).toMatchObject({ error: 'bad key', durationMs: 1200 });
   });
 
+  it('draws generated images as rows of their own', () => {
+    expect(
+      fold([{ t: 'image', id: 'i1', mediaType: 'image/png', data: 'YWJj', name: 'duck.png' }]),
+    ).toEqual([
+      { kind: 'image', id: 'i1', mediaType: 'image/png', data: 'YWJj', name: 'duck.png' },
+    ]);
+  });
+
   it('builds a replay with the unfinished text last', () => {
     const blocks = fromReplay(
       [{ t: 'text', id: 'a', text: 'done' }],

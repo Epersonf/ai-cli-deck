@@ -1,6 +1,6 @@
 import { z } from 'zod';
+import { AssistantImageEventSchema } from './assistantImage.js';
 import { ChatRetrySchema, RetryHintSchema } from './retry.js';
-
 /** Which agent engine drives a session. They talk to the model themselves; the deck only renders the chat. */
 export const AgentKindSchema = z
   .string()
@@ -54,6 +54,7 @@ export const ChatEventSchema = z.discriminatedUnion('t', [
   }),
   /** A finished piece of the assistant's answer (markdown). Replaces the partial text with the same id. */
   z.object({ t: z.literal('text'), id: z.string(), text: z.string() }),
+  AssistantImageEventSchema,
   z.object({ t: z.literal('thinking'), id: z.string(), text: z.string() }),
   /** The agent started a tool: `name` is the agent's own (Bash, Edit, Read, shell, apply_patch...). */
   z.object({ t: z.literal('tool'), id: z.string(), name: z.string(), input: z.unknown() }),
@@ -106,7 +107,6 @@ export const ModelChoiceSchema = z.object({
   description: z.string().nullable().default(null),
 });
 export type ModelChoice = z.infer<typeof ModelChoiceSchema>;
-
 /**
  * When the agent compacts the conversation by itself: `'off'` never, a number of context tokens at which
  * it does, or null for the agent's own default.

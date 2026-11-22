@@ -6,6 +6,7 @@ import android.net.Uri
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.widget.Toast
+import android.util.Base64
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -16,6 +17,7 @@ import java.net.URL
  */
 class DeckBridge(private val activity: Activity) {
     private var pending: String? = null
+    private var pendingBytes: ByteArray? = null
     private var pendingUrl: String? = null
 
     /** The page shows this chat: its notification goes away. */
@@ -61,15 +63,41 @@ class DeckBridge(private val activity: Activity) {
         }
     }
 
+    /** Saves generated image bytes on the Android device that is viewing the chat. */
+    @JavascriptInterface
+    fun saveBase64(name: String, mediaType: String, data: String) {
+        pendingBytes = try { Base64.decode(data, Base64.DEFAULT) } catch (_: Exception) { null }
+        activity.runOnUiThread {
+            val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType(mediaType)
+                .putExtra(Intent.EXTRA_TITLE, name)
+            try { activity.startActivityForResult(intent, REQUEST) } catch (_: Exception) {
+                pendingBytes = null
+            }
+        }
+    }
+
     /** Called with the result of the picker; returns true when the request was ours. */
     fun onResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean {
         if (requestCode != REQUEST) return false
         val text = pending
+        val bytes = pendingBytes
         val url = pendingUrl
         pending = null
+        pendingBytes = null
         pendingUrl = null
         val uri = data?.data
         if (resultCode == Activity.RESULT_OK && url != null && uri != null) { copy(url, uri); return true }
+        if (resultCode == Activity.RESULT_OK && bytes != null && uri != null) {
+            try {
+                activity.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) }
+                Toast.makeText(activity, R.string.file_saved, Toast.LENGTH_SHORT).show()
+            } catch (_: Exception) {
+                Toast.makeText(activity, R.string.file_not_saved, Toast.LENGTH_SHORT).show()
+            }
+            return true
+        }
         if (resultCode == Activity.RESULT_OK && text != null && uri != null) {
             try {
                 activity.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) }

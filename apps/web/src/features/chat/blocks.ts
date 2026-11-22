@@ -44,6 +44,17 @@ export function applyEvent(blocks: readonly Block[], event: ChatEvent): Block[] 
       const block: Block = { kind: event.t, id, text: event.text, streaming: false };
       return at < 0 ? [...blocks, block] : replaceAt(blocks, at, block);
     }
+    case 'image':
+      return [
+        ...blocks,
+        {
+          kind: 'image',
+          id: itemId(blocks, event.id),
+          mediaType: event.mediaType,
+          data: event.data,
+          name: event.name,
+        },
+      ];
     case 'tool': {
       const id = itemId(blocks, event.id);
       const at = indexOf(blocks, 'tool', id);
@@ -123,7 +134,6 @@ export function applyDelta(blocks: readonly Block[], delta: PartialText): Block[
   return [...blocks, { kind: delta.kind, id, text: delta.text, streaming: true }];
 }
 
-/** The whole conversation from a replay: its events, then the text still being written. */
 export function fromReplay(
   events: readonly ChatEvent[],
   partials: readonly PartialText[],

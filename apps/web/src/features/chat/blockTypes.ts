@@ -7,6 +7,7 @@ export interface Attachment {
 export type Block =
   | { kind: 'user'; id: string; text: string; attachments: Attachment[] }
   | { kind: 'text' | 'thinking'; id: string; text: string; streaming: boolean }
+  | { kind: 'image'; id: string; mediaType: string; data: string; name: string }
   | {
       kind: 'tool';
       id: string;

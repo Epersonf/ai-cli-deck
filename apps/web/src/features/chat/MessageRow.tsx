@@ -3,6 +3,7 @@ import { memo } from 'react';
 import { useT } from '../../shared/i18n/store';
 import type { Block } from './blocks';
 import { Markdown } from './Markdown';
+import { ImageCard } from './ImageCard';
 import { PermissionCard } from './PermissionCard';
 import { QuestionCard } from './QuestionCard';
 import { ToolCard } from './ToolCard';
@@ -43,6 +44,12 @@ export const MessageRow = memo(function MessageRow({ block, sessionId, busy }: P
           <summary>{block.streaming ? t('chat.thinkingNow') : t('chat.thinking')}</summary>
           <p>{block.text}</p>
         </details>
+      );
+    case 'image':
+      return (
+        <div className="msg assistant image-message">
+          <ImageCard mediaType={block.mediaType} data={block.data} name={block.name} />
+        </div>
       );
     case 'tool':
       return <ToolCard block={block} />;

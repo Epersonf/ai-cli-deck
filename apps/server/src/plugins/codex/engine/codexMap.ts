@@ -65,6 +65,19 @@ function resultOf(item: Json): { output: string; isError: boolean } {
 function itemEvents(type: string, item: Json, state: CodexState): ChatEvent[] {
   const id = state.itemPrefix + (str(item['id']) || `item-${state.started.size}`);
   const kind = str(item['type']);
+  const generatedImage =
+    (kind.toLowerCase() === 'extension' && str(item['kind']) === 'image_gen.generation') ||
+    kind === 'image_generation' ||
+    kind === 'image_generation_call';
+  if (generatedImage && type === 'item.completed') {
+    const result = str(item['result']);
+    const dataUrl = /^data:(image\/[\w.+-]+);base64,(.+)$/s.exec(result);
+    const mediaType = dataUrl?.[1] ?? 'image/png';
+    const data = dataUrl?.[2] ?? result;
+    if (!data) return [];
+    const extension = mediaType.split('/')[1]?.replace('jpeg', 'jpg') ?? 'png';
+    return [{ t: 'image', id, mediaType, data, name: `generated-image.${extension}` }];
+  }
   if (kind === 'todo_list') return todoEvents(type, item, id);
   if (kind === 'agent_message' && type === 'item.completed' && str(item['text']).trim())
     return [{ t: 'text', id, text: str(item['text']) }];
