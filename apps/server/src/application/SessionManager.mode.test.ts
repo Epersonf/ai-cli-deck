@@ -42,4 +42,15 @@ describe('the permission mode a person chose', () => {
       expect((await restored.sessions.settings(id)).effort).toBe(effort);
     },
   );
+
+  it('starts new Codex chats at low reasoning effort, while keeping Claude on its native default', async () => {
+    const h = createHarness();
+    const codex = await h.sessions.create({ ...agentBody(), provider: 'codex' });
+    expect((await h.sessions.settings(codex.id)).effort).toBe('low');
+    await h.sessions.send(codex.id, 'hi');
+    expect(h.agent.last.spec.effort).toBe('low');
+
+    const claude = await h.sessions.create(agentBody());
+    expect((await h.sessions.settings(claude.id)).effort).toBeNull();
+  });
 });

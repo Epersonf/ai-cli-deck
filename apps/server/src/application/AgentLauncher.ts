@@ -107,7 +107,9 @@ export class AgentLauncher {
     return {
       model: session.meta['model'] || null,
       mode: (mode ?? this.deps.defaultMode?.(session.provider) ?? 'default') as PermissionMode,
-      effort,
+      // Codex defaults to its least intensive reasoning level in the deck;
+      // other agents keep their own default unless this chat saved a choice.
+      effort: effort ?? (provider.agent === 'codex' ? 'low' : null),
       autoCompact: parseAutoCompact(session.meta['autoCompact']),
     };
   }
