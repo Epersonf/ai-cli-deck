@@ -244,6 +244,10 @@ export const it: Messages = {
   'devices.none': 'Nessun dispositivo abbinato.',
   'devices.nearby': 'In questa rete',
   'devices.searching': 'Cerco deck che si condividono…',
+  'devices.identityChanged':
+    'Questo deck potrebbe essere stato reinstallato o ripristinato e avere una nuova identità di sicurezza. Abbinalo di nuovo, poi rimuovi la vecchia voce offline.',
+  'devices.oldIdentity':
+    'Esiste un abbinamento più recente con lo stesso nome. Se questa è la vecchia identità del deck, rimuovi questa voce.',
   'devices.pair': 'Abbina',
   'devices.byAddress': 'Indirizzo (host o host:porta)',
   'devices.remoteHint':

@@ -245,6 +245,10 @@ export const pt: Messages = {
   'devices.none': 'Nenhum aparelho pareado ainda.',
   'devices.nearby': 'Nesta rede',
   'devices.searching': 'Procurando decks que estão compartilhando…',
+  'devices.identityChanged':
+    'Este deck pode ter sido reinstalado ou resetado e estar com outra identidade de segurança. Pareie de novo e depois remova o registro antigo offline.',
+  'devices.oldIdentity':
+    'Existe um pareamento mais novo com o mesmo nome. Se este for o registro antigo do deck, despareie este aparelho.',
   'devices.pair': 'Parear',
   'devices.byAddress': 'Endereço (host ou host:porta)',
   'devices.remoteHint':

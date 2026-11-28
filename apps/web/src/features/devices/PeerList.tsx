@@ -6,7 +6,15 @@ import { useConfirm } from '../confirm/confirmStore';
 import { useNetwork } from './networkStore';
 
 /** One paired deck: open its app, give it another address (a VPN's), or unpair it. */
-function PeerRow({ peer, onChange }: { peer: PeerInfo; onChange(): void }) {
+function PeerRow({
+  peer,
+  onChange,
+  superseded,
+}: {
+  peer: PeerInfo;
+  onChange(): void;
+  superseded: boolean;
+}) {
   const t = useT();
   const [address, setAddress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -44,6 +52,7 @@ function PeerRow({ peer, onChange }: { peer: PeerInfo; onChange(): void }) {
           {t('devices.forget')}
         </button>
       </div>
+      {superseded && <p className="hint">{t('devices.oldIdentity')}</p>}
       {address !== null && (
         <form className="field-inline" onSubmit={(e) => (e.preventDefault(), add())}>
           <input
@@ -77,7 +86,16 @@ export function PeerList() {
       ) : (
         <ul className="peer-list">
           {peers.map((peer) => (
-            <PeerRow key={peer.id} peer={peer} onChange={refresh} />
+            <PeerRow
+              key={peer.id}
+              peer={peer}
+              onChange={refresh}
+              superseded={peers.some(
+                (other) =>
+                  other.name === peer.name &&
+                  Date.parse(other.pairedAt) > Date.parse(peer.pairedAt),
+              )}
+            />
           ))}
         </ul>
       )}

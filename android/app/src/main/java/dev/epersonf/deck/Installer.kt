@@ -51,6 +51,8 @@ class Installer(private val ctx: Context, private val env: Env, private val log:
     /** Returns true on success. */
     fun ensure(): Boolean {
         env.prepareLibs()
+        // Save the signing key and peer book before a damaged or missing rootfs is replaced.
+        env.preserveDeckConfig()
         if (!File(env.rootfs, "bin/bash").exists() && !File(env.rootfs, "usr/bin/bash").exists()) {
             if (!downloadAndExtractRootfs()) return false
         }

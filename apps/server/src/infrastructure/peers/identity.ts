@@ -9,12 +9,21 @@ export const peerIdOf = (publicKey: Uint8Array): string =>
 
 /** This deck's signing key, created on first use and kept readable by the user only. */
 export async function loadIdentity(file: string): Promise<SigningKey> {
+  let stored: string | null = null;
   try {
-    return signingKey(await readFile(file, 'utf8'));
-  } catch {
-    const key = signingKey();
-    await mkdir(dirname(file), { recursive: true });
-    await writeFile(file, key.pem(), { mode: 0o600 });
+    stored = await readFile(file, 'utf8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+  if (stored !== null) return signingKey(stored);
+
+  await mkdir(dirname(file), { recursive: true });
+  const key = signingKey();
+  try {
+    await writeFile(file, key.pem(), { mode: 0o600, flag: 'wx' });
     return key;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+    return signingKey(await readFile(file, 'utf8'));
   }
 }

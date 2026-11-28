@@ -243,6 +243,10 @@ export const ja: Messages = {
   'devices.none': 'ペアリング済みのデバイスはまだありません。',
   'devices.nearby': 'このネットワーク',
   'devices.searching': '共有中の deck を探しています…',
+  'devices.identityChanged':
+    'この deck は再インストールまたはリセットされ、セキュリティ ID が変わった可能性があります。もう一度ペアリングしてから、古いオフラインの項目を削除してください。',
+  'devices.oldIdentity':
+    '同じ名前の新しいペアリングがあります。これが古い deck の ID なら、この項目のペアリングを解除してください。',
   'devices.pair': 'ペアリング',
   'devices.byAddress': 'アドレス（ホスト または ホスト:ポート）',
   'devices.remoteHint':

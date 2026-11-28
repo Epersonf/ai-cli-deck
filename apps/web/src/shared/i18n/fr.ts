@@ -247,6 +247,10 @@ export const fr: Messages = {
   'devices.none': 'Aucun appareil appairé.',
   'devices.nearby': 'Sur ce réseau',
   'devices.searching': 'Recherche de decks partagés…',
+  'devices.identityChanged':
+    'Ce deck a peut-être été réinstallé ou réinitialisé et possède une nouvelle identité de sécurité. Appairez-le à nouveau, puis supprimez son ancienne entrée hors ligne.',
+  'devices.oldIdentity':
+    'Un appairage plus récent porte le même nom. Si cette entrée correspond à l’ancienne identité du deck, supprimez-la.',
   'devices.pair': 'Appairer',
   'devices.byAddress': 'Adresse (hôte ou hôte:port)',
   'devices.remoteHint':

@@ -10,6 +10,7 @@ class Env(ctx: Context) {
     val nativeDir: String = ctx.applicationInfo.nativeLibraryDir
     val base: File = ctx.filesDir
     val rootfs = File(base, "rootfs")
+    private val deckConfig = PersistentDeckConfig(base, rootfs)
     val libDir = File(base, "lib")
     val tmpDir = File(base, "tmp")
     val logFile = File(base, "deck.log")
@@ -37,6 +38,9 @@ class Env(ctx: Context) {
     val phoneFiles: String get() = if (phoneAccess) prefs.getString("phone_files", "off") ?: "off" else "off"
     val password: String get() = prefs.getString("password", "") ?: ""
 
+    /** Called before rootfs repair, while its old Deck configuration may still be readable. */
+    fun preserveDeckConfig() = deckConfig.migrate()
+
     /** libtalloc & friends ship as lib*.so (APK rule); the linker wants their real sonames. */
     fun prepareLibs() {
         libDir.mkdirs()
@@ -52,7 +56,12 @@ class Env(ctx: Context) {
 
     /** What the deck server is told when it starts: its port and bind address, diagnostics, and the phone bridge. */
     fun serverEnv(phone: PhoneBridge?): Map<String, String> {
-        val extra = mutableMapOf("DECK_PORT" to port.toString(), "DECK_HOST" to LOOPBACK, "DECK_NAME" to deviceName)
+        val extra = mutableMapOf(
+            "DECK_PORT" to port.toString(),
+            "DECK_HOST" to LOOPBACK,
+            "DECK_NAME" to deviceName,
+            "DECK_CONFIG_DIR" to "/root/.config/ai-cli-deck",
+        )
         if (verbose) { extra["DECK_VERBOSE"] = "1"; extra["DECK_LOG_LEVEL"] = "debug" }
         if (phone != null) { extra["DECK_PHONE_URL"] = phone.url; extra["DECK_PHONE_TOKEN"] = phone.token }
         if (exposed && password.isNotEmpty()) { extra["DECK_HOST"] = host; extra["DECK_PASSWORD"] = password }
@@ -85,6 +94,7 @@ class Env(ctx: Context) {
             "--kill-on-exit", "--kernel-release=6.17.0-PRoot-Distro",
             "-b", "/dev", "-b", "/proc", "-b", "/sys", "-b", "/dev/urandom:/dev/random",
             "-b", "${tmpDir.path}:/tmp",
+            "-b", deckConfig.bind(),
             *phoneBinds().toTypedArray(),
             "-w", "/root",
             "/usr/bin/env", "-i", *envArgs.toTypedArray(),

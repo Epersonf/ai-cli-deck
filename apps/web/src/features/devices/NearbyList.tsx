@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { networkApi } from '../../shared/api/networkApi';
 import { useT } from '../../shared/i18n/store';
 import { usePolling } from '../../shared/ui/usePolling';
+import { useNetwork } from './networkStore';
 
 /** How often the network is asked again while the list is open. */
 const SCAN_MS = 4000;
@@ -10,6 +11,7 @@ const SCAN_MS = 4000;
 /** Decks sharing themselves on this network, and pairing by address (another network, over a VPN). */
 export function NearbyList({ onPair }: { onPair(address: string): void }) {
   const t = useT();
+  const pairedPeers = useNetwork((s) => s.peers);
   const [found, setFound] = useState<NearbyDeck[] | null>(null);
   const [address, setAddress] = useState('');
   usePolling(() => networkApi.nearby().then(setFound), SCAN_MS);
@@ -36,6 +38,9 @@ export function NearbyList({ onPair }: { onPair(address: string): void }) {
                 {t('devices.pair')}
               </button>
             </div>
+            {pairedPeers.some((peer) => peer.name === deck.name && !peer.online) && (
+              <p className="hint">{t('devices.identityChanged')}</p>
+            )}
           </li>
         ))}
       </ul>

@@ -240,6 +240,10 @@ export const en = {
   'devices.none': 'No paired device yet.',
   'devices.nearby': 'On this network',
   'devices.searching': 'Looking for decks that share themselves…',
+  'devices.identityChanged':
+    'This may be a reinstalled or reset deck with a new security identity. Pair it again, then remove the old offline entry.',
+  'devices.oldIdentity':
+    'A newer pairing with the same name exists. If this is the old deck identity, unpair this entry.',
   'devices.pair': 'Pair',
   'devices.byAddress': 'Address (host or host:port)',
   'devices.remoteHint':

@@ -7,6 +7,9 @@ The server itself is unchanged: `npm run start` on Termux, Linux, macOS or Windo
 
 - **Foreground service** (`DeckService`) with wake + Wi-Fi lock, a notification (Stop button) and
   auto-start on boot. It restarts Node with backoff if it exits. It is not tied to any chat session.
+- The Deck's config, including its peer identity and paired-device list, lives in Android app storage
+  outside the Ubuntu rootfs. Existing config is migrated there before a rootfs repair, so repairing
+  the Linux environment does not make this phone appear as a new peer.
 - **proot** (the Termux build, fetched from the Termux repo by `scripts/prepare.sh`) ships as `lib*.so`
   so it lands in `nativeLibraryDir`, where an app may exec from.
 - On first run the app downloads **Ubuntu base 24.04 (arm64)**, extracts it into app storage and runs

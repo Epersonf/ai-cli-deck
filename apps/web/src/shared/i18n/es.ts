@@ -243,6 +243,10 @@ export const es: Messages = {
   'devices.none': 'Aún no hay dispositivos emparejados.',
   'devices.nearby': 'En esta red',
   'devices.searching': 'Buscando decks que se comparten…',
+  'devices.identityChanged':
+    'Puede que este deck se haya reinstalado o restablecido y tenga una identidad de seguridad nueva. Emparéjalo otra vez y luego elimina el registro antiguo sin conexión.',
+  'devices.oldIdentity':
+    'Hay un emparejamiento más reciente con el mismo nombre. Si este es el registro antiguo del deck, elimínalo.',
   'devices.pair': 'Emparejar',
   'devices.byAddress': 'Dirección (host o host:puerto)',
   'devices.remoteHint':

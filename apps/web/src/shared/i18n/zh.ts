@@ -234,6 +234,9 @@ export const zh: Messages = {
   'devices.none': '还没有已配对的设备。',
   'devices.nearby': '此网络中',
   'devices.searching': '正在查找共享中的 deck…',
+  'devices.identityChanged':
+    '此 deck 可能已重新安装或重置，因此安全身份发生变化。请重新配对，然后移除旧的离线记录。',
+  'devices.oldIdentity': '存在一个同名的较新配对。如果这是 deck 的旧身份，请取消此记录的配对。',
   'devices.pair': '配对',
   'devices.byAddress': '地址（主机或 主机:端口）',
   'devices.remoteHint':
