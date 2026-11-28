@@ -34,6 +34,12 @@ export class TurnRunner {
     if (!this.d.isBusy()) this.dispatch();
   }
 
+  /** Attempts provider-native steering; accepted runs commit the chat step before finishing. */
+  steer(input: { id: string; text: string; images: readonly ImageInput[] }, accepted: () => void) {
+    if (!this.d.isBusy() || !this.current || !this.run?.steer) return Promise.resolve(false);
+    return this.run.steer(input, accepted);
+  }
+
   /** Starts the next waiting message, if any. */
   dispatch(): void {
     const next = this.queue.shift();

@@ -62,6 +62,21 @@ export class ChatRuntime {
     return this.busyNow;
   }
 
+  /** Gives the active provider a chance to accept input without waiting for this turn to end. */
+  async steerWhileBusy(text: string, images: readonly ImageInput[] = []): Promise<boolean> {
+    if (!this.busyNow) return false;
+    const id = this.deps.uuid();
+    return this.runner.steer({ id, text, images }, () => {
+      this.book.add({
+        t: 'user',
+        id,
+        text,
+        attachments: images.map((image) => ({ mediaType: image.mediaType, name: image.name ?? null })),
+        at: this.deps.now().toISOString(),
+      });
+    });
+  }
+
   snapshot(): { events: ChatEvent[]; busy: boolean; partials: ChatPartial[]; config: ChatConfig } {
     this.deps.info.models.refresh();
     const events = [...this.book.all()];

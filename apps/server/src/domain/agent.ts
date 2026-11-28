@@ -95,6 +95,8 @@ export interface PermissionAnswer {
 /** One running conversation with an agent. Starting a turn is `send`; the turn ends with a `turn-end` event. */
 export interface AgentRun {
   send(input: UserInput): void;
+  /** Adds user input to the active turn when the provider has a native steering operation. */
+  steer?(input: UserInput, accepted: () => void): Promise<boolean>;
   /** Stops the answer in progress. */
   interrupt(): void;
   setConfig(patch: Partial<AgentConfig>): void;

@@ -1,0 +1,55 @@
+import type { AgentConfig, AgentSpec } from '../../../domain/agent.js';
+import { obj, str, type Json } from './codexJson.js';
+import { codexAppServerInput } from './codexAppServerInput.js';
+import { CodexAppServerProcess } from './codexAppServerProcess.js';
+
+const sandboxMode = (mode: AgentConfig['mode']): string =>
+  mode === 'plan' ? 'read-only' : mode === 'bypassPermissions' ? 'danger-full-access' : 'workspace-write';
+
+const sandboxPolicy = (mode: AgentConfig['mode']): Json =>
+  mode === 'plan'
+    ? { type: 'readOnly' }
+    : mode === 'bypassPermissions'
+      ? { type: 'dangerFullAccess' }
+      : { type: 'workspaceWrite' };
+
+/** Creates, resumes, or forks one thread using the profile and briefing already chosen by Deck. */
+export async function openCodexThread(
+  server: CodexAppServerProcess,
+  spec: AgentSpec,
+  config: AgentConfig,
+): Promise<string> {
+  const method = spec.resumeId ? (spec.fork ? 'thread/fork' : 'thread/resume') : 'thread/start';
+  const params: Json = {
+    cwd: spec.cwd,
+    developerInstructions: spec.guide,
+    sandbox: sandboxMode(config.mode),
+    approvalPolicy: 'never',
+  };
+  if (config.model) params['model'] = config.model;
+  if (spec.resumeId) params['threadId'] = spec.resumeId;
+  const result = await server.request(method, params);
+  const thread = obj(result['thread']);
+  const id = str(thread?.['id']);
+  if (!id) throw new Error('Codex app-server returned no thread id');
+  return id;
+}
+
+/** Per-turn overrides keep model, effort and permission mode changes effective in a live server. */
+export function codexAppServerTurnParams(
+  threadId: string,
+  spec: AgentSpec,
+  config: AgentConfig,
+  input: Parameters<typeof codexAppServerInput>[0],
+): Json {
+  return {
+    threadId,
+    cwd: spec.cwd,
+    input: codexAppServerInput(input),
+    approvalPolicy: 'never',
+    sandboxPolicy: sandboxPolicy(config.mode),
+    ...(config.model ? { model: config.model } : {}),
+    ...(config.effort ? { effort: config.effort } : {}),
+    clientUserMessageId: input.id,
+  };
+}

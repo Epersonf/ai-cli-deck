@@ -18,6 +18,7 @@ export class MessageQueue {
     private readonly chat: {
       readonly isBusy: boolean;
       send(text: string, images: readonly ImageInput[]): Promise<void>;
+      steerWhileBusy?(text: string, images: readonly ImageInput[]): Promise<boolean>;
       interrupt(): void;
     },
   ) {}
@@ -28,6 +29,9 @@ export class MessageQueue {
 
   /** Sends the message, or holds it here while an answer is being written. */
   async sendOrQueue(text: string, images: readonly ImageInput[]): Promise<void> {
+    if (!this.chat.isBusy) return this.chat.send(text, images);
+    if (await this.chat.steerWhileBusy?.(text, images)) return;
+    // Steering can lose a race with turn/completed; send now rather than publish into a drained queue.
     if (!this.chat.isBusy) return this.chat.send(text, images);
     this.items.push({ id: this.uuid(), text, images });
     this.publish();

@@ -22,9 +22,10 @@
   made typing into an agent unpleasant). The Claude and Codex engines are behind `AgentPort`: `claudeDriver` uses the Claude Agent
   SDK (`query()` with a streaming input channel, `canUseTool` for permissions, `resume`/`forkSession`), which
   also covers any Anthropic-compatible endpoint (custom provider, DeepSeek) through environment variables;
-  `codexDriver` runs `codex exec --json` once per message (`exec resume <thread>` afterwards) and maps its
-  sandbox to the permission mode (it cannot ask in this mode). Both turn their events into the same
-  `ChatEvent`s (`claudeMap`, `codexMap` are pure and unit tested).
+  `codexDriver` owns a profile-scoped `codex app-server` connection, starts/resumes/forks the thread once,
+  uses `turn/start` for new turns and `turn/steer` for input accepted by the active turn. It keeps the
+  connection for 15 idle minutes, maps app-server events into `ChatEvent`s, and reads turn/cache usage
+  from app-server notifications plus the rollout. Claude still uses its SDK streaming input channel.
 - **Antigravity is a complete provider plugin.** Profiles run the official `agy acp --process-per-session` (CLI 1.5+) over ACP v1 JSON-RPC stdio. Initialization negotiates HTTP MCP,
   images and session restoration; `session/resume` avoids replay, with `session/load` and suppressed
   history updates as fallback. Each session receives the Deck MCP endpoint without changing global
@@ -133,3 +134,6 @@
   can open the preview pane with `showSidePane`.
 - **Desktop split** is optional: terminal | draggable splitter | files or preview, remembered in
   `localStorage`. On narrow screens the same panes become tabs.
+
+See [Codex turn steering](codex-turn-steering.md) for the local protocol evidence, implementation,
+token-cost limits and unverified differences from the private Desktop UI.
