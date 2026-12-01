@@ -55,3 +55,15 @@ describe('APK Back navigation', () => {
     expect(back()).toBe(false);
   });
 });
+
+describe('APK Back from the bottom tabs', () => {
+  it('returns to chat first, then opens the drawer', async () => {
+    await mount();
+    click($('.bottom-nav button:nth-child(2)'));
+    expect($('.bottom-nav .active, .bottom-nav [aria-selected="true"]')?.textContent).not.toMatch(/chat/i);
+    expect(back()).toBe(true);
+    expect($('.drawer')).toBeNull();
+    expect(back()).toBe(true);
+    expect($('.drawer')).not.toBeNull();
+  });
+});
