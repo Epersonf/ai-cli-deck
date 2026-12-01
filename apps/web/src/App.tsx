@@ -83,6 +83,11 @@ export function App() {
       return true;
     }
     if (activeId === null) return false;
+    // Files / changes / preview: Back returns to the default chat tab first, then opens the menu.
+    if (view !== 'chat') {
+      setView('chat');
+      return true;
+    }
     setDialog('switcher');
     return true;
   });
