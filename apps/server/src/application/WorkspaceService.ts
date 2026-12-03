@@ -1,21 +1,13 @@
 import type { FileContent, FileEntry, GitStatus, Session } from '@deck/shared';
 import { notFound } from '../domain/errors.js';
 import { resolveBrowse } from '../infrastructure/fs/pathGuard.js';
-import type { FilesPort, GitPort, RawFileEntry } from '../domain/ports.js';
+import type { FilesPort, GitPort } from '../domain/ports.js';
+import type { SystemPort } from '../domain/ports.js';
+import { recoverDirectory } from './recoverDirectory.js';
+import { filterEntries } from './filterEntries.js';
 
 const IGNORED = new Set(['.git', 'node_modules']);
 export const MAX_FILE_BYTES = 512 * 1024;
-
-/** Sorts folders first; dotfiles/dotfolders are dropped unless `showHidden`. */
-export function filterEntries(
-  entries: readonly RawFileEntry[],
-  showHidden: boolean,
-): RawFileEntry[] {
-  const visible = showHidden ? [...entries] : entries.filter((e) => !e.name.startsWith('.'));
-  return visible.sort((a, b) =>
-    a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === 'dir' ? -1 : 1,
-  );
-}
 
 export interface TreeOptions {
   /** Include dotfiles and dotfolders. */
@@ -26,6 +18,8 @@ export interface TreeOptions {
 
 export interface WorkspaceDeps {
   sessions: { get(id: string): Session | undefined };
+  setCwd?(id: string, path: string): Promise<Session>;
+  system?: SystemPort;
   files: FilesPort;
   git: GitPort;
 }
@@ -35,7 +29,7 @@ export class WorkspaceService {
   constructor(private readonly deps: WorkspaceDeps) {}
 
   async tree(sessionId: string, relative: string, options: TreeOptions): Promise<FileEntry[]> {
-    const root = this.root(sessionId);
+    const root = await this.recoverRoot(sessionId);
     const entries = filterEntries(await this.deps.files.list(root, relative), options.hidden);
     const ignored = await this.deps.git.ignoredPaths(
       root,
@@ -78,5 +72,14 @@ export class WorkspaceService {
     const session = this.deps.sessions.get(sessionId);
     if (!session) throw notFound(`Session ${sessionId}`);
     return session.cwd;
+  }
+
+  private async recoverRoot(sessionId: string): Promise<string> {
+    const root = this.root(sessionId);
+    if (!this.deps.system || !this.deps.setCwd || (await this.deps.system.isDirectory(root))) return root;
+
+    const recovered = await recoverDirectory(root, this.deps.system);
+    await this.deps.setCwd(sessionId, recovered);
+    return recovered;
   }
 }

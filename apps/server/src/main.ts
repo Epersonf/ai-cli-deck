@@ -19,7 +19,7 @@ import { createMachine } from './infrastructure/machine/machineWiring.js';
 import { GitCli } from './infrastructure/git/GitCli.js';
 import { SystemAdapter } from './infrastructure/net/SystemAdapter.js';
 import { ProviderStatusResolver, realStatusDeps } from './infrastructure/providers/status.js';
-import { createProfileService } from './infrastructure/providers/profileWiring.js';
+import { tokenSavingWiring } from './infrastructure/providers/tokenSavingWiring.js';
 import { createProviderRegistry } from './infrastructure/providers/registry.js';
 import { createTaskService } from './infrastructure/tasks/taskWiring.js';
 import { stringEnv } from './infrastructure/config/stringEnv.js';
@@ -36,13 +36,11 @@ import { runCommand } from './infrastructure/machine/exec.js';
 import { createApp } from './interface/http/createApp.js';
 import { liveServices } from './application/liveServices.js';
 import { listen } from './interface/http/listen.js';
-
 async function main(): Promise<void> {
   const phone = phoneFromEnv(process.env); // before sessions copy the environment
   const { config, paths } = await loadConfig(process.env);
   const auth = await createAuth(paths.configDir, config.host, config.password);
   assertSecureBind(config.host, auth.required);
-
   const here = dirname(fileURLToPath(import.meta.url));
   const providers = createProviderRegistry();
   const statusResolver = new ProviderStatusResolver(SETUP_SPECS, realStatusDeps());
@@ -50,8 +48,10 @@ async function main(): Promise<void> {
   const git = new GitCli(runCommand);
   const bus = new EventBus();
   const shellName = defaultShell(process.env, process.platform);
-  const profileWiring = await createProfileService({
+  const profileWiring = await tokenSavingWiring({
     configDir: paths.configDir,
+    stateDir: paths.stateDir,
+    appDir: join(here, '..'),
     providers,
     status: statusResolver,
   });
@@ -69,6 +69,9 @@ async function main(): Promise<void> {
     binDir: join(here, '..', 'bin'),
     baseEnv: stringEnv(),
     ...kept.launcher,
+    tokenSavingBin: (providerId) => profileWiring.tokenSaving.binFor(providerId),
+    graphifyBin: () => profileWiring.agentTools.graphifyBin(),
+    agentToolsBriefing: () => profileWiring.agentTools.briefing(),
     phoneEnabled: () => phone !== null,
     pairedDevices: () => network.network.peers().map((peer) => peer.name),
   });
@@ -95,7 +98,6 @@ async function main(): Promise<void> {
     shellName,
     newId: () => system.newId(),
   });
-
   const app = await createApp({
     sessions,
     phone,
@@ -110,7 +112,7 @@ async function main(): Promise<void> {
       memory: kept.memory,
       providers,
     }),
-    ...workspaceServices({ sessions, git }),
+    ...workspaceServices({ sessions, setCwd: sessions.setCwd, git, system }),
     preview: new PreviewService(sessions, bus),
     providers,
     bus,
@@ -135,14 +137,12 @@ async function main(): Promise<void> {
     },
     staticDir: paths.staticDir ?? join(here, '..', '..', 'web', 'dist'),
   });
-
   await listen(app, {
     host: config.host,
     port: config.port,
     defaultPassword: auth.isDefault,
   });
 }
-
 main().catch((error: unknown) => {
   console.error(error);
   process.exit(1);

@@ -54,6 +54,7 @@ export class UsageMeter {
       this.cache = { ...reading.cache, ttlMs, at: this.now().toISOString() };
     }
     if (reading.limit) this.limits.set(this.account, reading.limit);
+    if (reading.credits) this.limits.setCredits(this.account, reading.credits);
     return before !== this.own();
   }
 
@@ -93,6 +94,7 @@ export class UsageMeter {
       contextTokens: this.context,
       contextWindow: this.window,
       limits: this.limits.get(this.account),
+      credits: this.limits.credits(this.account),
       cache: this.cache,
       ...(this.history ? { history: this.history } : {}),
     };

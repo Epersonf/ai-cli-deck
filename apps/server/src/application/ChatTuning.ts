@@ -8,6 +8,8 @@ export interface TuningDeps {
   bus: EventBus;
   settings: ChatSettings;
   remember(patch: { config?: AgentConfig }): void;
+  /** The provider/profile-wide model default. */
+  setDefaultModel?(model: string | null): void;
   /** The agent run behind the chat, while there is one. */
   run(): AgentRun | null;
   view?(): ChatConfig;
@@ -22,7 +24,9 @@ export class ChatTuning {
     const { settings } = this.d;
     settings.config = { ...settings.config, ...patch };
     if (patch.model !== undefined) settings.forgetModel();
+    if (patch.model) this.d.setDefaultModel?.(patch.model);
     if (patch.mode) settings.keepMode(patch.mode);
+    if (patch.effort) settings.keepEffort(patch.effort);
     const model = patch.model === null ? settings.defaultModel() : patch.model;
     this.d.run()?.setConfig(model === undefined ? patch : { ...patch, model });
     this.d.remember({ config: settings.config });

@@ -7,10 +7,13 @@ export interface ModelSource {
   /** Looks the list up again when it is old (answered later through the provider's change event). */
   refresh(): void;
   defaultModel(): string | null;
+  setDefaultModel(model: string | null): void;
   /** The model that last answered for this provider (or its configured one), for a chat that has not run. */
   lastKnown(): string | null;
   /** The person chose a permission mode: new chats of this provider start with it. */
   keepMode(mode: string): void;
+  /** The person chose a reasoning effort: new chats of this provider start with it. */
+  keepEffort(effort: string): void;
   /** A model really answered: keep it as the last known. */
   remember(model: string): void;
 }
@@ -83,8 +86,17 @@ export class ChatSettings {
     return this.info.models.defaultModel();
   }
 
+  setDefaultModel(model: string | null): void {
+    // A chat choice is also the profile default for every conversation that has no local override.
+    this.info.models.setDefaultModel(model);
+  }
+
   keepMode(mode: string): void {
     this.info.models.keepMode(mode);
+  }
+
+  keepEffort(effort: string): void {
+    this.info.models.keepEffort(effort);
   }
 
   /** What the agent port is given to start a run. */

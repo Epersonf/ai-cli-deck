@@ -16,7 +16,7 @@ export function OptionsToggle({ sessionId }: { sessionId: string }) {
     config.effort === null ? t('chat.effortDefault') : t(`chat.effort.${config.effort}`);
   const summary = [
     t(`chat.mode.${config.mode}`),
-    modelLabel ?? t('chat.modelDefault'),
+    modelLabel ?? t('chat.modelUnknown'),
     effort,
   ].join(' · ');
   const label = open ? t('chat.options.hide') : summary;

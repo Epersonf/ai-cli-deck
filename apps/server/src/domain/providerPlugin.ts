@@ -1,8 +1,9 @@
 import type { AuthInfo, PluginAuthMethod, Profile, ProviderPluginManifest } from '@deck/shared';
 import type { AccountLimit, AgentPort } from './agent.js';
+import type { UsageCredit } from '@deck/shared';
 import type { ChatReader, ChatSupport } from './chat.js';
 import type { LoginChild } from './signin.js';
-import type { ModelListing } from './provider.js';
+import type { ModelListing, ProviderUsageSnapshot } from './provider.js';
 
 export interface PluginInstallResult {
   ok: boolean;
@@ -21,6 +22,8 @@ export interface PluginHooks {
   compactTools?: boolean;
   guide?(options: { phone: boolean; devices: readonly string[] }): string;
   discoverLimits?(): Promise<AccountLimit[]>;
+  discoverCredits?(): Promise<UsageCredit[]>;
+  discoverUsage?(): Promise<ProviderUsageSnapshot>;
 }
 export interface PluginRuntime {
   manifest: ProviderPluginManifest;

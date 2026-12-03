@@ -1,0 +1,9 @@
+[submodule "dependencies/rtk"]
+	path = dependencies/rtk
+	url = https://github.com/rtk-ai/rtk.git
+[submodule "dependencies/caveman"]
+	path = dependencies/caveman
+	url = https://github.com/JuliusBrussee/caveman.git
+[submodule "dependencies/graphify"]
+	path = dependencies/graphify
+	url = https://github.com/Graphify-Labs/graphify.git

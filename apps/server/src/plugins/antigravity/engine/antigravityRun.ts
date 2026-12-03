@@ -30,7 +30,12 @@ export class AntigravityRun implements AgentRun {
     private readonly sink: AgentSink,
   ) {
     this.session = new AntigravitySession(spec, sink);
-    this.permissions = new AntigravityPermissions(sink, () => this.session.rpc);
+    this.permissions = new AntigravityPermissions(
+      sink,
+      () => this.session.rpc,
+      'agy',
+      () => this.config.mode,
+    );
     this.config = { model: spec.model, mode: spec.mode, effort: spec.effort };
   }
   send(input: UserInput): void {

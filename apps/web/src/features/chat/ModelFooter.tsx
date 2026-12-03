@@ -11,7 +11,7 @@ interface Props {
   onUse(model: string): void;
 }
 
-/** Under the model list: any other model id, and the profile's default. */
+/** Under the model list: any other model id, and the profile's saved default. */
 export function ModelFooter({ config, provider, profile, onUse }: Props) {
   const t = useT();
   const [typed, setTyped] = useState('');
@@ -53,9 +53,7 @@ export function ModelFooter({ config, provider, profile, onUse }: Props) {
         onClick={makeDefault}
       >
         <PinIcon size={16} />
-        {chosen === null
-          ? t('chat.model.useAgentDefault')
-          : t('chat.model.setDefault', { profile })}
+        {t('chat.model.setDefault', { profile })}
       </button>
       {error !== null && <p className="notice error">{error}</p>}
     </div>

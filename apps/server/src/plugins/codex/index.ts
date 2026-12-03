@@ -4,7 +4,7 @@ import { codexChats } from './chats.js';
 import type { PluginContext, PluginHooks } from '../../domain/providerPlugin.js';
 import { codexDriver } from './engine/codexDriver.js';
 import { resolveCodex } from './engine/codexBin.js';
-import { codexLimits } from './engine/codexLimits.js';
+import { codexUsage } from './engine/codexLimits.js';
 import { codexModels } from './codexModels.js';
 import { codexGuide } from './codexGuide.js';
 import { codexAuthStatus } from './auth.js';
@@ -34,7 +34,7 @@ export default function create(ctx: PluginContext): PluginHooks {
       if (result.code !== 0) throw new Error(result.output || 'Codex sign-out failed');
     },
     discoverModels: () => codexModels(ctx.env()),
-    discoverLimits: () => codexLimits(ctx.env()),
+    discoverUsage: () => codexUsage(ctx.env()),
     driver: codexDriver,
     compactTools: true,
     guide: codexGuide,

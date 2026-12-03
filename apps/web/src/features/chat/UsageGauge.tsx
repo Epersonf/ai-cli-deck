@@ -27,19 +27,28 @@ export function UsageGauge({
   compacting = false,
 }: Props) {
   const t = useT();
-  const now = useNow(usage?.cache != null || (usage?.limits.length ?? 0) > 0, 15_000);
+  const now = useNow(
+    usage?.cache != null || (usage?.limits.length ?? 0) > 0 || (usage?.credits.length ?? 0) > 0,
+    15_000,
+  );
   // Always there: opening it asks the account's limits, which can be known before the first answer.
   const empty: ChatUsage = {
     costUsd: null,
     contextTokens: null,
     contextWindow: null,
     limits: [],
+    credits: [],
     cache: null,
   };
   const shown = usage ?? empty;
   const fill = contextFill(shown);
-  const { limits, cache, costUsd, contextTokens, contextWindow } = shown;
-  const nothing = fill === null && costUsd === null && limits.length === 0 && cache === null;
+  const { limits, credits, cache, costUsd, contextTokens, contextWindow } = shown;
+  const nothing =
+    fill === null &&
+    costUsd === null &&
+    limits.length === 0 &&
+    credits.length === 0 &&
+    cache === null;
   // The button shows the window closest to running out.
   const worst = limits.reduce<(typeof limits)[number] | null>(
     (top, l) => (top === null || l.used > top.used ? l : top),
@@ -64,6 +73,14 @@ export function UsageGauge({
             <Bar fraction={worst.used} label={worst.label ?? t('chat.usage.limit')} />
           )}
           {fill === null && worst === null && costUsd !== null && <span>{cost(costUsd)}</span>}
+          {fill === null && worst === null && costUsd === null && credits[0] && (
+            <span>
+              {new Intl.NumberFormat(undefined, {
+                style: 'currency',
+                currency: credits[0].currency,
+              }).format(credits[0].amount)}
+            </span>
+          )}
           {nothing && <span>{t('chat.usage')}</span>}
         </>
       }
@@ -101,6 +118,17 @@ export function UsageGauge({
               ` · ${t('chat.usage.resets', { time: untilReset(limit.resetsAt, now) })}`}
           </small>
           <Bar fraction={limit.used} label={limit.label ?? t('chat.usage.limit')} />
+        </div>
+      ))}
+      {credits.map((credit) => (
+        <div className="usage-row" key={credit.key}>
+          <span>{credit.label}</span>
+          <strong>
+            {new Intl.NumberFormat(undefined, {
+              style: 'currency',
+              currency: credit.currency,
+            }).format(credit.amount)}
+          </strong>
         </div>
       ))}
       {costUsd !== null && (

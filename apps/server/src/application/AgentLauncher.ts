@@ -23,12 +23,18 @@ export interface LauncherDeps {
   defaultModel?(providerId: string): string | null;
   /** The permission mode last chosen in a provider; new chats start with it. */
   defaultMode?(providerId: string): string | null;
+  /** The reasoning effort last chosen in this provider/profile. */
+  defaultEffort?(providerId: string): string | null;
   /** The Memory section of the briefing for a provider's chats (changes show in new conversations). */
   memoryBriefing?(providerId: string): string;
   /** True when the Android app lets agents use the phone: the briefing then tells them so. */
   phoneEnabled?(): boolean;
   /** Names of the decks paired with this one, so agents know they can act there. */
   pairedDevices?(): string[];
+  /** App-local RTK binary directory, only when token saving is enabled. */
+  tokenSavingBin?(providerId: string): string | null;
+  graphifyBin?(): string | null;
+  agentToolsBriefing?(): string;
 }
 
 /** Turns a session record into what its agent needs to run: engine, folder and environment. */
@@ -60,6 +66,7 @@ export class AgentLauncher {
           devices: [...(this.deps.pairedDevices?.() ?? [])].sort(),
         }),
         this.deps.memoryBriefing?.(session.provider) ?? '',
+        this.deps.agentToolsBriefing?.() ?? '',
       ]
         .filter((part) => part !== '')
         .join('\n\n'),
@@ -76,11 +83,20 @@ export class AgentLauncher {
     };
   }
 
-  private pathEntry(): Record<string, string> {
-    const { binDir, baseEnv } = this.deps;
-    if (binDir === null) return {};
-    const { key, value } = prependToPath(baseEnv, binDir);
-    return { [key]: value };
+  private pathEntry(providerId: string): Record<string, string> {
+    const dirs = [
+      this.deps.binDir,
+      this.deps.tokenSavingBin?.(providerId) ?? null,
+      this.deps.graphifyBin?.() ?? null,
+    ].filter(
+      (value): value is string => value !== null,
+    );
+    let env = this.deps.baseEnv;
+    for (const dir of dirs) {
+      const { key, value } = prependToPath(env, dir);
+      env = { ...env, [key]: value };
+    }
+    return Object.fromEntries(Object.entries(env).filter(([key, value]) => this.deps.baseEnv[key] !== value));
   }
 
   private env(session: Session, ctx: ProviderContext, own: Record<string, string>) {
@@ -89,7 +105,7 @@ export class AgentLauncher {
       ...utf8Locale(this.deps.baseEnv),
       ...own,
       PORT: String(session.port),
-      ...this.pathEntry(),
+      ...this.pathEntry(session.provider),
       DECK_URL: this.deps.deckUrl,
       DECK_SESSION_ID: session.id,
       DECK_MCP_URL: ctx.mcpUrl,
@@ -106,10 +122,16 @@ export class AgentLauncher {
       ) ?? null;
     return {
       model: session.meta['model'] || null,
-      mode: (mode ?? this.deps.defaultMode?.(session.provider) ?? 'default') as PermissionMode,
-      // Codex defaults to its least intensive reasoning level in the deck;
-      // other agents keep their own default unless this chat saved a choice.
-      effort: effort ?? (provider.agent === 'codex' ? 'low' : null),
+      mode: (mode === 'dontAsk'
+        ? 'default'
+        : (mode ?? this.deps.defaultMode?.(session.provider) ?? 'default')) as PermissionMode,
+      // Start at the least intensive setting every provider supports.
+      effort:
+        effort ??
+        this.deps.defaultEffort?.(session.provider) ??
+        ((provider.features?.efforts ?? AGENT_EFFORTS[provider.agent] ?? []).includes('low')
+          ? 'low'
+          : null),
       autoCompact: parseAutoCompact(session.meta['autoCompact']),
     };
   }

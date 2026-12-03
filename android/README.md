@@ -14,7 +14,8 @@ The server itself is unchanged: `npm run start` on Termux, Linux, macOS or Windo
   so it lands in `nativeLibraryDir`, where an app may exec from.
 - On first run the app downloads **Ubuntu base 24.04 (arm64)**, extracts it into app storage and runs
   `assets/bootstrap.sh` inside proot: apt packages (git, build tools), Node 22, the deck source
-  bundled in the APK, `npm install`, and the `epoll_shim` that fixes the libuv/proot abort.
+  bundled in the APK (including the source-built RTK Linux ARM64 executable), `npm install`, and
+  the `epoll_shim` that fixes the libuv/proot abort.
 - `assets/run.sh` starts the server; the UI is at `http://127.0.0.1:7842` in any browser on the phone.
 - LAN access (PC or other devices) is off by default; enable it in the app and set a password.
 
@@ -24,8 +25,13 @@ Needs JDK 17, the Android SDK and Gradle 8.10 (no wrapper is checked in):
 
 ```bash
 npm ci
+git submodule update --init -- dependencies/rtk
 android/scripts/build-apk.sh
 ```
+
+The APK build compiles RTK from the submodule using Rust. On an x64 Linux build host, install the
+Rust `aarch64-unknown-linux-gnu` target and `aarch64-linux-gnu-gcc`; on an ARM64 Linux host those
+are not needed. RTK setup details are in [`docs/token-saving.md`](../docs/token-saving.md).
 
 The update identity is versioned in `signing/deck.keystore` (alias `androiddebugkey`, store/key
 password `android`), intentionally committed at the owner's request. Keep this exact key across

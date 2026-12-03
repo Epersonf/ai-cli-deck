@@ -1,0 +1,46 @@
+{
+  "plugin": 1,
+  "version": "1.0.0",
+  "entry": "index.ts",
+  "template": {
+    "schema": 1,
+    "id": "opencode",
+    "label": "OpenCode",
+    "description": "OpenCode CLI over its official ACP interface, using OpenCode's configured providers and models.",
+    "agent": "opencode",
+    "model": null,
+    "env": {},
+    "home": null,
+    "fields": [],
+    "apiKey": {
+      "env": "OPENCODE_API_KEY",
+      "label": "OpenCode Console API key (optional)",
+      "required": false
+    },
+    "install": "opencode"
+  },
+  "authMethods": [
+    {
+      "id": "opencode-login",
+      "label": "OpenCode account",
+      "flow": "machine",
+      "description": "Sign in with `opencode auth login`; OpenCode keeps its provider credentials on this machine."
+    },
+    {
+      "id": "key",
+      "label": "OpenCode Console API key",
+      "flow": "key",
+      "description": "Use an OpenCode Console key stored privately in this profile."
+    }
+  ],
+  "order": 6,
+  "machine": true,
+  "tests": ["**/*.test.ts"],
+  "features": {
+    "modes": ["default", "acceptEdits", "plan"],
+    "efforts": ["low", "medium", "high", "xhigh", "max"],
+    "compaction": "native",
+    "autoCompactThreshold": false,
+    "cacheIdleRiskMs": null
+  }
+}

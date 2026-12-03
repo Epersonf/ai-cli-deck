@@ -12,8 +12,10 @@ export function modelSource(
     choices: () => catalog.choices(providerId),
     refresh: () => void catalog.refresh(providerId),
     defaultModel: () => book.defaultOf(providerId),
+    setDefaultModel: (model) => book.setDefault(providerId, model),
     lastKnown: () => book.effectiveOf(providerId) ?? catalog.current(providerId),
     keepMode: (mode) => book.setMode(providerId, mode),
+    keepEffort: (effort) => book.setEffort(providerId, effort),
     remember: (model) => book.setEffective(providerId, model),
   };
 }

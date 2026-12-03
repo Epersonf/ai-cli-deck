@@ -11,6 +11,7 @@ import { GrokSession } from './grokSession.js';
 import { AntigravityPermissions } from '../../antigravity/engine/antigravityPermissions.js';
 import { AntigravityMap } from '../../antigravity/engine/antigravityMap.js';
 import { grokPromptUsage } from './grokUsage.js';
+import { antigravityUsageUpdate } from '../../antigravity/engine/antigravityUsage.js';
 import { grokAutoAnswer } from './grokPolicy.js';
 import { obj, str, type Json } from '../../codex/engine/codexJson.js';
 
@@ -78,6 +79,8 @@ export class GrokRun implements AgentRun {
       const update = obj(params['update']);
       if (!update) return;
       if (update['sessionUpdate'] === 'config_option_update') this.session.config.read(update);
+      const usage = antigravityUsageUpdate(update);
+      if (usage) this.sink.usage(usage);
       if (this.acceptingUpdates && !this.stopped) this.map?.update(update);
     } else if (message['method'] === 'session/request_permission') {
       if (!this.acceptingUpdates || this.stopped || params['sessionId'] !== this.session.id) {

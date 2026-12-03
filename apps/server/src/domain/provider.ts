@@ -1,5 +1,6 @@
 import type { AgentFeatures, AgentKind, ModelChoice } from '@deck/shared';
 import type { AccountLimit } from './agent.js';
+import type { UsageCredit } from '@deck/shared';
 import type { ChatReader, ChatSupport } from './chat.js';
 import type { PluginAuthentication, PluginHooks } from './providerPlugin.js';
 import type { AgentPort } from './agent.js';
@@ -29,6 +30,11 @@ export interface ModelListing {
   current: string | null;
 }
 
+export interface ProviderUsageSnapshot {
+  limits: AccountLimit[];
+  credits: UsageCredit[];
+}
+
 export interface Provider {
   readonly id: string;
   readonly label: string;
@@ -49,6 +55,9 @@ export interface Provider {
   discoverModels?(): Promise<ModelListing>;
   /** Asks the account's usage windows without running a chat (5-hour, weekly...); absent: only a chat's own answers tell. */
   discoverLimits?(): Promise<AccountLimit[]>;
+  /** Optional purchased/provider credit balance, separate from included subscription quotas. */
+  discoverCredits?(): Promise<UsageCredit[]>;
+  discoverUsage?(): Promise<ProviderUsageSnapshot>;
   /** Where its saved chats are read from, for the chat list; absent: the deck cannot list them. */
   readonly chat?: ChatSupport | null;
   readonly history?: ChatReader;

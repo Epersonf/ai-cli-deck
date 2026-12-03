@@ -11,6 +11,7 @@ command -v "$APKSIGNER_BIN" >/dev/null || { echo "apksigner not found; set ANDRO
 # Validate the key before preparing assets or spending time building the web bundle.
 "$GRADLE_BIN" -p "$ROOT/android" help --console=plain
 (cd "$ROOT/apps/web" && node ../../node_modules/vite/bin/vite.js build)
+RTK_BUILD_TARGET=aarch64-unknown-linux-gnu bash "$ROOT/scripts/build-rtk-bundle.sh"
 bash "$ROOT/android/scripts/prepare.sh"
 "$GRADLE_BIN" -p "$ROOT/android" :app:assembleRelease --console=plain
 APK="$ROOT/android/app/build/outputs/apk/release/app-release.apk"

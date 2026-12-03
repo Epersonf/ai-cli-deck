@@ -9,6 +9,7 @@ import { SessionChats } from './SessionChats.js';
 import { SessionEdits } from './SessionEdits.js';
 import { SessionRegistry, type Runtime } from './SessionRegistry.js';
 import { withMeta } from './sessionMeta.js';
+import { recoverDirectory } from './recoverDirectory.js';
 
 /** The sessions: each one a conversation with an agent, started on its first message. */
 export class SessionManager extends SessionChats {
@@ -77,15 +78,19 @@ export class SessionManager extends SessionChats {
 
   /** After a server restart: every saved session is back, idle, with its conversation on disk. */
   async restore(): Promise<void> {
+    let recovered = false;
     for (const saved of await this.deps.store.load()) {
       this.deps.ports.reserve(saved.port);
-      const session: Session = { ...saved, status: 'idle' };
+      const cwd = await recoverDirectory(saved.cwd, this.deps.system);
+      recovered ||= cwd !== saved.cwd;
+      const session: Session = { ...saved, cwd, status: 'idle' };
       const from = {
         chatId: session.meta[CHAT_META.chat] ?? null,
         fork: session.meta[CHAT_META.fork] === 'true',
       };
       this.reg.runtimes.set(session.id, { session, chat: this.runtimes.make(session, from) });
     }
+    if (recovered) await this.reg.persist();
     await Promise.all(
       [...this.reg.runtimes.values()]
         .filter((r) => r.session.meta[CHAT_META.retry])

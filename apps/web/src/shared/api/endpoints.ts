@@ -16,6 +16,9 @@ import {
   type ApprovalDecision,
   type CreateProfileBody,
   type CreateSessionBody,
+  TokenSavingStatusSchema,
+  AgentToolsSettingsSchema,
+  AgentToolsStatusSchema,
 } from '@deck/shared';
 import { z } from 'zod';
 import {
@@ -37,6 +40,12 @@ export const api = {
   changePassword: (current: string | null, next: string | null) =>
     request(LoginResponseSchema, 'PUT', '/api/password', { current, next }),
   config: () => request(PublicConfigSchema, 'GET', '/api/config'),
+  tokenSaving: () => request(TokenSavingStatusSchema, 'GET', '/api/token-saving'),
+  setTokenSaving: (enabled: boolean) =>
+    request(TokenSavingStatusSchema, 'PUT', '/api/token-saving', { enabled }),
+  agentTools: () => request(AgentToolsStatusSchema, 'GET', '/api/agent-tools'),
+  setAgentTools: (settings: z.infer<typeof AgentToolsSettingsSchema>) =>
+    request(AgentToolsStatusSchema, 'PUT', '/api/agent-tools', settings),
   providers: () => request(z.array(ProviderInfoSchema), 'GET', '/api/providers'),
   sessions: () => request(z.array(SessionSchema), 'GET', '/api/sessions'),
   createSession: (body: CreateSessionBodyInput) =>

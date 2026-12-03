@@ -1,4 +1,5 @@
 import type { UsageReading } from '../domain/agent.js';
+import type { UsageCredit } from '@deck/shared';
 
 export type Limit = NonNullable<UsageReading['limit']>;
 
@@ -25,6 +26,7 @@ function asLimits(saved: unknown): Limit[] {
 /** The usage windows each account (profile) last reported: shared by all that profile's sessions. */
 export class LimitBook {
   private readonly all = new Map<string, Map<string, Limit>>();
+  private readonly balances = new Map<string, UsageCredit[]>();
   private readonly listeners = new Set<(key: string) => void>();
 
   constructor(
@@ -44,6 +46,15 @@ export class LimitBook {
     return [...(this.all.get(account)?.values() ?? [])].filter(
       (l) => !l.resetsAt || Date.parse(l.resetsAt) > now || Number.isNaN(Date.parse(l.resetsAt)),
     );
+  }
+
+  credits(account: string): UsageCredit[] {
+    return this.balances.get(account) ?? [];
+  }
+
+  setCredits(account: string, credits: UsageCredit[]): void {
+    this.balances.set(account, credits);
+    for (const listener of this.listeners) listener(account);
   }
 
   set(account: string, limit: Limit): void {

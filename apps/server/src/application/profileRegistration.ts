@@ -10,7 +10,7 @@ export async function registerNewProfile(
 ): Promise<void> {
   try {
     if (body.secret) await deps.saveSecret(profile.id, body.secret);
-    deps.register(profile);
+    await deps.register(profile);
     await deps.store.save(next);
   } catch (error) {
     deps.unregister(profile.id);

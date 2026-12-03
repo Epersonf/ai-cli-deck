@@ -7,7 +7,7 @@ const STEPS = [100_000, 150_000, 200_000, 300_000, 500_000];
 export const autoCompactId = (value: ChatConfig['autoCompact']): string =>
   value === null ? '' : String(value);
 
-/** The auto-compact choices of this chat's agent: its default, the thresholds, and never when the agent can. */
+/** The auto-compact choices of this chat's agent: provider-managed behavior, thresholds, and never when available. */
 export function autoCompactOptions(
   config: ChatConfig,
   defaultLabel: string,

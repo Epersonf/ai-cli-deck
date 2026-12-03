@@ -67,7 +67,7 @@ describe('the model book', () => {
   it('keeps defaults, modes and last models, tells of default changes, forgets a provider', async () => {
     const saved: unknown[] = [];
     const book = new ModelBook({
-      load: () => Promise.resolve({ defaults: { p: 'm' }, effective: {}, modes: {} }),
+      load: () => Promise.resolve({ defaults: { p: 'm' }, effective: {}, modes: {}, efforts: {} }),
       save: (s) => (saved.push(s), Promise.resolve()),
     });
     await book.restore();
@@ -77,19 +77,22 @@ describe('the model book', () => {
     book.setDefault('p', 'm');
     book.setDefault('p', 'n');
     book.setMode('p', 'plan');
+    book.setEffort('p', 'low');
     book.setEffective('p', 'real');
     expect(told).toEqual(['p']);
-    expect([book.defaultOf('p'), book.modeOf('p'), book.effectiveOf('p')]).toEqual([
-      'n',
-      'plan',
-      'real',
-    ]);
+    expect([
+      book.defaultOf('p'),
+      book.modeOf('p'),
+      book.effortOf('p'),
+      book.effectiveOf('p'),
+    ]).toEqual(['n', 'plan', 'low', 'real']);
     book.forget('p');
-    expect([book.defaultOf('p'), book.modeOf('p'), book.effectiveOf('p')]).toEqual([
-      null,
-      null,
-      null,
-    ]);
-    expect(saved.at(-1)).toEqual({ defaults: {}, effective: {}, modes: {} });
+    expect([
+      book.defaultOf('p'),
+      book.modeOf('p'),
+      book.effortOf('p'),
+      book.effectiveOf('p'),
+    ]).toEqual([null, null, null, null]);
+    expect(saved.at(-1)).toEqual({ defaults: {}, effective: {}, modes: {}, efforts: {} });
   });
 });

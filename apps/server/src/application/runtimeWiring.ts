@@ -43,6 +43,7 @@ export function runtimeWiring(deps: RuntimeDeps, book: ChatBook, settings: ChatS
     bus: deps.bus,
     settings,
     remember: deps.remember,
+    setDefaultModel: (model) => settings.setDefaultModel(model),
     run: () => runner.run,
     view: h.config,
   });

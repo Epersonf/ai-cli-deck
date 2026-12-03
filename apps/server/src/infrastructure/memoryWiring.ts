@@ -35,11 +35,13 @@ export async function memoryServices({ configDir, stateDir, providers, bus, syst
   return {
     limits,
     models,
+    flush: () => models.flush(),
     memory,
     catalog: new ModelCatalog(providers),
     launcher: {
       defaultModel: (id: string) => models.defaultOf(id),
       defaultMode: (id: string) => models.modeOf(id),
+      defaultEffort: (id: string) => models.effortOf(id),
       memoryBriefing: (id: string) => memory.briefing(id),
     },
   };

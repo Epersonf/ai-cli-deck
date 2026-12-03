@@ -35,6 +35,8 @@ import type { ProviderRegistry } from '../domain/provider.js';
 import type { MachinePort } from '../infrastructure/machine/machineWiring.js';
 import type { DeviceRequest } from '../infrastructure/peers/deviceCall.js';
 import type { ProfileBundles } from '../infrastructure/providers/profileBundle.js';
+import type { TokenSavingService } from '../application/TokenSavingService.js';
+import type { AgentToolsService } from '../application/AgentToolsService.js';
 
 export interface SecurityOptions {
   bindHost: string;
@@ -79,6 +81,8 @@ export interface Container {
   tasks: TaskService;
   /** The deck's notes, global and per profile. */
   memory: MemoryService;
+  tokenSaving: TokenSavingService;
+  agentTools: AgentToolsService;
   /** What the agents' memory tool works with. */
   memoryAccess: AgentMemoryDeps;
   /** The default model of each provider, and the last that answered. */

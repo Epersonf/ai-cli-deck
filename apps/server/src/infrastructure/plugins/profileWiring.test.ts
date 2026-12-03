@@ -27,7 +27,15 @@ describe('profiles using complete plugins', () => {
         .list()
         .filter((template) => template.plugin)
         .map((template) => template.id),
-    ).toEqual(['claude', 'claude-endpoint', 'claude-deepseek', 'codex', 'antigravity', 'grok']);
+    ).toEqual([
+      'claude',
+      'claude-endpoint',
+      'claude-deepseek',
+      'codex',
+      'antigravity',
+      'grok',
+      'opencode',
+    ]);
     for (const base of [
       'claude',
       'claude-endpoint',
@@ -35,6 +43,7 @@ describe('profiles using complete plugins', () => {
       'codex',
       'antigravity',
       'grok',
+      'opencode',
     ]) {
       const profile = await service.profiles.create({
         base,

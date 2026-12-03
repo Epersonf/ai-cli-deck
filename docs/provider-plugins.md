@@ -1,9 +1,12 @@
 # Provider plugins
 
 Every bundled provider is a complete package under `apps/server/src/plugins/`: Claude Code,
-Claude with a custom endpoint, Claude with DeepSeek, Codex, Antigravity and Grok Build. Existing profile IDs,
+Claude with a custom endpoint, Claude with DeepSeek, Codex, Antigravity, Grok Build and OpenCode. Existing profile IDs,
 keys, configuration folders and saved conversations continue to work. Legacy JSON templates remain
 supported as configurations of an installed engine plugin.
+
+Provider-specific model discovery, quota, usage and credit support is documented in
+[provider-usage-and-models.md](./provider-usage-and-models.md).
 
 A package contains:
 
@@ -100,3 +103,9 @@ tool cards, permission prompts, session resume, images and the Deck MCP tools.
   (`grok usage` says to use `/usage` inside Grok), so no limit gauge is shown.
 
 Native forks and compaction are not offered.
+
+## OpenCode
+
+Create an OpenCode profile. The setup dialog installs the official CLI with `npm install -g @opencode/cli` when needed, then **OpenCode account** signs in through `opencode acp --login`; OpenCode stores provider credentials in its machine-level data store. An optional `OPENCODE_API_KEY` can be kept as a profile key.
+
+Chats use the official ACP transport (`opencode acp`) with resumable sessions, project-specific model and agent options, permission prompts, images, MCP tools, context/cost usage, and the native `/compact` command. Model IDs and display names come from ACP session config options. Provider setup and protocol details are in [OpenCode's ACP docs](https://opencode.ai/docs/cli/acp/).

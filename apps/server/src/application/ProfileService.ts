@@ -12,7 +12,7 @@ import type { ProfileStorePort } from '../domain/ports.js';
 export interface ProfileServiceDeps {
   store: ProfileStorePort;
   template(id: string): ProfileTemplate | undefined;
-  register(profile: Profile): void;
+  register(profile: Profile): void | Promise<void>;
   unregister(id: string): void;
   /** Erases the profile's config folder (logins, history). Must be safe to repeat. */
   wipeData(id: string): Promise<void>;
@@ -30,7 +30,7 @@ export class ProfileService {
 
   async load(): Promise<void> {
     this.profiles = await this.deps.store.load();
-    this.profiles.forEach((profile) => this.deps.register(profile));
+    await Promise.all(this.profiles.map((profile) => this.deps.register(profile)));
   }
 
   list(): readonly Profile[] {
@@ -61,7 +61,7 @@ export class ProfileService {
     const known = new Set(this.profiles.map((p) => p.id));
     const added = (await this.deps.store.load()).filter((p) => !known.has(p.id));
     this.profiles = [...this.profiles, ...added];
-    added.forEach((p) => this.deps.register(p));
+    await Promise.all(added.map((p) => this.deps.register(p)));
   }
 
   create(body: CreateProfileBody): Promise<Profile> {
@@ -98,7 +98,7 @@ export class ProfileService {
       const profile = this.profiles.find((p) => p.id === id);
       if (!profile) throw notFound(`Profile ${id}`);
       await this.deps.saveSecret(id, secret);
-      this.deps.register(profile);
+      await this.deps.register(profile);
     });
   }
 
@@ -143,7 +143,7 @@ export class ProfileService {
       const next: Profile = { ...current, label };
       this.profiles = this.profiles.map((p) => (p.id === id ? next : p));
       await this.deps.store.save(this.profiles);
-      this.deps.register(next);
+      await this.deps.register(next);
       return next;
     });
   }

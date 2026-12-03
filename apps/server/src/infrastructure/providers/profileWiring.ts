@@ -18,6 +18,7 @@ interface Deps {
   configDir: string;
   providers: ProviderRegistry;
   status: ProviderStatusResolver;
+  profileRegistered?(profile: import('@deck/shared').Profile): Promise<void>;
 }
 
 /** Some CLIs (Codex) refuse to start when their home folder does not exist yet. */
@@ -75,7 +76,7 @@ export async function createProfileService(deps: Deps): Promise<{
       deps.providers.remove(id);
       deps.status.unregister(id);
     },
-    register: (profile) => {
+    register: async (profile) => {
       const template = templates.get(profile.base);
       if (!template) return; // its template was removed: the profile stays on disk but cannot start
       if (template.home) ensureHome(join(profilesDir, profile.id));
@@ -87,6 +88,7 @@ export async function createProfileService(deps: Deps): Promise<{
       deps.providers.add(provider);
       if (provider.setup) deps.status.registerPlugin(profile.id, provider.setup);
       deps.status.alias(profile.id, template.install ?? template.agent);
+      await deps.profileRegistered?.(profile);
     },
   });
   await profiles.load();

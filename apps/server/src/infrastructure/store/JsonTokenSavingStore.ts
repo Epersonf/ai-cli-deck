@@ -1,0 +1,23 @@
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import { TokenSavingStateSchema, type TokenSavingState } from '@deck/shared';
+
+/** Persists the one global token-saving preference as validated JSON. */
+export class JsonTokenSavingStore {
+  constructor(private readonly path: string) {}
+
+  async load(): Promise<TokenSavingState> {
+    try {
+      return TokenSavingStateSchema.parse(JSON.parse(await readFile(this.path, 'utf8')));
+    } catch {
+      return { enabled: false };
+    }
+  }
+
+  async save(state: TokenSavingState): Promise<void> {
+    await mkdir(dirname(this.path), { recursive: true });
+    const temporary = `${this.path}.tmp`;
+    await writeFile(temporary, JSON.stringify(TokenSavingStateSchema.parse(state)), { mode: 0o600 });
+    await rename(temporary, this.path);
+  }
+}

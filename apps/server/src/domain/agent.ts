@@ -6,6 +6,7 @@ import type {
   ImageInput,
   PermissionMode,
   TurnUsage,
+  UsageCredit,
 } from '@deck/shared';
 
 /** What the person may change while a chat runs. */
@@ -46,6 +47,7 @@ export interface UsageReading {
   turn?: TurnUsage;
   contextWindow?: number;
   limit?: { key: string; used: number; resetsAt: string | null; label: string | null };
+  credits?: UsageCredit[];
   /** The prompt cache as of this answer (the deck stamps the time). */
   cache?: {
     scope?: 'request' | 'turn';

@@ -41,6 +41,7 @@ export function createHarness(options: HarnessOptions = {}) {
     providers,
     defaultModel: (id) => models.defaultOf(id),
     defaultMode: (id) => models.modeOf(id),
+    defaultEffort: (id) => models.effortOf(id),
     memoryBriefing: (id) => memory.briefing(id),
     mcpBaseUrl: 'http://127.0.0.1:7842/mcp',
     deckUrl: 'http://127.0.0.1:7842',

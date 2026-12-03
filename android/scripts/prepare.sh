@@ -7,6 +7,10 @@ APP="$ROOT/android/app/src/main"
 JNI="$APP/jniLibs/arm64-v8a"
 WORK="$(mktemp -d)"
 mkdir -p "$JNI" "$APP/assets"
+test -x "$ROOT/apps/server/vendor/rtk/linux-arm64/rtk" || {
+  echo "Missing bundled RTK; run scripts/build-rtk-bundle.sh first." >&2
+  exit 1
+}
 
 REPO=https://packages.termux.dev/apt/termux-main
 curl -fsSL "$REPO/dists/stable/main/binary-aarch64/Packages" -o "$WORK/Packages"
@@ -28,6 +32,10 @@ chmod 755 "$JNI"/*.so
 # deck source: server + shared + prebuilt web, no node_modules
 tar -czf "$APP/assets/deck-src.bin" -C "$ROOT" \
   --exclude=node_modules --exclude=.git --exclude=android --exclude='*.log' \
-  package.json package-lock.json tsconfig.base.json apps packages
+  package.json package-lock.json tsconfig.base.json apps packages \
+  dependencies/caveman/skills/caveman/SKILL.md dependencies/caveman/LICENSE-MIT \
+  dependencies/graphify/pyproject.toml dependencies/graphify/README.md \
+  dependencies/graphify/LICENSE dependencies/graphify/LICENSE-MIT dependencies/graphify/NOTICE \
+  dependencies/graphify/graphify
 echo "$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo dev)-$(date +%s)" > "$APP/assets/deck-version.txt"
 echo "prepared: $(ls "$JNI") ; $(du -h "$APP/assets/deck-src.bin" | cut -f1)"

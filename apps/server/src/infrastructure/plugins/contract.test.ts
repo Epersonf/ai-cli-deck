@@ -28,6 +28,7 @@ describe('provider plugin contract', () => {
       'codex',
       'antigravity',
       'grok',
+      'opencode',
     ]);
     for (const info of plugins.list()) {
       const runtime = plugins.get(info.id);

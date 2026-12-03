@@ -1,6 +1,7 @@
 import type { AgentSink, PermissionAnswer } from '../../../domain/agent.js';
 import { jsonList } from './antigravityMap.js';
 import { obj, str, type Json } from '../../codex/engine/codexJson.js';
+import type { PermissionMode } from '@deck/shared';
 
 /** The only part of an ACP connection permission answers need. */
 export interface AcpResponder {
@@ -19,6 +20,7 @@ export class AntigravityPermissions {
     private readonly sink: AgentSink,
     private readonly rpc: () => AcpResponder | null,
     private readonly prefix = 'agy',
+    private readonly mode: () => PermissionMode = () => 'default',
   ) {}
 
   request(message: Json): void {
@@ -26,6 +28,21 @@ export class AntigravityPermissions {
     const call = obj(params['toolCall']) ?? {};
     const options = jsonList(params['options']);
     const id = `${this.prefix}:permission:${String(message['id'])}`;
+    const mode = this.mode();
+    if (mode === 'acceptEdits' || mode === 'bypassPermissions') {
+      const kind = str(call['kind']);
+      const allow = mode === 'bypassPermissions' || kind === 'edit';
+      const option = options.find((item) =>
+        allow ? item['kind'] === 'allow_once' : item['kind'] === 'reject_once',
+      );
+      if (option) {
+        this.rpc()?.respond(message['id'], {
+          outcome: { outcome: 'selected', optionId: option['optionId'] },
+        });
+        this.sink.event({ t: 'permission-done', id, allowed: allow });
+        return;
+      }
+    }
     this.pending.set(id, { rpcId: message['id'], options });
     this.sink.event({
       t: 'permission',

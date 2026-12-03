@@ -10,6 +10,15 @@ export const UsageLimitSchema = z.object({
 });
 export type UsageLimit = z.infer<typeof UsageLimitSchema>;
 
+/** Remaining provider credits when its account API exposes a balance. */
+export const UsageCreditSchema = z.object({
+  key: z.string(),
+  label: z.string(),
+  amount: z.number(),
+  currency: z.string(),
+});
+export type UsageCredit = z.infer<typeof UsageCreditSchema>;
+
 /** The prompt cache as of the last answer; `ttlMs` is null when the agent does not say how long it lasts. */
 export const UsageCacheSchema = z.object({
   /** Input tokens taken from the cache. */
@@ -56,6 +65,7 @@ export const ChatUsageSchema = z.object({
   contextWindow: z.number().nullable(),
   /** The account's usage windows the agent has reported (shared by the chats of one profile). */
   limits: z.array(UsageLimitSchema).default([]),
+  credits: z.array(UsageCreditSchema).default([]),
   cache: UsageCacheSchema.nullable().default(null),
   history: UsageHistorySchema.optional(),
 });

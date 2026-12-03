@@ -4,6 +4,7 @@ import {
   RenameProfileBodySchema,
   RenameSessionBodySchema,
   SetProfileSecretBodySchema,
+  SetTokenSavingBodySchema,
 } from '@deck/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -17,6 +18,11 @@ const PreviewBody = z.object({ url: z.string().min(1) });
 
 export function sessionRoutes(app: FastifyInstance, c: Container): void {
   app.get('/api/config', () => c.publicConfig);
+  app.get('/api/token-saving', () => c.tokenSaving.status());
+  app.put('/api/token-saving', async (request) => {
+    const { enabled } = parseWith(SetTokenSavingBodySchema, request.body);
+    return c.tokenSaving.setEnabled(enabled);
+  });
 
   app.get('/api/providers', () =>
     Promise.all(

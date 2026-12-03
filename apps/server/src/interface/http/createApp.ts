@@ -40,6 +40,7 @@ import { uploadRoutes } from './routes/upload.js';
 import { voiceRoutes } from './routes/voice.js';
 import { workspaceRoutes } from './routes/workspace.js';
 import { registerSecurity } from './security.js';
+import { agentToolsRoutes } from './routes/agentTools.js';
 
 async function serveStatic(app: FastifyInstance, dir: string): Promise<void> {
   await app.register(fastifyStatic, { root: dir, wildcard: false });
@@ -67,6 +68,7 @@ export async function createApp(c: Container): Promise<FastifyInstance> {
   authRoutes(app, c);
   authOtpRoutes(app, c);
   sessionRoutes(app, c);
+  agentToolsRoutes(app, c);
   chatRoutes(app, c);
   installRoutes(app, c);
   signInRoutes(app, c);

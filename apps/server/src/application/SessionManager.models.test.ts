@@ -39,7 +39,8 @@ describe('models of a chat', () => {
     expect(h.agent.last.spec.model).toBe('opus');
     h.sessions.configure(id, { model: 'haiku' });
     h.sessions.configure(id, { model: null });
-    expect(h.agent.last.configs).toEqual([{ model: 'haiku' }, { model: 'opus' }]);
+    // Picking a model also makes it the profile default, so returning to the profile default keeps haiku.
+    expect(h.agent.last.configs).toEqual([{ model: 'haiku' }, { model: 'haiku' }]);
   });
 
   it('changing the default reaches open chats without a model of their own, not the others', async () => {

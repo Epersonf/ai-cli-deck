@@ -39,6 +39,12 @@
 .plate[aria-expanded='true'] > svg {
   transform: rotate(180deg);
 }
+.plate-static {
+  cursor: default;
+}
+.plate-static:hover {
+  border-color: var(--brass-lo);
+}
 
 .mode-bar {
   display: grid;

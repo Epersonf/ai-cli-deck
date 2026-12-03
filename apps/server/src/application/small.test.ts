@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PortAllocator } from './PortAllocator.js';
-import { filterEntries } from './WorkspaceService.js';
+import { filterEntries } from './filterEntries.js';
 
 describe('PortAllocator', () => {
   it('skips busy and reserved ports and exhausts the range', async () => {

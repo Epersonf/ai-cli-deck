@@ -51,5 +51,7 @@ export function withPlugin(
     ...(hooks.guide ? { guide: hooks.guide } : {}),
     ...(hooks.discoverModels ? { discoverModels: hooks.discoverModels } : {}),
     ...(hooks.discoverLimits ? { discoverLimits: hooks.discoverLimits } : {}),
+    ...(hooks.discoverCredits ? { discoverCredits: hooks.discoverCredits } : {}),
+    ...(hooks.discoverUsage ? { discoverUsage: hooks.discoverUsage } : {}),
   };
 }

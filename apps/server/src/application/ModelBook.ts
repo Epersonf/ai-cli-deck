@@ -6,16 +6,19 @@ export interface ModelState {
   effective: Record<string, string>;
   /** The permission mode the person last chose in each provider/profile: new chats start with it. */
   modes: Record<string, string>;
+  /** The reasoning effort last chosen in each provider/profile: new chats start with it. */
+  efforts: Record<string, string>;
 }
 
 export interface ModelStore {
   load(): Promise<ModelState>;
   save(state: ModelState): Promise<void>;
+  flush?(): Promise<void>;
 }
 
 /** The default model of each provider and the last model that answered, kept in one small file. */
 export class ModelBook {
-  private state: ModelState = { defaults: {}, effective: {}, modes: {} };
+  private state: ModelState = { defaults: {}, effective: {}, modes: {}, efforts: {} };
   private readonly listeners = new Set<(providerId: string) => void>();
 
   constructor(private readonly store: ModelStore | null = null) {}
@@ -27,7 +30,13 @@ export class ModelBook {
         defaults: saved.defaults ?? {},
         effective: saved.effective ?? {},
         modes: saved.modes ?? {},
+        efforts: saved.efforts ?? {},
       };
+  }
+
+  /** Lets shutdown wait until the newest global preferences are safely on disk. */
+  flush(): Promise<void> {
+    return this.store?.flush?.() ?? Promise.resolve();
   }
 
   defaultOf(providerId: string): string | null {
@@ -46,11 +55,20 @@ export class ModelBook {
   }
 
   modeOf(providerId: string): string | null {
-    return this.state.modes[providerId] ?? null;
+    const mode = this.state.modes[providerId] ?? null;
+    return mode === 'dontAsk' ? 'default' : mode;
   }
 
   setMode(providerId: string, mode: string): void {
     if (this.modeOf(providerId) !== mode) this.put('modes', providerId, mode);
+  }
+
+  effortOf(providerId: string): string | null {
+    return this.state.efforts[providerId] ?? null;
+  }
+
+  setEffort(providerId: string, effort: string): void {
+    if (this.effortOf(providerId) !== effort) this.put('efforts', providerId, effort);
   }
 
   setEffective(providerId: string, model: string): void {
@@ -62,6 +80,7 @@ export class ModelBook {
     this.put('defaults', providerId, null);
     this.put('effective', providerId, null);
     this.put('modes', providerId, null);
+    this.put('efforts', providerId, null);
   }
 
   /** Tells `listener` the provider whose default changed. */

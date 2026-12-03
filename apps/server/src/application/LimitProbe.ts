@@ -24,11 +24,21 @@ export class LimitProbe {
     const asked = this.last.get(providerId);
     if (asked !== undefined && this.now() - asked < FRESH_MS) return Promise.resolve();
     const provider = this.providers.get(providerId);
-    if (!provider?.discoverLimits) return Promise.resolve();
+    if (!provider?.discoverUsage && !provider?.discoverLimits && !provider?.discoverCredits)
+      return Promise.resolve();
     this.last.set(providerId, this.now());
-    const task = provider
-      .discoverLimits()
-      .then((found) => found.forEach((limit) => this.limits.set(providerId, limit)))
+    const task = (
+      provider.discoverUsage
+        ? provider.discoverUsage()
+        : Promise.all([
+            provider.discoverLimits?.() ?? Promise.resolve([]),
+            provider.discoverCredits?.() ?? Promise.resolve([]),
+          ]).then(([limits, credits]) => ({ limits, credits }))
+    )
+      .then(({ limits: found, credits }) => {
+        found.forEach((limit) => this.limits.set(providerId, limit));
+        this.limits.setCredits(providerId, credits);
+      })
       .catch(() => undefined)
       .finally(() => this.running.delete(providerId));
     this.running.set(providerId, task);

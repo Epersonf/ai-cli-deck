@@ -83,7 +83,12 @@ createInterface({ input: process.stdin }).on('line', (line) => {
         method: 'session/request_permission',
         params: {
           sessionId: 'agy-chat',
-          toolCall: { toolCallId: 'call', title: 'Write a file', rawInput: { path: 'test.txt' } },
+          toolCall: {
+            toolCallId: 'call',
+            kind: 'edit',
+            title: 'Write a file',
+            rawInput: { path: 'test.txt' },
+          },
           options: [
             { optionId: 'once', kind: 'allow_once' },
             { optionId: 'always', kind: 'allow_always' },

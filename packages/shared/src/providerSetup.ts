@@ -27,6 +27,12 @@ export const SETUP_SPECS: readonly SetupSpec[] = [
     binary: 'codex',
     install: ['npm', 'install', '-g', '@openai/codex'],
   },
+  {
+    id: 'opencode',
+    label: 'OpenCode',
+    binary: 'opencode',
+    install: ['npm', 'install', '-g', '@opencode/cli'],
+  },
 ];
 
 export const setupSpecFor = (id: string): SetupSpec | undefined =>
