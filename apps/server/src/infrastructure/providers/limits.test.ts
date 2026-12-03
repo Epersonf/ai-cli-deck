@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { codexLimits, parseRateLimits } from '../../plugins/codex/engine/codexLimits.js';
+import { codexLimits, parseRateCredits, parseRateLimits } from '../../plugins/codex/engine/codexLimits.js';
 import { fakeQuery } from '../agents/fakeClaude.js';
 import { claudeLimits } from '../../plugins/claude/claudeLimits.js';
 
@@ -50,6 +50,20 @@ describe('Codex account limits', () => {
     ]);
     expect(parseRateLimits({ rateLimits: { primary: null } })).toEqual([]);
     expect(parseRateLimits(null)).toEqual([]);
+  });
+
+  it('deduplicates a repeated credit balance and ignores nonnumeric balances', () => {
+    const credits = { balance: '4.75', currency: 'USD' };
+    expect(
+      parseRateCredits({
+        credits,
+        rateLimits: { credits: { ...credits } },
+        rateLimitsByLimitId: { codex: { credits: [{ ...credits }] } },
+      }),
+    ).toEqual([
+      { key: 'openai-credit:["OpenAI credits","USD",4.75]', label: 'OpenAI credits', amount: 4.75, currency: 'USD' },
+    ]);
+    expect(parseRateCredits({ credits: { has_credits: true, unlimited: false } })).toEqual([]);
   });
 
   it('come from the Codex app server, which is asked and then stopped', async () => {

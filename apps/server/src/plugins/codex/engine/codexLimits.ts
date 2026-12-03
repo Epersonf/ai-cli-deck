@@ -24,7 +24,8 @@ export function parseRateLimits(result: unknown): AccountLimit[] {
   return Object.entries(buckets).flatMap(([bucketId, raw]): AccountLimit[] => {
     const bucket = obj(raw);
     if (!bucket) return [];
-    const name = str(bucket['limitName']) || bucketId;
+    const id = str(bucket['limitId']) || bucketId;
+    const name = str(bucket['limitName']) || id;
     return ['primary', 'secondary'].flatMap((windowName): AccountLimit[] => {
       const windowData = obj(bucket[windowName]);
       const used = num(windowData?.['usedPercent']);
@@ -35,8 +36,8 @@ export function parseRateLimits(result: unknown): AccountLimit[] {
       return [
         {
           ...window,
-          key: `${bucketId}:${windowName}`,
-          label: name === 'codex' ? window.label : `${name} · ${window.label}`,
+          key: id === 'codex' ? window.key : `${id}:${windowName}`,
+          label: id === 'codex' ? window.label : `${name} · ${window.label}`,
           used: Math.min(1, Math.max(0, used / 100)),
           resetsAt: resets === null ? null : new Date(resets * 1000).toISOString(),
         },
@@ -45,7 +46,7 @@ export function parseRateLimits(result: unknown): AccountLimit[] {
   });
 }
 
-/** Remaining ChatGPT workspace credits, when this account's server returns a numeric balance. */
+/** Remaining ChatGPT workspace credits, when the response returns a numeric spendable balance. */
 export function parseRateCredits(result: unknown): UsageCredit[] {
   const root = obj(result);
   const buckets = obj(root?.['rateLimitsByLimitId']);
@@ -61,9 +62,20 @@ export function parseRateCredits(result: unknown): UsageCredit[] {
   const legacyCredits = obj(root?.['rateLimits'])?.['credits'];
   if (Array.isArray(legacyCredits)) rows.push(...legacyCredits);
   else if (legacyCredits && typeof legacyCredits === 'object') rows.push(legacyCredits);
-  return rows.flatMap((raw, index): UsageCredit[] => {
+  // The app server can expose the same bucket both in rateLimits and in
+  // rateLimitsByLimitId. Deduplicate by normalized value, even when IDs differ.
+  const seen = new Set<string>();
+  return rows.flatMap((raw): UsageCredit[] => {
     const credit = obj(raw);
     if (!credit) return [];
+    // Codex's quota response can include a credits object with an internal
+    // balance field that is not the user's spendable account credit balance.
+    if (
+      credit['has_credits'] !== undefined ||
+      credit['unlimited'] !== undefined ||
+      credit['plan_type'] !== undefined
+    )
+      return [];
     const rawAmount =
       credit['remaining'] ?? credit['balance'] ?? credit['amount'] ?? credit['available'];
     const amount =
@@ -71,10 +83,17 @@ export function parseRateCredits(result: unknown): UsageCredit[] {
       (typeof rawAmount === 'string' && rawAmount.trim() !== '' ? num(Number(rawAmount)) : null);
     if (amount === null) return [];
     const currency = str(credit['currency']) || 'USD';
+    const label = str(credit['label']) || str(credit['title']) || 'OpenAI credits';
+    const id = str(credit['id']);
+    const identity = JSON.stringify([label, currency, amount]);
+    if (seen.has(identity) || (id !== '' && seen.has(`id:${id}`))) return [];
+    seen.add(identity);
+    if (id !== '') seen.add(`id:${id}`);
+    const key = id || `openai-credit:${identity}`;
     return [
       {
-        key: str(credit['id']) || `openai-credit-${index}`,
-        label: str(credit['label']) || str(credit['title']) || 'OpenAI credits',
+        key,
+        label,
         amount,
         currency,
       },
