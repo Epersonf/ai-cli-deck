@@ -4,6 +4,8 @@ import { TokenSavingStateSchema, type TokenSavingState } from '@deck/shared';
 
 /** Persists the one global token-saving preference as validated JSON. */
 export class JsonTokenSavingStore {
+  private queue: Promise<unknown> = Promise.resolve();
+
   constructor(private readonly path: string) {}
 
   async load(): Promise<TokenSavingState> {
@@ -14,7 +16,14 @@ export class JsonTokenSavingStore {
     }
   }
 
-  async save(state: TokenSavingState): Promise<void> {
+  /** Writes share one temporary file, so they run one after the other. */
+  save(state: TokenSavingState): Promise<void> {
+    const written = this.queue.then(() => this.write(state));
+    this.queue = written.catch(() => undefined);
+    return written;
+  }
+
+  private async write(state: TokenSavingState): Promise<void> {
     await mkdir(dirname(this.path), { recursive: true });
     const temporary = `${this.path}.tmp`;
     await writeFile(temporary, JSON.stringify(TokenSavingStateSchema.parse(state)), { mode: 0o600 });

@@ -200,12 +200,8 @@ export const en = {
   'tasks.clear': 'Clear',
   'tasks.stopClear': 'Stop and clear',
   'saver.title': 'Energy saving',
-  'tokenSaving.title': 'Token saving',
-  'tokenSaving.enable': 'Use RTK to rewrite supported agent commands',
-  'tokenSaving.hint': 'Applies globally to supported profiles and stays enabled after restarting the app.',
   'tokenSaving.supported': 'Supported agents: {agents}.',
   'tokenSaving.buildRequired': 'Build RTK from dependencies/rtk as described in docs/token-saving.md, then restart the server.',
-  'agentTools.title': 'Chat tools',
   'agentTools.caveman': 'Caveman: shorter answers',
   'agentTools.cavemanHint': 'Adds the Caveman skill to new chats. It reduces response length; the skill itself adds some input tokens.',
   'agentTools.graphify': 'Graphify: code knowledge graphs',
@@ -592,6 +588,13 @@ export const en = {
   'retry.wait': 'Wait and continue',
   'retry.now': 'Try now',
   'retry.cancel': 'Cancel continuation',
+  'tools.title': 'Tools',
+  'tools.settingsHint': 'Optional extras for the agents: turn each one on or off.',
+  'tools.open': 'Open tools',
+  'tools.search': 'Search tools',
+  'tools.none': 'No tool matches this search.',
+  'tokenSaving.name': 'RTK: shorter command output',
+  'tokenSaving.hint': 'Rewrites the commands of supported agents so less output reaches the model.',
 } as const;
 
 export type MessageKey = keyof typeof en;

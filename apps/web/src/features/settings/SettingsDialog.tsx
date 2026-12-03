@@ -4,8 +4,7 @@ import { useT } from '../../shared/i18n/store';
 import { ModalTitle } from '../../shared/ui/ModalTitle';
 import { LanguageSection } from './LanguageSection';
 import { SaverSection } from './SaverSection';
-import { TokenSavingSection } from './TokenSavingSection';
-import { AgentToolsSection } from './AgentToolsSection';
+import { ToolsDialog } from '../tools/ToolsDialog';
 import { PasswordDialog } from './PasswordDialog';
 import { TemplatesDialog } from './TemplatesDialog';
 import { useMemory } from '../memory/memoryStore';
@@ -16,6 +15,8 @@ export function SettingsDialog({ onClose }: { onClose(): void }) {
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const [devicesOpen, setDevicesOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  if (toolsOpen) return <ToolsDialog onClose={() => setToolsOpen(false)} />;
   if (passwordOpen) return <PasswordDialog onClose={() => setPasswordOpen(false)} />;
   if (templatesOpen) return <TemplatesDialog onClose={() => setTemplatesOpen(false)} />;
   if (devicesOpen) return <DevicesDialog onClose={() => setDevicesOpen(false)} />;
@@ -23,8 +24,13 @@ export function SettingsDialog({ onClose }: { onClose(): void }) {
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" onClick={(event) => event.stopPropagation()}>
         <ModalTitle title={t('settings.title')} onClose={onClose} />
-        <TokenSavingSection />
-        <AgentToolsSection />
+        <div className="setting">
+          <h3>{t('tools.title')}</h3>
+          <p className="hint">{t('tools.settingsHint')}</p>
+          <button type="button" className="primary" onClick={() => setToolsOpen(true)}>
+            {t('tools.open')}
+          </button>
+        </div>
         <div className="setting memory-entry">
           <h3>{t('memory.title')}</h3>
           <p className="hint">{t('memory.settingsHint')}</p>

@@ -4,6 +4,8 @@ import { AgentToolsSettingsSchema, type AgentToolsSettings } from '@deck/shared'
 
 /** Stores which optional skills are enabled globally. */
 export class JsonAgentToolsStore {
+  private queue: Promise<unknown> = Promise.resolve();
+
   constructor(private readonly path: string) {}
 
   async load(): Promise<AgentToolsSettings> {
@@ -14,7 +16,14 @@ export class JsonAgentToolsStore {
     }
   }
 
-  async save(settings: AgentToolsSettings): Promise<void> {
+  /** Writes share one temporary file, so they run one after the other. */
+  save(settings: AgentToolsSettings): Promise<void> {
+    const written = this.queue.then(() => this.write(settings));
+    this.queue = written.catch(() => undefined);
+    return written;
+  }
+
+  private async write(settings: AgentToolsSettings): Promise<void> {
     await mkdir(dirname(this.path), { recursive: true });
     const temporary = `${this.path}.tmp`;
     await writeFile(temporary, JSON.stringify(AgentToolsSettingsSchema.parse(settings)), { mode: 0o600 });

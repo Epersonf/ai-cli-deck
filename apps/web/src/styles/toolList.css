@@ -1,0 +1,12 @@
+/* Settings > Tools: the dialog scrolls as a whole, never a list inside it. */
+.tools-dialog {
+  align-content: start;
+  min-height: min(520px, 92dvh);
+}
+.tool-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}

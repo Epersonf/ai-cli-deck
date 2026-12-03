@@ -23,6 +23,7 @@ import './styles/dropdown.css';
 import './styles/otp.css';
 import './styles/approvals.css';
 import './styles/devices.css';
+import './styles/toolList.css';
 
 initToken();
 const root = document.getElementById('root');
