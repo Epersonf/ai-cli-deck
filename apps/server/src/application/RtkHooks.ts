@@ -3,6 +3,7 @@ import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Profile } from '@deck/shared';
 import type { ProviderContext, ProviderRegistry } from '../domain/provider.js';
+import { unavailable } from '../domain/errors.js';
 
 const TARGETS = ['claude', 'codex', 'antigravity', 'opencode'] as const;
 type Target = (typeof TARGETS)[number];
@@ -91,7 +92,7 @@ export class RtkHooks {
 
   private async applyTarget(target: Target, enabled: boolean, profileEnv: Record<string, string>): Promise<void> {
     const args = target === 'claude'
-      ? ['init', '-g', '--hook-only']
+      ? ['init', '-g', '--hook-only', '--auto-patch'] // else it asks, assumes no and succeeds
       : target === 'codex'
         ? ['init', '-g', '--codex']
         : target === 'antigravity'
@@ -100,7 +101,12 @@ export class RtkHooks {
     if (!enabled) args.push('--uninstall');
     const separator = (this.deps.platform ?? process.platform) === 'win32' ? ';' : ':';
     const path = process.env.PATH ? `${this.binDir}${separator}${process.env.PATH}` : this.binDir;
-    await this.deps.run(this.executable, args, { ...this.environment(), ...profileEnv, PATH: path });
+    try {
+      await this.deps.run(this.executable, args, { ...this.environment(), ...profileEnv, PATH: path });
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      throw unavailable(`RTK could not update the ${target} hooks: ${detail.slice(-600)}`);
+    }
   }
 
   private async ensureBinary(): Promise<void> {
@@ -112,7 +118,7 @@ export class RtkHooks {
     const suffix = platform === 'win32' ? '.exe' : '';
     const source = join(this.deps.bundleDir, `${platformName}-${archName}`, `rtk${suffix}`);
     try { await stat(source); }
-    catch { throw new Error(`RTK bundle missing for ${platformName}-${archName}. Build it with scripts/build-rtk-bundle.sh.`); }
+    catch { throw unavailable(`RTK bundle missing for ${platformName}-${archName}. Build it with scripts/build-rtk-bundle.sh.`); }
     await mkdir(this.binDir, { recursive: true });
     await copyFile(source, this.executable);
     if (platform !== 'win32') await chmod(this.executable, 0o755);
