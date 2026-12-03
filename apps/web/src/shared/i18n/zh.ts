@@ -428,7 +428,6 @@ export const zh: Messages = {
   'chat.model.use': '使用',
   'chat.model.isDefault': '默认',
   'chat.model.setDefault': '设为 {profile} 的默认',
-  'chat.model.useAgentDefault': '使用代理自己的默认',
   'chat.mode.auto': '自动',
   'chat.mode.dontAsk': '不询问',
   'chat.modeHint.default': '在修改文件或运行命令前先询问。',
@@ -555,4 +554,5 @@ export const zh: Messages = {
   'retry.wait': '等待并继续',
   'retry.now': '立即重试',
   'retry.cancel': '取消继续',
+  'agentTools.graphifyInstalling': '正在安装 Graphify…可能需要几分钟。',
 };

@@ -441,7 +441,6 @@ export const ru: Messages = {
   'chat.model.use': 'Выбрать',
   'chat.model.isDefault': 'по умолчанию',
   'chat.model.setDefault': 'Сделать основной для {profile}',
-  'chat.model.useAgentDefault': 'Использовать значение агента по умолчанию',
   'chat.mode.auto': 'Авто',
   'chat.mode.dontAsk': 'Не спрашивать',
   'chat.modeHint.default': 'Спрашивает перед изменением файлов и запуском команд.',
@@ -576,4 +575,5 @@ export const ru: Messages = {
   'retry.wait': 'Ждать и продолжить',
   'retry.now': 'Повторить сейчас',
   'retry.cancel': 'Отменить продолжение',
+  'agentTools.graphifyInstalling': 'Устанавливается Graphify… это может занять несколько минут.',
 };

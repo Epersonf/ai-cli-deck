@@ -444,7 +444,6 @@ export const es: Messages = {
   'chat.model.use': 'Usar',
   'chat.model.isDefault': 'predeterminado',
   'chat.model.setDefault': 'Establecer como predeterminado para {profile}',
-  'chat.model.useAgentDefault': 'Usar el predeterminado del propio agente',
   'chat.mode.auto': 'Automático',
   'chat.mode.dontAsk': 'No preguntar',
   'chat.modeHint.default':
@@ -584,4 +583,5 @@ export const es: Messages = {
   'retry.wait': 'Esperar y continuar',
   'retry.now': 'Intentar ahora',
   'retry.cancel': 'Cancelar continuación',
+  'agentTools.graphifyInstalling': 'Instalando Graphify… puede tardar unos minutos.',
 };

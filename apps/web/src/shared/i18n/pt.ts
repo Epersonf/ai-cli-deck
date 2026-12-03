@@ -216,6 +216,7 @@ export const pt: Messages = {
   'agentTools.graphify': 'Graphify: grafos do código',
   'agentTools.graphifyHint': 'Instala o Graphify a partir da dependência local. Peça ao chat para criar um grafo quando for útil; a indexação pode levar tempo e tokens.',
   'agentTools.graphifyReady': 'Graphify está disponível nos novos chats. Grafos existentes são consultados primeiro; a criação continua sob demanda.',
+  'agentTools.graphifyInstalling': 'Instalando o Graphify… pode levar alguns minutos.',
   'saver.auto': 'Automático (app Android ou bateria baixa)',
   'saver.on': 'Sempre ligada',
   'saver.off': 'Desligada',

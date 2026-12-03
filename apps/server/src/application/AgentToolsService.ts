@@ -1,14 +1,14 @@
-import { mkdir, readFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { AgentToolsSettings, AgentToolsStatus } from '@deck/shared';
+import { GraphifyInstaller, type GraphifyDeps } from './GraphifyInstaller.js';
 import { JsonAgentToolsStore } from '../infrastructure/store/JsonAgentToolsStore.js';
 
 export interface AgentToolsDeps {
   stateDir: string;
   graphifySource: string;
   cavemanSkill: string;
-  run(command: string, args: string[], env: Record<string, string>, cwd?: string): Promise<string>;
+  run: GraphifyDeps['run'];
   platform?: NodeJS.Platform;
 }
 
@@ -18,29 +18,37 @@ export class AgentToolsService {
   private cavemanInstructions = '';
   private message: string | null = null;
   private readonly store: JsonAgentToolsStore;
-  private readonly graphifyHome: string;
+  private readonly graphify: GraphifyInstaller;
 
   constructor(private readonly deps: AgentToolsDeps) {
     this.store = new JsonAgentToolsStore(join(deps.stateDir, 'agent-tools.json'));
-    this.graphifyHome = join(deps.stateDir, 'agent-tools', 'graphify');
+    this.graphify = new GraphifyInstaller({
+      home: join(deps.stateDir, 'agent-tools', 'graphify'),
+      source: deps.graphifySource,
+      run: deps.run,
+      ...(deps.platform ? { platform: deps.platform } : {}),
+    });
   }
 
   async restore(): Promise<void> {
     this.settings = await this.store.load();
     if (this.settings.caveman) await this.loadCaveman();
+    // Not awaited: a slow or offline reinstall must not keep the whole server from starting.
     if (this.settings.graphify) {
-      try { await this.installGraphify(); }
-      catch (error) { this.message = error instanceof Error ? error.message : String(error); }
+      void this.graphify.install().catch((error: unknown) => {
+        this.message = error instanceof Error ? error.message : String(error);
+      });
     }
   }
 
   status(): AgentToolsStatus {
-    return { ...this.settings, graphifyReady: this.graphifyReady, message: this.message };
+    return { ...this.settings, graphifyReady: this.graphify.ready, message: this.message };
   }
 
   async update(settings: AgentToolsSettings): Promise<AgentToolsStatus> {
     if (settings.caveman) await this.loadCaveman();
-    if (settings.graphify) await this.installGraphify();
+    // Only when it is being switched on, so a broken install never blocks the other switches.
+    if (settings.graphify && !this.settings.graphify) await this.graphify.install();
     await this.store.save(settings);
     this.settings = settings;
     this.message = null;
@@ -48,48 +56,17 @@ export class AgentToolsService {
   }
 
   briefing(): string {
-    const sections = [this.settings.caveman ? this.cavemanInstructions : '', this.settings.graphify && this.graphifyReady ? this.graphifyInstructions() : ''];
+    const sections = [this.settings.caveman ? this.cavemanInstructions : '', this.settings.graphify && this.graphify.ready ? this.graphifyInstructions() : ''];
     return sections.filter(Boolean).join('\n\n');
   }
 
   graphifyBin(): string | null {
-    return this.settings.graphify && this.graphifyReady ? this.binDir : null;
-  }
-
-  private get binDir(): string {
-    return join(this.graphifyHome, (this.deps.platform ?? process.platform) === 'win32' ? 'Scripts' : 'bin');
-  }
-
-  private get python(): string {
-    const windows = (this.deps.platform ?? process.platform) === 'win32';
-    return join(this.binDir, windows ? 'python.exe' : 'python');
-  }
-
-  private get graphifyReady(): boolean {
-    return this.executableExists;
-  }
-
-  private get executableExists(): boolean {
-    try {
-      return existsSync(join(this.binDir, (this.deps.platform ?? process.platform) === 'win32' ? 'graphify.exe' : 'graphify'));
-    } catch { return false; }
+    return this.settings.graphify && this.graphify.ready ? this.graphify.binDir : null;
   }
 
   private async loadCaveman(): Promise<void> {
     const source = await readFile(this.deps.cavemanSkill, 'utf8');
     this.cavemanInstructions = source.replace(/^---\r?\n[\s\S]*?---\r?\n/, '').trim();
-  }
-
-  private async installGraphify(): Promise<void> {
-    if (this.graphifyReady) return;
-    const windows = (this.deps.platform ?? process.platform) === 'win32';
-    const systemPython = windows ? 'python' : 'python3';
-    await mkdir(join(this.deps.stateDir, 'agent-tools'), { recursive: true });
-    const environment = Object.fromEntries(
-      Object.entries(process.env).filter((entry): entry is [string, string] => entry[1] !== undefined),
-    );
-    await this.deps.run(systemPython, ['-m', 'venv', this.graphifyHome], environment);
-    await this.deps.run(this.python, ['-m', 'pip', 'install', '--disable-pip-version-check', '--no-input', this.deps.graphifySource], environment);
   }
 
   private graphifyInstructions(): string {

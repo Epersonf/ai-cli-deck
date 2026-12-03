@@ -448,7 +448,6 @@ export const fr: Messages = {
   'chat.model.use': 'Utiliser',
   'chat.model.isDefault': 'par défaut',
   'chat.model.setDefault': 'Définir par défaut pour {profile}',
-  'chat.model.useAgentDefault': 'Utiliser le défaut de l’agent',
   'chat.mode.auto': 'Auto',
   'chat.mode.dontAsk': 'Ne pas demander',
   'chat.modeHint.default': 'Demande avant tout ce qui modifie des fichiers ou lance des commandes.',
@@ -586,4 +585,5 @@ export const fr: Messages = {
   'retry.wait': 'Attendre et reprendre',
   'retry.now': 'Réessayer maintenant',
   'retry.cancel': 'Annuler la reprise',
+  'agentTools.graphifyInstalling': 'Installation de Graphify… cela peut prendre quelques minutes.',
 };

@@ -7,6 +7,7 @@ export function AgentToolsSection() {
   const t = useT();
   const [status, setStatus] = useState<AgentToolsStatus | null>(null);
   const [busy, setBusy] = useState(false);
+  const [installing, setInstalling] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
@@ -18,10 +19,11 @@ export function AgentToolsSection() {
   const set = async (key: 'caveman' | 'graphify', enabled: boolean) => {
     if (!status) return;
     setBusy(true);
+    setInstalling(key === 'graphify' && enabled && !status.graphifyReady);
     setError(null);
     try { setStatus(await api.setAgentTools({ caveman: key === 'caveman' ? enabled : status.caveman, graphify: key === 'graphify' ? enabled : status.graphify })); }
     catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); }
-    finally { setBusy(false); }
+    finally { setBusy(false); setInstalling(false); }
   };
   return (
     <div className="setting">
@@ -36,6 +38,7 @@ export function AgentToolsSection() {
         <span>{t('agentTools.graphify')}</span>
       </label>
       <p className="hint">{t(status?.graphifyReady ? 'agentTools.graphifyReady' : 'agentTools.graphifyHint')}</p>
+      {installing && <p className="hint" role="status">{t('agentTools.graphifyInstalling')}</p>}
       {status?.message && <p className="hint error">{status.message}</p>}
       {error && <p className="hint error">{error}</p>}
     </div>

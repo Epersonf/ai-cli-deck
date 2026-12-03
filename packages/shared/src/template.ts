@@ -56,7 +56,7 @@ export const ProfileTemplateSchema = z.object({
     .nullable()
     .default(null),
   /** Built-in CLI that `clideck setup` can download for this template (so the profile shows "install"). */
-  install: z.enum(['claude', 'codex', 'antigravity', 'grok']).nullable().default(null),
+  install: z.enum(['claude', 'codex', 'antigravity', 'grok', 'opencode']).nullable().default(null),
 });
 export type ProfileTemplate = z.infer<typeof ProfileTemplateSchema>;
 

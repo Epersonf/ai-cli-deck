@@ -3,6 +3,7 @@ import type { ProviderRegistry } from '../../domain/provider.js';
 import { TokenSavingService } from '../../application/TokenSavingService.js';
 import { RtkHooks } from '../../application/RtkHooks.js';
 import { runRtkCommand } from '../machine/runRtkCommand.js';
+import { runInstallCommand } from '../machine/runInstallCommand.js';
 import { AgentToolsService } from '../../application/AgentToolsService.js';
 import { createProfileService } from './profileWiring.js';
 import type { ProviderStatusResolver } from './status.js';
@@ -30,7 +31,7 @@ export async function tokenSavingWiring(deps: {
     stateDir: deps.stateDir,
     graphifySource: join(deps.appDir, '..', '..', 'dependencies', 'graphify'),
     cavemanSkill: join(deps.appDir, '..', '..', 'dependencies', 'caveman', 'skills', 'caveman', 'SKILL.md'),
-    run: runRtkCommand,
+    run: runInstallCommand,
   });
   const profiles = await createProfileService({
     configDir: deps.configDir,

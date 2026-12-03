@@ -445,7 +445,6 @@ export const ja: Messages = {
   'chat.model.use': '使う',
   'chat.model.isDefault': '既定',
   'chat.model.setDefault': '{profile} の既定にする',
-  'chat.model.useAgentDefault': 'エージェント自身の既定を使う',
   'chat.mode.auto': '自動',
   'chat.mode.dontAsk': '確認しない',
   'chat.modeHint.default': 'ファイルの変更やコマンドの実行の前に確認します。',
@@ -579,4 +578,5 @@ export const ja: Messages = {
   'retry.wait': '待機して続行',
   'retry.now': '今すぐ再試行',
   'retry.cancel': '再開をキャンセル',
+  'agentTools.graphifyInstalling': 'Graphify をインストールしています…数分かかることがあります。',
 };

@@ -15,7 +15,8 @@ if [ "$need" = 1 ]; then
   apt-get install -y --no-install-recommends ca-certificates curl xz-utils git build-essential python3 procps psmisc openssh-client less nano
 fi
 
-if ! python3 -m venv --help >/dev/null 2>&1; then
+# `python3 -m venv --help` works even without python3-venv; creating one needs ensurepip.
+if ! python3 -c 'import ensurepip' >/dev/null 2>&1; then
   apt-get update
   apt-get install -y --no-install-recommends python3-venv
 fi
