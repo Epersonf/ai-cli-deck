@@ -16,6 +16,12 @@ object Lang {
     fun saved(ctx: Context): String? =
         ctx.getSharedPreferences("deck", Context.MODE_PRIVATE).getString("lang", null)
 
+    /** The web app's language choice is the only one: it reports it here (see DeckBridge.setLocale). */
+    fun set(ctx: Context, code: String) {
+        if (ALL.none { it.first == code }) return
+        ctx.getSharedPreferences("deck", Context.MODE_PRIVATE).edit().putString("lang", code).apply()
+    }
+
     fun wrap(base: Context): Context {
         val code = saved(base) ?: return base
         val locale = Locale.forLanguageTag(code)

@@ -18,7 +18,8 @@ class DeckService : Service() {
     }
 
     private lateinit var env: Env
-    private lateinit var ui: Context
+    /** Wrapped on each use so a language change in the web app shows up at once. */
+    private val ui: Context get() = Lang.wrap(this)
     private var worker: Thread? = null
     /** Bumped on every stop so a supervisor that is still winding down can never act on a newer run. */
     @Volatile private var generation = 0
@@ -33,7 +34,6 @@ class DeckService : Service() {
     override fun onCreate() {
         super.onCreate()
         env = Env(this)
-        ui = Lang.wrap(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -44,7 +44,6 @@ class DeckService : Service() {
         startForeground(1, DeckNotification.build(this, ui, DeckState.STARTING.label(ui)))
         if (worker == null) {
             runCatching { env.logFile.delete() }
-            locks.acquire()
             running = true
             val gen = ++generation
             worker = Thread({ loop(gen) }, "deck-supervisor").also { it.start() }
@@ -99,7 +98,7 @@ class DeckService : Service() {
         Thread {
             try {
                 p.inputStream.bufferedReader().forEachLine { l ->
-                    log(l)
+                    if (l.startsWith("[deck-wake]")) { if (alive(gen)) locks.hold(l.trim().endsWith("1")) } else log(l)
                     if (l.contains("Server listening")) setStatus(gen, DeckState.RUNNING, env.port)
                 }
             } catch (_: Exception) {}

@@ -24,6 +24,10 @@ class DeckBridge(private val activity: Activity) {
     @JavascriptInterface
     fun chatSeen(sessionId: String) = PhoneApi.clearChat(activity, sessionId)
 
+    /** The page reports its language so the app's own screens (home, settings, notifications) match it. */
+    @JavascriptInterface
+    fun setLocale(code: String) = Lang.set(activity, code)
+
     /** A download started in the page (a file or a .zip): the user picks where, then the file is copied there. */
     fun saveUrl(url: String, name: String) {
         pendingUrl = url

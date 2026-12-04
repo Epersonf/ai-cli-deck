@@ -12,6 +12,8 @@ import type { ProviderRegistry } from '../domain/provider.js';
 import { ChatViewers } from './ChatViewers.js';
 import { ReplyLinks } from './ReplyLinks.js';
 import { TurnNotifier } from './TurnNotifier.js';
+import { WakeSignal } from './WakeSignal.js';
+import type { TaskService } from './TaskService.js';
 import type { SessionManager } from './SessionManager.js';
 
 /** What reaches the person without asking: activity of the chats, approvals, finished answers and approvals on every device, and Approve / Reject on the phone notification. */
@@ -80,4 +82,13 @@ export function liveServices(deps: {
     browserTabs: new BrowserTabs(),
     memoryAccess,
   };
+}
+
+/** Tells the Android app when work is running so it can sleep otherwise (see WakeSignal). */
+export function startWakeSignal(bus: EventBus, tasks: TaskService): void {
+  new WakeSignal({
+    bus,
+    tasksRunning: () => tasks.board.list().some((t) => t.status === 'running' && t.kind === 'process'),
+    emit: (line) => console.log(line),
+  }).start();
 }

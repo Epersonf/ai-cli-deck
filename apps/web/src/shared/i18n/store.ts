@@ -18,6 +18,15 @@ function apply(locale: LocaleCode): void {
   document.documentElement.lang = LOCALES.find((l) => l.code === locale)?.html ?? 'en';
 }
 
+/** Inside the Android app, tell it the language so its own screens match this one. */
+function tellApk(locale: LocaleCode): void {
+  try {
+    (window as { DeckAndroid?: { setLocale?(code: string): void } }).DeckAndroid?.setLocale?.(locale);
+  } catch {
+    // not in the app
+  }
+}
+
 interface LocaleState {
   locale: LocaleCode;
   setLocale(locale: LocaleCode): void;
@@ -26,6 +35,7 @@ interface LocaleState {
 export const useLocale = create<LocaleState>()((set) => {
   const initial = detectLocale(navigator.languages ?? [DEFAULT_LOCALE], saved());
   apply(initial);
+  tellApk(initial);
   return {
     locale: initial,
     setLocale(locale) {
@@ -35,6 +45,7 @@ export const useLocale = create<LocaleState>()((set) => {
         // the choice only lasts for this page load
       }
       apply(locale);
+      tellApk(locale);
       set({ locale });
     },
   };

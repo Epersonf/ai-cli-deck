@@ -34,7 +34,7 @@ import { JsonSessionStore } from './infrastructure/store/JsonSessionStore.js';
 import { memoryServices } from './infrastructure/memoryWiring.js';
 import { runCommand } from './infrastructure/machine/exec.js';
 import { createApp } from './interface/http/createApp.js';
-import { liveServices } from './application/liveServices.js';
+import { liveServices, startWakeSignal } from './application/liveServices.js';
 import { listen } from './interface/http/listen.js';
 async function main(): Promise<void> {
   const phone = phoneFromEnv(process.env); // before sessions copy the environment
@@ -98,6 +98,7 @@ async function main(): Promise<void> {
     shellName,
     newId: () => system.newId(),
   });
+  startWakeSignal(bus, tasks);
   const app = await createApp({
     sessions,
     phone,

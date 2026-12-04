@@ -8,11 +8,9 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import android.text.InputType
-import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.Spinner
 import android.widget.Switch
 import android.widget.Toast
 
@@ -25,9 +23,7 @@ class SettingsActivity : Activity() {
     private lateinit var password: EditText
     private lateinit var auto: Switch
     private lateinit var verbose: Switch
-    private lateinit var lang: Spinner
     private lateinit var phone: PhoneAccessCard
-    private val codes = listOf<String?>(null) + Lang.ALL.map { it.first }
 
     override fun attachBaseContext(base: Context) = super.attachBaseContext(Lang.wrap(base))
 
@@ -80,13 +76,6 @@ class SettingsActivity : Activity() {
         }
         card.addView(verbose)
         card.addView(Ui.body(this, getString(R.string.setting_verbose_hint), muted = true).apply { textSize = 12f })
-        card.addView(label(R.string.setting_language))
-        val names = listOf(getString(R.string.language_system)) + Lang.ALL.map { it.second }
-        lang = Spinner(this).apply {
-            adapter = ArrayAdapter(this@SettingsActivity, android.R.layout.simple_spinner_dropdown_item, names)
-            setSelection(codes.indexOf(Lang.saved(this@SettingsActivity)).coerceAtLeast(0))
-        }
-        card.addView(lang)
         card.addView(Ui.button(this, getString(R.string.battery)) { requestBatteryExemption() }
             .also { it.layoutParams = Ui.lp(top = 10) })
         return card
@@ -98,8 +87,6 @@ class SettingsActivity : Activity() {
         val exposed = h != Env.LOOPBACK && h != "localhost"
         if (p == null || p !in 1..65535) return toast(R.string.err_port)
         if (exposed && password.text.isEmpty()) return toast(R.string.err_host_password)
-        val newLang = codes[lang.selectedItemPosition]
-        val langChanged = newLang != Lang.saved(this)
         env.prefs.edit().putInt("port", p).putString("host", h)
             .putString("password", password.text.toString())
             .putBoolean("autostart", auto.isChecked)
@@ -107,7 +94,6 @@ class SettingsActivity : Activity() {
             .putBoolean("phone_access", phone.enabled)
             .also { e -> PhoneCaps.all.forEach { e.putBoolean("cap_${it.id}", it.id in phone.selected()) } }
             .putString("phone_files", phone.filesMode)
-            .also { if (newLang == null) it.remove("lang") else it.putString("lang", newLang) }
             .apply()
         toast(R.string.setting_saved)
         // "Send to CLI Deck" shows up in the share sheet only while its checkbox is on.
@@ -116,10 +102,6 @@ class SettingsActivity : Activity() {
             if (phone.enabled && "share" in phone.selected()) android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED else android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
             android.content.pm.PackageManager.DONT_KILL_APP,
         )
-        if (langChanged) {
-            startActivity(Intent(this, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK))
-        }
         finish()
     }
 

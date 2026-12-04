@@ -23,6 +23,7 @@ class MainActivity : Activity() {
     private lateinit var logView: TextView
     private lateinit var logScroll: ScrollView
     private var lastLog = ""
+    private var shownLang: String? = null
     private val handler = Handler(Looper.getMainLooper())
 
     override fun attachBaseContext(base: Context) = super.attachBaseContext(Lang.wrap(base))
@@ -52,6 +53,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setTheme(R.style.DeckTheme)
+        shownLang = Lang.saved(this)
         env = Env(this)
         val pad = Ui.dp(this, 18)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad, pad, pad) }
@@ -69,6 +71,7 @@ class MainActivity : Activity() {
         }.also { it.layoutParams = Ui.lp(top = 8) })
         root.addView(logCard())
         setContentView(root)
+        created = true
 
         if (env.prefs.getBoolean("autostart", true) && !DeckService.running) startDeck()
     }
@@ -115,7 +118,14 @@ class MainActivity : Activity() {
         return card
     }
 
-    override fun onResume() { super.onResume(); handler.post(tick) }
+    private var created = false
+
+    override fun onResume() {
+        super.onResume()
+        // The language is chosen inside the web app: redraw when it changed while this screen was behind.
+        if (created && shownLang != Lang.saved(this)) { recreate(); return }
+        handler.post(tick)
+    }
     override fun onPause() { super.onPause(); handler.removeCallbacks(tick) }
 
     private fun openDeck() {
