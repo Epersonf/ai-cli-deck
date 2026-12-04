@@ -1,4 +1,11 @@
-import { AGENT_PATH, MCP_PATH, PEER_PATH, TOKEN_HEADER, TOKEN_QUERY } from '@deck/shared';
+import {
+  AGENT_PATH,
+  MCP_PATH,
+  PEER_PATH,
+  TOKEN_HEADER,
+  TOKEN_QUERY,
+  proxyTarget,
+} from '@deck/shared';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { isLoopbackHost } from '../../infrastructure/config/bind.js';
 import type { SecurityOptions } from '../container.js';
@@ -40,6 +47,8 @@ export function registerSecurity(app: FastifyInstance, options: SecurityOptions)
   const loopbackBind = isLoopbackHost(options.bindHost);
   app.addHook('onRequest', async (request, reply) => {
     const url = request.url;
+    // A proxied site's own paths (its /api, say) are the site's; the proxy route lets only this machine in.
+    if (proxyTarget(request.headers.host) !== null) return;
     if (LOCAL_ONLY_PREFIXES.some((prefix) => url.startsWith(prefix))) {
       const hostOk = isLoopbackHostname(hostnameOf(request.headers.host));
       if (isLoopbackAddress(request.ip) && hostOk) return;

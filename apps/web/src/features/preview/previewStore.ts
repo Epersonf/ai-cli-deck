@@ -6,9 +6,12 @@ import {
   addTab,
   closeTab,
   firstTabs,
+  isFrameTab,
   withBrowserTabs,
   type PreviewTabs,
+  type TabKind,
 } from './previewTabs';
+import { frameUrl } from './frameUrl';
 import { shareBrowserTabs } from './tabSync';
 
 export interface PreviewState {
@@ -21,7 +24,9 @@ interface PreviewStore {
   byId: Record<string, PreviewState>;
   /** Per session; one not listed has a single tab (see tabsOf). */
   tabs: Record<string, PreviewTabs>;
-  addTab(sessionId: string): void;
+  addTab(sessionId: string, kind?: TabKind): void;
+  /** Shows any web address in a tab (by its key); false when the text is not one, or it is the deck itself. */
+  navigate(key: string, url: string): boolean;
   /** A tab of its own at this address; false when the address is not a local page. */
   openInNewTab(sessionId: string, url: string): boolean;
   selectTab(sessionId: string, n: number): void;
@@ -57,12 +62,12 @@ export const usePreview = create<PreviewStore>()((set, get) => {
   return {
     byId: {},
     tabs: {},
-    addTab: (sessionId) => setTabs(sessionId, addTab),
+    addTab: (sessionId, kind) => setTabs(sessionId, (tabs) => addTab(tabs, kind)),
     selectTab: (sessionId, n) => setTabs(sessionId, (tabs) => ({ ...tabs, active: n })),
     closeTab(sessionId, n) {
       // A closed browser tab frees its page in the deck's Chromium too.
       const before = tabsOf(get().tabs, sessionId);
-      if (before.list.includes(n)) {
+      if (before.list.includes(n) && !isFrameTab(before, n)) {
         void api.browserClose(previewKey(sessionId, n)).catch(() => undefined);
       }
       setTabs(sessionId, (tabs) => closeTab(tabs, n));
@@ -86,6 +91,16 @@ export const usePreview = create<PreviewStore>()((set, get) => {
       if (previewable(url, window.location.origin) === null) return false;
       get().addTab(sessionId);
       return get().open(sessionId, url);
+    },
+    navigate(key, url) {
+      const safe = frameUrl(url);
+      if (safe === null || new URL(safe).origin === window.location.origin) return false;
+      update(key, (s) =>
+        s.history[s.index] === safe
+          ? { ...s, reloadKey: s.reloadKey + 1 }
+          : { ...s, history: [...s.history.slice(0, s.index + 1), safe], index: s.index + 1 },
+      );
+      return true;
     },
     back: (id) => update(id, (s) => ({ ...s, index: Math.max(s.index - 1, 0) })),
     forward: (id) =>

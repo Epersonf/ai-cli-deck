@@ -36,4 +36,16 @@ describe('preview store tabs', () => {
     state().addTab('s1');
     expect(currentUrl(state().byId['s1~2'])).toBeNull();
   });
+
+  it('adds a frame tab, which takes any web address and has no browser page to close', () => {
+    state().addTab('s1', 'frame');
+    const key = 's1~101';
+    expect(state().tabs['s1']?.frames).toEqual([101]);
+    expect(state().navigate(key, 'https://example.com')).toBe(true);
+    expect(currentUrl(state().byId[key])).toBe('https://example.com/');
+    expect(state().navigate(key, 'javascript:alert(1)')).toBe(false);
+    expect(state().navigate(key, window.location.origin)).toBe(false);
+    state().closeTab('s1', 101);
+    expect(state().byId[key]).toBeUndefined();
+  });
 });

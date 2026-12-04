@@ -30,3 +30,5 @@ export * from './retry.js';
 export * from './plugin.js';
 export * from './agentDefaults.js';
 export * from './mcp.js';
+export * from './proxyHost.js';
+export * from './proxyUrl.js';

@@ -31,7 +31,7 @@ on any Linux box, Windows and desktop browser.
 - File explorer: text, images, audio, video, PDF; upload (button, drag and drop, pasted images);
   download a file or a whole folder as `.zip`; an options dialog toggles hidden files,
   git-ignored files and file extensions
-- Changes review (git diff, commit, push), per-session preview with a server-side browser
+- Changes review (git diff, commit, push), per-session preview: a native frame through a built-in proxy that lets any site be framed (when the deck is opened at localhost on the same device), or a server-side Chromium tab, chosen per tab
 - `clideck` command and MCP tools so agents can talk back (preview, worktree request...)
 - Password login, or 6-digit codes from an authenticator app (OTP mode, with a progressive ban after wrong
   codes); open without password while localhost-only

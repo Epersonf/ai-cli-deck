@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 6303 nodes · 18419 edges · 209 communities (164 shown, 45 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 900 edges (avg confidence: 0.85)
+- 6361 nodes · 18621 edges · 205 communities (175 shown, 30 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 905 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `07efb084`
+- Built from commit: `e6c3420c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -214,15 +214,11 @@
 - Community 197
 - Community 198
 - Community 199
-- Community 200
-- Community 201
-- Community 202
-- Community 205
 
 ## God Nodes (most connected - your core abstractions)
-1. `useT()` - 242 edges
-2. `vitest` - 240 edges
-3. `react` - 133 edges
+1. `vitest` - 248 edges
+2. `useT()` - 246 edges
+3. `react` - 135 edges
 4. `Session` - 104 edges
 5. `Json` - 93 edges
 6. `notFound()` - 93 edges
@@ -232,697 +228,741 @@
 10. `parseWith()` - 75 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Props` --references--> `ChatUsage`  [EXTRACTED]
+  apps/web/src/features/chat/UsageGauge.tsx → packages/shared/src/usage.ts
 - `RetryTask` --references--> `ImageInput`  [EXTRACTED]
   apps/server/src/application/RetryTask.ts → packages/shared/src/agent.ts
-- `AgentToolsService` --references--> `AgentToolsSettings`  [EXTRACTED]
-  apps/server/src/application/AgentToolsService.ts → packages/shared/src/tokenSaving.ts
-- `ProfileService` --references--> `Profile`  [EXTRACTED]
-  apps/server/src/application/ProfileService.ts → packages/shared/src/profile.ts
+- `ChatBook` --references--> `ChatEvent`  [EXTRACTED]
+  apps/server/src/application/ChatBook.ts → packages/shared/src/agent.ts
+- `TurnRunner` --references--> `ImageInput`  [EXTRACTED]
+  apps/server/src/application/TurnRunner.ts → packages/shared/src/agent.ts
 - `RtkHooks` --references--> `Profile`  [EXTRACTED]
   apps/server/src/application/RtkHooks.ts → packages/shared/src/profile.ts
-- `TemplateService` --references--> `ProfileTemplate`  [EXTRACTED]
-  apps/server/src/application/TemplateService.ts → packages/shared/src/template.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (209 total, 45 thin omitted)
+## Communities (205 total, 30 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.03
-Nodes (74): FileSchema, McpSdkConfig, local, remote, Target, TARGETS, exportTemplate(), indent() (+66 more)
+Nodes (73): FakeStore, ApprovalsBadge(), ApprovalsPanel(), useApprovals, MemoryApproval(), RemoteBadge(), MemoryHost(), MemoryPage() (+65 more)
 
 ### Community 1 - "Community 1"
-Cohesion: 0.03
-Nodes (40): asLimits(), Limit, LimitBook, LimitStore, LimitProbe, limit, setup(), ModelBook (+32 more)
+Cohesion: 0.05
+Nodes (60): StopQueueDialog(), SuggestList(), DevicesDialog(), NearbyList(), useNetwork, PairDialog(), Props, PairingRequestHost() (+52 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.04
-Nodes (67): ApprovalsPanel(), useApprovals, MemoryApproval(), SendProfileState, useSendProfile, MemoryHost(), MemoryPage(), useMemory (+59 more)
+Cohesion: 0.07
+Nodes (38): locate(), antigravityAuth(), AntigravityConfig, jsonList(), AcpResponder, Permission, antigravityCommand(), AntigravityRpc (+30 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.04
-Nodes (36): ChatBook, closeDangling(), KEEP_EVENTS, lastAnswer(), recentText(), end, trimLog(), chatReplay() (+28 more)
+Nodes (56): ChatHeader(), ChatPane(), Props, useReportViewing(), ChatTasks(), stop(), coarse(), Composer() (+48 more)
 
 ### Community 4 - "Community 4"
-Cohesion: 0.04
-Nodes (52): guardedSink(), AgentSink, UsageReading, InputChannel, claude(), feed(), assistantEvents(), Block (+44 more)
+Cohesion: 0.06
+Nodes (65): TEMPLATE_SKELETON, Container, createApp(), LEVELS, logLevel(), serveStatic(), parseWith(), registerErrorHandler() (+57 more)
 
 ### Community 5 - "Community 5"
-Cohesion: 0.06
-Nodes (40): killTree(), locate(), antigravityAuth(), AntigravityConfig, jsonList(), AcpResponder, Permission, antigravityCommand() (+32 more)
+Cohesion: 0.04
+Nodes (49): AndroidBridge, downloadImage(), ImageCard(), Props, Props, DEFAULT_PREFS, displayName(), ExplorerPrefs (+41 more)
 
 ### Community 6 - "Community 6"
 Cohesion: 0.04
-Nodes (48): Activity, ActivityTracker, clip(), summaryOf(), setup(), ApprovalNotifierDeps, batteryName(), BatteryRule (+40 more)
+Nodes (34): Entry, ChatSupport, AgentSetup, ModelListing, Provider, PluginAuthentication, PluginHooks, LoginSupport (+26 more)
 
 ### Community 7 - "Community 7"
-Cohesion: 0.04
-Nodes (27): SessionDirectory, ChatSessions, existingDir(), recoverDirectory(), RuntimeFactory, SessionEdits, SessionManager, size() (+19 more)
+Cohesion: 0.05
+Nodes (24): readAuthStatus(), LEGACY_LOGIN_KINDS, NO_LEGACY_AUTH, ANSI, cleanOutput(), ESC, LoginProgress, readLoginOutput() (+16 more)
 
 ### Community 8 - "Community 8"
 Cohesion: 0.05
-Nodes (62): Attachments(), Props, Props, coarse(), Composer(), heard(), interrupt(), onKey() (+54 more)
+Nodes (48): runSetup(), terminalIo, PluginContext, PluginInstallResult, PluginRuntime, script, stringEnv(), centralRecord() (+40 more)
 
 ### Community 9 - "Community 9"
 Cohesion: 0.05
-Nodes (52): StopQueueDialog(), DevicesDialog(), PairDialog(), Props, ConfirmDelete(), Props, FileActionDialog(), Props (+44 more)
+Nodes (51): copy(), draftOf(), DraftState, useDraft, Markdown, openLink(), Props, ModelFooter() (+43 more)
 
 ### Community 10 - "Community 10"
 Cohesion: 0.05
-Nodes (33): setup(), launcherWith(), state, setup(), talked(), later, talked(), theChat (+25 more)
+Nodes (30): ChatActionsDeps, SETTINGS, eventsToTurns(), closeDangling(), KEEP_EVENTS, lastAnswer(), recentText(), end (+22 more)
 
 ### Community 11 - "Community 11"
-Cohesion: 0.05
-Nodes (50): applyDelta(), applyEvent(), fromReplay(), indexOf(), itemId(), replaceAt(), rowId(), fold() (+42 more)
+Cohesion: 0.07
+Nodes (16): ChatBook, ChatEdits, ChatSettings, RunState, RetryPersistence, runtimeControls(), RuntimeDeps, TurnNotice (+8 more)
 
 ### Community 12 - "Community 12"
-Cohesion: 0.04
-Nodes (39): ChatActions, ChatActionsDeps, newBody(), SETTINGS, eventsToTurns(), turnsToEvents(), ChatService, ChatServiceDeps (+31 more)
+Cohesion: 0.05
+Nodes (29): UserInput, IdleTimer, AppTurn, codexAppServerNotification(), codexAppServerTurnEvent(), codexAppServerTurnUsage(), codexAppServerUsage(), eventForTurn() (+21 more)
 
 ### Community 13 - "Community 13"
-Cohesion: 0.05
-Nodes (55): MicButton(), recordable(), ModeModelBar(), canSpeak(), speak(), speakable(), stopSpeaking(), useReadAloud() (+47 more)
+Cohesion: 0.06
+Nodes (22): local, remote, ChatFilesPort, StoredAuthSchema, ChatFiles, chatServices(), Deps, python (+14 more)
 
 ### Community 14 - "Community 14"
 Cohesion: 0.06
-Nodes (44): AccessSection(), BackToStatic(), CodeForm(), Props, LiveCode(), AccessView, ModePlates(), OtpActive() (+36 more)
+Nodes (28): fakeQuery(), InputChannel, withIdleQuery(), claudeLimits(), Window, WINDOWS, claudeModels(), spec (+20 more)
 
 ### Community 15 - "Community 15"
-Cohesion: 0.05
-Nodes (41): Command, CommandContext, commandOf(), COMMANDS, matchCommands(), parseCommand(), config, context() (+33 more)
+Cohesion: 0.07
+Nodes (33): registerNewProfile(), ProfileService, ProfileServiceDeps, setup(), customProfile(), addProfile(), ALIASES, configDir() (+25 more)
 
 ### Community 16 - "Community 16"
-Cohesion: 0.07
-Nodes (39): AgentMemoryTools, addFolder(), chain(), changeFolder(), checkRoom(), dropFolder(), emptyTree(), findPath() (+31 more)
+Cohesion: 0.06
+Nodes (47): applyDelta(), applyEvent(), fromReplay(), indexOf(), itemId(), replaceAt(), rowId(), fold() (+39 more)
 
 ### Community 17 - "Community 17"
-Cohesion: 0.05
-Nodes (43): FlowStepper(), Props, KeyForm(), Props, LoginStartButton(), CLAUDE, CODEX, KEY_ONLY (+35 more)
+Cohesion: 0.08
+Nodes (21): newSession(), Origin, removeProfile(), put(), RuntimeFactory, SessionEdits, SessionManager, CreateOptions (+13 more)
 
 ### Community 18 - "Community 18"
-Cohesion: 0.07
-Nodes (40): EntryIcon(), KINDS, MemoryBranch(), Props, View, MemoryExplorer(), DRAG_TYPE, FolderRow() (+32 more)
+Cohesion: 0.08
+Nodes (40): loadIdentity(), b64(), bytesOf(), hangUp(), inbox(), Msg, ephemeralKey(), publicOf() (+32 more)
 
 ### Community 19 - "Community 19"
-Cohesion: 0.05
-Nodes (38): message(), useReview(), act(), ExplorerOptions(), Props, isTop(), norm(), parentOf() (+30 more)
+Cohesion: 0.06
+Nodes (19): create(), binary(), claudeCommand(), deepseekCredits(), create(), endpointModels(), Fetcher, idsOf() (+11 more)
 
 ### Community 20 - "Community 20"
-Cohesion: 0.05
-Nodes (38): App(), Dialog, ApprovalsBadge(), LoginScreen(), Mode, ChatPane(), useReportViewing(), AppBridge (+30 more)
+Cohesion: 0.09
+Nodes (40): UsageReading, AUTH_MARKER, isAuthFailure(), isAuthLine(), markAuth(), claude(), feed(), assistantEvents() (+32 more)
 
 ### Community 21 - "Community 21"
-Cohesion: 0.06
-Nodes (23): AgentConfig, AgentSpec, AppServer, CodexAppServerConnection, config, connect(), FakeServer, spec() (+15 more)
+Cohesion: 0.08
+Nodes (35): ChatService, ChatServiceDeps, ChatSessions, shorten(), ChatEntry, ChatReader, ChatTurn, HANDOVER_START (+27 more)
 
 ### Community 22 - "Community 22"
-Cohesion: 0.06
-Nodes (34): fakePython(), ON, ChatViewers, ReplyLinks, ProfileBundles, TEMPLATE_SKELETON, Container, Params (+26 more)
+Cohesion: 0.07
+Nodes (24): applyModes(), AuthChange, SavedModes, secretOf(), AuthDeps, AuthService, hasher, make() (+16 more)
 
 ### Community 23 - "Community 23"
 Cohesion: 0.06
-Nodes (47): AUTH_MARKER, isAuthFailure(), isAuthLine(), markAuth(), providerRetry(), now, retryClock(), at() (+39 more)
+Nodes (34): exportTemplate(), indent(), NOTES, TemplateServiceDeps, setup(), TemplateStorePort, read(), readLegacyKey() (+26 more)
 
 ### Community 24 - "Community 24"
-Cohesion: 0.07
-Nodes (9): AgentRun, PermissionAnswer, antigravityDriver, AntigravityMap, AntigravityPermissions, AntigravityRun, GrokRun, OpenCodeRun (+1 more)
+Cohesion: 0.06
+Nodes (20): AgentConfig, AppServer, CodexAppServerConnection, config, connect(), FakeServer, spec(), codexAppServerInput() (+12 more)
 
 ### Community 25 - "Community 25"
-Cohesion: 0.06
-Nodes (27): BriefingBook, BriefingSnapshot, BriefingStore, MIN_AUDIO_BYTES, VoiceStatus, FileBriefingStore, Asset, MODEL (+19 more)
+Cohesion: 0.07
+Nodes (20): agentMemory(), folderAt(), own(), AgentMemoryDeps, AgentMemoryTools, Pending, ApprovalDeps, ApprovalService (+12 more)
 
 ### Community 26 - "Community 26"
-Cohesion: 0.07
-Nodes (31): NearbyList(), useNetwork, PairingRequestHost(), PeerList(), PeerRow(), PeerShortcuts(), SharingSection(), apply() (+23 more)
+Cohesion: 0.06
+Nodes (9): ModelSource, ModelBook, ModelState, ModelStore, ModelCatalog, setup(), modelSource(), FactoryDeps (+1 more)
 
 ### Community 27 - "Community 27"
-Cohesion: 0.08
-Nodes (44): label(), createApp(), LEVELS, logLevel(), serveStatic(), parseWith(), registerErrorHandler(), agentRoutes() (+36 more)
+Cohesion: 0.09
+Nodes (23): setup(), talked(), later, talked(), theChat, Queue, setup(), failed (+15 more)
 
 ### Community 28 - "Community 28"
-Cohesion: 0.08
-Nodes (35): b64(), bytesOf(), hangUp(), inbox(), Msg, ephemeralKey(), publicOf(), rawOf() (+27 more)
+Cohesion: 0.06
+Nodes (32): ChangeRow(), ChangesPanel(), Props, DiffView(), lineKind(), codeLetter(), message(), useReview() (+24 more)
 
 ### Community 30 - "Community 30"
 Cohesion: 0.06
-Nodes (29): npmHelp(), SetupIo, setupProvider(), claude, FolderPicker(), Props, useDirs(), NewSessionDialog() (+21 more)
+Nodes (29): App(), Dialog, LoginScreen(), Mode, AppBridge, DeckWindow, useChatNotifications(), ConfirmHost() (+21 more)
 
 ### Community 31 - "Community 31"
-Cohesion: 0.06
-Nodes (32): ModelFooter(), Props, Props, ProviderInstall(), install(), BrowserInput, BrowserStatus, BrowserStatusSchema (+24 more)
+Cohesion: 0.07
+Nodes (13): asLimits(), Limit, LimitBook, LimitStore, LimitProbe, limit, setup(), UsageHistoryStore (+5 more)
 
 ### Community 32 - "Community 32"
-Cohesion: 0.09
-Nodes (38): AndroidBridge, downloadImage(), ImageCard(), Props, MessageRow, seconds(), Permission, PermissionCard() (+30 more)
+Cohesion: 0.08
+Nodes (32): AuthBanner(), Props, FlowStepper(), KeyForm(), LoginStartButton(), button(), calls, click() (+24 more)
 
 ### Community 33 - "Community 33"
-Cohesion: 0.09
-Nodes (30): LoginThrottle, Window, SecurityOptions, clientKey(), FORWARDED, hostnameOf(), isAllowedHost(), isAllowedOrigin() (+22 more)
+Cohesion: 0.07
+Nodes (12): AgentCapabilities, AgentRun, AgentSink, AgentSpec, PermissionAnswer, RewindResult, AntigravityPermissions, AskOptions (+4 more)
 
 ### Community 34 - "Community 34"
-Cohesion: 0.07
-Nodes (28): ChangeRow(), ChangesPanel(), Props, DiffView(), lineKind(), codeLetter(), useChat(), ComposerRow() (+20 more)
+Cohesion: 0.09
+Nodes (38): ModePlates(), Attachments(), Props, Attachment, Permission, PermissionCard(), EditView(), Tool (+30 more)
 
 ### Community 35 - "Community 35"
-Cohesion: 0.09
-Nodes (23): DeviceRequest, jsonCall(), jsonOf(), parse(), text(), viaLink(), viaSelf(), bridge() (+15 more)
+Cohesion: 0.08
+Nodes (23): OtpAccess, OtpAccessDeps, OtpRefused, active(), OtpThrottle, setup(), base32Decode(), base32Encode() (+15 more)
 
 ### Community 36 - "Community 36"
-Cohesion: 0.06
-Nodes (42): isCode(), packageGraph(), destination(), visit(), pluginFiles(), SOURCE_ROOT, devDependencies, eslint@^10.14.0 (+34 more)
+Cohesion: 0.07
+Nodes (21): TemplateService, ProviderRegistry, Deps, dirs, writeSecret(), createProfileService(), Deps, ensureHome() (+13 more)
 
 ### Community 37 - "Community 37"
-Cohesion: 0.08
-Nodes (12): agentMemory(), folderAt(), own(), AgentMemoryDeps, MemoryFolderActions, defined(), MemoryNoteActions, MemoryService (+4 more)
+Cohesion: 0.10
+Nodes (5): guardedSink(), AntigravityMap, AntigravityRun, GrokRun, OpenCodeRun
 
 ### Community 38 - "Community 38"
-Cohesion: 0.11
-Nodes (6): applyInput(), asBadRequest(), BrowserService, PageDriver, PageInfo, browserRoutes()
+Cohesion: 0.09
+Nodes (15): RtkHooks, RtkHooksDeps, Target, TARGETS, service(), TokenSavingService, ProviderContext, runInstallCommand() (+7 more)
 
 ### Community 39 - "Community 39"
 Cohesion: 0.09
-Nodes (19): NetworkState, NetworkStorePort, isLoopbackHost(), LOOPBACK, ipv4(), KEPT_LOCAL, keptLocal(), machineName() (+11 more)
+Nodes (22): AccountLimit, ProviderUsageSnapshot, killTree(), CodexAppServerProcess, codexArgs(), codexConfigArgs(), SANDBOX, toml() (+14 more)
 
 ### Community 40 - "Community 40"
 Cohesion: 0.08
-Nodes (21): IGNORED, MAX_FILE_BYTES, entry(), setup(), TreeOptions, forbidden(), FilesPort, RawFileEntry (+13 more)
+Nodes (5): ChatRuntime, MessageQueue, Queued, ImageInput, McpReloadResult
 
 ### Community 41 - "Community 41"
+Cohesion: 0.09
+Nodes (17): GitReviewDeps, GitReviewPort, GitReviewCli, pathsOf(), RESTORE, GitOutput, GitRun, runGit() (+9 more)
+
+### Community 42 - "Community 42"
+Cohesion: 0.08
+Nodes (9): dial(), LinkPool, LinkPoolDeps, Mux, PairedWith, PairingAsk, listenForPeers(), PeerNode (+1 more)
+
+### Community 43 - "Community 43"
 Cohesion: 0.07
 Nodes (8): PhoneAccessCard, Cap, PhoneCaps, Risk, HIGH, LOW, MEDIUM, SettingsActivity
 
-### Community 42 - "Community 42"
+### Community 44 - "Community 44"
 Cohesion: 0.09
 Nodes (4): DeckActivity, WebChromeClient, WebViewClient, WebViewClient
 
-### Community 44 - "Community 44"
-Cohesion: 0.10
-Nodes (27): runSetup(), centralRecord(), collectEntries(), walk(), Done, dosTime(), fileBody(), localHeader() (+19 more)
-
-### Community 45 - "Community 45"
-Cohesion: 0.08
-Nodes (19): fakeQuery(), sink(), dirs, input(), runs, setup(), spec(), claudeProjectDir() (+11 more)
-
 ### Community 46 - "Community 46"
-Cohesion: 0.11
-Nodes (19): readAuthStatus(), LEGACY_LOGIN_KINDS, NO_LEGACY_AUTH, ANSI, cleanOutput(), ESC, LoginProgress, readLoginOutput() (+11 more)
+Cohesion: 0.08
+Nodes (18): AgentToolsDeps, AgentToolsService, fakePython(), ON, service(), GraphifyDeps, GraphifyInstaller, PIP_TIMEOUT_MS (+10 more)
 
 ### Community 47 - "Community 47"
-Cohesion: 0.07
-Nodes (35): dependencies, dompurify@^3.4.17, marked@^18.2.0, qrcode@^1.5.4, react@^19.3.1, react-dom@^19.3.1, zustand@^5.0.16, devDependencies (+27 more)
+Cohesion: 0.08
+Nodes (19): IGNORED, MAX_FILE_BYTES, entry(), setup(), TreeOptions, WorkspaceDeps, WorkspaceService, FilesPort (+11 more)
 
 ### Community 48 - "Community 48"
-Cohesion: 0.08
-Nodes (22): resolveCwd(), machinePath(), Outgoing, readPath(), writePath(), MachinePort, killTree(), runShell() (+14 more)
+Cohesion: 0.09
+Nodes (22): VoiceStatus, Asset, MODEL, MODEL_FILE, WINDOWS_ENGINE, attempt(), DownloadOptions, downloadVerified() (+14 more)
 
 ### Community 49 - "Community 49"
 Cohesion: 0.10
-Nodes (15): GitReviewDeps, GitReviewPort, GitReviewCli, pathsOf(), RESTORE, GitOutput, GitRun, runGit() (+7 more)
+Nodes (28): ComposerRow(), MicButton(), recordable(), mainAction(), Props, SendButton(), show(), canSpeak() (+20 more)
 
 ### Community 50 - "Community 50"
-Cohesion: 0.11
-Nodes (6): UserInput, IdleTimer, AppTurn, CodexAppServerRun, CodexAppServerRunControl, CodexAppServerSteering
+Cohesion: 0.07
+Nodes (17): BrowserTabs, Listener, ChatViewers, liveServices(), label(), PreviewService, ReplyLinks, ProfileBundles (+9 more)
 
 ### Community 51 - "Community 51"
-Cohesion: 0.10
-Nodes (4): createAgentTools(), phone(), self(), shown()
+Cohesion: 0.08
+Nodes (17): createAgentPort(), engine(), exitCodeOf(), GitCli, parseGitStatus(), parseIgnored(), relativeTo(), runCommand() (+9 more)
 
 ### Community 52 - "Community 52"
-Cohesion: 0.13
-Nodes (9): ChatRetry, RetryDeps, retryPlan(), now, usage, RetryTask, RetryTimer, state (+1 more)
+Cohesion: 0.10
+Nodes (27): proxyCookie(), FORWARDED, Incoming, proxyRequestHeaders(), proxyResponseHeaders(), REMOVED, rewriteText(), site (+19 more)
 
 ### Community 53 - "Community 53"
-Cohesion: 0.08
-Nodes (5): DeckNotification, battery(), device(), notify(), PhoneConfirm
+Cohesion: 0.13
+Nodes (27): AgentDeps, AgentTools, DEVICE_ACTIONS, DeviceAction, DeviceActionSchema, DeviceActionShape, need(), parseSpot() (+19 more)
 
 ### Community 54 - "Community 54"
 Cohesion: 0.09
-Nodes (5): BootReceiver, DeckBridge, NotifyActionReceiver, NotifyReplyReceiver, BroadcastReceiver
+Nodes (12): established(), NOT_PAIRED, SecureLink, decodeFrame(), encodeFrame(), Head, nonce(), opener() (+4 more)
 
 ### Community 55 - "Community 55"
-Cohesion: 0.11
-Nodes (7): SecureLink, Head, LinkPoolDeps, Mux, StreamHandler, text(), tunnelRequest()
+Cohesion: 0.07
+Nodes (35): dependencies, dompurify@^3.4.17, marked@^18.2.0, qrcode@^1.5.4, react@^19.3.1, react-dom@^19.3.1, zustand@^5.0.16, devDependencies (+27 more)
 
 ### Community 56 - "Community 56"
 Cohesion: 0.08
-Nodes (24): approvalRoutes(), DecisionBody, IdParams, ListQuery, IdParams, TreeQuery, eventsSocket(), toPush() (+16 more)
+Nodes (19): Open, PairingRequests, setup(), digest(), safeEqual(), ipv4(), KEPT_LOCAL, keptLocal() (+11 more)
 
 ### Community 57 - "Community 57"
-Cohesion: 0.10
-Nodes (16): terminalIo, chatSupport(), defaultChatHome(), loadConfig(), mergeConfig(), Paths, readJson(), resolvePaths() (+8 more)
+Cohesion: 0.12
+Nodes (9): ChatRetry, RetryDeps, retryPlan(), now, usage, RetryTask, RetryTimer, state (+1 more)
 
 ### Community 58 - "Community 58"
-Cohesion: 0.06
-Nodes (33): env, label, required, authMethods, entry, ANTHROPIC_BASE_URL, ANTHROPIC_DEFAULT_HAIKU_MODEL, ANTHROPIC_MODEL (+25 more)
+Cohesion: 0.10
+Nodes (11): MemoryFolderActions, defined(), MemoryNoteActions, MemorySource, MemoryDeps, MemoryService, memoryServices(), Props (+3 more)
 
 ### Community 59 - "Community 59"
-Cohesion: 0.12
-Nodes (18): fold(), searchTools(), ToolEntry, ToolRow(), OFF, open(), RTK, ToolsDialog() (+10 more)
+Cohesion: 0.07
+Nodes (36): devDependencies, eslint@^10.14.0, eslint-config-prettier@^10.1.8, @eslint/js@^10.0.1, jsdom@^29.1.1, prettier@^3.9.10, tsx@^4.23.15, @types/node@^26.6.6 (+28 more)
 
 ### Community 60 - "Community 60"
 Cohesion: 0.10
-Nodes (4): Queued, TurnRunner, ImageInput, McpReloadResult
+Nodes (4): createAgentTools(), phone(), self(), shown()
 
 ### Community 61 - "Community 61"
-Cohesion: 0.18
-Nodes (26): HANDOVER_START, chatTitle(), isInjected(), textBlocks(), titleOf(), toolLine(), dateOf(), Json (+18 more)
+Cohesion: 0.08
+Nodes (24): install(), StatusSchema, voiceApi, VoiceStatus, load(), Prefs, VoiceState, API_BASE (+16 more)
 
 ### Community 62 - "Community 62"
+Cohesion: 0.08
+Nodes (5): DeckNotification, battery(), device(), notify(), PhoneConfirm
+
+### Community 63 - "Community 63"
+Cohesion: 0.09
+Nodes (5): BootReceiver, DeckBridge, NotifyActionReceiver, NotifyReplyReceiver, BroadcastReceiver
+
+### Community 64 - "Community 64"
+Cohesion: 0.09
+Nodes (7): NetworkService, NetworkServiceDeps, NetworkNode, NetworkStore, NearbyDeck, NetworkStatus, parsePeerAddress()
+
+### Community 65 - "Community 65"
+Cohesion: 0.12
+Nodes (18): viaSelf(), bridge(), PeerSocket, Headers, TunnelRequest, TunnelResponse, headersOf(), ServedResponse (+10 more)
+
+### Community 66 - "Community 66"
+Cohesion: 0.12
+Nodes (19): fold(), searchTools(), ToolEntry, ToolRow(), OFF, open(), RTK, ToolsDialog() (+11 more)
+
+### Community 67 - "Community 67"
+Cohesion: 0.12
+Nodes (13): batteryName(), BatteryRule, checkBattery(), stripAnsi(), decoder, TaskDeps, TaskService, PhonePort (+5 more)
+
+### Community 68 - "Community 68"
+Cohesion: 0.11
+Nodes (19): FileSchema, McpSdkConfig, McpServers, toSdk(), view(), mcpBody(), McpForm, parseArgs() (+11 more)
+
+### Community 69 - "Community 69"
+Cohesion: 0.06
+Nodes (33): env, label, required, authMethods, entry, ANTHROPIC_BASE_URL, ANTHROPIC_DEFAULT_HAIKU_MODEL, ANTHROPIC_MODEL (+25 more)
+
+### Community 70 - "Community 70"
+Cohesion: 0.10
+Nodes (7): parseAutoCompact(), BriefingBook, BriefingSnapshot, BriefingStore, utf8Locale(), FileBriefingStore, dirs
+
+### Community 71 - "Community 71"
+Cohesion: 0.08
+Nodes (15): Ask, PairingFlow, PendingAsk, none, DeckNameSchema, NearbyDeckSchema, NetworkSettingsBody, NetworkStatusSchema (+7 more)
+
+### Community 72 - "Community 72"
+Cohesion: 0.11
+Nodes (17): forwardHeaders(), HOP, responseHeaders(), loopbackTarget(), inside(), refused(), text(), tunnelRequest() (+9 more)
+
+### Community 73 - "Community 73"
 Cohesion: 0.12
 Nodes (3): DeckDiagnostics, DeckService, Installer
 
-### Community 63 - "Community 63"
-Cohesion: 0.12
-Nodes (17): applyModes(), AuthChange, SavedModes, secretOf(), AuthDeps, hasher, MemoryStore, AuthSource (+9 more)
+### Community 74 - "Community 74"
+Cohesion: 0.09
+Nodes (19): ChatActions, newBody(), turnsToEvents(), toInfo(), chatRoutes(), idOf(), IdParams, ListQuery (+11 more)
 
-### Community 64 - "Community 64"
+### Community 76 - "Community 76"
 Cohesion: 0.06
 Nodes (31): env, label, required, authMethods, entry, ANTHROPIC_BASE_URL, ANTHROPIC_MODEL, features (+23 more)
 
-### Community 65 - "Community 65"
+### Community 77 - "Community 77"
 Cohesion: 0.06
 Nodes (28): extends, include, compilerOptions, jsx, lib, types, extends, include (+20 more)
 
-### Community 67 - "Community 67"
-Cohesion: 0.08
-Nodes (6): PageDiagnosis, collectProblems(), inspectGraphics(), PlaywrightPage, ScreencastFrame, playwright-core
-
-### Community 68 - "Community 68"
-Cohesion: 0.13
-Nodes (17): codexModels(), configModel(), parseCatalog(), Row, RunCodex, CodexBin, resolveCodex(), cache (+9 more)
-
-### Community 69 - "Community 69"
-Cohesion: 0.07
-Nodes (29): env, label, required, authMethods, entry, features, autoCompactThreshold, cacheIdleRiskMs (+21 more)
-
-### Community 70 - "Community 70"
-Cohesion: 0.07
-Nodes (29): env, label, required, authMethods, entry, features, autoCompactThreshold, cacheIdleRiskMs (+21 more)
-
-### Community 71 - "Community 71"
-Cohesion: 0.07
-Nodes (29): env, label, required, authMethods, entry, features, autoCompactThreshold, cacheIdleRiskMs (+21 more)
-
-### Community 72 - "Community 72"
-Cohesion: 0.12
-Nodes (18): copy(), draftOf(), DraftState, useDraft, Markdown, openLink(), Props, useDraftText() (+10 more)
-
-### Community 73 - "Community 73"
-Cohesion: 0.18
-Nodes (20): BrowserInstall(), PreviewPanel(), Props, currentUrl(), EMPTY, PreviewState, tabsOf(), usePreview (+12 more)
-
-### Community 74 - "Community 74"
-Cohesion: 0.09
-Nodes (28): dependencies, @anthropic-ai/claude-agent-sdk@^0.3.322, fastify@^5.12.8, @fastify/static@^10.1.8, @fastify/websocket@^11.3.6, @modelcontextprotocol/sdk@^1.32.2, @noble/curves@^2.4.0, pino@^10.4.0 (+20 more)
-
-### Community 75 - "Community 75"
-Cohesion: 0.10
-Nodes (3): ChatEdits, ChatRuntime, ChatPartial
-
-### Community 76 - "Community 76"
-Cohesion: 0.12
-Nodes (14): GitPort, exitCodeOf(), GitCli, parseGitStatus(), parseIgnored(), relativeTo(), runCommand(), Runner (+6 more)
-
-### Community 77 - "Community 77"
-Cohesion: 0.07
-Nodes (28): env, label, required, authMethods, entry, features, autoCompactThreshold, cacheIdleRiskMs (+20 more)
-
 ### Community 78 - "Community 78"
-Cohesion: 0.14
-Nodes (6): compactOpenCode(), OpenCodeConfig, values(), OpenCodeRpc, Pending, OpenCodeSession
+Cohesion: 0.16
+Nodes (17): AccessSection(), BackToStatic(), CodeForm(), Props, LiveCode(), AccessView, OtpActive(), formatCode() (+9 more)
 
 ### Community 79 - "Community 79"
-Cohesion: 0.07
-Nodes (28): env, label, required, authMethods, entry, features, autoCompactThreshold, cacheIdleRiskMs (+20 more)
+Cohesion: 0.17
+Nodes (22): autoCompactId(), autoCompactOptions(), STEPS, HeaderPopover(), Props, CacheDetails(), HistoryDetails(), band() (+14 more)
 
 ### Community 80 - "Community 80"
-Cohesion: 0.11
-Nodes (20): clampRatio(), DEFAULT_LAYOUT, LayoutPref, LayoutSchema, loadLayout(), MAX_RATIO, MIN_RATIO, parseLayout() (+12 more)
+Cohesion: 0.10
+Nodes (19): Props, treeKey(), Draft, Moving, Naming, EMPTY, useMemoryView(), message() (+11 more)
 
 ### Community 81 - "Community 81"
-Cohesion: 0.21
-Nodes (17): AgentDeps, AgentTools, registerBrowserTools(), connect(), failure(), run(), runAsync(), text() (+9 more)
+Cohesion: 0.17
+Nodes (20): addFolder(), chain(), changeFolder(), checkRoom(), dropFolder(), emptyTree(), findPath(), folderOf() (+12 more)
 
 ### Community 82 - "Community 82"
 Cohesion: 0.12
-Nodes (20): ProfileDialog(), Props, FIELD_KEYS, fieldTexts(), KNOWN, templateName(), Translate, AgentKindSchema (+12 more)
+Nodes (12): MemoryBranch(), Props, View, DRAG_TYPE, FolderProps, FolderRow(), NoteProps, NoteRow() (+4 more)
 
 ### Community 83 - "Community 83"
-Cohesion: 0.16
-Nodes (7): registerNewProfile(), ProfileService, ProfileServiceDeps, setup(), customProfile(), walk(), inUse()
+Cohesion: 0.14
+Nodes (20): MemoryExplorer(), briefingUsed(), buildTree(), build(), byName(), byTitle(), canMoveFolder(), countNotes() (+12 more)
 
 ### Community 84 - "Community 84"
-Cohesion: 0.18
-Nodes (3): PhoneReply, PhoneRouter, PhoneWifi
+Cohesion: 0.09
+Nodes (20): socketUrl(), getToken(), ChatSocket, sessionSocketUrl(), SocketHandlers, EventsHandlers, memoryPush(), openEventsSocket() (+12 more)
 
 ### Community 85 - "Community 85"
-Cohesion: 0.14
-Nodes (9): Pending, ApprovalDeps, ApprovalService, worktreePathFor(), WorktreePort, ApprovalsState, ApprovalDecision, ApprovalRequest (+1 more)
+Cohesion: 0.08
+Nodes (6): PageDiagnosis, collectProblems(), inspectGraphics(), PlaywrightPage, ScreencastFrame, playwright-core
 
 ### Community 86 - "Community 86"
-Cohesion: 0.15
-Nodes (7): BrowserPages, BrowserEngine, BrowserInput, BrowserStatus, toHttpUrl(), VIEWPORT, BROWSER_VIEWPORT
+Cohesion: 0.07
+Nodes (29): env, label, required, authMethods, entry, features, autoCompactThreshold, cacheIdleRiskMs (+21 more)
 
 ### Community 87 - "Community 87"
-Cohesion: 0.14
-Nodes (12): WorkspaceService, ByteRange, parseRange(), attachment(), IdParams, RawQuery, rawRoutes(), sniffType() (+4 more)
+Cohesion: 0.07
+Nodes (29): env, label, required, authMethods, entry, features, autoCompactThreshold, cacheIdleRiskMs (+21 more)
 
 ### Community 88 - "Community 88"
-Cohesion: 0.11
-Nodes (7): AgentCapabilities, RewindResult, ProcessHandle, ProcessSpec, killTree(), FakeAgentPort, FakeProcess
+Cohesion: 0.07
+Nodes (29): env, label, required, authMethods, entry, features, autoCompactThreshold, cacheIdleRiskMs (+21 more)
 
 ### Community 89 - "Community 89"
+Cohesion: 0.09
+Nodes (28): dependencies, @anthropic-ai/claude-agent-sdk@^0.3.322, fastify@^5.12.8, @fastify/static@^10.1.8, @fastify/websocket@^11.3.6, @modelcontextprotocol/sdk@^1.32.2, @noble/curves@^2.4.0, pino@^10.4.0 (+20 more)
+
+### Community 90 - "Community 90"
+Cohesion: 0.14
+Nodes (12): Activity, ActivityTracker, clip(), summaryOf(), setup(), startWakeSignal(), setup(), WAKE_MARKER (+4 more)
+
+### Community 91 - "Community 91"
+Cohesion: 0.13
+Nodes (8): BrowserPages, BrowserEngine, BrowserInput, BrowserStatus, toHttpUrl(), VIEWPORT, FakeBrowserEngine, BROWSER_VIEWPORT
+
+### Community 92 - "Community 92"
+Cohesion: 0.14
+Nodes (7): merge(), PeerBook, NetworkState, NetworkStorePort, PeerRecord, FoundDeck, JsonNetworkStore
+
+### Community 93 - "Community 93"
+Cohesion: 0.07
+Nodes (28): env, label, required, authMethods, entry, features, autoCompactThreshold, cacheIdleRiskMs (+20 more)
+
+### Community 94 - "Community 94"
+Cohesion: 0.07
+Nodes (28): env, label, required, authMethods, entry, features, autoCompactThreshold, cacheIdleRiskMs (+20 more)
+
+### Community 95 - "Community 95"
+Cohesion: 0.13
+Nodes (13): LoginThrottle, Window, clientKey(), authRoutes(), otpRefusal(), tooMany(), authOtpRoutes(), status() (+5 more)
+
+### Community 96 - "Community 96"
+Cohesion: 0.13
+Nodes (15): ModelDropdown(), choose(), RISKY, Dropdown(), choose(), close(), onListKey(), Props (+7 more)
+
+### Community 97 - "Community 97"
+Cohesion: 0.12
+Nodes (12): existingDir(), resolveCwd(), recoverDirectory(), SystemPort, machinePath(), Outgoing, readPath(), writePath() (+4 more)
+
+### Community 98 - "Community 98"
 Cohesion: 0.12
 Nodes (10): ShownCode, NetworkHooks, answerQueries(), Beacon, broadcastTargets(), discover(), DiscoverOptions, Found (+2 more)
 
-### Community 90 - "Community 90"
-Cohesion: 0.12
-Nodes (12): ImportDialog(), branch(), flip(), Props, treeKey(), EMPTY, useMemoryView(), message() (+4 more)
+### Community 99 - "Community 99"
+Cohesion: 0.08
+Nodes (17): ImportBody, ListQuery, NoteParams, Params, WriteBody, IdParams, TreeQuery, ApprovalDecisionSchema (+9 more)
 
-### Community 92 - "Community 92"
+### Community 100 - "Community 100"
+Cohesion: 0.18
+Nodes (3): PhoneReply, PhoneRouter, PhoneWifi
+
+### Community 101 - "Community 101"
+Cohesion: 0.12
+Nodes (10): filterEntries(), PortAllocator, PortRange, DeckError, ErrorKind, STATUS, unavailable(), WrongPasswordError (+2 more)
+
+### Community 103 - "Community 103"
+Cohesion: 0.15
+Nodes (19): assertSecureBind(), isLoopbackHost(), LOOPBACK, SecurityOptions, FORWARDED, hostnameOf(), isAllowedHost(), isAllowedOrigin() (+11 more)
+
+### Community 104 - "Community 104"
+Cohesion: 0.09
+Nodes (8): createDeviceTools(), terminal(), IdParams, SendProfileBody, NetworkSettingsBodySchema, PairCodeBodySchema, PairStartBodySchema, PeerAddressBodySchema
+
+### Community 105 - "Community 105"
 Cohesion: 0.08
 Nodes (23): FolderBody, MetaBody, MetaQuery, NotifyBody, Params, PhoneCallBody, ReasonBody, RequestParams (+15 more)
 
-### Community 93 - "Community 93"
-Cohesion: 0.12
-Nodes (15): socketUrl(), getToken(), ChatSocket, sessionSocketUrl(), SocketHandlers, EventsHandlers, memoryPush(), openEventsSocket() (+7 more)
+### Community 108 - "Community 108"
+Cohesion: 0.14
+Nodes (8): seeded(), setup(), MemoryStorePort, setup(), JsonMemoryStore, fakeMemory(), FakeMemoryStore, MemoryTree
 
-### Community 94 - "Community 94"
+### Community 109 - "Community 109"
 Cohesion: 0.14
 Nodes (5): BoardDeps, Entry, TaskBoard, TasksState, Task
 
-### Community 95 - "Community 95"
-Cohesion: 0.12
-Nodes (8): dial(), PairedWith, PairingAsk, ListenerHandlers, listenForPeers(), Wire, wsWire(), ws
-
-### Community 98 - "Community 98"
-Cohesion: 0.14
-Nodes (4): NetworkService, NetworkNode, NetworkStore, NetworkStatus
-
-### Community 100 - "Community 100"
-Cohesion: 0.16
-Nodes (16): readEnv(), HELP, exists(), installSlashCommands(), addProfile(), ALIASES, configDir(), knownTemplates() (+8 more)
-
-### Community 101 - "Community 101"
-Cohesion: 0.16
-Nodes (13): forwardHeaders(), HOP, responseHeaders(), inside(), refused(), tunnelSocket(), wsPeerSocket(), escape() (+5 more)
-
-### Community 103 - "Community 103"
-Cohesion: 0.14
-Nodes (13): DeviceDeps, deviceRouter(), DeviceRouter, request(), target(), HERE, plain(), Target (+5 more)
-
-### Community 104 - "Community 104"
-Cohesion: 0.19
-Nodes (9): withIdleQuery(), claudeLimits(), Window, WINDOWS, claudeModels(), ClaudeUsageAnswer, createClaudeDriver(), QueryFn (+1 more)
-
-### Community 105 - "Community 105"
-Cohesion: 0.24
-Nodes (16): backspace(), BoxEdit, DIGITS, digitsOf(), emptyBoxes(), isComplete(), joinBoxes(), moveFocus() (+8 more)
-
-### Community 106 - "Community 106"
-Cohesion: 0.18
-Nodes (13): HistoryCursor, nextMode(), shellCommand(), START, stepHistory(), runShell(), shellWaiting(), waiting (+5 more)
-
-### Community 108 - "Community 108"
-Cohesion: 0.17
-Nodes (6): applyMemoryRequest(), setup(), connect(), setupAgents(), FakeBrowserEngine, memoryAccess()
-
-### Community 109 - "Community 109"
-Cohesion: 0.15
-Nodes (5): NetworkServiceDeps, Open, PairingRequests, setup(), PairingRequest
-
 ### Community 110 - "Community 110"
-Cohesion: 0.16
-Nodes (13): checkWav(), WavCheck, wavHeader(), VoicePort, audio(), MAX_VOICE_BYTES, app(), recording() (+5 more)
+Cohesion: 0.18
+Nodes (14): forbidden(), invalid(), RawFileEntry, FileReader, kindOf(), Entry, isFolder(), listDirs() (+6 more)
 
-### Community 111 - "Community 111"
-Cohesion: 0.19
-Nodes (12): Dropdown(), choose(), close(), onListKey(), Props, NARROW, nextActive(), placePopover() (+4 more)
-
-### Community 112 - "Community 112"
+### Community 113 - "Community 113"
 Cohesion: 0.14
-Nodes (8): removeProfile(), put(), ProviderStatusInfo, ForceQuery, IdParams, PreviewBody, sessionRoutes(), tasksTerminal()
+Nodes (11): sink(), dirs, input(), runs, setup(), spec(), dirs, input() (+3 more)
 
 ### Community 114 - "Community 114"
-Cohesion: 0.16
-Nodes (14): clamp(), PageState, streamUrl(), useBrowserStream(), Box, BROWSER_SIZE, BROWSER_WS_PATH, BrowserClientMessage (+6 more)
+Cohesion: 0.14
+Nodes (15): jsonCall(), jsonOf(), parse(), text(), DeviceDeps, deviceRouter(), DeviceRouter, request() (+7 more)
 
 ### Community 115 - "Community 115"
-Cohesion: 0.18
-Nodes (13): AutoCompactSchema, ChatConfigSchema, ChatEventSchema, EffortSchema, ImageInputSchema, ModelChoiceSchema, PartialSchema, PermissionModeSchema (+5 more)
+Cohesion: 0.11
+Nodes (17): submit(), LoginBody, LoginFailure, loginFailure(), ModeChangedSchema, TriesSchema, WaitSchema, AuthStatusSchema (+9 more)
 
-### Community 117 - "Community 117"
-Cohesion: 0.16
-Nodes (9): JsonAgentToolsStore, AgentToolsSettings, AgentToolsSettingsSchema, AgentToolsStatus, AgentToolsStatusSchema, SetTokenSavingBody, SetTokenSavingBodySchema, TokenSavingStateSchema (+1 more)
+### Community 116 - "Community 116"
+Cohesion: 0.12
+Nodes (10): Command, CommandContext, commandOf(), COMMANDS, matchCommands(), parseCommand(), config, context() (+2 more)
+
+### Community 118 - "Community 118"
+Cohesion: 0.24
+Nodes (4): asBadRequest(), BrowserService, PageInfo, browserRoutes()
 
 ### Community 119 - "Community 119"
 Cohesion: 0.18
-Nodes (6): Line, linesOf(), memoryBriefing(), MemoryStorePort, JsonMemoryStore, MemoryTree
+Nodes (4): compactOpenCode(), OpenCodeRpc, Pending, OpenCodeSession
 
 ### Community 120 - "Community 120"
-Cohesion: 0.25
-Nodes (14): base32Decode(), base32Encode(), checkTotp(), hotp(), newSecret(), otpauthUri(), secondsLeft(), stepOf() (+6 more)
+Cohesion: 0.17
+Nodes (14): HistoryCursor, nextMode(), shellCommand(), START, stepHistory(), runShell(), shellWaiting(), waiting (+6 more)
 
 ### Community 121 - "Community 121"
-Cohesion: 0.17
-Nodes (5): PreviewService, PreviewTarget, isLocalUrl(), LOCAL_HOSTS, parseLocalUrl()
+Cohesion: 0.14
+Nodes (16): AgentFeaturesSchema, AutoCompactSchema, ChatConfigSchema, ChatEventSchema, EffortSchema, ImageInputSchema, ModelChoiceSchema, PartialSchema (+8 more)
 
 ### Community 123 - "Community 123"
-Cohesion: 0.25
-Nodes (5): McpServers, toSdk(), view(), McpServer, McpServerView
+Cohesion: 0.15
+Nodes (14): checkWav(), MIN_AUDIO_BYTES, WavCheck, wavHeader(), VoicePort, audio(), MAX_VOICE_BYTES, app() (+6 more)
 
 ### Community 124 - "Community 124"
-Cohesion: 0.17
-Nodes (6): Ask, PairingFlow, FoundDeck, PendingAsk, PairResult, PairStart
+Cohesion: 0.22
+Nodes (15): call(), Env, readEnv(), HELP, option(), phoneCommand(), phoneHelp(), show() (+7 more)
 
 ### Community 125 - "Community 125"
-Cohesion: 0.22
-Nodes (7): established(), NOT_PAIRED, decodeFrame(), encodeFrame(), nonce(), opener(), sealer()
+Cohesion: 0.24
+Nodes (16): backspace(), BoxEdit, DIGITS, digitsOf(), emptyBoxes(), isComplete(), joinBoxes(), moveFocus() (+8 more)
 
 ### Community 126 - "Community 126"
-Cohesion: 0.20
-Nodes (12): DEVICE_ACTIONS, DeviceAction, DeviceActionSchema, DeviceActionShape, need(), parseSpot(), runDeviceAction(), terminal() (+4 more)
+Cohesion: 0.19
+Nodes (13): BrowserInstall(), FrameView(), Props, PreviewPanel(), Props, currentUrl(), tabsOf(), usePreview (+5 more)
 
 ### Community 127 - "Community 127"
 Cohesion: 0.17
-Nodes (7): autoCompactId(), autoCompactOptions(), STEPS, RISKY, Effort, AGENT_EFFORTS, AGENT_MODES
+Nodes (10): defaultShell(), Env, pathKey(), prependToPath(), options(), createMachine(), killTree(), runShell() (+2 more)
 
 ### Community 128 - "Community 128"
-Cohesion: 0.16
-Nodes (6): BrowserView(), typeLive(), isLead(), textChange(), usePageGestures(), scroll()
+Cohesion: 0.12
+Nodes (5): ProcessHandle, ProcessSpec, killTree(), FakeProcess, FakeProcessPort
 
 ### Community 129 - "Community 129"
-Cohesion: 0.27
-Nodes (3): merge(), PeerBook, PeerRecord
+Cohesion: 0.15
+Nodes (15): clampRatio(), DEFAULT_LAYOUT, LayoutPref, LayoutSchema, loadLayout(), MAX_RATIO, MIN_RATIO, parseLayout() (+7 more)
 
 ### Community 130 - "Community 130"
-Cohesion: 0.26
-Nodes (6): opencodeAccounts(), opencodeAuth(), opencodeDriver, create(), binary(), env()
+Cohesion: 0.25
+Nodes (13): frameUrl(), EMPTY, PreviewState, activeTab(), addTab(), browserNumbers(), closeTab(), firstTabs() (+5 more)
 
 ### Community 131 - "Community 131"
-Cohesion: 0.13
-Nodes (3): context(), setup(), FakeChild
+Cohesion: 0.14
+Nodes (6): NewTabMenu(), Props, PreviewStore, PreviewTabs, TabKind, Props
 
 ### Community 132 - "Community 132"
-Cohesion: 0.24
-Nodes (8): chatSocket(), setup(), acceptInput(), lastSeen, histogram, loopLagMs(), eventToMessage(), ServerMessage
+Cohesion: 0.16
+Nodes (6): Line, linesOf(), memoryBriefing(), Props, Props, MEMORY_LIMITS
 
 ### Community 133 - "Community 133"
-Cohesion: 0.14
-Nodes (13): AgentFeaturesSchema, PluginAuthMethodSchema, PluginPackageBodySchema, CreateSessionBodySchema, META_LIMITS, ProviderInfoSchema, ProviderStatus, ProviderStatusSchema (+5 more)
+Cohesion: 0.16
+Nodes (14): clamp(), PageState, streamUrl(), useBrowserStream(), Box, BROWSER_SIZE, BROWSER_WS_PATH, BrowserClientMessage (+6 more)
 
-### Community 135 - "Community 135"
-Cohesion: 0.20
-Nodes (5): ApprovalNotifier, buttons(), request, setup(), tokenOf()
+### Community 134 - "Community 134"
+Cohesion: 0.25
+Nodes (9): en, Messages, es, fr, it, ja, pt, ru (+1 more)
 
 ### Community 136 - "Community 136"
-Cohesion: 0.16
-Nodes (10): GitChangeSchema, GitCommitBody, GitCommitBodySchema, GitDiff, GitDiffSchema, GitPathBodySchema, GitResult, GitResultSchema (+2 more)
+Cohesion: 0.30
+Nodes (9): Client, CodeBar(), formatClock(), secondsUntil(), stepFraction(), stepSecondsLeft(), OtpLogin(), useNow() (+1 more)
 
 ### Community 137 - "Community 137"
-Cohesion: 0.24
-Nodes (4): deepseekCredits(), create(), create(), binary()
+Cohesion: 0.23
+Nodes (10): openProfile(), installDomStubs(), fakeApi(), ROUTES, SESSIONS, $, click(), mount() (+2 more)
 
 ### Community 138 - "Community 138"
-Cohesion: 0.20
-Nodes (5): pluginContext(), agentEnv(), loginEnv(), statusEnv(), startPluginLogin()
+Cohesion: 0.24
+Nodes (10): activeToken(), applyToken(), mentionText(), Token, Props, useCompletion(), onKey(), pick() (+2 more)
+
+### Community 139 - "Community 139"
+Cohesion: 0.19
+Nodes (8): chatSocket(), eventsSocket(), toPush(), acceptInput(), lastSeen, histogram, loopLagMs(), eventToMessage()
 
 ### Community 140 - "Community 140"
-Cohesion: 0.16
-Nodes (7): configOptions, send(), update(), args, configOptions, send(), update()
+Cohesion: 0.15
+Nodes (11): MachinePort, IdParams, machineRoutes(), idOf(), ScreenQuery, EXEC_MAX_SECONDS, ExecBody, ExecBodySchema (+3 more)
 
 ### Community 141 - "Community 141"
-Cohesion: 0.30
-Nodes (8): openProfile(), installDomStubs(), fakeApi(), $, click(), mount(), setWide(), useSmokeApp()
+Cohesion: 0.20
+Nodes (11): ByteRange, parseRange(), attachment(), IdParams, RawQuery, rawRoutes(), sniffType(), extensionOf() (+3 more)
 
 ### Community 142 - "Community 142"
 Cohesion: 0.21
-Nodes (8): openChatSocket(), connect(), raw(), send(), wake(), watch(), createOutbox(), PendingInput
+Nodes (11): CATALOG, DEFAULT_LOCALE, detectLocale(), isLocale(), LocaleCode, LocaleState, translateNow(), Catalog (+3 more)
+
+### Community 143 - "Community 143"
+Cohesion: 0.19
+Nodes (6): ApprovalNotifier, ApprovalNotifierDeps, buttons(), request, setup(), tokenOf()
 
 ### Community 144 - "Community 144"
-Cohesion: 0.18
-Nodes (5): AgentToolsDeps, GraphifyDeps, GraphifyInstaller, PIP_TIMEOUT_MS, VENV_TIMEOUT_MS
+Cohesion: 0.22
+Nodes (3): ChatTuning, TuningDeps, runtimeWiring()
 
 ### Community 145 - "Community 145"
+Cohesion: 0.22
+Nodes (5): firstLine(), setup(), setup(), TurnNotifier, TurnNotifierDeps
+
+### Community 146 - "Community 146"
+Cohesion: 0.21
+Nodes (11): loadConfig(), mergeConfig(), Paths, readJson(), resolvePaths(), AppConfig, AppConfigSchema, Env (+3 more)
+
+### Community 147 - "Community 147"
+Cohesion: 0.20
+Nodes (11): submit(), Message, PasswordSection(), apply(), load(), remove(), submit(), clearToken() (+3 more)
+
+### Community 148 - "Community 148"
+Cohesion: 0.27
+Nodes (10): NewSessionDialog(), submit(), Props, BUILTIN, choices(), pickDefault(), PREFERRED, forgetFolder() (+2 more)
+
+### Community 149 - "Community 149"
+Cohesion: 0.15
+Nodes (9): AuthInfoSchema, FsDirs, FsDirSchema, FsDirsSchema, SetDefaultModelBodySchema, SignInFlowSchema, SignInInputBodySchema, SignInMethodSchema (+1 more)
+
+### Community 151 - "Community 151"
+Cohesion: 0.16
+Nodes (7): configOptions, send(), update(), args, configOptions, send(), update()
+
+### Community 152 - "Community 152"
+Cohesion: 0.21
+Nodes (8): openChatSocket(), connect(), raw(), send(), wake(), watch(), createOutbox(), PendingInput
+
+### Community 154 - "Community 154"
 Cohesion: 0.33
 Nodes (3): GitReviewService, gitRoutes(), id()
 
-### Community 146 - "Community 146"
-Cohesion: 0.29
-Nodes (3): OtpAccess, OtpAccessDeps, OtpSetup
+### Community 155 - "Community 155"
+Cohesion: 0.28
+Nodes (10): codexHome(), codexTokenCount(), codexUsage(), Json, lastReadings(), newestFirst(), num(), obj() (+2 more)
 
-### Community 147 - "Community 147"
-Cohesion: 0.19
-Nodes (5): OtpRefused, active(), hasher, MemoryAuthStore, otpKit()
+### Community 156 - "Community 156"
+Cohesion: 0.20
+Nodes (4): setup(), launcherWith(), state, createProviderRegistry()
 
-### Community 148 - "Community 148"
-Cohesion: 0.21
-Nodes (4): Client, OtpThrottle, setup(), createOtp()
-
-### Community 149 - "Community 149"
-Cohesion: 0.26
-Nodes (5): service(), TokenSavingService, JsonTokenSavingStore, TokenSavingState, TokenSavingStatus
-
-### Community 150 - "Community 150"
+### Community 157 - "Community 157"
 Cohesion: 0.32
-Nodes (10): call(), Env, option(), phoneCommand(), phoneHelp(), show(), option(), percent() (+2 more)
+Nodes (7): providerRetry(), now, retryClock(), at(), Json, record(), retryTime()
 
-### Community 151 - "Community 151"
-Cohesion: 0.23
-Nodes (8): PREFS, BatteryManager, inApk(), isSaving(), load(), SaverPref, SaverState, useSaver
+### Community 158 - "Community 158"
+Cohesion: 0.27
+Nodes (7): depth(), FileFinder, listProjectFiles(), MAX_FILES, rankFiles(), SKIP, subsequence()
 
-### Community 152 - "Community 152"
-Cohesion: 0.18
-Nodes (6): toInfo(), chatRoutes(), idOf(), IdParams, ListQuery, OpenChatBodySchema
+### Community 159 - "Community 159"
+Cohesion: 0.24
+Nodes (10): exists(), freeName(), IdParams, MAX_UPLOAD_BYTES, PasteQuery, safeFileName(), save(), UploadQuery (+2 more)
 
-### Community 153 - "Community 153"
-Cohesion: 0.18
-Nodes (9): AppConfig, AppConfigSchema, Env, EnvSchema, API_PREFIX, DEFAULT_PORT_RANGE, DEFAULT_SERVER_PORT, WS_PATH (+1 more)
-
-### Community 154 - "Community 154"
+### Community 160 - "Community 160"
 Cohesion: 0.30
 Nodes (8): ACCEPT, attachable(), isAttachable(), MAX_BYTES, MAX_FILES, readAttachment(), ReadResult, useAttachments()
 
-### Community 156 - "Community 156"
-Cohesion: 0.18
-Nodes (6): IdParams, SendProfileBody, NetworkSettingsBodySchema, PairCodeBodySchema, PairStartBodySchema, PeerAddressBodySchema
+### Community 161 - "Community 161"
+Cohesion: 0.29
+Nodes (3): setup(), setupAgents(), memoryAccess()
 
-### Community 157 - "Community 157"
-Cohesion: 0.27
-Nodes (9): exists(), freeName(), IdParams, MAX_UPLOAD_BYTES, PasteQuery, safeFileName(), save(), UploadQuery (+1 more)
-
-### Community 158 - "Community 158"
+### Community 162 - "Community 162"
 Cohesion: 0.33
-Nodes (7): RecorderState, useRecorder(), encodeWav(), mixToMono(), recordingToWav(), resample(), WAV_RATE
-
-### Community 159 - "Community 159"
-Cohesion: 0.20
-Nodes (10): dependencies, zod@^4.6.7, exports, zod, name, private, scripts, typecheck (+2 more)
-
-### Community 160 - "Community 160"
-Cohesion: 0.18
-Nodes (10): AuthStatusSchema, ChangePasswordBody, ChangePasswordBodySchema, LoginBodySchema, LoginResponse, LoginResponseSchema, OtpSetupSchema, SetAuthModeBody (+2 more)
+Nodes (7): Command, fail(), ok(), parseArgs(), Parsed, parseWifi(), normalizeUrl()
 
 ### Community 163 - "Community 163"
 Cohesion: 0.33
-Nodes (8): command(), DEVICE_USAGE, Command, fail(), ok(), parseArgs(), Parsed, parseWifi()
+Nodes (4): npmHelp(), SetupIo, setupProvider(), claude
 
 ### Community 164 - "Community 164"
-Cohesion: 0.31
-Nodes (4): PasswordHash, PasswordHasherPort, createAuth(), ScryptHasher
+Cohesion: 0.22
+Nodes (7): Props, CLAUDE, CODEX, KEY_ONLY, MethodInfo, methodsFor(), SignInMethod
+
+### Community 165 - "Community 165"
+Cohesion: 0.22
+Nodes (8): GitChangeSchema, GitCommitBody, GitCommitBodySchema, GitDiffSchema, GitPathBodySchema, GitResult, GitResultSchema, GitReviewSchema
 
 ### Community 166 - "Community 166"
 Cohesion: 0.20
-Nodes (9): CLAUDE_CONFIG_DIR, CODEX_HOME, DECK_CONFIG_DIR, DECK_HOST, DECK_PASSWORD, DECK_PORT, DECK_STATE_DIR, DECK_STATIC_DIR (+1 more)
+Nodes (10): dependencies, zod@^4.6.7, exports, zod, name, private, scripts, typecheck (+2 more)
 
 ### Community 167 - "Community 167"
-Cohesion: 0.20
-Nodes (9): ChatUsageSchema, TurnUsage, TurnUsageSchema, UsageCache, UsageCacheSchema, UsageCreditSchema, UsageHistorySchema, UsageLimit (+1 more)
+Cohesion: 0.18
+Nodes (10): PluginAuthMethodSchema, CreateSessionBodySchema, ProviderInfoSchema, ProviderStatus, ProviderStatusSchema, RenameSessionBodySchema, SessionStatus, SessionStatusSchema (+2 more)
 
 ### Community 169 - "Community 169"
+Cohesion: 0.27
+Nodes (4): PreviewTarget, isLocalUrl(), LOCAL_HOSTS, parseLocalUrl()
+
+### Community 170 - "Community 170"
+Cohesion: 0.36
+Nodes (9): BOOLEAN_FLAGS, DEVICE_USAGE, deviceAction(), deviceCommand(), number(), ran(), show(), split() (+1 more)
+
+### Community 171 - "Community 171"
+Cohesion: 0.20
+Nodes (9): CLAUDE_CONFIG_DIR, CODEX_HOME, DECK_CONFIG_DIR, DECK_HOST, DECK_PASSWORD, DECK_PORT, DECK_STATE_DIR, DECK_STATIC_DIR (+1 more)
+
+### Community 173 - "Community 173"
 Cohesion: 0.25
 Nodes (7): DeckState, INSTALLING, RESTARTING, RUNNING, STARTING, STOPPED, label()
 
-### Community 170 - "Community 170"
-Cohesion: 0.39
-Nodes (3): AgentToolsService, service(), tokenSavingWiring()
-
-### Community 171 - "Community 171"
+### Community 175 - "Community 175"
 Cohesion: 0.42
-Nodes (8): BOOLEAN_FLAGS, deviceAction(), deviceCommand(), number(), ran(), show(), split(), spot()
+Nodes (5): KeyLike, ShortcutAction, shortcutFor(), targetSession(), useShortcuts()
+
+### Community 176 - "Community 176"
+Cohesion: 0.22
+Nodes (8): ChatUsageSchema, TurnUsageSchema, UsageCache, UsageCacheSchema, UsageCreditSchema, UsageHistorySchema, UsageLimit, UsageLimitSchema
 
 ### Community 177 - "Community 177"
-Cohesion: 0.32
-Nodes (4): TemplateService, setup(), templateRoutes(), TemplateInfo
+Cohesion: 0.43
+Nodes (5): command(), exists(), installSlashCommands(), SLASH_FILES, SlashFile
 
 ### Community 178 - "Community 178"
 Cohesion: 0.39
 Nodes (6): csv(), flagsOf(), MEMORY_USAGE, memoryCommand(), show(), deck
 
-### Community 181 - "Community 181"
+### Community 180 - "Community 180"
+Cohesion: 0.36
+Nodes (3): FolderPicker(), Props, useDirs()
+
+### Community 182 - "Community 182"
+Cohesion: 0.29
+Nodes (3): message(), useLoginFlow(), signinApi
+
+### Community 183 - "Community 183"
+Cohesion: 0.46
+Nodes (5): encodeWav(), mixToMono(), recordingToWav(), resample(), WAV_RATE
+
+### Community 184 - "Community 184"
 Cohesion: 0.32
 Nodes (7): BLOCKS, EMOJI, found(), inBlocks(), isPictograph(), root, walk()
 
-### Community 182 - "Community 182"
-Cohesion: 0.25
-Nodes (7): CreateProfileBodySchema, isHttpUrl(), ProfileBundleSchema, profileIdFor(), ProfileSchema, RenameProfileBodySchema, SetProfileSecretBodySchema
-
-### Community 183 - "Community 183"
+### Community 185 - "Community 185"
 Cohesion: 0.33
 Nodes (6): DECK_HOST, DECK_STATIC_DIR, diag(), LD_PRELOAD, run.sh script, SHELL
 
-### Community 184 - "Community 184"
+### Community 186 - "Community 186"
 Cohesion: 0.33
 Nodes (4): build-apk.sh script, fetch_deb(), prepare.sh script, build-rtk-bundle.sh script
 
-### Community 186 - "Community 186"
-Cohesion: 0.52
-Nodes (5): extensionOf(), MediaKind, mediaKindOf(), MIME, mimeOf()
+### Community 188 - "Community 188"
+Cohesion: 0.38
+Nodes (4): CacheWarning, cacheWarning(), now, request()
 
-### Community 192 - "Community 192"
-Cohesion: 0.67
-Nodes (4): endpointModels(), Fetcher, idsOf(), modelsUrl()
+### Community 193 - "Community 193"
+Cohesion: 0.50
+Nodes (3): ImportDialog(), branch(), flip()
 
 ### Community 194 - "Community 194"
-Cohesion: 0.33
-Nodes (5): McpNameSchema, McpReloadResultSchema, McpServerViewSchema, Pairs, Text
+Cohesion: 0.60
+Nodes (3): typeLive(), isLead(), textChange()
 
 ### Community 195 - "Community 195"
 Cohesion: 0.60
-Nodes (3): runInstallCommand(), env, node()
+Nodes (3): Props, ProviderPicker(), setupSpecFor()
 
-### Community 198 - "Community 198"
-Cohesion: 0.70
-Nodes (3): parseJsonc(), removeTrailingCommas(), stripJsonc()
-
-### Community 199 - "Community 199"
+### Community 196 - "Community 196"
 Cohesion: 0.50
 Nodes (3): DEBIAN_FRONTEND, PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD, bootstrap.sh script
 
-### Community 202 - "Community 202"
+### Community 199 - "Community 199"
 Cohesion: 0.50
 Nodes (3): printWidth, singleQuote, trailingComma
 
 ## Knowledge Gaps
-- **28 isolated node(s):** `RFC-6238`, `RFC-4226`, `RFC-4648`, `RFC-6238`, `RFC-4648` (+23 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 1574 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **45 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **28 isolated node(s):** `RFC-4648`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `DECK_CONFIG_DIR`, `DECK_HOST` (+23 more)
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 1585 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **30 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vitest` connect `Community 10` to `Community 0`, `Community 1`, `Community 2`, `Community 3`, `Community 4`, `Community 5`, `Community 6`, `Community 7`, `Community 8`, `Community 9`, `Community 11`, `Community 12`, `Community 13`, `Community 14`, `Community 15`, `Community 16`, `Community 17`, `Community 18`, `Community 19`, `Community 20`, `Community 21`, `Community 22`, `Community 23`, `Community 25`, `Community 27`, `Community 28`, `Community 30`, `Community 32`, `Community 33`, `Community 34`, `Community 35`, `Community 36`, `Community 39`, `Community 40`, `Community 44`, `Community 45`, `Community 46`, `Community 47`, `Community 48`, `Community 49`, `Community 52`, `Community 57`, `Community 59`, `Community 61`, `Community 63`, `Community 68`, `Community 72`, `Community 73`, `Community 76`, `Community 80`, `Community 81`, `Community 82`, `Community 86`, `Community 87`, `Community 89`, `Community 105`, `Community 106`, `Community 108`, `Community 109`, `Community 110`, `Community 112`, `Community 114`, `Community 115`, `Community 120`, `Community 121`, `Community 126`, `Community 127`, `Community 128`, `Community 132`, `Community 135`, `Community 141`, `Community 142`, `Community 147`, `Community 148`, `Community 151`, `Community 154`, `Community 157`, `Community 158`, `Community 163`, `Community 175`, `Community 178`, `Community 181`, `Community 186`, `Community 187`, `Community 191`, `Community 192`, `Community 195`, `Community 198`, `Community 205`?**
-  _High betweenness centrality (0.108) - this node is a cross-community bridge._
-- **What connects `RFC-6238`, `RFC-4226`, `RFC-4648` to the rest of the system?**
+- **Why does `vitest` connect `Community 27` to `Community 0`, `Community 1`, `Community 2`, `Community 3`, `Community 4`, `Community 5`, `Community 6`, `Community 7`, `Community 8`, `Community 9`, `Community 10`, `Community 12`, `Community 13`, `Community 14`, `Community 15`, `Community 16`, `Community 18`, `Community 19`, `Community 20`, `Community 21`, `Community 22`, `Community 23`, `Community 24`, `Community 25`, `Community 28`, `Community 31`, `Community 32`, `Community 34`, `Community 35`, `Community 36`, `Community 37`, `Community 38`, `Community 39`, `Community 41`, `Community 46`, `Community 47`, `Community 48`, `Community 49`, `Community 50`, `Community 51`, `Community 52`, `Community 53`, `Community 55`, `Community 56`, `Community 57`, `Community 59`, `Community 65`, `Community 66`, `Community 67`, `Community 68`, `Community 70`, `Community 72`, `Community 75`, `Community 78`, `Community 79`, `Community 81`, `Community 83`, `Community 90`, `Community 91`, `Community 95`, `Community 97`, `Community 98`, `Community 101`, `Community 103`, `Community 108`, `Community 110`, `Community 113`, `Community 115`, `Community 116`, `Community 120`, `Community 121`, `Community 123`, `Community 125`, `Community 126`, `Community 127`, `Community 129`, `Community 130`, `Community 132`, `Community 133`, `Community 136`, `Community 137`, `Community 138`, `Community 139`, `Community 141`, `Community 142`, `Community 143`, `Community 145`, `Community 146`, `Community 152`, `Community 155`, `Community 156`, `Community 157`, `Community 158`, `Community 159`, `Community 160`, `Community 161`, `Community 162`, `Community 163`, `Community 164`, `Community 169`, `Community 175`, `Community 177`, `Community 178`, `Community 183`, `Community 184`, `Community 188`, `Community 194`, `Community 197`?**
+  _High betweenness centrality (0.103) - this node is a cross-community bridge._
+- **What connects `RFC-4648`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME` to the rest of the system?**
   _28 weakly-connected nodes found - possible missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.026910781749491425 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `Community 26` to `Community 2`, `Community 8`, `Community 9`, `Community 11`, `Community 141`, `Community 14`, `Community 13`, `Community 15`, `Community 17`, `Community 18`, `Community 19`, `Community 20`, `Community 154`, `Community 30`, `Community 31`, `Community 32`, `Community 158`, `Community 34`, `Community 47`, `Community 59`, `Community 72`, `Community 73`, `Community 80`, `Community 82`, `Community 90`, `Community 96`, `Community 105`, `Community 106`, `Community 111`, `Community 114`?**
-  _High betweenness centrality (0.031) - this node is a cross-community bridge._
+  _Cohesion score 0.03051454138702461 - nodes in this community are weakly interconnected._
+- **Why does `useT()` connect `Community 1` to `Community 0`, `Community 3`, `Community 132`, `Community 5`, `Community 131`, `Community 136`, `Community 9`, `Community 138`, `Community 142`, `Community 16`, `Community 147`, `Community 148`, `Community 28`, `Community 30`, `Community 32`, `Community 34`, `Community 49`, `Community 180`, `Community 181`, `Community 193`, `Community 66`, `Community 195`, `Community 78`, `Community 79`, `Community 80`, `Community 82`, `Community 83`, `Community 96`, `Community 126`?**
+  _High betweenness centrality (0.039) - this node is a cross-community bridge._
 - **Should `Community 1` be split into smaller, more focused modules?**
-  _Cohesion score 0.02786377708978328 - nodes in this community are weakly interconnected._
-- **Why does `useT()` connect `Community 9` to `Community 128`, `Community 2`, `Community 8`, `Community 11`, `Community 13`, `Community 14`, `Community 15`, `Community 17`, `Community 18`, `Community 19`, `Community 20`, `Community 151`, `Community 26`, `Community 30`, `Community 31`, `Community 32`, `Community 34`, `Community 180`, `Community 59`, `Community 72`, `Community 73`, `Community 82`, `Community 85`, `Community 90`, `Community 127`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+  _Cohesion score 0.04650152107779226 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `Community 32` to `Community 0`, `Community 1`, `Community 129`, `Community 3`, `Community 132`, `Community 5`, `Community 131`, `Community 133`, `Community 136`, `Community 137`, `Community 9`, `Community 138`, `Community 16`, `Community 147`, `Community 148`, `Community 28`, `Community 30`, `Community 160`, `Community 34`, `Community 175`, `Community 49`, `Community 180`, `Community 182`, `Community 55`, `Community 66`, `Community 78`, `Community 79`, `Community 80`, `Community 82`, `Community 83`, `Community 96`, `Community 111`, `Community 120`, `Community 125`, `Community 126`?**
+  _High betweenness centrality (0.031) - this node is a cross-community bridge._
 - **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.03939458995276943 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06900269541778976 - nodes in this community are weakly interconnected._

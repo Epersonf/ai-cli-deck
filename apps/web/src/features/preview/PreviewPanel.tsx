@@ -3,10 +3,11 @@ import { useEffect } from 'react';
 import { api } from '../../shared/api/endpoints';
 import { BrowserInstall } from './BrowserInstall';
 import { BrowserView } from './BrowserView';
+import { FrameView } from './FrameView';
 import { currentUrl, tabsOf, usePreview } from './previewStore';
 import { shareBrowserTabs } from './tabSync';
 import { PreviewTabsBar } from './PreviewTabsBar';
-import { firstTabs } from './previewTabs';
+import { firstTabs, isFrameTab } from './previewTabs';
 import { useBrowserStatus } from './useBrowserStatus';
 
 interface Props {
@@ -14,7 +15,7 @@ interface Props {
   visible: boolean;
 }
 
-/** A session's preview: tabs of the deck's own Chromium, the pages the agent also drives. */
+/** A session's preview: tabs of the deck's own Chromium (the pages the agent also drives) or native frames through the preview proxy. */
 export function PreviewPanel({ sessionId, visible }: Props) {
   const stored = usePreview((s) => s.tabs[sessionId]);
   const byId = usePreview((s) => s.byId);
@@ -26,7 +27,12 @@ export function PreviewPanel({ sessionId, visible }: Props) {
       .then(({ tabs: shared }) => {
         const store = usePreview.getState();
         if (shared) store.applyServerTabs(sessionId, shared);
-        else shareBrowserTabs(sessionId, { list: [], active: 1 }, tabsOf(store.tabs, sessionId));
+        else
+          shareBrowserTabs(
+            sessionId,
+            { list: [], active: 1, frames: [] },
+            tabsOf(store.tabs, sessionId),
+          );
       })
       .catch(() => undefined);
   }, [sessionId]);
@@ -38,7 +44,9 @@ export function PreviewPanel({ sessionId, visible }: Props) {
         const key = previewKey(sessionId, n);
         return (
           <div key={n} className={`preview-tab${n === tabs.active ? '' : ' hidden'}`}>
-            {browser?.installed ? (
+            {isFrameTab(tabs, n) ? (
+              <FrameView tabKey={key} />
+            ) : browser?.installed ? (
               <BrowserView
                 sessionId={key}
                 visible={visible && n === tabs.active}

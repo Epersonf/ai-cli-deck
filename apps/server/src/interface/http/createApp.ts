@@ -42,6 +42,7 @@ import { workspaceRoutes } from './routes/workspace.js';
 import { registerSecurity } from './security.js';
 import { agentToolsRoutes } from './routes/agentTools.js';
 import { mcpServerRoutes } from './routes/mcpServers.js';
+import { previewProxyRoutes } from './routes/previewProxy.js';
 
 async function serveStatic(app: FastifyInstance, dir: string): Promise<void> {
   await app.register(fastifyStatic, { root: dir, wildcard: false });
@@ -94,6 +95,7 @@ export async function createApp(c: Container): Promise<FastifyInstance> {
   agentDeviceRoutes(app, c);
   browserRoutes(app, c);
   browserTabsRoutes(app, c);
+  await app.register(previewProxyRoutes);
   networkRoutes(app, c);
   machineRoutes(app, c);
   fileRoutes(app);
