@@ -39,7 +39,7 @@ async function relay(request: FastifyRequest, reply: FastifyReply): Promise<Fast
   }).catch((error: unknown) => error as Error);
   if (upstream instanceof Error) return reply.code(502).send({ error: upstream.message });
   const type = upstream.headers.get('content-type') ?? '';
-  const headers = proxyResponseHeaders(upstream.headers, target, host);
+  const headers = proxyResponseHeaders(upstream.headers, host);
   const cookies = upstream.headers.getSetCookie().map(proxyCookie);
   if (cookies.length > 0) void reply.header('set-cookie', cookies);
   const raw = Buffer.from(await upstream.arrayBuffer());

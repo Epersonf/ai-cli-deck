@@ -1,3 +1,4 @@
+import { proxyHost } from '@deck/shared';
 import { describe, expect, it } from 'vitest';
 import { proxyRequestHeaders, proxyResponseHeaders } from './proxyHeaders.js';
 
@@ -36,7 +37,6 @@ describe('proxyResponseHeaders', () => {
         'content-type': 'text/html',
         'cache-control': 'no-store',
       }),
-      'https://www.google.com',
       'abc.localhost:8080',
     );
     expect(headers).toEqual({ 'content-type': 'text/html', 'cache-control': 'no-store' });
@@ -45,9 +45,24 @@ describe('proxyResponseHeaders', () => {
   it('sends redirects through the proxy', () => {
     const headers = proxyResponseHeaders(
       new Headers({ location: 'https://www.google.com/next' }),
-      'https://www.google.com',
       'abc.localhost:8080',
     );
-    expect(headers['location']).toBe('http://abc.localhost:8080/next');
+    expect(headers['location']).toBe(`http://${proxyHost('https://www.google.com')}:8080/next`);
+  });
+
+  it('sends a redirect to another site through the proxy too (google.com to www.google.com)', () => {
+    const headers = proxyResponseHeaders(
+      new Headers({ location: 'https://www.google.com/?gws=1#a' }),
+      'abc.localhost:8080',
+    );
+    expect(headers['location']).toBe(`http://${proxyHost('https://www.google.com')}:8080/?gws=1#a`);
+  });
+
+  it('leaves a relative redirect as it is', () => {
+    const headers = proxyResponseHeaders(
+      new Headers({ location: '/next?a=1' }),
+      'abc.localhost:8080',
+    );
+    expect(headers['location']).toBe('/next?a=1');
   });
 });

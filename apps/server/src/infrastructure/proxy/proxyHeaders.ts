@@ -1,4 +1,4 @@
-import { rewriteText } from './rewriteText.js';
+import { proxyUrl } from '@deck/shared';
 
 type Incoming = Record<string, string | string[] | undefined>;
 
@@ -38,17 +38,19 @@ export function proxyRequestHeaders(
   return headers;
 }
 
+/** An absolute address of any site, made to go through the proxy (a relative one already does). */
+function viaProxy(location: string, proxyHost: string): string {
+  const port = proxyHost.split(':')[1] ?? '';
+  return proxyUrl(location, { protocol: 'http:', hostname: 'localhost', port }) ?? location;
+}
+
 /** What the proxy answers: the site's headers minus the ones that forbid framing, with redirects kept in the proxy. */
-export function proxyResponseHeaders(
-  upstream: Headers,
-  origin: string,
-  proxyHost: string,
-): Record<string, string> {
+export function proxyResponseHeaders(upstream: Headers, proxyHost: string): Record<string, string> {
   const headers: Record<string, string> = {};
   upstream.forEach((value, name) => {
     if (!REMOVED.has(name)) headers[name] = value;
   });
   const location = headers['location'];
-  if (location !== undefined) headers['location'] = rewriteText(location, origin, proxyHost);
+  if (location !== undefined) headers['location'] = viaProxy(location, proxyHost);
   return headers;
 }
