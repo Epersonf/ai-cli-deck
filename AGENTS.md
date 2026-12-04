@@ -1,3 +1,7 @@
+# Golden Rule
+
+- Follow `GOLDEN_RULE.md` (mandatory) in every edit. It applies to new and changed code; it does not require refactoring existing code.
+
 # Graphify
 
 - Em tarefas de arquitetura ou navegação pelo código, consulte primeiro `graphify-out/graph.json` com `graphify query`, `graphify path` ou `graphify explain`.
