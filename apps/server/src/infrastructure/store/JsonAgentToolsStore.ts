@@ -12,7 +12,7 @@ export class JsonAgentToolsStore {
     try {
       return AgentToolsSettingsSchema.parse(JSON.parse(await readFile(this.path, 'utf8')));
     } catch {
-      return { caveman: false, graphify: false };
+      return { caveman: false, graphify: false, toolDiet: false };
     }
   }
 

@@ -16,6 +16,9 @@ export interface QueryLike extends AsyncIterable<SdkMessage> {
   setPermissionMode(mode: string): Promise<void>;
   stopTask(taskId: string): Promise<void>;
   applyFlagSettings(settings: Record<string, unknown>): Promise<void>;
+  setMcpServers(
+    servers: Record<string, unknown>,
+  ): Promise<{ added: string[]; removed: string[]; errors: Record<string, string> }>;
   /** The data behind `/usage` (experimental in the SDK, so optional here). */
   usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET?(opts?: {
     skipBehaviors?: boolean;

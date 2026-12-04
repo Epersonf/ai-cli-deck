@@ -8,9 +8,10 @@ import type {
   UserInput,
 } from '../../../domain/agent.js';
 import type { QueryFn, QueryLike } from './claudeDriver.js';
-import { mapClaudeMessage, newMapState, type SdkMessage } from './claudeMap.js';
+import { isOwnAnswer, mapClaudeMessage, newMapState } from './claudeMap.js';
 import { applyAutoCompact, claudeMode, claudeOptions, claudeUserMessage } from './claudeOptions.js';
 import { ClaudePermissions } from './claudePermissions.js';
+import { reloadClaudeMcp } from './claudeMcp.js';
 import { runningTasks, stopTasks } from './claudeTasks.js';
 import { markAuth } from '../../../domain/authError.js';
 import { cutRun, stopAnswer } from './claudeStop.js';
@@ -19,10 +20,6 @@ import { InputChannel } from '../../../infrastructure/agents/inputChannel.js';
 
 /** A run nobody has talked to for this long is closed (the next message resumes the chat). */
 const IDLE_CLOSE_MS = 15 * 60_000;
-
-/** A message of the main conversation that is the agent speaking. */
-const isOwnAnswer = (msg: SdkMessage): boolean =>
-  (msg.type === 'stream_event' || msg.type === 'assistant') && !msg.parent_tool_use_id;
 
 /** One conversation with Claude: a long-lived SDK query fed by an input channel. */
 export class ClaudeRun implements AgentRun {
@@ -135,6 +132,9 @@ export class ClaudeRun implements AgentRun {
   answer(id: string, answer: PermissionAnswer): void {
     this.permissions.answer(id, answer);
   }
+
+  reloadMcp = (servers: Record<string, unknown>) =>
+    reloadClaudeMcp(this.query, servers, this.spec.mcpUrl);
 
   stopTask(taskId: string): void {
     void this.query?.stopTask(taskId).catch(() => undefined);

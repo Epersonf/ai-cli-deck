@@ -115,6 +115,7 @@ export class ChatRuntime {
   readonly answer = (permissionId: string, answer: PermissionAnswer): void =>
     this.runner.run?.answer(permissionId, answer);
   readonly stopTask = (taskId: string): void => this.runner.run?.stopTask(taskId);
+  readonly reloadMcp = (servers: Record<string, unknown>) => this.runner.reloadMcp(servers);
   readonly configure = (patch: Partial<AgentConfig>): void => this.tuning.configure(patch);
   readonly modelsChanged = (defaultChanged: boolean): void =>
     this.tuning.modelsChanged(defaultChanged);

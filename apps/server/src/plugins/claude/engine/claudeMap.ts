@@ -108,3 +108,7 @@ export function mapClaudeMessage(msg: SdkMessage, state: MapState, sink: AgentSi
     state.authText = null;
   }
 }
+
+/** A message of the main conversation that is the agent speaking. */
+export const isOwnAnswer = (msg: SdkMessage): boolean =>
+  (msg.type === 'stream_event' || msg.type === 'assistant') && !msg.parent_tool_use_id;

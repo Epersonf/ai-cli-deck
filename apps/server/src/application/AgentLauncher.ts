@@ -35,6 +35,10 @@ export interface LauncherDeps {
   tokenSavingBin?(providerId: string): string | null;
   graphifyBin?(): string | null;
   agentToolsBriefing?(): string;
+  /** The tool diet is on: Claude agents defer MCP tool schemas behind tool search. */
+  toolDiet?(): boolean;
+  /** The custom MCP servers of a profile (SDK config, by name). */
+  mcpServers?(providerId: string): Record<string, unknown>;
 }
 
 /** Turns a session record into what its agent needs to run: engine, folder and environment. */
@@ -109,7 +113,12 @@ export class AgentLauncher {
       DECK_URL: this.deps.deckUrl,
       DECK_SESSION_ID: session.id,
       DECK_MCP_URL: ctx.mcpUrl,
+      ...(this.dieting(session) ? { ENABLE_TOOL_SEARCH: 'true' } : {}),
     };
+  }
+
+  private dieting(session: Session): boolean {
+    return (this.deps.toolDiet?.() ?? false) && this.provider(session.provider).agent === 'claude';
   }
 
   /** The settings a session starts with: its saved ones, else the provider's. */
@@ -152,6 +161,7 @@ export class AgentLauncher {
       dropsTurn: state.dropsTurn,
       mcpUrl: ctx.mcpUrl,
       guide: ctx.guide,
+      mcpServers: this.deps.mcpServers?.(session.provider) ?? {},
     };
   }
 

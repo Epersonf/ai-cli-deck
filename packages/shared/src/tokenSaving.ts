@@ -17,6 +17,8 @@ export type TokenSavingState = z.infer<typeof TokenSavingStateSchema>;
 export const AgentToolsSettingsSchema = z.object({
   caveman: z.boolean(),
   graphify: z.boolean(),
+  /** Claude agents load MCP tools on demand (tool search) instead of listing every schema in each request. */
+  toolDiet: z.boolean().default(false),
 });
 export type AgentToolsSettings = z.infer<typeof AgentToolsSettingsSchema>;
 

@@ -47,6 +47,24 @@ describe('the Claude driver', () => {
     fake.api.end();
   });
 
+  it('starts with the profile\'s own MCP servers and loads new ones into the running chat', async () => {
+    const fake = fakeQuery();
+    const { s } = sink();
+    const custom = { notes: { type: 'http', url: 'https://notes.example.com/mcp' } };
+    const run = createClaudeDriver(fake.queryFn).start({ ...spec, mcpServers: custom }, s);
+    run.send({ id: 'u1', text: 'hello', images: [] });
+    await tick();
+    expect(fake.calls[0]?.options['mcpServers']).toEqual({
+      ...custom,
+      deck: { type: 'http', url: spec.mcpUrl },
+    });
+    const more = { ...custom, files: { type: 'stdio', command: 'npx' } };
+    const result = await run.reloadMcp?.(more);
+    expect(fake.api.mcpSets).toEqual([{ ...more, deck: { type: 'http', url: spec.mcpUrl } }]);
+    expect(result?.added).toContain('files');
+    fake.api.end();
+  });
+
   it('turns permission requests into steps and answers the SDK', async () => {
     const fake = fakeQuery();
     const { s, events } = sink();

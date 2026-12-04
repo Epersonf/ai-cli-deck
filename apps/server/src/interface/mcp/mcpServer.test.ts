@@ -62,6 +62,7 @@ describe('MCP server', () => {
       'browser_type',
       'get_request_status',
       'list_sessions',
+      'mcp_servers',
       'memory',
       'open_preview',
       'propose_folder',

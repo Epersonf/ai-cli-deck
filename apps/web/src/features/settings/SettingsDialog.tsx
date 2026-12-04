@@ -5,6 +5,7 @@ import { ModalTitle } from '../../shared/ui/ModalTitle';
 import { LanguageSection } from './LanguageSection';
 import { SaverSection } from './SaverSection';
 import { ToolsDialog } from '../tools/ToolsDialog';
+import { McpDialog } from './McpDialog';
 import { PasswordDialog } from './PasswordDialog';
 import { TemplatesDialog } from './TemplatesDialog';
 import { useMemory } from '../memory/memoryStore';
@@ -16,6 +17,8 @@ export function SettingsDialog({ onClose }: { onClose(): void }) {
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const [devicesOpen, setDevicesOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [mcpOpen, setMcpOpen] = useState(false);
+  if (mcpOpen) return <McpDialog onClose={() => setMcpOpen(false)} />;
   if (toolsOpen) return <ToolsDialog onClose={() => setToolsOpen(false)} />;
   if (passwordOpen) return <PasswordDialog onClose={() => setPasswordOpen(false)} />;
   if (templatesOpen) return <TemplatesDialog onClose={() => setTemplatesOpen(false)} />;
@@ -29,6 +32,13 @@ export function SettingsDialog({ onClose }: { onClose(): void }) {
           <p className="hint">{t('tools.settingsHint')}</p>
           <button type="button" className="primary" onClick={() => setToolsOpen(true)}>
             {t('tools.open')}
+          </button>
+        </div>
+        <div className="setting">
+          <h3>{t('mcp.title')}</h3>
+          <p className="hint">{t('mcp.settingsHint')}</p>
+          <button type="button" onClick={() => setMcpOpen(true)}>
+            {t('mcp.open')}
           </button>
         </div>
         <div className="setting memory-entry">

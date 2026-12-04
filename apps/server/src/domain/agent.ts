@@ -4,6 +4,7 @@ import type {
   ChatEvent,
   Effort,
   ImageInput,
+  McpReloadResult,
   PermissionMode,
   TurnUsage,
   UsageCredit,
@@ -36,6 +37,8 @@ export interface AgentSpec extends AgentConfig {
   /** The deck's MCP server for this session, and the briefing about the deck. */
   mcpUrl: string;
   guide: string;
+  /** The profile's own MCP servers, started with the deck's (SDK config, by name). */
+  mcpServers?: Record<string, unknown>;
 }
 
 /** What an agent knows about usage; any part may be missing. `limit` is one usage window of the account. */
@@ -105,6 +108,8 @@ export interface AgentRun {
   answer(permissionId: string, answer: PermissionAnswer): void;
   /** Stops a background task (a `task` event id). Agents without background tasks ignore it. */
   stopTask(taskId: string): void;
+  /** Loads these MCP servers (next to the deck's own) into the running agent, when it can. */
+  reloadMcp?(servers: Record<string, unknown>): Promise<McpReloadResult>;
   close(): void;
 }
 

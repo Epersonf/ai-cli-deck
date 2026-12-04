@@ -39,6 +39,8 @@ export class SessionChats {
   readonly queueDrop = (id: string, item: string): void => this.chatOf(id).queue.drop(item);
   readonly interrupt = (id: string): void => this.chatOf(id).interrupt();
   readonly stopTask = (id: string, task: string): void => this.chatOf(id).stopTask(task);
+  readonly reloadMcp = (id: string, servers: Record<string, unknown>) =>
+    this.chatOf(id).reloadMcp(servers);
   readonly notice = (id: string, text: string): void => this.chatOf(id).notice(text);
   readonly usage = (id: string): ChatUsage => this.chatOf(id).usage();
 

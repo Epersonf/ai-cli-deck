@@ -8,7 +8,7 @@ import { ToolsDialog } from './ToolsDialog';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const OFF = { caveman: false, graphify: false, graphifyReady: false, message: null };
+const OFF = { caveman: false, graphify: false, toolDiet: false, graphifyReady: false, message: null };
 const RTK = { enabled: false, binaryReady: false, supportedAgents: [], message: null };
 
 let unmount = (): void => undefined;
@@ -39,14 +39,14 @@ async function open() {
 describe('tools dialog', () => {
   it('lists every tool and narrows the list as you type', async () => {
     const { host, ids, search } = await open();
-    expect(ids()).toEqual(['rtk', 'caveman', 'graphify']);
+    expect(ids()).toEqual(['rtk', 'caveman', 'graphify', 'toolDiet']);
     await search('graph');
     expect(ids()).toEqual(['graphify']);
     await search('no such tool');
     expect(ids()).toEqual([]);
     expect(host.textContent).toContain('No tool matches');
     await search('');
-    expect(ids()).toHaveLength(3);
+    expect(ids()).toHaveLength(4);
   });
 
   it('ignores case and accents, and needs every word', () => {

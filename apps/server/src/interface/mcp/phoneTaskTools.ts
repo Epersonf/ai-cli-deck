@@ -4,6 +4,19 @@ import type { AgentTools } from '../agent/agentTools.js';
 import { pageText } from './pagination.js';
 import { runAsync } from './mcpResult.js';
 
+/** The profile's custom MCP servers: list them, or load the current ones into this chat. */
+export function registerMcpTools(server: McpServer, tools: AgentTools): void {
+  server.registerTool(
+    'mcp_servers',
+    {
+      description:
+        "Custom MCP servers of this profile (the user adds them in the deck). action: list, or reload (loads the current servers into THIS chat without a new chat; their tools appear through tool search). Call reload when the user says they added or changed an MCP server.",
+      inputSchema: { action: z.enum(['list', 'reload']) },
+    },
+    ({ action }) => runAsync(async () => (action === 'reload' ? tools.mcpReload() : tools.mcpList())),
+  );
+}
+
 /** The tools for the phone (only when the user enabled phone access) and for background tasks. */
 export function registerPhoneAndTaskTools(
   server: McpServer,

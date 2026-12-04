@@ -10,7 +10,7 @@ const ASK_MS = 45_000;
 
 export type AgentDeps = Pick<
   Container,
-  'sessions' | 'phone' | 'tasks' | 'approvals' | 'preview' | 'browser' | 'memoryAccess'
+  'sessions' | 'phone' | 'tasks' | 'approvals' | 'preview' | 'browser' | 'memoryAccess' | 'mcpServers'
 >;
 
 /**
@@ -105,6 +105,11 @@ export function createAgentTools(deps: AgentDeps, sessionId: string) {
       deps.tasks.watchBattery(self(), rule, name),
     taskStop: (id: string) => deps.tasks.board.stop(id, self().provider),
     taskLog: (id: string) => ({ text: deps.tasks.log(id, self().provider) }),
+
+    /** The custom MCP servers of this session's profile (no secrets). */
+    mcpList: () => deps.mcpServers.list(self().provider),
+    /** Loads the profile's current MCP servers into this chat now: no new chat needed. */
+    mcpReload: () => deps.sessions.reloadMcp(sessionId, deps.mcpServers.sdk(self().provider)),
 
     proposeWorktree: (reason: string) => {
       const request = deps.approvals.propose(self().id, reason);

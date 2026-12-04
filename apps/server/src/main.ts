@@ -69,9 +69,7 @@ async function main(): Promise<void> {
     binDir: join(here, '..', 'bin'),
     baseEnv: stringEnv(),
     ...kept.launcher,
-    tokenSavingBin: (providerId) => profileWiring.tokenSaving.binFor(providerId),
-    graphifyBin: () => profileWiring.agentTools.graphifyBin(),
-    agentToolsBriefing: () => profileWiring.agentTools.briefing(),
+    ...profileWiring.launcherHooks,
     phoneEnabled: () => phone !== null,
     pairedDevices: () => network.network.peers().map((peer) => peer.name),
   });

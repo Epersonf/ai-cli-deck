@@ -5,6 +5,7 @@ import { RtkHooks } from '../../application/RtkHooks.js';
 import { runRtkCommand } from '../machine/runRtkCommand.js';
 import { runInstallCommand } from '../machine/runInstallCommand.js';
 import { AgentToolsService } from '../../application/AgentToolsService.js';
+import { McpServers } from '../../application/McpServers.js';
 import { createProfileService } from './profileWiring.js';
 import type { ProviderStatusResolver } from './status.js';
 import { JsonTokenSavingStore } from '../store/JsonTokenSavingStore.js';
@@ -42,5 +43,15 @@ export async function tokenSavingWiring(deps: {
   tokenSaving.setProfiles(profiles.profiles.list());
   await tokenSaving.restore();
   await agentTools.restore();
-  return { ...profiles, tokenSaving, agentTools };
+  const mcpServers = new McpServers(join(deps.stateDir, 'mcp'));
+  await mcpServers.restore();
+  /** What the agent launcher asks of these services (RTK, Graphify, Caveman, tool diet, custom MCP). */
+  const launcherHooks = {
+    tokenSavingBin: (providerId: string) => tokenSaving.binFor(providerId),
+    graphifyBin: () => agentTools.graphifyBin(),
+    agentToolsBriefing: () => agentTools.briefing(),
+    toolDiet: () => agentTools.toolDiet(),
+    mcpServers: (providerId: string) => mcpServers.sdk(providerId),
+  };
+  return { ...profiles, tokenSaving, agentTools, mcpServers, launcherHooks };
 }

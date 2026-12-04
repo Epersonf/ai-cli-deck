@@ -32,6 +32,8 @@ async function execute(command: Command, env: NodeJS.ProcessEnv): Promise<string
       return show(await call(deck, 'GET', '/whoami'));
     case 'sessions':
       return show(await call(deck, 'GET', '/sessions'));
+    case 'mcp':
+      return show(await call(deck, command.action === 'reload' ? 'POST' : 'GET', command.action === 'reload' ? '/mcp/reload' : '/mcp', command.action === 'reload' ? {} : undefined));
     case 'task':
       return runTask(deck, command.action, command.args);
     case 'memory':

@@ -83,7 +83,7 @@ export function claudeOptions(
       excludeDynamicSections: true,
       ...(spec.guide ? { append: spec.guide } : {}),
     },
-    mcpServers: { deck: { type: 'http', url: spec.mcpUrl } },
+    mcpServers: { ...spec.mcpServers, deck: { type: 'http', url: spec.mcpUrl } },
     settingSources: ['user', 'project', 'local'],
     permissionMode: claudeMode(spec.mode),
     ...(isRoot() ? {} : { allowDangerouslySkipPermissions: true }),

@@ -71,6 +71,8 @@ export function agentRoutes(app: FastifyInstance, c: Container): void {
     const { text, title } = parseWith(NotifyBody, request.body);
     return tools(request.params).phoneNotify(text, title);
   });
+  app.get(`${base}/mcp`, (request) => tools(request.params).mcpList());
+  app.post(`${base}/mcp/reload`, (request) => tools(request.params).mcpReload());
   app.get(`${base}/tasks`, (request) => tools(request.params).taskList());
   app.post(`${base}/tasks`, (request) => {
     const { command, name } = parseWith(RunTaskBodySchema, request.body);

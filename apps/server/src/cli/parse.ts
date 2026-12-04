@@ -11,6 +11,7 @@ export type Command =
   | { name: 'title'; title: string | null }
   | { name: 'meta'; key: string | null; value: string | null }
   | { name: 'task'; action: string; args: string[] }
+  | { name: 'mcp'; action: string; args: string[] }
   | { name: 'device'; args: string[] }
   | { name: 'memory'; args: string[] }
   | { name: 'phone'; action: string; text: string; title: string; args: string[] }
@@ -62,6 +63,12 @@ export function parseArgs(argv: readonly string[]): Parsed {
       if (verb === 'set' && key) return ok({ name, key, value: value.join(' ') });
       if (verb === 'del' && key) return ok({ name, key, value: '' });
       return fail('usage: clideck meta [get <key> | set <key> "<value>" | del <key>]');
+    }
+    case 'mcp': {
+      const [action = 'list'] = rest;
+      return action === 'list' || action === 'reload'
+        ? ok({ name, action, args: [] })
+        : fail('usage: clideck mcp list | reload');
     }
     case 'task': {
       const [action = 'list', ...args] = rest;

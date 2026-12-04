@@ -20,6 +20,7 @@ export function fakeQuery() {
     canRewind: true,
     models: [] as Array<string | undefined>,
     flagSettings: [] as Array<Record<string, unknown>>,
+    mcpSets: [] as Array<Record<string, unknown>>,
     usageAnswer: { rate_limits_available: false, rate_limits: null } as ClaudeUsageAnswer,
     supported: [] as Array<{ value: string; displayName?: string; description?: string }>,
     emit(message: SdkMessage) {
@@ -59,6 +60,10 @@ export function fakeQuery() {
       applyFlagSettings: (settings) => {
         api.flagSettings.push(settings);
         return Promise.resolve();
+      },
+      setMcpServers: (servers) => {
+        api.mcpSets.push(servers);
+        return Promise.resolve({ added: Object.keys(servers), removed: [], errors: {} });
       },
       supportedModels: () => Promise.resolve(api.supported),
       stopTask: (id) => {

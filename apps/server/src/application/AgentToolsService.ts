@@ -14,7 +14,7 @@ export interface AgentToolsDeps {
 
 /** Installs optional prompt skills into every chat through the shared agent briefing. */
 export class AgentToolsService {
-  private settings: AgentToolsSettings = { caveman: false, graphify: false };
+  private settings: AgentToolsSettings = { caveman: false, graphify: false, toolDiet: false };
   private cavemanInstructions = '';
   private message: string | null = null;
   private readonly store: JsonAgentToolsStore;
@@ -58,6 +58,11 @@ export class AgentToolsService {
   briefing(): string {
     const sections = [this.settings.caveman ? this.cavemanInstructions : '', this.settings.graphify && this.graphify.ready ? this.graphifyInstructions() : ''];
     return sections.filter(Boolean).join('\n\n');
+  }
+
+  /** Whether Claude agents should load MCP tools on demand (the tool diet). */
+  toolDiet(): boolean {
+    return this.settings.toolDiet;
   }
 
   graphifyBin(): string | null {

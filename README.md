@@ -21,6 +21,11 @@ on any Linux box, Windows and desktop browser.
 - Conversations are saved on disk and survive closing the browser and restarting the server; resume,
   fork, **edit a sent message** (optionally reverting the files) and open a **side chat**
 - Background tasks panel (dev servers, builds the agent left running) with Stop
+- Custom **MCP servers per Claude profile** (Settings > MCP servers: http, sse or a local command). A chat that is
+  already open loads them when asked to reload (`clideck mcp reload`, or the `mcp_servers` tool): no new chat needed
+- **Tool diet** (Settings > Tools): Claude loads MCP tools on demand (tool search) instead of sending every schema each time
+- Message box habits from the terminal: ↑/↓ walk through sent messages, Shift+Tab changes the mode, `!command` runs on
+  the machine and sends its output with the next message
 - Usage gauges: context window, cost, and the account limit with its reset time
 - Voice: dictate with the microphone (local whisper) and have answers read aloud
 - File explorer: text, images, audio, video, PDF; upload (button, drag and drop, pasted images);

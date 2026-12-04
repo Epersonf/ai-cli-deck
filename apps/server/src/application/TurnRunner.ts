@@ -1,5 +1,5 @@
 import { guardedSink } from './guardedSink.js';
-import type { ImageInput } from '@deck/shared';
+import type { ImageInput, McpReloadResult } from '@deck/shared';
 import type { AgentPort, AgentRun, AgentSink, AgentSpec } from '../domain/agent.js';
 import type { ChatBook } from './ChatBook.js';
 import type { ChatSettings, RunState } from './ChatSettings.js';
@@ -85,6 +85,11 @@ export class TurnRunner {
   resume(id: string, prompt: string, images: readonly ImageInput[]): void {
     this.queue.unshift({ id, prompt, images });
     this.dispatch();
+  }
+
+  /** Loads MCP servers into the running agent; with no run yet, the first message starts with them anyway. */
+  async reloadMcp(servers: Record<string, unknown>): Promise<McpReloadResult> {
+    return (await this.run?.reloadMcp?.(servers)) ?? { added: [], removed: [], errors: {} };
   }
 
   /** Stops the answer being written and drops what was waiting. */

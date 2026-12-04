@@ -1,4 +1,5 @@
 import { conflict } from '../domain/errors.js';
+import type { McpServers } from './McpServers.js';
 import type { MemoryService } from './MemoryService.js';
 import type { ModelBook } from './ModelBook.js';
 import type { ProfileService } from './ProfileService.js';
@@ -14,6 +15,7 @@ export async function removeProfile(
     sessions: SessionManager;
     models?: ModelBook;
     memory?: MemoryService;
+    mcpServers?: McpServers;
   },
   id: string,
   force: boolean = false,
@@ -24,6 +26,7 @@ export async function removeProfile(
   await deps.profiles.remove(id);
   deps.models?.forget(id);
   await deps.memory?.dropProfile(id).catch(() => undefined);
+  await deps.mcpServers?.forget(id).catch(() => undefined);
   let ended = 0;
   for (const session of owned) {
     try {

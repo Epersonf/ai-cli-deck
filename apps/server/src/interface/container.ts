@@ -37,6 +37,7 @@ import type { DeviceRequest } from '../infrastructure/peers/deviceCall.js';
 import type { ProfileBundles } from '../infrastructure/providers/profileBundle.js';
 import type { TokenSavingService } from '../application/TokenSavingService.js';
 import type { AgentToolsService } from '../application/AgentToolsService.js';
+import type { McpServers } from '../application/McpServers.js';
 
 export interface SecurityOptions {
   bindHost: string;
@@ -83,6 +84,8 @@ export interface Container {
   memory: MemoryService;
   tokenSaving: TokenSavingService;
   agentTools: AgentToolsService;
+  /** The custom MCP servers of each profile. */
+  mcpServers: McpServers;
   /** What the agents' memory tool works with. */
   memoryAccess: AgentMemoryDeps;
   /** The default model of each provider, and the last that answered. */

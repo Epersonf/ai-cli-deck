@@ -23,6 +23,8 @@ import { useCompletion } from './useCompletion';
 import { useRunCommand } from './useRunCommand';
 import { ComposerRow } from './ComposerRow';
 import { useDraftText } from './useDraftText';
+import { useShortcuts } from './useShortcuts';
+import { withShellOutput } from './shellOutput';
 
 const MAX_HEIGHT = 220;
 const coarse = (): boolean => window.matchMedia?.('(pointer: coarse)').matches ?? false;
@@ -49,6 +51,7 @@ export function Composer({ sessionId, busy, visible }: Props) {
   const interrupt = (): void => sendChat(sessionId, { type: 'interrupt' });
   const stop = (): void => (queued.length > 0 ? setAsking(true) : interrupt());
   const runCommand = useRunCommand(sessionId);
+  const shortcuts = useShortcuts(sessionId, text, setText);
 
   const fit = (): void => {
     const el = area.current;
@@ -64,7 +67,7 @@ export function Composer({ sessionId, busy, visible }: Props) {
   } = useCompletion(sessionId, text, setText, area, fit);
   const send = (): void => {
     if (empty) return;
-    if (runCommand(text)) {
+    if (runCommand(text) || shortcuts.runBang(text)) {
       setText('');
       requestAnimationFrame(fit);
       return;
@@ -78,7 +81,9 @@ export function Composer({ sessionId, busy, visible }: Props) {
     cacheSend.request(() => {
       askNotifyPermission();
       // While an answer is being written the server holds the message in the chat's queue.
-      sendChat(sessionId, { type: 'send', text: text.trim(), images: files.items, queue: true });
+      const body = withShellOutput(sessionId, text.trim());
+      sendChat(sessionId, { type: 'send', text: body, images: files.items, queue: true });
+      shortcuts.sentNow();
       setText('');
       files.clear();
       requestAnimationFrame(fit);
@@ -93,7 +98,7 @@ export function Composer({ sessionId, busy, visible }: Props) {
     requestAnimationFrame(fit);
   };
   const onKey = (event: KeyboardEvent): void => {
-    if (completionKey(event)) return;
+    if (completionKey(event) || shortcuts.onKey(event as KeyboardEvent<HTMLTextAreaElement>)) return;
     if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing || coarse())
       return;
     event.preventDefault();

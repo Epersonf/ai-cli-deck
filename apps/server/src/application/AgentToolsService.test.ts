@@ -12,7 +12,7 @@ let dir: string;
 beforeEach(() => (dir = mkdtempSync(join(tmpdir(), 'deck-tools-'))));
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-const ON = { caveman: false, graphify: true };
+const ON = { caveman: false, graphify: true, toolDiet: false };
 
 /** Stands for python and pip: records each step; a successful pip leaves the graphify program. */
 function fakePython(fail?: string) {
@@ -81,7 +81,7 @@ describe('installing Graphify', () => {
     reject(new Error('no network'));
     await expect.poll(() => tools.status().message).toContain('no network');
     // The broken install does not block the other switch.
-    expect((await tools.update({ caveman: true, graphify: true })).caveman).toBe(true);
+    expect((await tools.update({ caveman: true, graphify: true, toolDiet: false })).caveman).toBe(true);
   });
 
   it('answers the settings screen with the reason, not "Internal server error"', async () => {

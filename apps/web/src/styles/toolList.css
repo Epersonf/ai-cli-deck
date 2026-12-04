@@ -10,3 +10,18 @@
   display: grid;
   gap: 8px;
 }
+
+/* Settings > MCP servers */
+.mcp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mcp-row .hint {
+  overflow-wrap: anywhere;
+}
+.mcp-form {
+  display: grid;
+  gap: 8px;
+}

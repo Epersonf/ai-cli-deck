@@ -5,7 +5,7 @@ import type { DeviceTools } from '../agent/deviceTools.js';
 import { registerDeviceTool } from './deviceTool.js';
 import { registerMemoryTool } from './memoryTool.js';
 import { registerBrowserTools } from './browserTools.js';
-import { registerPhoneAndTaskTools } from './phoneTaskTools.js';
+import { registerMcpTools, registerPhoneAndTaskTools } from './phoneTaskTools.js';
 import { pageItems } from './pagination.js';
 import { run, runAsync } from './mcpResult.js';
 
@@ -98,6 +98,7 @@ export function buildMcpServer(
   );
 
   registerPhoneAndTaskTools(server, tools, compact);
+  registerMcpTools(server, tools);
   registerBrowserTools(server, tools, compact ? 6000 : 16000);
   registerMemoryTool(server, tools);
   if (devices) registerDeviceTool(server, devices.tools, devices.cwd);
