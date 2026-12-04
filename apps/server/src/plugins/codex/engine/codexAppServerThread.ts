@@ -1,7 +1,7 @@
 import type { AgentConfig, AgentSpec } from '../../../domain/agent.js';
 import { obj, str, type Json } from './codexJson.js';
 import { codexAppServerInput } from './codexAppServerInput.js';
-import { CodexAppServerProcess } from './codexAppServerProcess.js';
+import type { AppServer } from './AppServer.js';
 
 const sandboxMode = (mode: AgentConfig['mode']): string =>
   mode === 'plan' ? 'read-only' : mode === 'bypassPermissions' ? 'danger-full-access' : 'workspace-write';
@@ -15,7 +15,7 @@ const sandboxPolicy = (mode: AgentConfig['mode']): Json =>
 
 /** Creates, resumes, or forks one thread using the profile and briefing already chosen by Deck. */
 export async function openCodexThread(
-  server: CodexAppServerProcess,
+  server: Pick<AppServer, 'request'>,
   spec: AgentSpec,
   config: AgentConfig,
 ): Promise<string> {

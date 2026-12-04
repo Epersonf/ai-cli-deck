@@ -39,6 +39,11 @@ export interface AgentSpec extends AgentConfig {
   guide: string;
   /** The profile's own MCP servers, started with the deck's (SDK config, by name). */
   mcpServers?: Record<string, unknown>;
+  /**
+   * Writes the chat so far in front of the message `userId`, for an agent whose own saved thread is gone and
+   * that must start a new one without losing what was said.
+   */
+  replay?(userId: string, text: string): string;
 }
 
 /** What an agent knows about usage; any part may be missing. `limit` is one usage window of the account. */

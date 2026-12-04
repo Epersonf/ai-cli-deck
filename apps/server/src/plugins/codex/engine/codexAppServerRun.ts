@@ -11,6 +11,12 @@ import {
 import { friendlyError, newCodexState } from './codexMap.js';
 import type { Json } from './codexJson.js';
 
+const THREAD_RECREATED = {
+  t: 'notice',
+  level: 'info',
+  text: 'Codex no longer had this conversation saved. A new thread was started with the chat so far.',
+} as const;
+
 /** A profile-scoped app-server thread, kept live between turns so user input can steer in flight. */
 export class CodexAppServerRun implements AgentRun {
   private connection: CodexAppServerConnection | null = null;
@@ -93,6 +99,7 @@ export class CodexAppServerRun implements AgentRun {
       (id) => this.sink.chatId(id),
       (message) => this.receive(message),
       (error) => this.exited(error),
+      { recovered: () => this.sink.event(THREAD_RECREATED) },
     );
     return this.connection;
   }

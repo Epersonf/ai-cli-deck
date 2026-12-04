@@ -2,7 +2,8 @@ import type { ChatConfig } from '@deck/shared';
 import type { AgentSink } from '../domain/agent.js';
 import type { RuntimeDeps } from './RuntimeDeps.js';
 import type { ChatBook } from './ChatBook.js';
-import type { ChatSettings } from './ChatSettings.js';
+import type { ChatSettings, RunState } from './ChatSettings.js';
+import { chatReplay } from './chatReplay.js';
 import { TurnRunner } from './TurnRunner.js';
 import { TurnNotice } from './TurnNotice.js';
 import { ChatTuning } from './ChatTuning.js';
@@ -20,12 +21,18 @@ interface Host {
 /** Connects provider callbacks to one runtime, including native controls and rate-limit continuation. */
 export function runtimeWiring(deps: RuntimeDeps, book: ChatBook, settings: ChatSettings, h: Host) {
   const notice = new TurnNotice(deps.id, deps.bus, book);
+  const replay = (state: RunState) =>
+    chatReplay(() => book.all(), {
+      from: deps.info.label,
+      cwd: deps.spec(state).cwd,
+      date: deps.now(),
+    });
   const runner = new TurnRunner({
     agent: deps.agent,
     book,
     settings,
     notice,
-    spec: deps.spec,
+    spec: (state) => ({ ...deps.spec(state), replay: replay(state) }),
     sink: () => sink,
     isBusy: h.isBusy,
     setBusy: h.setBusy,
