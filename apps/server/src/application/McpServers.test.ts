@@ -1,17 +1,22 @@
 import { mkdtempSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { McpServerSchema } from '@deck/shared';
+import { McpServerSchema, type McpServer } from '@deck/shared';
 import { describe, expect, it } from 'vitest';
 import { McpServers } from './McpServers.js';
 
-const remote = McpServerSchema.parse({
+const remote: McpServer = McpServerSchema.parse({
   type: 'http',
   name: 'linear',
   url: 'https://mcp.example.com/mcp',
   headers: { Authorization: 'Bearer tok-123' },
 });
-const local = McpServerSchema.parse({ type: 'stdio', name: 'files', command: 'npx', args: ['-y', 'x'] });
+const local = McpServerSchema.parse({
+  type: 'stdio',
+  name: 'files',
+  command: 'npx',
+  args: ['-y', 'x'],
+});
 
 describe('McpServers', () => {
   it('keeps servers per profile, owner-only, and never lists secret values', async () => {
@@ -30,7 +35,10 @@ describe('McpServers', () => {
     const dir = mkdtempSync(join(tmpdir(), 'mcp-'));
     const store = new McpServers(dir);
     await store.put('claude', remote);
-    await store.put('claude', { ...remote, url: 'https://other.example.com/mcp' });
+    await store.put(
+      'claude',
+      McpServerSchema.parse({ ...remote, url: 'https://other.example.com/mcp' }),
+    );
     expect(readFileSync(join(dir, 'claude.json'), 'utf8')).toContain('other.example.com');
     const fresh = new McpServers(dir);
     await fresh.restore();

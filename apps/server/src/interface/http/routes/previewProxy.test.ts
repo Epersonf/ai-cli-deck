@@ -35,6 +35,8 @@ const port = (server: Server): number => (server.address() as AddressInfo).port;
 
 async function proxy(): Promise<FastifyInstance> {
   const app = Fastify();
+  // The deck serves its own page at `/`, as an exact route.
+  app.get('/', () => 'deck');
   await app.register(fastifyWebsocket);
   await app.register(previewProxyRoutes);
   cleanup.push(() => app.close());
@@ -59,6 +61,12 @@ describe('preview proxy', () => {
     expect(response.body).toContain(`href="http://${proxyHost(origin)}:9000/x"`);
     expect(response.body).toContain('GET /page?q=1');
     expect(response.headers['set-cookie']).toEqual(['sid=1; SameSite=None; Secure']);
+  });
+
+  it('answers on the root path too, where the deck has a page of its own', async () => {
+    const { origin } = await site();
+    const response = await get(await proxy(), origin, '/');
+    expect(response.body).toContain('GET /');
   });
 
   it('keeps redirects inside the proxy', async () => {
@@ -86,11 +94,11 @@ describe('preview proxy', () => {
     expect(status).toBe(403);
   });
 
-  it('ignores hosts that are not proxy hosts', async () => {
+  it('leaves hosts that are not proxy hosts to the deck', async () => {
     const response = await (
       await proxy()
     ).inject({ method: 'GET', url: '/', headers: { host: 'localhost:9000' } });
-    expect(response.statusCode).toBe(404);
+    expect(response.body).toBe('deck');
   });
 
   it('passes the method and body of a form on', async () => {

@@ -5,6 +5,7 @@ import {
   proxyRequestHeaders,
   proxyResponseHeaders,
 } from '../../../infrastructure/proxy/proxyHeaders.js';
+import { textEncoding } from '../../../infrastructure/proxy/textEncoding.js';
 import { rewriteText } from '../../../infrastructure/proxy/rewriteText.js';
 import { isLocalClient } from '../guards.js';
 import { proxySocket } from './proxySocket.js';
@@ -42,7 +43,11 @@ async function relay(request: FastifyRequest, reply: FastifyReply): Promise<Fast
   const cookies = upstream.headers.getSetCookie().map(proxyCookie);
   if (cookies.length > 0) void reply.header('set-cookie', cookies);
   const raw = Buffer.from(await upstream.arrayBuffer());
-  const payload = TEXT.test(type) ? rewriteText(raw.toString('utf8'), target, host) : raw;
+  const encoding = TEXT.test(type) ? textEncoding(type) : null;
+  const payload =
+    encoding === null
+      ? raw
+      : Buffer.from(rewriteText(raw.toString(encoding), target, host), encoding);
   return reply.code(upstream.status).headers(headers).send(payload);
 }
 
@@ -50,13 +55,10 @@ async function relay(request: FastifyRequest, reply: FastifyReply): Promise<Fast
 export async function previewProxyRoutes(app: FastifyInstance): Promise<void> {
   app.addContentTypeParser('*', { parseAs: 'buffer' }, (_request, body, done) => done(null, body));
   const constraints = { host: PROXY_HOST };
-  app.route({
-    method: 'GET',
-    url: '/*',
-    constraints,
-    handler: relay,
-    wsHandler: proxySocket,
-  });
+  // The deck's own pages (`/`, `/index.html`...) are exact routes, which win over `/*`: the proxy names them too.
+  for (const url of ['/', '/*']) {
+    app.route({ method: 'GET', url, constraints, handler: relay, wsHandler: proxySocket });
+  }
   app.route({
     method: ['POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     url: '/*',

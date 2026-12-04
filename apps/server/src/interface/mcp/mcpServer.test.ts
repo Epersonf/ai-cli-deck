@@ -1,6 +1,10 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { McpServers } from '../../application/McpServers.js';
 import { ApprovalService } from '../../application/ApprovalService.js';
 import { BrowserService } from '../../application/BrowserService.js';
 import { PreviewService } from '../../application/PreviewService.js';
@@ -34,6 +38,7 @@ async function connect() {
       }),
       preview: new PreviewService(h.sessions, h.bus),
       browser: new BrowserService(new FakeBrowserEngine()),
+      mcpServers: new McpServers(mkdtempSync(join(tmpdir(), 'mcp-'))),
     },
     session.id,
   );

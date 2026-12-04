@@ -1,3 +1,7 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { McpServers } from '../application/McpServers.js';
 import { ApprovalService } from '../application/ApprovalService.js';
 import { BrowserService } from '../application/BrowserService.js';
 import { PreviewService } from '../application/PreviewService.js';
@@ -33,6 +37,7 @@ export async function setupAgents() {
     }),
     preview,
     browser: new BrowserService(new FakeBrowserEngine()),
+    mcpServers: new McpServers(mkdtempSync(join(tmpdir(), 'agent-mcp-'))),
   };
   return { h, a, b, c, deps, tools: createAgentTools(deps, a.id) };
 }
