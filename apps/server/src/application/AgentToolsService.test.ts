@@ -43,6 +43,9 @@ function service(run: AgentToolsDeps['run']) {
   });
 }
 
+/** The first HTTP app of a worker loads Fastify, slow when the whole suite runs at once. */
+const SLOW_HTTP_MS = 20_000;
+
 describe('installing Graphify', () => {
   it('gives the download and build minutes, not the seconds of a quick command', async () => {
     const python = fakePython();
@@ -94,5 +97,5 @@ describe('installing Graphify', () => {
     expect(reply.statusCode).toBe(503);
     expect(reply.json()).toEqual({ error: 'Could not install Graphify: No space left on device' });
     await app.close();
-  });
+  }, SLOW_HTTP_MS);
 });

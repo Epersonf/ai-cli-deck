@@ -18,15 +18,15 @@ describe('the permission mode a person chose', () => {
   it('stays with each chat across a server restart, whatever the default became since', async () => {
     const first = createHarness();
     const { id } = await first.sessions.create(agentBody());
-    first.sessions.configure(id, { mode: 'dontAsk' });
+    first.sessions.configure(id, { mode: 'acceptEdits' });
     first.sessions.configure((await first.sessions.create(agentBody())).id, { mode: 'plan' });
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     const second = createHarness({ stored: first.store.saved });
     await second.sessions.restore();
     second.models.setMode('claude', 'bypassPermissions');
-    expect((await second.sessions.snapshot(id)).config.mode).toBe('dontAsk');
-    expect(second.sessions.get(id)?.meta['mode']).toBe('dontAsk');
+    expect((await second.sessions.snapshot(id)).config.mode).toBe('acceptEdits');
+    expect(second.sessions.get(id)?.meta['mode']).toBe('acceptEdits');
   });
   it.each([
     ['claude', 'max'],

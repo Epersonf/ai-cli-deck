@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useT } from '../i18n/store';
+import { placeMenu, type Anchor } from './placeMenu';
 
 export interface MenuItem {
   label: string;
@@ -18,23 +19,31 @@ interface Props {
 /** A "⋮" button that opens a small popover of actions. */
 export function KebabMenu({ items }: Props) {
   const t = useT();
-  const [pos, setPos] = useState<{ top: number; right: number } | null>(null);
+  const [anchor, setAnchor] = useState<Anchor | null>(null);
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const close = (): void => setPos(null);
+  const pop = useRef<HTMLDivElement>(null);
+  const close = (): void => (setAnchor(null), setPos(null));
+
+  // Measured once drawn (hidden until then), so it can flip above the button or slide back on screen.
+  useLayoutEffect(() => {
+    if (!anchor || !pop.current) return;
+    const { offsetWidth: width, offsetHeight: height } = pop.current;
+    setPos(placeMenu(anchor, { width, height }, { width: window.innerWidth, height: window.innerHeight }));
+  }, [anchor]);
 
   useEffect(() => {
-    if (!pos) return;
+    if (!anchor) return;
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') close();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [pos]);
+  }, [anchor]);
 
   const toggle = (): void => {
-    if (pos || !button.current) return close();
-    const rect = button.current.getBoundingClientRect();
-    setPos({ top: rect.bottom + 4, right: window.innerWidth - rect.right });
+    if (anchor || !button.current) return close();
+    setAnchor(button.current.getBoundingClientRect());
   };
 
   return (
@@ -46,7 +55,7 @@ export function KebabMenu({ items }: Props) {
         title={t('menu.more')}
         aria-label={t('menu.more')}
         aria-haspopup="menu"
-        aria-expanded={pos !== null}
+        aria-expanded={anchor !== null}
         onClick={toggle}
       >
         <svg width="18" height="18" viewBox="0 0 100 100" aria-hidden fill="currentColor">
@@ -55,12 +64,13 @@ export function KebabMenu({ items }: Props) {
           <circle cx="50" cy="80" r="9" />
         </svg>
       </button>
-      {pos && (
+      {anchor && (
         <div className="menu-backdrop" onClick={close}>
           <div
+            ref={pop}
             className="menu-pop"
             role="menu"
-            style={{ top: pos.top, right: pos.right }}
+            style={pos ?? { top: 0, left: 0, visibility: 'hidden' }}
             onClick={(e) => e.stopPropagation()}
           >
             {items.map((item) => (

@@ -60,7 +60,7 @@ describe('RTK token saving', () => {
     const reply = await put(service(() => Promise.resolve('')));
     expect(reply.status).toBe(503);
     expect(reply.body.error).toContain('RTK bundle missing for windows-x64');
-  });
+  }, 20_000);
 
   it('says why an installer failed and stays off', async () => {
     bundle();

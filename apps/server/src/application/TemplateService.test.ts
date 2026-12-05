@@ -31,6 +31,7 @@ describe('TemplateService', () => {
       'codex',
       'antigravity',
       'grok',
+      'opencode',
     ]);
     expect(list.every((t) => t.builtin)).toBe(true);
   });
