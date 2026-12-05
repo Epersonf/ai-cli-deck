@@ -65,7 +65,7 @@ export function Composer({ sessionId, busy, visible }: Props) {
     onKey: completionKey,
     setCaret,
   } = useCompletion(sessionId, text, setText, area, fit);
-  const send = (): void => {
+  const send = (steer = false): void => {
     if (empty) return;
     if (runCommand(text) || shortcuts.runBang(text)) {
       setText('');
@@ -82,7 +82,7 @@ export function Composer({ sessionId, busy, visible }: Props) {
       askNotifyPermission();
       // While an answer is being written the server holds the message in the chat's queue.
       const body = withShellOutput(sessionId, text.trim());
-      sendChat(sessionId, { type: 'send', text: body, images: files.items, queue: true });
+      sendChat(sessionId, { type: 'send', text: body, images: files.items, queue: true, steer });
       shortcuts.sentNow();
       setText('');
       files.clear();
@@ -102,7 +102,7 @@ export function Composer({ sessionId, busy, visible }: Props) {
     if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing || coarse())
       return;
     event.preventDefault();
-    send();
+    send(busy && (event.ctrlKey || event.metaKey));
   };
   const onPaste = (event: ClipboardEvent): void => {
     const pasted = [...event.clipboardData.files];
@@ -143,7 +143,7 @@ export function Composer({ sessionId, busy, visible }: Props) {
         onFiles={(list) => void files.add(list)}
         onHeard={heard}
         onStop={stop}
-        onSend={send}
+        onSend={() => send()}
       />
     </div>
   );

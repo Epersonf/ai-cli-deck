@@ -27,14 +27,20 @@ export class MessageQueue {
     return this.items.map((q) => ({ id: q.id, text: q.text, images: q.images.length }));
   }
 
-  /** Sends the message, or holds it here while an answer is being written. */
-  async sendOrQueue(text: string, images: readonly ImageInput[]): Promise<void> {
+  /**
+   * Sends the message, or holds it here while an answer is being written. With `steer`, a provider that
+   * cannot take input mid-turn has the answer stopped and the message goes next, ahead of the queue.
+   */
+  async sendOrQueue(text: string, images: readonly ImageInput[], steer = false): Promise<void> {
     if (!this.chat.isBusy) return this.chat.send(text, images);
     if (await this.chat.steerWhileBusy?.(text, images)) return;
     // Steering can lose a race with turn/completed; send now rather than publish into a drained queue.
     if (!this.chat.isBusy) return this.chat.send(text, images);
-    this.items.push({ id: this.uuid(), text, images });
+    const item = { id: this.uuid(), text, images };
+    if (steer) this.items.unshift(item);
+    else this.items.push(item);
     this.publish();
+    if (steer) this.chat.interrupt();
   }
 
   /** Sends one message at once: it goes first, and the answer being written is stopped to make room. */

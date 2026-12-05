@@ -38,6 +38,8 @@ export class ClaudeRun implements AgentRun {
   private readonly cut = (): void => cutRun(this.abort, this.query);
   private stderr = '';
   private interrupted = false;
+  /** Cancels the forced cut of a stop in progress. */
+  private cancelCut: () => void = () => undefined;
   /** The sink, with an answer the person stopped reported as finished rather than failed. */
   private readonly out: AgentSink;
 
@@ -55,6 +57,7 @@ export class ClaudeRun implements AgentRun {
 
   send(input: UserInput): void {
     this.idle.clear();
+    this.cancelCut();
     this.turn = true;
     this.interrupted = false;
     this.input.push(claudeUserMessage(input.id, input.text, input.images));
@@ -111,6 +114,7 @@ export class ClaudeRun implements AgentRun {
     this.sink.ended();
   }
   private turnOver(): void {
+    this.cancelCut();
     this.turn = false;
     this.stderr = '';
     this.idle.start();
@@ -119,7 +123,8 @@ export class ClaudeRun implements AgentRun {
   interrupt(): void {
     if (!this.query) return;
     this.interrupted = true;
-    stopAnswer(this.query, () => this.cut());
+    this.cancelCut();
+    this.cancelCut = stopAnswer(this.query, () => this.cut());
   }
   setConfig(patch: Partial<AgentConfig>): void {
     const q = this.query;

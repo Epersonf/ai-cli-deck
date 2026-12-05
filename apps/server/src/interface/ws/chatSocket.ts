@@ -53,8 +53,10 @@ export function chatSocket(app: FastifyInstance, c: Container): void {
           message.seq === undefined ||
           acceptInput(`${id}:${message.cid}`, message.seq);
         if (fresh) {
-          const go = message.queue ? c.sessions.sendOrQueue : c.sessions.send;
-          void go.call(c.sessions, id, message.text, message.images).catch(inputFailed);
+          const sent = message.queue
+            ? c.sessions.sendOrQueue(id, message.text, message.images, message.steer)
+            : c.sessions.send(id, message.text, message.images);
+          void sent.catch(inputFailed);
         }
         if (message.seq !== undefined) json({ type: 'ack', seq: message.seq });
       } else if (message.type === 'interrupt') c.sessions.interrupt(id);

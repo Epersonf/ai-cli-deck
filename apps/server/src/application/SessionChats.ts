@@ -22,9 +22,14 @@ export class SessionChats {
     this.touch(id);
     await this.chatOf(id).send(text, images);
   }
-  async sendOrQueue(id: string, text: string, images: readonly ImageInput[] = []): Promise<void> {
+  async sendOrQueue(
+    id: string,
+    text: string,
+    images: readonly ImageInput[] = [],
+    steer = false,
+  ): Promise<void> {
     this.touch(id);
-    await this.chatOf(id).queue.sendOrQueue(text, images);
+    await this.chatOf(id).queue.sendOrQueue(text, images, steer);
   }
   readonly chooseRetry = (
     id: string,

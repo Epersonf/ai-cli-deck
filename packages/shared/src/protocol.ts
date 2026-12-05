@@ -20,6 +20,8 @@ export const ClientMessageSchema = z.discriminatedUnion('type', [
     images: z.array(ImageInputSchema).max(10).default([]),
     /** While an answer is being written, hold the message in the chat's queue (shown on every device) instead of sending it. */
     queue: z.boolean().optional(),
+    /** With `queue`: steer the running answer; a provider without native steering stops it and sends this next. */
+    steer: z.boolean().optional(),
     // Numbered per device so a resend after a reconnect is applied once; the server answers with `ack`.
     cid: z.string().max(64).optional(),
     seq: z.number().int().nonnegative().optional(),
