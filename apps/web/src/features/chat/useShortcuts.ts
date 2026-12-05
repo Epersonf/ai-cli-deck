@@ -44,7 +44,7 @@ export function useShortcuts(sessionId: string, text: string, setText: (text: st
     const cwd = useSessions.getState().sessions.find((s) => s.id === sessionId)?.cwd;
     if (command === null || !cwd) return false;
     void runShell(sessionId, cwd, command)
-      .then((block) => toast(block.split('\n').slice(0, 3).join(' ⏎ ').slice(0, 140)))
+      .then((block) => toast(block.split('\n').slice(0, 3).join(' | ').slice(0, 140)))
       .catch((error: unknown) => toast(error instanceof Error ? error.message : 'failed'));
     return true;
   };

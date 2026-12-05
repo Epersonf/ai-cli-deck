@@ -139,3 +139,12 @@ export function SearchIcon({ size = 20 }: Props) {
     </svg>
   );
 }
+
+/** An arrow leaving a box, used for "open in a new tab". */
+export function ExternalIcon({ size = 18 }: Props) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden {...base}>
+      <path d="M42 22H20v58h58V58M58 18h24v24M82 18L48 52" />
+    </svg>
+  );
+}

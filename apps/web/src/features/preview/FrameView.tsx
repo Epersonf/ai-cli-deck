@@ -1,7 +1,7 @@
 import { proxyUrl } from '@deck/shared';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useT } from '../../shared/i18n/store';
-import { RefreshIcon } from '../../shared/ui/Icons';
+import { ExternalIcon, RefreshIcon } from '../../shared/ui/Icons';
 import { currentUrl, usePreview } from './previewStore';
 
 interface Props {
@@ -54,7 +54,7 @@ export function FrameView({ tabKey }: Props) {
         />
         {url !== null && (
           <a href={url} target="_blank" rel="noreferrer" title={t('preview.openExternal')}>
-            ↗
+            <ExternalIcon />
           </a>
         )}
       </form>
