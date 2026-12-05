@@ -17,10 +17,18 @@ interface Props {
   onClose(): void;
 }
 
+/** The agent of the chat the user is looking at, so "new" starts with the same profile selected. */
+const activeProvider = (): string => {
+  const { sessions, activeId } = useSessions.getState();
+  return sessions.find((s) => s.id === activeId)?.provider ?? '';
+};
+
 export function NewSessionDialog({ defaultCwd, profileId, onProfile, onClose }: Props) {
   const t = useT();
   const [providers, setProviders] = useState<ProviderInfo[]>([]);
-  const [provider, setProvider] = useState(profileId ?? '');
+  const [provider, setProvider] = useState(
+    () => profileId ?? activeProvider(),
+  );
   const [cwd, setCwd] = useState(() => loadRecent()[0] ?? defaultCwd ?? '');
   const [useWorktree, setUseWorktree] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,7 +51,11 @@ export function NewSessionDialog({ defaultCwd, profileId, onProfile, onClose }: 
       .providers()
       .then((list) => {
         setProviders(list);
-        setProvider((current) => current || pickDefault(choices(list, null)));
+        setProvider((current) =>
+          list.some((p) => p.id === current && choices([p], profileId).length > 0)
+            ? current
+            : pickDefault(choices(list, profileId)),
+        );
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : 'failed'));
   }, []);
