@@ -1,5 +1,6 @@
 import { useCacheSend } from './useCacheSend';
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -18,6 +19,7 @@ import { useAttachments } from './useAttachments';
 import { queuedOf, useQueue } from './queueStore';
 import { QueueList } from './QueueList';
 import { StopQueueDialog } from './StopQueueDialog';
+import { SteerDialog, type SendChoice } from './SteerDialog';
 import { SuggestList } from './SuggestList';
 import { useCompletion } from './useCompletion';
 import { useRunCommand } from './useRunCommand';
@@ -48,6 +50,8 @@ export function Composer({ sessionId, busy, visible }: Props) {
   const empty = text.trim() === '' && files.items.length === 0;
   const queued = useQueue(queuedOf(sessionId));
   const [asking, setAsking] = useState(false);
+  const [choosing, setChoosing] = useState(false);
+  const closeChoice = useCallback(() => setChoosing(false), []);
   const interrupt = (): void => sendChat(sessionId, { type: 'interrupt' });
   const stop = (): void => (queued.length > 0 ? setAsking(true) : interrupt());
   const runCommand = useRunCommand(sessionId);
@@ -65,7 +69,8 @@ export function Composer({ sessionId, busy, visible }: Props) {
     onKey: completionKey,
     setCaret,
   } = useCompletion(sessionId, text, setText, area, fit);
-  const send = (steer = false): void => {
+  /** While the agent answers, asks whether the message steers it (stops and goes next) or waits in the queue. */
+  const send = (choice?: SendChoice): void => {
     if (empty) return;
     if (runCommand(text) || shortcuts.runBang(text)) {
       setText('');
@@ -78,11 +83,12 @@ export function Composer({ sessionId, busy, visible }: Props) {
       setText('');
       return;
     }
+    if (busy && choice === undefined) return setChoosing(true);
     cacheSend.request(() => {
       askNotifyPermission();
       // While an answer is being written the server holds the message in the chat's queue.
       const body = withShellOutput(sessionId, text.trim());
-      sendChat(sessionId, { type: 'send', text: body, images: files.items, queue: true, steer });
+      sendChat(sessionId, { type: 'send', text: body, images: files.items, queue: true, steer: choice === 'steer' });
       shortcuts.sentNow();
       setText('');
       files.clear();
@@ -102,7 +108,7 @@ export function Composer({ sessionId, busy, visible }: Props) {
     if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing || coarse())
       return;
     event.preventDefault();
-    send(busy && (event.ctrlKey || event.metaKey));
+    send();
   };
   const onPaste = (event: ClipboardEvent): void => {
     const pasted = [...event.clipboardData.files];
@@ -126,6 +132,14 @@ export function Composer({ sessionId, busy, visible }: Props) {
       {suggest.open && <SuggestList items={suggest.items} index={suggest.index} onPick={pick} />}
       {cacheSend.dialog}
       <QueueList sessionId={sessionId} items={queued} />
+      {choosing && (
+        <SteerDialog
+          busy={busy}
+          onPick={(choice) => (setChoosing(false), send(choice))}
+          onEnded={() => (setChoosing(false), send())}
+          onClose={closeChoice}
+        />
+      )}
       {asking && (
         <StopQueueDialog sessionId={sessionId} items={queued} onDone={() => setAsking(false)} />
       )}

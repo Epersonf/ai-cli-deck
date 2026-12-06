@@ -1,4 +1,5 @@
 import { sessionRetry } from './sessionRetry.js';
+import type { QueueStore } from './QueueStore.js';
 import type { UsageHistoryStore } from './UsageHistoryStore.js';
 import { randomUUID } from 'node:crypto';
 import type { Session } from '@deck/shared';
@@ -19,6 +20,7 @@ export interface FactoryDeps {
   reg: SessionRegistry;
   launcher: AgentLauncher;
   usageHistoryStore?: UsageHistoryStore;
+  queueStore?: QueueStore;
   agent: AgentPort;
   providers: ProviderRegistry;
   log: ChatLogPort;
@@ -50,6 +52,7 @@ export class RuntimeFactory {
         this.d.usageHistoryStore ? { store: this.d.usageHistoryStore, sessionId: id } : undefined,
       ),
       retry: sessionRetry(session, reg),
+      ...(this.d.queueStore ? { queueStore: this.d.queueStore } : {}),
       uuid: randomUUID,
       now: () => system.now(),
       spec: (state) => launcher.spec(reg.require(id).session, state),

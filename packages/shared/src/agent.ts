@@ -36,6 +36,10 @@ export const ImageInputSchema = z.object({
 });
 export type ImageInput = z.infer<typeof ImageInputSchema>;
 
+/** A message waiting for the answer in progress to end; kept on disk without its attachments. */
+export const QueuedMessageSchema = z.object({ id: z.string(), text: z.string() });
+export type QueuedMessage = z.infer<typeof QueuedMessageSchema>;
+
 /**
  * One step of a conversation, the same for every agent. The server keeps these in a per-session log
  * (so a reload, another device or a restart shows the chat) and sends them live as `event` messages.

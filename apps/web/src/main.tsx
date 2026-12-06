@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { initToken } from './shared/api/token';
+import { trackViewport } from './shared/ui/trackViewport';
 import './styles/base.css';
 import './styles/controls.css';
 import './styles/layout.css';
@@ -26,6 +27,11 @@ import './styles/devices.css';
 import './styles/toolList.css';
 
 initToken();
+trackViewport({
+  visualViewport: window.visualViewport,
+  scrollTo: (x, y) => window.scrollTo(x, y),
+  root: document.documentElement,
+});
 const root = document.getElementById('root');
 if (root)
   createRoot(root).render(

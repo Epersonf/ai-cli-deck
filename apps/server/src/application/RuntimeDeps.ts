@@ -1,3 +1,4 @@
+import type { QueueStore } from './QueueStore.js';
 import type { RetryPersistence } from './RetryDeps.js';
 import type { AgentFeatures, ChatConfig } from '@deck/shared';
 import type { AgentConfig, AgentPort, AgentSpec } from '../domain/agent.js';
@@ -13,6 +14,8 @@ export interface RuntimeDeps {
   bus: EventBus;
   meter: UsageMeter;
   retry?: RetryPersistence;
+  /** Keeps the messages waiting for this chat across a restart. */
+  queueStore?: QueueStore;
   /** A fresh uuid: the id of a `user` step, which Claude keeps as the message's uuid. */
   uuid(): string;
   now(): Date;

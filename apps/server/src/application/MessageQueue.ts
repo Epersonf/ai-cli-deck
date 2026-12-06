@@ -1,5 +1,6 @@
 import type { ImageInput } from '@deck/shared';
 import type { EventBus } from '../domain/events.js';
+import type { QueueStore } from './QueueStore.js';
 
 interface Queued {
   id: string;
@@ -9,7 +10,7 @@ interface Queued {
 
 /** Messages typed while an answer is being written; every change is published so each device shows the same list. */
 export class MessageQueue {
-  private items: Queued[] = [];
+  private items: Queued[];
 
   constructor(
     private readonly sessionId: string,
@@ -21,7 +22,11 @@ export class MessageQueue {
       steerWhileBusy?(text: string, images: readonly ImageInput[]): Promise<boolean>;
       interrupt(): void;
     },
-  ) {}
+    private readonly store: QueueStore | null = null,
+  ) {
+    // What waited when the deck stopped is back, without its attachments (those are never kept on disk).
+    this.items = (store?.read(sessionId) ?? []).map((q) => ({ ...q, images: [] }));
+  }
 
   view(): { id: string; text: string; images: number }[] {
     return this.items.map((q) => ({ id: q.id, text: q.text, images: q.images.length }));
@@ -79,6 +84,7 @@ export class MessageQueue {
   }
 
   private publish(): void {
+    this.store?.write(this.sessionId, this.items.map(({ id, text }) => ({ id, text })));
     this.bus.publish({ kind: 'queue', sessionId: this.sessionId, items: this.view() });
   }
 }

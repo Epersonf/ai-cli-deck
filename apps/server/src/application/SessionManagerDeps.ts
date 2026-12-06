@@ -7,11 +7,13 @@ import type { LimitBook } from './LimitBook.js';
 import type { PortAllocator } from './PortAllocator.js';
 import type { ModelBook } from './ModelBook.js';
 import type { ModelCatalog } from './ModelCatalog.js';
+import type { QueueStore } from './QueueStore.js';
 import type { UsageHistoryStore } from './UsageHistoryStore.js';
 
 export interface SessionManagerDeps {
   launcher: AgentLauncher;
   usageHistoryStore?: UsageHistoryStore;
+  queueStore?: QueueStore;
   agent: AgentPort;
   providers: ProviderRegistry;
   store: SessionStorePort;

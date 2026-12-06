@@ -104,6 +104,7 @@ export class SessionManager extends SessionChats {
     runtime.chat.close();
     this.deps.launcher.forget(id);
     this.deps.usageHistoryStore?.remove(id);
+    this.deps.queueStore?.remove(id);
     await this.deps.log.remove(id).catch(() => undefined);
     this.deps.ports.release(runtime.session.port);
     this.reg.runtimes.delete(id);

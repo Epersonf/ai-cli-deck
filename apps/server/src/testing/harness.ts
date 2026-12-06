@@ -12,12 +12,14 @@ import { PortAllocator } from '../application/PortAllocator.js';
 import { SessionManager } from '../application/SessionManager.js';
 import { EventBus, type DeckEvent } from '../domain/events.js';
 import { createProviderRegistry } from '../infrastructure/providers/registry.js';
+import type { QueueStore } from '../application/QueueStore.js';
 import { FakeAgentPort, FakeChatLog, FakeProcessPort } from './fakeAgent.js';
 import { FakeChatFiles, FakeChatReader, FakeStore, FakeSystem } from './fakes.js';
 
 export interface HarnessOptions {
   stored?: Session[];
   log?: FakeChatLog;
+  queues?: QueueStore;
 }
 
 export function createHarness(options: HarnessOptions = {}) {
@@ -61,6 +63,7 @@ export function createHarness(options: HarnessOptions = {}) {
     limits,
     models,
     catalog,
+    ...(options.queues ? { queueStore: options.queues } : {}),
   });
   const chatFiles = new FakeChatFiles();
   const reader = new FakeChatReader();

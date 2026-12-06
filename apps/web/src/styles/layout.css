@@ -1,5 +1,5 @@
 .app {
-  height: 100dvh;
+  height: var(--app-height, 100dvh); /* the visible part, set from the visual viewport */
   display: flex;
   flex-direction: column;
 }

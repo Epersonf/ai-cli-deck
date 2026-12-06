@@ -29,6 +29,7 @@ body,
 #root {
   height: 100%;
   margin: 0;
+  overflow: hidden; /* the app scrolls inside itself, never the page behind the keyboard */
   overscroll-behavior: none; /* no pull-to-refresh on mobile */
 }
 

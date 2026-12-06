@@ -28,6 +28,7 @@ import { FileChatLog } from './infrastructure/store/FileChatLog.js';
 import { createSignIn } from './infrastructure/signin/signInWiring.js';
 import { createVoice } from './infrastructure/voice/voiceWiring.js';
 import { createAgentPort } from './infrastructure/agents/agentPort.js';
+import { FileQueueStore } from './infrastructure/store/FileQueueStore.js';
 import { FileUsageHistoryStore } from './infrastructure/store/FileUsageHistoryStore.js';
 import { FileBriefingStore } from './infrastructure/store/FileBriefingStore.js';
 import { JsonSessionStore } from './infrastructure/store/JsonSessionStore.js';
@@ -79,6 +80,7 @@ async function main(): Promise<void> {
     catalog: kept.catalog,
     launcher,
     usageHistoryStore: new FileUsageHistoryStore(join(paths.stateDir, 'usage')),
+    queueStore: new FileQueueStore(join(paths.stateDir, 'queues')),
     agent: createAgentPort(providers),
     providers,
     store: new JsonSessionStore(join(paths.stateDir, 'sessions.json')),

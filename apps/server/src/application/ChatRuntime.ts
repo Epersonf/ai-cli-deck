@@ -26,7 +26,7 @@ export class ChatRuntime {
 
   constructor(private readonly deps: RuntimeDeps) {
     this.book = new ChatBook(deps.id, deps.log, deps.bus);
-    this.queue = new MessageQueue(deps.id, deps.bus, deps.uuid, this);
+    this.queue = new MessageQueue(deps.id, deps.bus, deps.uuid, this, deps.queueStore ?? null);
     this.settings = new ChatSettings(deps.initial, deps.info);
     this.edits = new ChatEdits(deps, this.book, this.settings);
     ({
