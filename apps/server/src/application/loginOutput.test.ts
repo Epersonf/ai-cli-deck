@@ -51,4 +51,12 @@ describe('reading what the login commands print', () => {
     expect(readAuthStatus('codex', null, false).state).toBe('unknown');
     expect(readAuthStatus('claude', { code: 0, output: 'garbage' }, false).state).toBe('unknown');
   });
+
+  it('finds the device link and code of OpenCode 2.4 through its progress bars', () => {
+    const p = readLoginOutput(fixture('opencode-2.4-device-login.txt'));
+    expect(p.code).toBe('JXFW-NXVM');
+    expect(p.url).toBe(
+      'https://opencode.ai/console/device?user_code=JXFW-NXVM&client_id=opencode-cli',
+    );
+  });
 });

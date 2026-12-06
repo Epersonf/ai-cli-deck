@@ -1,0 +1,11 @@
+┌  Connect an integration
+[?25l│
+◒  Starting authorization[999D[J◐  Starting authorization[999D[J◇  Authorization started
+[?25h│
+●  Enter code: JXFW-NXVM
+│
+●  https://opencode.ai/console/device?user_code=JXFW-NXVM&client_id=opencode-cli
+│
+◇  Waiting for authorization...
+└  Cancelled
+

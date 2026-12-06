@@ -23,8 +23,8 @@
     {
       "id": "opencode-login",
       "label": "OpenCode account",
-      "flow": "machine",
-      "description": "Sign in with `opencode auth login`; OpenCode keeps its provider credentials on this machine."
+      "flow": "device",
+      "description": "Sign in with your OpenCode account: open the page and type the code shown. Free models work without signing in."
     },
     {
       "id": "key",

@@ -1,5 +1,14 @@
 import type { AuthInfo } from '@deck/shared';
 
+/** The first of these fields that holds text (OpenCode renamed them between versions). */
+const firstText = (value: Record<string, unknown>, keys: readonly string[]): string => {
+  for (const key of keys) {
+    const found = value[key];
+    if (typeof found === 'string' && found !== '') return found;
+  }
+  return '';
+};
+
 export function opencodeAccounts(output: string): Array<{ provider: string; name: string }> {
   try {
     const parsed: unknown = JSON.parse(output);
@@ -7,19 +16,9 @@ export function opencodeAccounts(output: string): Array<{ provider: string; name
     return rows.flatMap((item) => {
       if (!item || typeof item !== 'object') return [];
       const value = item as Record<string, unknown>;
-      const provider =
-        typeof value['provider'] === 'string'
-          ? value['provider']
-          : typeof value['providerID'] === 'string'
-            ? value['providerID']
-            : '';
+      const provider = firstText(value, ['integrationID', 'provider', 'providerID']);
       if (!provider) return [];
-      const name =
-        typeof value['name'] === 'string'
-          ? value['name']
-          : typeof value['account'] === 'string'
-            ? value['account']
-            : '';
+      const name = firstText(value, ['label', 'name', 'account']);
       return [{ provider, name }];
     });
   } catch {

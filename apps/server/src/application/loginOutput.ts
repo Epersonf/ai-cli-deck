@@ -9,6 +9,8 @@ const ANSI = new RegExp(
 export const cleanOutput = (raw: string): string => raw.replace(ANSI, '').replace(/\r\n?/g, '\n');
 
 const URL_RE = /https?:\/\/[^\s<>"')]+/;
+/** A line that can only be the rest of a wrapped URL (not a box-drawing bar or other decoration). */
+const URL_PART = /^[\w\-.~:/?#[\]@!$&'()*+,;=%]+$/;
 
 export interface LoginProgress {
   url: string | null;
@@ -31,7 +33,7 @@ export function readLoginOutput(raw: string): LoginProgress {
     url = found[0];
     for (let j = i + 1; j < lines.length; j += 1) {
       const next = lines[j] ?? '';
-      if (!/^[^\s]+$/.test(next) || /^(Paste|If|Opening)/.test(next)) break;
+      if (!URL_PART.test(next) || /^(Paste|If|Opening)/.test(next)) break;
       url += next;
     }
   });

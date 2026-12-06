@@ -70,7 +70,8 @@ export class SignInFlows {
       output: cleanOutput(entry.raw).trim(),
       url: progress.url,
       code: entry.deviceAuth ? progress.code : null,
-      needsCode: progress.needsCode && entry.flow.state === 'running',
+      // A device login shows a code to type on the page; nothing is pasted back.
+      needsCode: !entry.deviceAuth && progress.needsCode && entry.flow.state === 'running',
     };
   }
 

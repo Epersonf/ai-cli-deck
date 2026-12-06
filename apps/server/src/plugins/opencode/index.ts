@@ -17,7 +17,8 @@ export default function create(ctx: PluginContext): PluginHooks {
         output: result.output,
       };
     },
-    login: () => ctx.startLogin([binary(), 'acp', '--login']),
+    // The account is the `opencode` integration; the CLI needs both names when it has no terminal.
+    login: () => ctx.startLogin([binary(), 'auth', 'login', 'opencode', '--method', 'device']),
     auth: async (forLogin = false) => {
       const environment = forLogin ? ctx.loginEnv() : ctx.statusEnv();
       const key = Boolean(ctx.env()['OPENCODE_API_KEY']);

@@ -21,6 +21,7 @@ export function parseRateLimits(result: unknown): AccountLimit[] {
   const buckets =
     obj(root?.['rateLimitsByLimitId']) ??
     (legacy ? { [str(legacy['limitId']) || 'codex']: legacy } : {});
+  const seen = new Set<string>();
   return Object.entries(buckets).flatMap(([bucketId, raw]): AccountLimit[] => {
     const bucket = obj(raw);
     if (!bucket) return [];
@@ -33,10 +34,14 @@ export function parseRateLimits(result: unknown): AccountLimit[] {
       if (!windowData || used === null || minutes === null) return [];
       const resets = num(windowData['resetsAt']);
       const window = windowOf(minutes);
+      const key = id === 'codex' ? window.key : `${id}:${windowName}`;
+      const identity = JSON.stringify([key, used, resets]);
+      if (seen.has(identity)) return [];
+      seen.add(identity);
       return [
         {
           ...window,
-          key: id === 'codex' ? window.key : `${id}:${windowName}`,
+          key,
           label: id === 'codex' ? window.label : `${name} · ${window.label}`,
           used: Math.min(1, Math.max(0, used / 100)),
           resetsAt: resets === null ? null : new Date(resets * 1000).toISOString(),
