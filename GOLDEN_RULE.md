@@ -19,3 +19,4 @@ These rules are mandatory for every future edit. They do not require refactoring
 15. **Project conventions:** Before making changes, identify the project's established patterns and follow them; never silently override them. If a pattern contradicts these rules or may cause future problems, ask the user before proceeding.
 16. **Scope:** Do not refactor anything that is not necessary to achieve the requested goal. If existing code has problems, point them out, suggest a refactor, and ask the user before changing it.
 17. **Modularity:** Always prefer modular architectures, inspired by frameworks such as NestJS and Angular: self-contained feature modules with explicit boundaries, public interfaces, and dependency injection.
+18. **Lists and creation forms:** Never put a creation form on the same screen as a listing. The listing offers a button near it that opens the form in its own screen (modal or page); saving updates the listing and closes the form.

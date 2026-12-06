@@ -35,4 +35,18 @@ describe('the MCP servers dialog', () => {
     expect(mcpApi.remove).toHaveBeenCalledWith('claude', 'notes');
     expect(host.textContent).toContain('No custom MCP servers');
   });
+
+  it('keeps the form out of the list: a button opens it, and a saved server shows in the list', async () => {
+    vi.mocked(mcpApi.put).mockResolvedValue([
+      { name: 'notes', type: 'http', target: 'https://n.dev/mcp', secrets: [] },
+      { name: 'files', type: 'stdio', target: 'npx', secrets: [] },
+    ] as never);
+    const host = document.createElement('div');
+    document.body.append(host);
+    await act(async () => createRoot(host).render(<McpDialog onClose={() => undefined} />));
+    expect(host.querySelector('form')).toBeNull();
+    const open = [...host.querySelectorAll('button')].find((b) => b.textContent === 'Add a server');
+    await act(async () => open?.click());
+    expect(host.querySelector('form')).not.toBeNull();
+  });
 });

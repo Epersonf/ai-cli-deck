@@ -4,12 +4,11 @@ import { mcpApi } from '../../shared/api/mcpApi';
 import { useT } from '../../shared/i18n/store';
 import { ModalTitle } from '../../shared/ui/ModalTitle';
 import { useProfiles } from '../sessions/profilesStore';
-import { mcpBody, type McpForm } from './mcpForm';
+import { McpAddDialog } from './McpAddDialog';
 
-const EMPTY: McpForm = { name: '', type: 'http', target: '', pairs: '' };
 const message = (e: unknown): string => (e instanceof Error ? e.message : 'failed');
 
-/** The custom MCP servers of each Claude profile: list, add, remove. Chats pick them up on request. */
+/** The custom MCP servers of each Claude profile: list and remove; adding opens its own dialog. Chats pick them up on request. */
 export function McpDialog({ onClose }: { onClose(): void }) {
   const t = useT();
   const providers = useProfiles((s) => s.providers);
@@ -17,7 +16,7 @@ export function McpDialog({ onClose }: { onClose(): void }) {
   const [profile, setProfile] = useState<string | null>(null);
   const current = profile ?? profiles[0]?.id ?? null;
   const [servers, setServers] = useState<McpServerView[]>([]);
-  const [form, setForm] = useState<McpForm>(EMPTY);
+  const [adding, setAdding] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -29,10 +28,6 @@ export function McpDialog({ onClose }: { onClose(): void }) {
     setError(null);
     job.then((next) => (setServers(next), done?.())).catch((e: unknown) => setError(message(e)));
   };
-  const add = (): void => {
-    if (current) run(mcpApi.put(current, mcpBody(form)), () => setForm(EMPTY));
-  };
-  const stdio = form.type === 'stdio';
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -53,6 +48,11 @@ export function McpDialog({ onClose }: { onClose(): void }) {
             ))}
           </select>
         )}
+        {current && (
+          <button type="button" className="primary" onClick={() => setAdding(true)}>
+            {t('mcp.add')}
+          </button>
+        )}
         {current && servers.length === 0 && <p className="hint">{t('mcp.none')}</p>}
         <ul className="tool-list">
           {servers.map((server) => (
@@ -70,48 +70,12 @@ export function McpDialog({ onClose }: { onClose(): void }) {
             </li>
           ))}
         </ul>
-        {current && (
-          <form
-            className="mcp-form"
-            onSubmit={(event) => (event.preventDefault(), add())}
-          >
-            <h3>{t('mcp.add')}</h3>
-            <input
-              value={form.name}
-              placeholder={t('mcp.name')}
-              aria-label={t('mcp.name')}
-              onChange={(event) => setForm({ ...form, name: event.target.value })}
-            />
-            <select
-              value={form.type}
-              aria-label={t('mcp.type')}
-              onChange={(event) => setForm({ ...form, type: event.target.value as McpForm['type'] })}
-            >
-              <option value="http">HTTP</option>
-              <option value="sse">SSE</option>
-              <option value="stdio">{t('mcp.local')}</option>
-            </select>
-            <input
-              value={form.target}
-              placeholder={stdio ? t('mcp.command') : 'https://…/mcp'}
-              aria-label={stdio ? t('mcp.command') : 'URL'}
-              onChange={(event) => setForm({ ...form, target: event.target.value })}
-            />
-            <textarea
-              rows={3}
-              value={form.pairs}
-              placeholder={stdio ? t('mcp.env') : t('mcp.headers')}
-              aria-label={stdio ? t('mcp.env') : t('mcp.headers')}
-              onChange={(event) => setForm({ ...form, pairs: event.target.value })}
-            />
-            <button type="submit" className="primary" disabled={form.name === '' || form.target === ''}>
-              {t('mcp.addButton')}
-            </button>
-          </form>
-        )}
         {error && <p className="hint error">{error}</p>}
         <p className="hint">{t('mcp.reloadHint')}</p>
       </div>
+      {adding && current && (
+        <McpAddDialog profile={current} onSaved={setServers} onClose={() => setAdding(false)} />
+      )}
     </div>
   );
 }
