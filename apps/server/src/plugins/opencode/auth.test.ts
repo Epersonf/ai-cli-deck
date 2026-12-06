@@ -1,13 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import { opencodeAccounts, opencodeAuth } from './auth.js';
 
+/** What `opencode auth list --format json` printed after a real device login (OpenCode 2.4.4). */
 const v2 = JSON.stringify([
-  { id: 'cred_1', integrationID: 'opencode', label: 'me@example.com', active: true },
+  {
+    id: 'opencode',
+    name: 'OpenCode',
+    connections: [
+      { type: 'credential', id: 'cred_24c3cf72a0010nt48xjd52KNN4', label: 'Personal', method: 'oauth' },
+    ],
+  },
 ]);
 
 describe('reading OpenCode accounts', () => {
-  it('reads the integration and label of a saved credential', () => {
-    expect(opencodeAccounts(v2)).toEqual([{ provider: 'opencode', name: 'me@example.com' }]);
+  it('reads the integration and label of each saved credential', () => {
+    expect(opencodeAccounts(v2)).toEqual([{ provider: 'opencode', name: 'Personal' }]);
+  });
+
+  it('ignores an integration with no credential saved (an environment key is not an account)', () => {
+    const rows = JSON.stringify([
+      { id: 'anthropic', name: 'Anthropic', connections: [] },
+      { id: 'openai', name: 'OpenAI', connections: [{ type: 'env', label: 'OPENAI_API_KEY' }] },
+    ]);
+    expect(opencodeAccounts(rows)).toEqual([]);
   });
 
   it('still reads the older provider/name rows', () => {

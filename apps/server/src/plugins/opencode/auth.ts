@@ -1,6 +1,6 @@
 import type { AuthInfo } from '@deck/shared';
 
-/** The first of these fields that holds text (OpenCode renamed them between versions). */
+/** The first of these fields that holds text. */
 const firstText = (value: Record<string, unknown>, keys: readonly string[]): string => {
   for (const key of keys) {
     const found = value[key];
@@ -9,6 +9,10 @@ const firstText = (value: Record<string, unknown>, keys: readonly string[]): str
   return '';
 };
 
+/**
+ * The saved accounts. OpenCode 2.4 lists integrations, each with its `connections`; only a saved
+ * credential is an account (an environment key is not). Older versions listed provider/name rows.
+ */
 export function opencodeAccounts(output: string): Array<{ provider: string; name: string }> {
   try {
     const parsed: unknown = JSON.parse(output);
@@ -16,10 +20,17 @@ export function opencodeAccounts(output: string): Array<{ provider: string; name
     return rows.flatMap((item) => {
       if (!item || typeof item !== 'object') return [];
       const value = item as Record<string, unknown>;
-      const provider = firstText(value, ['integrationID', 'provider', 'providerID']);
-      if (!provider) return [];
-      const name = firstText(value, ['label', 'name', 'account']);
-      return [{ provider, name }];
+      if (Array.isArray(value['connections'])) {
+        const provider = firstText(value, ['id']);
+        return (value['connections'] as unknown[]).flatMap((connection) => {
+          const found = connection as Record<string, unknown> | null;
+          return provider && found?.['type'] === 'credential'
+            ? [{ provider, name: firstText(found, ['label', 'id']) }]
+            : [];
+        });
+      }
+      const provider = firstText(value, ['provider', 'providerID']);
+      return provider ? [{ provider, name: firstText(value, ['name', 'account']) }] : [];
     });
   } catch {
     return [];
