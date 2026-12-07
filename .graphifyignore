@@ -1,3 +1,6 @@
 # Vendored Git submodules and local Git recovery data.
 /dependencies/
 /.git.corrupt-bak/
+# Local untracked scratch output.
+/artifacts/
+/work/
