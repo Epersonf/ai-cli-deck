@@ -18,7 +18,6 @@ import { ProfileDialog } from './features/sessions/ProfileDialog';
 import { LoginScreen } from './features/auth/LoginScreen';
 import { useLayout } from './features/layout/layoutStore';
 import { useShortcuts } from './features/layout/useShortcuts';
-import { sessionLabel } from './features/sessions/sessionLabel';
 import { NewSessionDialog } from './features/sessions/NewSessionDialog';
 import { SessionSwitcher } from './features/sessions/SessionSwitcher';
 import { useProfiles } from './features/sessions/profilesStore';
@@ -58,11 +57,6 @@ export function App() {
   }, []);
 
   useChatNotifications(sessions, activeId, view, select);
-  const active = sessions.find((s) => s.id === activeId);
-  const activeLabel = active ? sessionLabel(active, profiles) : null;
-  useEffect(() => {
-    document.title = activeLabel ? `${activeLabel} · Deck` : 'Deck · AI CLI workspace';
-  }, [activeLabel]);
 
   // A paired deck's app is signed in through this deck: a refusal means this deck wants its login.
   useEffect(

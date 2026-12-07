@@ -76,6 +76,16 @@ DECK_HOST=0.0.0.0 DECK_PASSWORD='your passphrase' npm run start
 The startup log prints the LAN URLs. Without `DECK_PASSWORD` the built-in default password
 `deck` is used and a warning is logged: change it in the app (gear icon) right away.
 
+## Desktop app (Windows)
+
+With the server running, add **CLI Deck** to the Start menu (its own window, using Microsoft Edge):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\windows\install-desktop-app.ps1
+```
+
+Searching `CLI Deck` or `clideck` finds it. It does not start or change the server. Add `-Url` for another address, or `-Uninstall` to remove it.
+
 ## Keeping it fast with the screen off (Android)
 
 With the screen off, Android sleeps the CPU and Wi-Fi radio and replies feel laggy. On
