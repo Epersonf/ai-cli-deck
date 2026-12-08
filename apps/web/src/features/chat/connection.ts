@@ -23,7 +23,10 @@ export function dispatchMessage(sessionId: string, message: ServerMessage): void
       chats.delta(sessionId, message);
       break;
     case 'reset':
-      chats.reset(sessionId, message.events);
+      chats.reset(sessionId, message.events, message.start);
+      break;
+    case 'older':
+      chats.older(sessionId, message.events, message.start);
       break;
     case 'usage':
       chats.setUsage(sessionId, message.usage);
@@ -76,6 +79,12 @@ export function connectChat(sessionId: string): () => void {
     if (sockets.get(sessionId) === socket) sockets.delete(sessionId);
     useChats.getState().forget(sessionId);
   };
+}
+
+/** Asks the server for the page of steps before the ones shown (nothing happens when there is none). */
+export function loadOlder(sessionId: string): void {
+  const before = useChats.getState().beginOlder(sessionId);
+  if (before !== null) sendChat(sessionId, { type: 'older', before });
 }
 
 export function sendChat(sessionId: string, message: ClientMessage): void {

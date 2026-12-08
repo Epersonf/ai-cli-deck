@@ -34,7 +34,7 @@ export class ChatEdits {
   private async show(events: Parameters<ChatBook['replace']>[0]): Promise<void> {
     this.d.meter.reset();
     await this.book.replace(events);
-    this.d.bus.publish({ kind: 'reset', sessionId: this.d.id, events: [...events] });
+    this.d.bus.publish({ kind: 'reset', sessionId: this.d.id, ...this.book.recent() });
   }
 
   async startOver(): Promise<void> {

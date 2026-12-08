@@ -2,10 +2,15 @@ import type { ChatConfig, ChatEvent, ChatUsage } from '@deck/shared';
 import { create } from 'zustand';
 import { applyDelta, applyEvent, fromReplay, type Block, type PartialText } from './blocks';
 import { filesMayHaveChanged } from '../files/filesTick';
+import { olderBlocks } from './olderBlocks';
 import { tasksFrom, upsertTask, type ChatTask } from './tasks';
 
 export interface ChatState {
   blocks: Block[];
+  /** Where the first row's step is in the whole conversation; 0 when nothing older is left to ask for. */
+  start: number;
+  /** An older page was asked for and has not come yet. */
+  loadingOlder: boolean;
   /** The agent is answering. */
   busy: boolean;
   /** The chat socket is connected (the conversation on screen is current). */
@@ -19,6 +24,8 @@ export interface ChatState {
 
 const EMPTY: ChatState = {
   blocks: [],
+  start: 0,
+  loadingOlder: false,
   busy: false,
   online: false,
   loaded: false,
@@ -31,10 +38,20 @@ interface ChatsState {
   byId: Record<string, ChatState>;
   replay(
     id: string,
-    data: { events: ChatEvent[]; partials: PartialText[]; busy: boolean; config: ChatConfig },
+    data: {
+      events: ChatEvent[];
+      start: number;
+      partials: PartialText[];
+      busy: boolean;
+      config: ChatConfig;
+    },
   ): void;
-  /** A rewind happened: the chat shown is replaced by these events. */
-  reset(id: string, events: ChatEvent[]): void;
+  /** A rewind happened: the chat shown is replaced by these events (which begin at `start`). */
+  reset(id: string, events: ChatEvent[], start: number): void;
+  /** Marks an older page as asked for; returns where to ask from, or null when nothing is left or one is on its way. */
+  beginOlder(id: string): number | null;
+  /** The page asked for: its rows go above the ones shown. */
+  older(id: string, events: ChatEvent[], start: number): void;
   event(id: string, event: ChatEvent): void;
   delta(id: string, delta: PartialText): void;
   setBusy(id: string, busy: boolean): void;
@@ -44,7 +61,7 @@ interface ChatsState {
   forget(id: string): void;
 }
 
-export const useChats = create<ChatsState>()((set) => {
+export const useChats = create<ChatsState>()((set, get) => {
   const patch = (id: string, change: (chat: ChatState) => Partial<ChatState>): void =>
     set((s) => {
       const chat = s.byId[id] ?? EMPTY;
@@ -55,13 +72,37 @@ export const useChats = create<ChatsState>()((set) => {
     replay: (id, data) =>
       patch(id, () => ({
         blocks: fromReplay(data.events, data.partials),
+        start: data.start,
+        loadingOlder: false,
         tasks: tasksFrom(data.events),
         busy: data.busy,
         config: data.config,
         loaded: true,
       })),
-    reset: (id, events) =>
-      patch(id, () => ({ blocks: fromReplay(events, []), tasks: tasksFrom(events) })),
+    reset: (id, events, start) =>
+      patch(id, () => ({
+        blocks: fromReplay(events, []),
+        start,
+        loadingOlder: false,
+        tasks: tasksFrom(events),
+      })),
+    beginOlder: (id) => {
+      const chat = get().byId[id];
+      if (!chat || chat.start === 0 || chat.loadingOlder) return null;
+      patch(id, () => ({ loadingOlder: true }));
+      return chat.start;
+    },
+    older: (id, events, start) =>
+      patch(id, (chat) =>
+        // A page nobody asked for (the chat was replayed meanwhile) does not belong above these rows.
+        !chat.loadingOlder
+          ? {}
+          : {
+              blocks: [...olderBlocks(events, start), ...chat.blocks],
+              start: events.length === 0 ? 0 : start,
+              loadingOlder: false,
+            },
+      ),
     event: (id, event) => {
       if (event.t === 'tool-result' || event.t === 'turn-end') filesMayHaveChanged(id);
       patch(id, (chat) => ({

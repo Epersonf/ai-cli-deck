@@ -1,7 +1,9 @@
 import type { ChatConfig, ChatEvent, ChatUsage, ImageInput } from '@deck/shared';
 import type { AgentConfig, PermissionAnswer } from '../domain/agent.js';
+import type { ChatPage } from '../domain/ChatPage.js';
 import { recentText } from './chatRepair.js';
 import type { ChatRuntime } from './ChatRuntime.js';
+import type { ChatSnapshot } from './ChatSnapshot.js';
 import type { SessionRegistry } from './SessionRegistry.js';
 
 /** What can be done with the conversations of the sessions: talk, stop, answer, configure, read. */
@@ -67,12 +69,19 @@ export class SessionChats {
   readonly configure = (id: string, patch: Partial<AgentConfig>): void =>
     this.chatOf(id).configure(patch);
 
-  /** The conversation for a device that connects. */
-  async snapshot(id: string): Promise<ReturnType<ChatRuntime['snapshot']>> {
+  /** The conversation for a device that connects; `newest`: only its newest page, the rest on request (`older`). */
+  async snapshot(id: string, newest = false): Promise<ChatSnapshot> {
     const chat = this.chatOf(id);
     await chat.ready();
     await chat.capabilities();
-    return chat.snapshot();
+    return chat.snapshot(newest);
+  }
+
+  /** The page of steps before position `before`. */
+  async older(id: string, before: number): Promise<ChatPage> {
+    const chat = this.chatOf(id);
+    await chat.ready();
+    return chat.older(before);
   }
 
   async settings(id: string): Promise<ChatConfig> {

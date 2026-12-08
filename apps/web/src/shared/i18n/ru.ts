@@ -316,6 +316,8 @@ export const ru: Messages = {
   'chat.empty': 'Попросите о чём-нибудь. Агент работает в папке этой сессии.',
   'chat.working': 'Агент работает',
   'chat.jump': 'К последнему',
+  'chat.older': 'Показать предыдущие сообщения',
+  'chat.olderLoading': 'Загрузка…',
   'chat.thinking': 'Размышление',
   'chat.thinkingNow': 'Думает…',
   'chat.reconnecting': 'переподключение…',

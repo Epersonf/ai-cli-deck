@@ -15,24 +15,26 @@ Client to server (JSON text frames):
 | `rewind`     | `id`, `text`, `images?`, `revertFiles?` | edit the `user` step `id`: the chat goes back to before it and `text` is sent instead (refused while an answer is in progress) |
 | `stop-task`  | `id`                                    | stop a background `task`                                                                                                       |
 | `ping`       | -                                       | keep-alive                                                                                                                     |
+| `older`      | `before`                                | ask for the steps before position `before` (the `start` of what the device has): answered with `older`                         |
 
 Server to client (JSON text frames):
 
-| type               | fields                                 | meaning                                                                 |
-| ------------------ | -------------------------------------- | ----------------------------------------------------------------------- |
-| `status`           | `session`                              | session changed (status, cwd, preview, ...)                             |
-| `replay`           | `events`, `busy`, `partials`, `config` | the whole chat, sent once on connect                                    |
-| `event`            | `event`                                | one new step (see `ChatEvent` in `packages/shared`)                     |
-| `delta`            | `id`, `kind`, `text`                   | more text of an answer being written                                    |
-| `busy`             | `busy`                                 | an answer started or ended                                              |
-| `usage`            | `usage`                                | cost, context and the account's limit; on connect and after each answer |
-| `reset`            | `events`                               | the chat was cut back (an edit) or emptied: show exactly these steps    |
-| `config`           | `config`                               | the chat's settings changed (on any device)                             |
-| `approval-request` | `request`                              | a pending approval for this session                                     |
-| `preview-open`     | `url`                                  | open this localhost URL in the preview                                  |
-| `new-tab`          | `url`                                  | offer an "open in new tab" button                                       |
-| `pong`             | `lag?`                                 | answer to `ping`                                                        |
-| `ack`              | `seq`                                  | the `send` numbered `seq` was taken                                     |
+| type               | fields                                          | meaning                                                                                          |
+| ------------------ | ----------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `status`           | `session`                                       | session changed (status, cwd, preview, ...)                                                      |
+| `replay`           | `events`, `start`, `busy`, `partials`, `config` | the newest steps of the chat, sent once on connect (`start`: where they begin; 0: nothing older) |
+| `older`            | `events`, `start`                               | the page asked for with `older` (`start` 0: nothing older is left)                               |
+| `event`            | `event`                                         | one new step (see `ChatEvent` in `packages/shared`)                                              |
+| `delta`            | `id`, `kind`, `text`                            | more text of an answer being written                                                             |
+| `busy`             | `busy`                                          | an answer started or ended                                                                       |
+| `usage`            | `usage`                                         | cost, context and the account's limit; on connect and after each answer                          |
+| `reset`            | `events`, `start`                               | the chat was cut back (an edit) or emptied: show exactly these steps                             |
+| `config`           | `config`                                        | the chat's settings changed (on any device)                                                      |
+| `approval-request` | `request`                                       | a pending approval for this session                                                              |
+| `preview-open`     | `url`                                           | open this localhost URL in the preview                                                           |
+| `new-tab`          | `url`                                           | offer an "open in new tab" button                                                                |
+| `pong`             | `lag?`                                          | answer to `ping`                                                                                 |
+| `ack`              | `seq`                                           | the `send` numbered `seq` was taken                                                              |
 
 The `config` object is `{agent, model, effectiveModel, defaultModel, mode, effort, modelChoices, chatId}`. `model` is
 the chat's own pick (null: the provider's default is used); `defaultModel` is the default the person set for the
@@ -48,6 +50,8 @@ kept: the finished `text`/`thinking` step with the same `id` replaces it. On con
 `status`, `replay`, pending deck approvals, then live steps (the ones that happened while the replay was
 being built are sent right after it), and `usage`. A `rewind` that cannot go ahead (an answer in progress, a
 message that is not there, files that cannot be restored) answers with a live `notice` step of level `error`. The log of each session lives in `<state dir>/chats/<id>.jsonl`.
+
+A long chat is shown in pages so a device never draws thousands of steps at once. `replay` (and `reset`) carry only the newest ~200 steps, starting at the `user` step that opens a turn so a tool call is never cut from its result; `start` is the position of the first one in the whole chat and stays valid while the oldest steps are dropped from memory. `older` with `before` = that `start` answers with the page before it, the same way, until `start` is 0.
 
 ## Push: `/ws/events`
 

@@ -1,13 +1,18 @@
 import type { ChatEvent, ChatPartial } from '@deck/shared';
 import type { EventBus } from '../domain/events.js';
+import type { ChatPage } from '../domain/ChatPage.js';
+import { ChatWindow } from '../domain/ChatWindow.js';
 import type { ChatLogPort } from '../domain/ports.js';
-import { KEEP_EVENTS, closeDangling, lastAnswer, trimLog } from './chatRepair.js';
+import { KEEP_EVENTS, PAGE_EVENTS, closeDangling, lastAnswer, trimLog } from './chatRepair.js';
 
 /** One conversation's steps: kept in memory, appended to the log on disk, and announced on the bus. */
 export class ChatBook {
   private events: ChatEvent[] = [];
   private readonly partials = new Map<string, ChatPartial>();
   private loaded: Promise<void> | null = null;
+  /** Steps that left memory from the front, so a position stays the same while the conversation is cut. */
+  private dropped = 0;
+  private readonly window = new ChatWindow(PAGE_EVENTS);
 
   constructor(
     private readonly id: string,
@@ -32,7 +37,7 @@ export class ChatBook {
   add(event: ChatEvent): void {
     if (event.t === 'text' || event.t === 'thinking') this.partials.delete(event.id);
     this.events.push(event);
-    if (this.events.length > KEEP_EVENTS * 2) this.events = this.events.slice(-KEEP_EVENTS);
+    if (this.events.length > KEEP_EVENTS * 2) this.keepNewest();
     void this.log.append(this.id, [event]).catch(() => undefined);
     this.bus.publish({ kind: 'chat', sessionId: this.id, event });
   }
@@ -51,7 +56,28 @@ export class ChatBook {
   async replace(events: readonly ChatEvent[]): Promise<void> {
     await this.ready();
     this.events = [...events].slice(-KEEP_EVENTS);
+    this.dropped = 0;
     await this.log.replace(this.id, this.events);
+  }
+
+  private keepNewest(): void {
+    this.dropped += this.events.length - KEEP_EVENTS;
+    this.events = this.events.slice(-KEEP_EVENTS);
+  }
+
+  /** The newest steps: what a device draws when it opens the chat. */
+  recent(): ChatPage {
+    return this.page(this.events.length);
+  }
+
+  /** The steps before position `before` (a `start` given earlier); none once nothing older is kept. */
+  older(before: number): ChatPage {
+    return this.page(before - this.dropped);
+  }
+
+  private page(end: number): ChatPage {
+    const { events, start } = this.window.of(this.events, end);
+    return { events, start: start === 0 ? 0 : start + this.dropped };
   }
 
   all(): readonly ChatEvent[] {

@@ -1,6 +1,7 @@
-import type { ChatConfig, ChatEvent, ChatPartial, ChatUsage, ImageInput } from '@deck/shared';
+import type { ChatConfig, ChatEvent, ChatUsage, ImageInput } from '@deck/shared';
 import type { AgentConfig, PermissionAnswer } from '../domain/agent.js';
 import { invalid } from '../domain/errors.js';
+import type { ChatSnapshot } from './ChatSnapshot.js';
 import type { RuntimeDeps } from './RuntimeDeps.js';
 export type { RuntimeDeps } from './RuntimeDeps.js';
 import { runtimeWiring } from './runtimeWiring.js';
@@ -77,11 +78,13 @@ export class ChatRuntime {
     });
   }
 
-  snapshot(): { events: ChatEvent[]; busy: boolean; partials: ChatPartial[]; config: ChatConfig } {
+  /** The conversation: all of it, or with `newest` only its newest steps (and where they begin). */
+  snapshot(newest = false): ChatSnapshot {
     this.deps.info.models.refresh();
-    const events = [...this.book.all()];
-    return { events, busy: this.busyNow, partials: this.book.pending(), config: this.config() };
+    const page = newest ? this.book.recent() : { events: [...this.book.all()], start: 0 };
+    return { ...page, busy: this.busyNow, partials: this.book.pending(), config: this.config() };
   }
+  readonly older = (before: number) => this.book.older(before);
   readonly pushUsage = (): void =>
     this.deps.bus.publish({ kind: 'usage', sessionId: this.deps.id, usage: this.usage() });
   async send(text: string, images: readonly ImageInput[] = [], prompt = text): Promise<void> {

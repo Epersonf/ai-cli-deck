@@ -306,6 +306,8 @@ export const zh: Messages = {
   'chat.empty': '提出你的需求。智能体会在此会话的文件夹中工作。',
   'chat.working': '智能体正在工作',
   'chat.jump': '最新',
+  'chat.older': '显示更早的消息',
+  'chat.olderLoading': '加载中…',
   'chat.thinking': '思考',
   'chat.thinkingNow': '思考中…',
   'chat.reconnecting': '正在重新连接…',

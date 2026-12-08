@@ -12,7 +12,7 @@ import { useSessions } from '../sessions/sessionsStore';
 import { useChat } from './chatStore';
 import { ChatHeader } from './ChatHeader';
 import { Composer } from './Composer';
-import { connectChat, sendChat } from './connection';
+import { connectChat, loadOlder, sendChat } from './connection';
 import { MessageList } from './MessageList';
 import { useReadAloud } from './useReadAloud';
 import { ModeModelBar } from './ModeModelBar';
@@ -85,6 +85,11 @@ export function ChatPane({ sessionId, visible }: Props) {
         blocks={chat.blocks}
         busy={chat.busy && !chat.config?.retry}
         empty={empty}
+        older={{
+          more: chat.start > 0,
+          loading: chat.loadingOlder,
+          load: () => loadOlder(sessionId),
+        }}
       />
       {chat.config && <ModeModelBar sessionId={sessionId} config={chat.config} />}
       <Composer sessionId={sessionId} busy={chat.busy} visible={visible} />

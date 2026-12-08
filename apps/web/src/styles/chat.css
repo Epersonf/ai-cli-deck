@@ -99,6 +99,13 @@
   border-width: 2px;
   box-shadow: 0 6px 16px rgb(0 0 0 / 60%);
 }
+/* Top of a long conversation: brings the messages before the ones shown. */
+.older-btn {
+  justify-self: center;
+  align-self: center;
+  min-height: 32px;
+  border-radius: 16px;
+}
 /* The busy indicator: two meshing brass gears turning, like the deck's own logo. */
 .working {
   display: flex;

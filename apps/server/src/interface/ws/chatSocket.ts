@@ -8,7 +8,10 @@ import { eventToMessage } from './messages.js';
 
 const CLOSE_NOT_FOUND = 4404;
 
-/** One device's view of a session's conversation: the whole chat on connect, then every step as it happens. */
+/**
+ * One device's view of a session's conversation: the newest part of the chat on connect (earlier steps on
+ * request), then every step as it happens.
+ */
 export function chatSocket(app: FastifyInstance, c: Container): void {
   app.get(`${WS_PATH}/:id`, { websocket: true }, (socket: WebSocket, request) => {
     const { id } = request.params as { id: string };
@@ -97,11 +100,16 @@ export function chatSocket(app: FastifyInstance, c: Container): void {
       else if (message.type === 'compact') void c.sessions.compact(id).catch(inputFailed);
       else if (message.type === 'usage-refresh') void c.sessions.refreshLimits(id);
       else if (message.type === 'viewing') c.viewers?.set(id, socket, message.viewing);
+      else if (message.type === 'older')
+        void c.sessions
+          .older(id, message.before)
+          .then((page) => json({ type: 'older', ...page }))
+          .catch(inputFailed);
       else json({ type: 'pong', lag: loopLagMs() });
     });
 
     void c.sessions
-      .snapshot(id)
+      .snapshot(id, true)
       .then((chat) => {
         if (gone()) return;
         json({ type: 'status', session: c.sessions.get(id) ?? session });

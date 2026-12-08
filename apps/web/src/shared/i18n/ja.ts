@@ -319,6 +319,8 @@ export const ja: Messages = {
   'chat.empty': '何か頼んでみましょう。エージェントはこのセッションのフォルダーで作業します。',
   'chat.working': 'エージェントが作業中',
   'chat.jump': '最新へ',
+  'chat.older': '以前のメッセージを表示',
+  'chat.olderLoading': '読み込み中…',
   'chat.thinking': '思考',
   'chat.thinkingNow': '考え中…',
   'chat.reconnecting': '再接続中…',

@@ -33,11 +33,12 @@ describe('chat store', () => {
         { t: 'user', id: 'u1', text: 'one', attachments: [], at: '' },
         { t: 'task', id: 'a', title: 'x', state: 'running' },
       ],
+      start: 0,
       partials: [],
       busy: false,
       config,
     });
-    chats.reset('s', [{ t: 'user', id: 'u1', text: 'edited', attachments: [], at: '' }]);
+    chats.reset('s', [{ t: 'user', id: 'u1', text: 'edited', attachments: [], at: '' }], 0);
     expect(state()?.blocks).toHaveLength(1);
     expect(state()?.blocks[0]).toMatchObject({ text: 'edited' });
     expect(state()?.tasks).toEqual([]);

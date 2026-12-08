@@ -75,18 +75,22 @@ export const ClientMessageSchema = z.discriminatedUnion('type', [
   }),
   /** This device has the chat open and in view (or not): finished answers are then not announced. */
   z.object({ type: z.literal('viewing'), viewing: z.boolean() }),
+  /** Show the steps before position `before` (the `start` of what the device has): answered with `older`. */
+  z.object({ type: z.literal('older'), before: z.number().int().nonnegative() }),
 ]);
 export type ClientMessage = z.infer<typeof ClientMessageSchema>;
 
 export const ServerMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('status'), session: SessionSchema }),
   /**
-   * Sent once when a device connects: the whole conversation so far, whether an answer is being written
-   * (`busy`) and the text it has so far (`partials`).
+   * Sent once when a device connects: the end of the conversation so far (a long one is shown in pages, see
+   * `older`), whether an answer is being written (`busy`) and the text it has so far (`partials`).
    */
   z.object({
     type: z.literal('replay'),
     events: z.array(ChatEventSchema),
+    /** Position of the first step in the whole conversation; 0 when nothing older is left. */
+    start: z.number().int().nonnegative().default(0),
     busy: z.boolean(),
     partials: z.array(PartialSchema),
     config: ChatConfigSchema,
@@ -109,7 +113,17 @@ export const ServerMessageSchema = z.discriminatedUnion('type', [
   /** Sent on connect and after each answer. */
   z.object({ type: z.literal('usage'), usage: ChatUsageSchema }),
   /** A `rewind` happened (here or on another device): drop the chat shown and show this one. */
-  z.object({ type: z.literal('reset'), events: z.array(ChatEventSchema) }),
+  z.object({
+    type: z.literal('reset'),
+    events: z.array(ChatEventSchema),
+    start: z.number().int().nonnegative().default(0),
+  }),
+  /** The page asked for with `older`: steps that come before what the device has; `start` as in `replay`. */
+  z.object({
+    type: z.literal('older'),
+    events: z.array(ChatEventSchema),
+    start: z.number().int().nonnegative(),
+  }),
   z.object({ type: z.literal('config'), config: ChatConfigSchema }),
   z.object({ type: z.literal('approval-request'), request: ApprovalRequestSchema }),
   z.object({ type: z.literal('preview-open'), url: z.string() }),

@@ -340,6 +340,8 @@ export const en = {
   'chat.empty': 'Ask for something. The agent works in this session’s folder.',
   'chat.working': 'The agent is working',
   'chat.jump': 'Latest',
+  'chat.older': 'Show earlier messages',
+  'chat.olderLoading': 'Loading…',
   'chat.thinking': 'Thinking',
   'chat.thinkingNow': 'Thinking…',
   'chat.reconnecting': 'reconnecting…',

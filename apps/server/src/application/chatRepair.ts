@@ -3,6 +3,8 @@ import type { ChatEvent } from '@deck/shared';
 /** Steps kept in memory (and on disk after a restart) per conversation. */
 export const KEEP_EVENTS = 3000;
 const LOAD_LIMIT = 4000;
+/** Steps a device draws when it opens a chat, and again for each "earlier" it asks for. */
+export const PAGE_EVENTS = 200;
 
 /** The newest part of a long log. */
 export function trimLog(events: ChatEvent[]): { events: ChatEvent[]; trimmed: boolean } {

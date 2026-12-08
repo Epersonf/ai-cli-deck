@@ -9,7 +9,7 @@ export type DeckEvent =
   | { kind: 'queue'; sessionId: string; items: { id: string; text: string; images: number }[] }
   | { kind: 'usage'; sessionId: string; usage: ChatUsage }
   /** The conversation was cut back (an edited message) or emptied: show exactly these steps. */
-  | { kind: 'reset'; sessionId: string; events: ChatEvent[] }
+  | { kind: 'reset'; sessionId: string; events: ChatEvent[]; start: number }
   | { kind: 'config'; sessionId: string; config: ChatConfig }
   /** An answer ended on its own (not stopped by the person): `error` is why it failed, if it did. */
   | { kind: 'turn-done'; sessionId: string; error: string | null; answer: string }

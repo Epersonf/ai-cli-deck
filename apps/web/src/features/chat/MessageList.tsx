@@ -3,7 +3,9 @@ import { useT } from '../../shared/i18n/store';
 import { Gear } from '../../shared/ui/Gear';
 import type { Block } from './blocks';
 import { MessageRow } from './MessageRow';
+import { OlderButton } from './OlderButton';
 import { TodoPanel } from './TodoPanel';
+import { useLoadOlder } from './useLoadOlder';
 import { useStickToBottom } from './useStickToBottom';
 
 interface Props {
@@ -11,17 +13,25 @@ interface Props {
   blocks: readonly Block[];
   busy: boolean;
   empty: ReactNode;
+  /** Earlier messages kept on the server: asked for at the top of the list. */
+  older: { more: boolean; loading: boolean; load(): void };
 }
 
 /** The conversation, scrolled to its end while the person reads the end. */
-export function MessageList({ sessionId, blocks, busy, empty }: Props) {
+export function MessageList({ sessionId, blocks, busy, empty, older }: Props) {
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
-  const { onScroll, away, jump } = useStickToBottom(box, blocks);
+  const { onScroll: keepEnd, away, jump } = useStickToBottom(box, blocks);
+  const first = blocks[0];
+  const { onScroll: loadEarlier, ask } = useLoadOlder(box, {
+    ...older,
+    firstKey: first ? `${first.kind}-${first.id}` : '',
+  });
   return (
     <div className="chat-scroll-wrap">
-      <div className="chat-scroll" ref={box} onScroll={onScroll}>
+      <div className="chat-scroll" ref={box} onScroll={() => (keepEnd(), loadEarlier())}>
         <div className="chat-column">
+          {older.more && <OlderButton loading={older.loading} onClick={ask} />}
           <TodoPanel blocks={blocks} />
           {blocks.length === 0 && empty}
           {blocks.map((block) => (

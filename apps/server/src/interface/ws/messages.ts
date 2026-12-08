@@ -19,7 +19,9 @@ export function eventToMessage(event: DeckEvent, sessionId: string): ServerMessa
     case 'usage':
       return event.sessionId === sessionId ? { type: 'usage', usage: event.usage } : null;
     case 'reset':
-      return event.sessionId === sessionId ? { type: 'reset', events: event.events } : null;
+      return event.sessionId === sessionId
+        ? { type: 'reset', events: event.events, start: event.start }
+        : null;
     case 'config':
       return event.sessionId === sessionId ? { type: 'config', config: event.config } : null;
     case 'approval':

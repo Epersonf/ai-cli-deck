@@ -317,6 +317,8 @@ export const es: Messages = {
   'chat.empty': 'Pide algo. El agente trabaja en la carpeta de esta sesión.',
   'chat.working': 'El agente está trabajando',
   'chat.jump': 'Último',
+  'chat.older': 'Mostrar mensajes anteriores',
+  'chat.olderLoading': 'Cargando…',
   'chat.thinking': 'Razonamiento',
   'chat.thinkingNow': 'Pensando…',
   'chat.reconnecting': 'reconectando…',
