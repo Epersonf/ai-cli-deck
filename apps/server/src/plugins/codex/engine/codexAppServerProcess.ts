@@ -64,8 +64,7 @@ export class CodexAppServerProcess {
     const id = ++this.nextId;
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
-        this.pending.delete(String(id));
-        reject(new Error(`Codex app-server request timed out: ${method}`));
+        this.fail(new Error(`Codex app-server request timed out: ${method}`));
       }, REQUEST_TIMEOUT_MS);
       timer.unref();
       this.pending.set(String(id), { resolve, reject, timer });
