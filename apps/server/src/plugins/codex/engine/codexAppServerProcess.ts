@@ -7,6 +7,7 @@ import { resolveCodex } from './codexBin.js';
 import { obj, type Json } from './codexJson.js';
 
 const REQUEST_TIMEOUT_MS = 30_000;
+const INITIALIZE_TIMEOUT_MS = 120_000;
 type Pending = { resolve(value: Json): void; reject(error: Error): void; timer: NodeJS.Timeout };
 
 export class CodexAppServerError extends Error {
@@ -53,19 +54,28 @@ export class CodexAppServerProcess {
       this.fail(new Error(this.stderr.trim() || `Codex app-server exited (${code ?? signal ?? 'unknown'})`));
     });
     child.stdin.on('error', (error) => this.fail(error));
-    this.starting = this.request('initialize', {
-      clientInfo: { name: 'ai-cli-deck', title: 'AI CLI Deck', version: '1' },
-      capabilities: { experimentalApi: true },
-    }).then(() => this.notify({ method: 'initialized' }));
+    this.starting = this.request(
+      'initialize',
+      {
+        clientInfo: { name: 'ai-cli-deck', title: 'AI CLI Deck', version: '1' },
+        capabilities: { experimentalApi: true },
+      },
+      INITIALIZE_TIMEOUT_MS,
+    )
+      .then(() => this.notify({ method: 'initialized' }))
+      .catch((error: unknown) => {
+        this.fail(error instanceof Error ? error : new Error(String(error)));
+        throw error;
+      });
     return this.starting;
   }
 
-  request(method: string, params: Json): Promise<Json> {
+  request(method: string, params: Json, timeoutMs = REQUEST_TIMEOUT_MS): Promise<Json> {
     const id = ++this.nextId;
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.fail(new Error(`Codex app-server request timed out: ${method}`));
-      }, REQUEST_TIMEOUT_MS);
+      }, timeoutMs);
       timer.unref();
       this.pending.set(String(id), { resolve, reject, timer });
       this.write({ id, method, params }).catch((error) => {
