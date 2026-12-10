@@ -16,10 +16,18 @@ interface Props {
   block: Block;
   sessionId: string;
   busy: boolean;
+  openToolId: string | null;
+  toggleTool(id: string): void;
 }
 
 /** One row of the conversation. */
-export const MessageRow = memo(function MessageRow({ block, sessionId, busy }: Props) {
+export const MessageRow = memo(function MessageRow({
+  block,
+  sessionId,
+  busy,
+  openToolId,
+  toggleTool,
+}: Props) {
   const t = useT();
   switch (block.kind) {
     case 'user':
@@ -52,7 +60,13 @@ export const MessageRow = memo(function MessageRow({ block, sessionId, busy }: P
         </div>
       );
     case 'tool':
-      return <ToolCard block={block} />;
+      return (
+        <ToolCard
+          block={block}
+          open={openToolId === block.id}
+          onToggle={() => toggleTool(block.id)}
+        />
+      );
     case 'permission':
       return block.tool === 'AskUserQuestion' ? (
         <QuestionCard block={block} sessionId={sessionId} />

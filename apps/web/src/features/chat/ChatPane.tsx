@@ -82,6 +82,7 @@ export function ChatPane({ sessionId, visible }: Props) {
       )}
       <MessageList
         sessionId={sessionId}
+        visible={visible}
         blocks={chat.blocks}
         busy={chat.busy && !chat.config?.retry}
         empty={empty}

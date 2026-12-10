@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useT } from '../../shared/i18n/store';
 import type { Block } from './blocks';
 import { ToolGlyph } from './ToolGlyph';
@@ -25,9 +24,16 @@ export function EditView({ name, input }: { name: string; input: unknown }) {
 }
 
 /** One tool call: a line saying what it is doing, opened for its input and output. */
-export function ToolCard({ block }: { block: Tool }) {
+export function ToolCard({
+  block,
+  open,
+  onToggle,
+}: {
+  block: Tool;
+  open: boolean;
+  onToggle(): void;
+}) {
   const t = useT();
-  const [open, setOpen] = useState(false);
   const { icon, title } = summarize(block.name, block.input);
   const missingWebDetails = block.name === 'web_search' && title === '';
   const shownTitle = missingWebDetails ? t('chat.tool.webUnknown') : title;
@@ -40,7 +46,7 @@ export function ToolCard({ block }: { block: Tool }) {
         type="button"
         className="tool-head"
         aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        onClick={onToggle}
       >
         <span className="tool-icon" aria-hidden>
           <ToolGlyph kind={icon} />

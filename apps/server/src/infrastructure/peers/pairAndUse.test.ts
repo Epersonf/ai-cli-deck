@@ -50,7 +50,10 @@ async function deck(name: string) {
   const target = loopbackTarget(selfUrl, `token-of-${name}`, () => false);
   const discovery = { port: DISCOVERY, targets: ['127.0.0.1'] };
   await network.attach(
-    new PeerNode(signingKey(), network.hooks, target, { bindHost: '127.0.0.1', discovery }),
+    new PeerNode(signingKey(), network.hooks, target, {
+      bindHost: '127.0.0.1',
+      discovery: { ...discovery, waitMs: 20 },
+    }),
   );
   const flow = new PairingFlow(
     network as NetworkService<unknown>,
@@ -72,6 +75,7 @@ describe('two decks', () => {
   it('find each other, pair with the code, and one uses the other through the link', async () => {
     const phone = await deck('Phone');
     const pc = await deck('PC');
+    await phone.network.update({ sharing: true });
     await pc.network.update({ sharing: true });
     const port = pc.network.status().port;
     expect(port).toBeGreaterThan(0);
@@ -89,13 +93,20 @@ describe('two decks', () => {
     expect(await phone.flow.submit(started.pairingId, '000000')).toEqual({ peer: null, left: 2 });
     const result = await phone.flow.submit(started.pairingId, '123456');
     expect(result.peer?.name).toBe('PC');
-    await new Promise((r) => setTimeout(r, 50));
+    await phone.network.nearby();
     expect(pc.network.peers().map((p) => p.name)).toEqual(['Phone']);
+    expect(phone.network.peers()[0]?.online).toBe(true);
 
     const pcId = pc.network.status().id;
     const mux = await phone.network.tunnel(pcId);
     expect(await text(mux, '/api/x')).toBe('token-of-PC');
     expect(phone.network.peers()[0]?.online).toBe(true);
+
+    const phoneId = phone.network.status().id;
+    phone.network.must().drop(pcId);
+    pc.network.must().drop(phoneId);
+    const woken = await pc.network.tunnel(phoneId);
+    expect(await text(woken, '/api/x')).toBe('token-of-Phone');
 
     // The PC forgets the phone: the link ends and cannot be opened again.
     await pc.network.forget(phone.network.status().id);

@@ -10,12 +10,15 @@ import { listenForPeers } from './peerListener.js';
 import { acceptLink } from './secureLink.js';
 import type { ServeTarget } from './tunnelServe.js';
 
+const PRESENCE_TTL_MS = 45_000;
+
 /** This deck on the network: sharing itself, finding others, pairing and linking. Crypto lives below. */
 export class PeerNode {
   readonly id: string;
   private listener: { port: number; close(): Promise<void> } | null = null;
   private answering: { close(): void } | null = null;
   private readonly pool: LinkPool;
+  private readonly presence = new Map<string, number>();
 
   constructor(
     private readonly me: SigningKey,
@@ -79,8 +82,21 @@ export class PeerNode {
   }
 
   async discover(waitMs?: number): Promise<Found[]> {
-    const found = await discover({ ...this.net.discovery, waitMs });
-    return found.filter((deck) => deck.id !== this.id);
+    const found = (await discover({ ...this.net.discovery, waitMs })).filter(
+      (deck) => deck.id !== this.id,
+    );
+    const now = Date.now();
+    for (const deck of found) {
+      if (this.hooks.keyOf(deck.id) === null) continue;
+      this.presence.set(deck.id, now);
+      if (!this.hooks.addresses(deck.id).includes(deck.address))
+        this.hooks.reached(deck.id, deck.address, null, deck.port);
+    }
+    for (const [id, seenAt] of this.presence) {
+      if (now - seenAt >= PRESENCE_TTL_MS || this.hooks.keyOf(id) === null)
+        this.presence.delete(id);
+    }
+    return found;
   }
 
   async ask(address: string): Promise<PairingAsk> {
@@ -93,7 +109,10 @@ export class PeerNode {
   }
 
   online(id: string): boolean {
-    return this.pool.online(id);
+    const foundAt = this.presence.get(id);
+    if (foundAt !== undefined && Date.now() - foundAt >= PRESENCE_TTL_MS)
+      this.presence.delete(id);
+    return this.pool.online(id) || this.presence.has(id);
   }
 
   drop(id: string): void {

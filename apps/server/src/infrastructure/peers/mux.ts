@@ -7,6 +7,7 @@ const HIGH_WATER = 1 << 20;
 const OVERLOAD = 8 << 20;
 const PING_MS = 15_000;
 const DEAD_MS = 45_000;
+const IDLE_CLOSE_MS = 30_000;
 
 export interface StreamHandler {
   frame(head: Head, body: Buffer): void;
@@ -19,7 +20,8 @@ export class Mux {
   private readonly streams = new Map<number, StreamHandler>();
   private nextId: number;
   private lastPong = Date.now();
-  private readonly timer: ReturnType<typeof setInterval>;
+  private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+  private idleTimer: ReturnType<typeof setTimeout> | null = null;
   private closeListeners: (() => void)[] = [];
   closed = false;
 
@@ -31,11 +33,11 @@ export class Mux {
     this.nextId = initiator ? 1 : 2; // never the same id from both sides
     link.onFrame((head, body) => this.dispatch(head, body));
     link.onClose(() => this.shut());
-    this.timer = setInterval(() => this.heartbeat(), PING_MS);
-    this.timer.unref?.();
+    this.sleep();
   }
 
   open(handler: StreamHandler): number {
+    this.wake();
     const id = this.nextId;
     this.nextId += 2;
     this.streams.set(id, handler);
@@ -44,15 +46,19 @@ export class Mux {
 
   /** Registers the handler of a stream the other side opened. */
   adopt(id: number, handler: StreamHandler): void {
+    this.wake();
     this.streams.set(id, handler);
   }
 
   end(id: number): void {
     this.streams.delete(id);
+    if (this.streams.size === 0) this.sleep();
   }
 
   send(head: Head, body?: Uint8Array): void {
-    if (!this.closed) this.link.send(head, body);
+    if (this.closed) return;
+    if (typeof head.s === 'number' && this.streams.has(head.s)) this.wake();
+    this.link.send(head, body);
   }
 
   /** Resolves once the link has room for more (or is gone). */
@@ -76,6 +82,7 @@ export class Mux {
   }
 
   close(): void {
+    this.clearTimers();
     this.link.close();
     this.shut();
   }
@@ -84,8 +91,11 @@ export class Mux {
     if (head.k === 'ping') return this.send({ k: 'pong' });
     if (head.k === 'pong') return void (this.lastPong = Date.now());
     if (head.k === 'req' || head.k === 'wso') {
+      this.wake();
       if (this.serve) return this.serve(this, head);
-      return this.send({ k: 'x', s: head.s, msg: 'This deck does not serve requests' });
+      this.send({ k: 'x', s: head.s, msg: 'This deck does not serve requests' });
+      this.sleep();
+      return;
     }
     const handler = typeof head.s === 'number' ? this.streams.get(head.s) : undefined;
     handler?.frame(head, body);
@@ -96,10 +106,35 @@ export class Mux {
     this.send({ k: 'ping' });
   }
 
+  private wake(): void {
+    if (this.closed) return;
+    if (this.idleTimer) clearTimeout(this.idleTimer);
+    this.idleTimer = null;
+    if (this.heartbeatTimer) return;
+    this.heartbeatTimer = setInterval(() => this.heartbeat(), PING_MS);
+    this.heartbeatTimer.unref?.();
+  }
+
+  private sleep(): void {
+    if (this.streams.size > 0 || this.closed) return;
+    if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+    this.heartbeatTimer = null;
+    if (this.idleTimer) clearTimeout(this.idleTimer);
+    this.idleTimer = setTimeout(() => this.close(), IDLE_CLOSE_MS);
+    this.idleTimer.unref?.();
+  }
+
+  private clearTimers(): void {
+    if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+    if (this.idleTimer) clearTimeout(this.idleTimer);
+    this.heartbeatTimer = null;
+    this.idleTimer = null;
+  }
+
   private shut(): void {
     if (this.closed) return;
     this.closed = true;
-    clearInterval(this.timer);
+    this.clearTimers();
     for (const handler of this.streams.values()) handler.drop('The link to the other deck closed');
     this.streams.clear();
     this.closeListeners.splice(0).forEach((listener) => listener());
