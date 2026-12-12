@@ -30,6 +30,11 @@ if [ "$DECK_VERBOSE" = "1" ]; then
   [ -f /root/stable-shim.log ] && diag "epoll shim log (last 3): $(tail -n3 /root/stable-shim.log | tr '\n' ';')"
 fi
 
+# Android kills the whole deck when memory runs out, and test runners (vitest/jest) start one heavy worker per
+# core. Keep them to two so an agent running a project's tests cannot take the deck down with it.
+export VITEST_MAX_WORKERS=2 VITEST_MAX_FORKS=2 VITEST_MAX_THREADS=2
+export JEST_WORKER_LIMIT=2
+
 export LD_PRELOAD=/opt/epoll_shim.so
 export DECK_HOST="${DECK_HOST:-127.0.0.1}"
 export DECK_STATIC_DIR=/opt/deck/apps/web/dist

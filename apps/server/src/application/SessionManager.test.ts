@@ -124,11 +124,14 @@ describe('a chat session', () => {
       'permission',
       'permission-done',
       'turn-end',
+      'user',
+      'turn-start',
     ]);
-    expect(events.at(-1)).toMatchObject({
+    expect(events[4]).toMatchObject({
       t: 'turn-end',
       error: expect.stringContaining('restarted'),
     });
+    expect(events[5]).toMatchObject({ t: 'user', text: 'continue' });
   });
 
   it('removes a session with its conversation and frees its port', async () => {

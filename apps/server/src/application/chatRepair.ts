@@ -12,6 +12,16 @@ export function trimLog(events: ChatEvent[]): { events: ChatEvent[]; trimmed: bo
   return { events: events.slice(-KEEP_EVENTS), trimmed: true };
 }
 
+/** What the deck sends by itself to carry on a turn that a restart cut short. */
+export const RESUME_TEXT = 'continue';
+
+/** Whether a restart cut a turn short and carrying on is worth trying: never twice in a row. */
+export function shouldResume(events: readonly ChatEvent[]): boolean {
+  if (!closeDangling(events).some((e) => e.t === 'turn-end')) return false;
+  const lastUser = events.findLast((e) => e.t === 'user');
+  return lastUser?.t === 'user' && lastUser.text !== RESUME_TEXT;
+}
+
 /**
  * What a restart left half done: permissions nobody can answer any more are denied, background tasks are marked
  * stopped and a turn that never finished is ended. Returns the steps to add to the log.

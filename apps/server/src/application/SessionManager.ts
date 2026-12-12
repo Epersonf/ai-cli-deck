@@ -96,6 +96,7 @@ export class SessionManager extends SessionChats {
         .filter((r) => r.session.meta[CHAT_META.retry])
         .map((r) => r.chat.restoreRetry()),
     );
+    for (const r of this.reg.runtimes.values()) void r.chat.resumeCut().catch(() => undefined);
   }
 
   async remove(id: string): Promise<void> {

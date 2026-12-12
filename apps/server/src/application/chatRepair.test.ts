@@ -1,6 +1,6 @@
 import type { ChatEvent } from '@deck/shared';
 import { describe, expect, it } from 'vitest';
-import { closeDangling, lastAnswer, recentText, trimLog } from './chatRepair.js';
+import { RESUME_TEXT, closeDangling, lastAnswer, shouldResume, recentText, trimLog } from './chatRepair.js';
 import { eventsToTurns } from './chatHistory.js';
 
 const user = (text: string): ChatEvent => ({ t: 'user', id: text, text, attachments: [], at: 'x' });
@@ -17,6 +17,12 @@ describe('repairing a log after a restart', () => {
     ];
     expect(closeDangling(open).map((e) => e.t)).toEqual(['permission-done', 'turn-end']);
     expect(closeDangling([user('hi'), { t: 'turn-start' }, end])).toEqual([]);
+  });
+
+  it('resumes a cut turn once, never twice in a row', () => {
+    expect(shouldResume([user('hi'), { t: 'turn-start' }])).toBe(true);
+    expect(shouldResume([user('hi'), { t: 'turn-start' }, end])).toBe(false);
+    expect(shouldResume([user(RESUME_TEXT), { t: 'turn-start' }])).toBe(false);
   });
 
   it('keeps the newest part of a very long log', () => {

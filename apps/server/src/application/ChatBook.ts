@@ -3,7 +3,7 @@ import type { EventBus } from '../domain/events.js';
 import type { ChatPage } from '../domain/ChatPage.js';
 import { ChatWindow } from '../domain/ChatWindow.js';
 import type { ChatLogPort } from '../domain/ports.js';
-import { KEEP_EVENTS, PAGE_EVENTS, closeDangling, lastAnswer, trimLog } from './chatRepair.js';
+import { KEEP_EVENTS, PAGE_EVENTS, closeDangling, lastAnswer, shouldResume, trimLog } from './chatRepair.js';
 
 /** One conversation's steps: kept in memory, appended to the log on disk, and announced on the bus. */
 export class ChatBook {
@@ -12,6 +12,7 @@ export class ChatBook {
   private loaded: Promise<void> | null = null;
   /** Steps that left memory from the front, so a position stays the same while the conversation is cut. */
   private dropped = 0;
+  private cut = false;
   private readonly window = new ChatWindow(PAGE_EVENTS);
 
   constructor(
@@ -29,9 +30,17 @@ export class ChatBook {
   private async load(): Promise<void> {
     const { events, trimmed } = trimLog(await this.log.load(this.id));
     const fixes = closeDangling(events);
+    this.cut = shouldResume(events);
     this.events = [...events, ...fixes];
     if (trimmed) await this.log.replace(this.id, this.events);
     else await this.log.append(this.id, fixes);
+  }
+
+  /** True once if a restart cut the last turn short and nobody has carried it on yet. */
+  takeCut(): boolean {
+    const cut = this.cut;
+    this.cut = false;
+    return cut;
   }
 
   add(event: ChatEvent): void {
