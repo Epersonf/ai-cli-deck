@@ -18,11 +18,27 @@ $merged = $false
 $newServer = $null
 function Write-UpdateLog([string]$message) { Add-Content -LiteralPath $log -Value "$(Get-Date -Format o) $message" }
 function Start-DeckServer {
+  $supervisor = Join-Path $Repository 'Data\start-deck.ps1'
+  if (Test-Path -LiteralPath $supervisor) {
+    $powershell = Join-Path $PSHOME 'powershell.exe'
+    $process = Start-Process -FilePath $powershell -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', $supervisor) -WindowStyle Hidden -PassThru
+    Write-UpdateLog "Started Deck supervisor $($process.Id)"
+    return $process
+  }
   $serverLog = [guid]::NewGuid()
   $stdout = Join-Path $logDir "server-$serverLog.log"
   $stderr = Join-Path $logDir "server-error-$serverLog.log"
-  Start-Process -FilePath $env:ComSpec -ArgumentList '/d /s /c "npm run start"' -WorkingDirectory $Repository -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+  $process = Start-Process -FilePath $env:ComSpec -ArgumentList '/d /s /c "npm run start"' -WorkingDirectory $Repository -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
   Write-UpdateLog "Started server process with logs $stdout and $stderr"
+  return $process
+}
+function Stop-DeckSupervisor {
+  $supervisor = Join-Path $Repository 'Data\start-deck.ps1'
+  $keepers = @(Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" | Where-Object { $_.CommandLine -like "*$supervisor*" })
+  foreach ($keeper in $keepers) {
+    Stop-Process -Id $keeper.ProcessId -Force
+    Write-UpdateLog "Stopped Deck supervisor $($keeper.ProcessId); server children remain alive"
+  }
 }
 function Wait-DeckHealth {
   $client = New-Object System.Net.Http.HttpClient
@@ -30,7 +46,9 @@ function Wait-DeckHealth {
   for ($attempt = 0; $attempt -lt 45; $attempt++) {
     try {
       $response = $client.GetAsync("http://127.0.0.1:$Port/").GetAwaiter().GetResult()
+      $healthy = $response.IsSuccessStatusCode
       $response.Dispose()
+      if (-not $healthy) { Start-Sleep -Seconds 1; continue }
       $client.Dispose()
       return $true
     } catch { Start-Sleep -Seconds 1 }
@@ -39,6 +57,7 @@ function Wait-DeckHealth {
   return $false
 }
 try {
+  Stop-DeckSupervisor
   Write-UpdateLog "Waiting for server process $ServerPid to exit before touching $Repository"
   try { Wait-Process -Id $ServerPid -Timeout 180 } catch { if (Get-Process -Id $ServerPid -ErrorAction SilentlyContinue) { throw } }
   $head = (git -C $Repository rev-parse HEAD).Trim()
@@ -79,6 +98,7 @@ try {
   Write-UpdateLog "Update failed: $($_.Exception.Message)"
   if (-not $merged -and (Get-Process -Id $ServerPid -ErrorAction SilentlyContinue)) {
     Write-UpdateLog 'Original server process is still running; leaving it untouched.'
+    $null = Start-DeckServer
     git -C $Repository worktree remove --force $stage 2>$null
     Remove-Item -LiteralPath $backup -Recurse -Force -ErrorAction SilentlyContinue
     return

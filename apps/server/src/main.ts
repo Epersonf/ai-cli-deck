@@ -138,7 +138,7 @@ async function main(): Promise<void> {
       isValidToken: (token, local) => auth.isValidToken(token, local) || isPeerToken(token),
     },
     staticDir: paths.staticDir ?? join(here, '..', '..', 'web', 'dist'),
-    ...(paths.staticDir === null
+    ...(process.platform === 'win32' && paths.staticDir !== null
       ? {
           desktopUpdate: new DesktopUpdateService(
             join(here, '..', '..', '..'),
