@@ -13,6 +13,7 @@ import { useProfiles } from './profilesStore';
 import { useSessions } from './sessionsStore';
 
 interface Props {
+  wide: boolean;
   onNew(profileId: string | null): void;
   onProfile(): void;
   onClose(): void;
@@ -22,7 +23,7 @@ interface Props {
  * Side drawer in two levels: the profiles first (searchable), then the terminals of the one you open.
  * Keeping them apart stops the list from turning into one long mix of every terminal ever started.
  */
-export function SessionSwitcher({ onNew, onProfile, onClose }: Props) {
+export function SessionSwitcher({ wide, onNew, onProfile, onClose }: Props) {
   const t = useT();
   const { sessions, select, activeId } = useSessions();
   const providers = useProfiles((s) => s.providers);
@@ -43,7 +44,7 @@ export function SessionSwitcher({ onNew, onProfile, onClose }: Props) {
   const pick = (id: string): void => (select(id), onClose());
 
   return (
-    <div className="drawer-backdrop" onClick={onClose}>
+    <div className={`drawer-backdrop${wide ? ' desktop-session-sidebar' : ''}`} onClick={onClose}>
       <aside className="drawer" onClick={(event) => event.stopPropagation()}>
         <ModalTitle title={t('switcher.profiles')} onClose={onClose} />
         {open ? (

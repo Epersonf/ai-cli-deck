@@ -98,14 +98,24 @@ export function App() {
         onSplit={() => patch({ showRight: !layout.showRight })}
         onSettings={() => setDialog('settings')}
       />
-      <Workspace
-        sessions={sessions}
-        activeId={activeId}
-        wide={wide}
-        hasProfile={profiles.length > 0}
-        onNew={() => openNew(null)}
-        onProfile={() => setDialog('profile')}
-      />
+      <div className="app-body">
+        {dialog === 'switcher' && wide && (
+          <SessionSwitcher
+            wide={wide}
+            onNew={openNew}
+            onProfile={() => setDialog('profile')}
+            onClose={() => setDialog(null)}
+          />
+        )}
+        <Workspace
+          sessions={sessions}
+          activeId={activeId}
+          wide={wide}
+          hasProfile={profiles.length > 0}
+          onNew={() => openNew(null)}
+          onProfile={() => setDialog('profile')}
+        />
+      </div>
       {!wide && sessions.length > 0 && (
         <PaneTabs
           views={['chat', 'files', 'changes', 'preview']}
@@ -122,8 +132,9 @@ export function App() {
           onClose={() => setDialog(null)}
         />
       )}
-      {dialog === 'switcher' && (
+      {dialog === 'switcher' && !wide && (
         <SessionSwitcher
+          wide={wide}
           onNew={openNew}
           onProfile={() => setDialog('profile')}
           onClose={() => setDialog(null)}

@@ -23,6 +23,22 @@
   box-shadow: 8px 0 40px #000;
   animation: drawer-in 0.18s ease-out;
 }
+.app.wide .desktop-session-sidebar {
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  flex: 0 0 300px;
+  min-width: 240px;
+  background: none;
+}
+.app.wide .desktop-session-sidebar .drawer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-right: 3px double var(--brass);
+  box-shadow: none;
+  animation: none;
+}
 @keyframes drawer-in {
   from {
     transform: translateX(-100%);
