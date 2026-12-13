@@ -62,7 +62,8 @@ try {
   try { Wait-Process -Id $ServerPid -Timeout 180 } catch { if (Get-Process -Id $ServerPid -ErrorAction SilentlyContinue) { throw } }
   $head = (git -C $Repository rev-parse HEAD).Trim()
   if ($head -ne $CurrentCommit) { throw 'Installed commit changed after update check.' }
-  if ((git -C $Repository status --porcelain --untracked-files=no).Trim()) { throw 'Tracked local changes block update.' }
+  $trackedChanges = [string]::Join("`n", @(git -C $Repository status --porcelain --untracked-files=no)).Trim()
+  if ($trackedChanges) { throw 'Tracked local changes block update.' }
   if ((git -C $Repository rev-parse origin/main).Trim() -ne $TargetCommit) { throw 'Upstream commit changed; check for updates again.' }
   git -C $Repository worktree add --detach $stage $TargetCommit | Out-Null
   if ($LASTEXITCODE -ne 0) { throw 'Could not create update staging worktree.' }

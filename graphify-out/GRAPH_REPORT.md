@@ -9,7 +9,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `06a130ea`
+- Built from commit: `a93666a3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -955,16 +955,16 @@ Nodes (3): printWidth, singleQuote, trailingComma
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `vitest` connect `Community 86` to `Community 0`, `Community 1`, `Community 2`, `Community 3`, `Community 4`, `Community 5`, `Community 6`, `Community 7`, `Community 8`, `Community 9`, `Community 10`, `Community 12`, `Community 13`, `Community 14`, `Community 15`, `Community 16`, `Community 17`, `Community 18`, `Community 19`, `Community 20`, `Community 21`, `Community 22`, `Community 23`, `Community 24`, `Community 25`, `Community 26`, `Community 27`, `Community 28`, `Community 31`, `Community 32`, `Community 33`, `Community 34`, `Community 35`, `Community 37`, `Community 38`, `Community 39`, `Community 40`, `Community 41`, `Community 42`, `Community 43`, `Community 44`, `Community 48`, `Community 49`, `Community 51`, `Community 52`, `Community 53`, `Community 54`, `Community 55`, `Community 56`, `Community 57`, `Community 58`, `Community 60`, `Community 63`, `Community 64`, `Community 68`, `Community 69`, `Community 70`, `Community 75`, `Community 76`, `Community 87`, `Community 88`, `Community 89`, `Community 92`, `Community 94`, `Community 97`, `Community 102`, `Community 109`, `Community 111`, `Community 112`, `Community 114`, `Community 115`, `Community 117`, `Community 118`, `Community 119`, `Community 120`, `Community 122`, `Community 124`, `Community 125`, `Community 126`, `Community 127`, `Community 128`, `Community 130`, `Community 133`, `Community 135`, `Community 137`, `Community 138`, `Community 141`, `Community 149`, `Community 150`, `Community 151`, `Community 152`, `Community 153`, `Community 154`, `Community 155`, `Community 158`, `Community 160`, `Community 164`, `Community 169`, `Community 177`, `Community 180`, `Community 182`, `Community 185`, `Community 186`, `Community 190`, `Community 192`, `Community 197`, `Community 200`?**
-  _High betweenness centrality (0.128) - this node is a cross-community bridge._
+  _High betweenness centrality (0.121) - this node is a cross-community bridge._
 - **What connects `DECK_HOST`, `DECK_STATIC_DIR`, `JEST_WORKER_LIMIT` to the rest of the system?**
   _32 weakly-connected nodes found - possible missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.02770480057320277 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `Community 2` to `Community 130`, `Community 3`, `Community 7`, `Community 8`, `Community 9`, `Community 10`, `Community 136`, `Community 15`, `Community 19`, `Community 151`, `Community 154`, `Community 27`, `Community 155`, `Community 35`, `Community 164`, `Community 38`, `Community 39`, `Community 44`, `Community 177`, `Community 53`, `Community 54`, `Community 55`, `Community 56`, `Community 64`, `Community 68`, `Community 86`, `Community 87`, `Community 93`, `Community 106`, `Community 107`, `Community 111`, `Community 112`, `Community 120`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+- **Why does `useT()` connect `Community 2` to `Community 130`, `Community 3`, `Community 7`, `Community 8`, `Community 9`, `Community 10`, `Community 136`, `Community 137`, `Community 15`, `Community 19`, `Community 154`, `Community 27`, `Community 35`, `Community 38`, `Community 39`, `Community 44`, `Community 178`, `Community 53`, `Community 54`, `Community 56`, `Community 184`, `Community 68`, `Community 87`, `Community 106`, `Community 107`, `Community 127`?**
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
 - **Should `Community 1` be split into smaller, more focused modules?**
   _Cohesion score 0.04176105584556289 - nodes in this community are weakly interconnected._
-- **Why does `useT()` connect `Community 2` to `Community 130`, `Community 3`, `Community 7`, `Community 8`, `Community 9`, `Community 10`, `Community 136`, `Community 137`, `Community 15`, `Community 19`, `Community 154`, `Community 27`, `Community 35`, `Community 38`, `Community 39`, `Community 44`, `Community 178`, `Community 53`, `Community 54`, `Community 56`, `Community 184`, `Community 68`, `Community 87`, `Community 106`, `Community 107`, `Community 127`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+- **Why does `Session` connect `Community 11` to `Community 0`, `Community 1`, `Community 3`, `Community 4`, `Community 5`, `Community 6`, `Community 15`, `Community 16`, `Community 17`, `Community 18`, `Community 19`, `Community 32`, `Community 33`, `Community 36`, `Community 40`, `Community 179`, `Community 62`, `Community 86`, `Community 105`, `Community 126`?**
+  _High betweenness centrality (0.029) - this node is a cross-community bridge._
 - **Should `Community 2` be split into smaller, more focused modules?**
   _Cohesion score 0.039760348583877995 - nodes in this community are weakly interconnected._
