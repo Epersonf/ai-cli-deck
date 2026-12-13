@@ -8,10 +8,7 @@ import { WindowController } from './windowController.js';
 /** Starts headless with --server, or opens a tray-resident window and reuses the same server. */
 export class DesktopApplication {
   private readonly server = new ServerHost();
-  private readonly updater = new ReleaseUpdater(
-    () => void this.installUpdate(),
-    () => this.window?.isVisible() ?? false,
-  );
+  private readonly updater = new ReleaseUpdater();
   private readonly serverOnly = process.argv.includes('--server');
   private window: WindowController | null = null;
   private tray: TrayController | null = null;
@@ -27,8 +24,7 @@ export class DesktopApplication {
       return;
     }
     app.on('second-instance', (_event, args) => {
-      if (!args.includes('--server'))
-        void this.show().then(() => this.updater.promptIfAvailable());
+      if (!args.includes('--server')) void this.show();
     });
     app.on('window-all-closed', () => undefined);
     app.on('before-quit', (event) => {
@@ -37,8 +33,7 @@ export class DesktopApplication {
       void this.quit();
     });
     ipcMain.on('deck:busy', (event, busy: unknown) => {
-      if (this.window?.owns(event.sender.id) && typeof busy === 'boolean')
-        this.tray?.setBusy(busy);
+      if (this.window?.owns(event.sender.id) && typeof busy === 'boolean') this.tray?.setBusy(busy);
     });
     void app.whenReady().then(() => this.initialize());
   }
@@ -49,7 +44,6 @@ export class DesktopApplication {
       this.updater.start();
       if (!this.serverOnly) {
         await this.show();
-        this.updater.promptIfAvailable();
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -75,17 +69,6 @@ export class DesktopApplication {
     this.activity.start();
   }
 
-  private async installUpdate(): Promise<void> {
-    if (this.quitting) return;
-    this.quitting = true;
-    this.activity?.stop();
-    this.window?.closeForQuit();
-    this.tray?.destroy();
-    await this.server.stop();
-    this.canQuit = true;
-    this.updater.installDownloaded();
-  }
-
   private async quit(): Promise<void> {
     if (this.quitting) return;
     this.quitting = true;
@@ -94,7 +77,7 @@ export class DesktopApplication {
     this.tray?.destroy();
     await this.server.stop();
     this.canQuit = true;
-    app.quit();
+    if (!this.updater.installIfDownloaded()) app.quit();
   }
 }
 

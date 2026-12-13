@@ -11,17 +11,19 @@ export function SessionSelectionToolbar() {
 
   const archive = async (): Promise<void> => {
     setBusy(true);
-    const failed = await Promise.all(
-      ids.map(async (id) => {
-        try {
-          await useSessions.getState().archive(id, true);
-          return null;
-        } catch {
-          return id;
-        }
-      }),
-    );
-    useSessionSelection.getState().set(failed.filter((id): id is string => id !== null));
+    const failed: string[] = [];
+    for (const id of ids) {
+      try {
+        await useSessions.getState().archive(id, true);
+      } catch {
+        failed.push(id);
+      }
+    }
+    await useSessions
+      .getState()
+      .refresh()
+      .catch(() => undefined);
+    useSessionSelection.getState().set(failed);
     setBusy(false);
   };
 

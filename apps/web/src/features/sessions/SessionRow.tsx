@@ -84,17 +84,17 @@ export function SessionRow({ session, index, active, onPick, selectionOrder }: P
             {sessionTime(activityOf(session))}
           </time>
         </span>
-        {selection.selectionMode && selectionOrder !== undefined && (
-          <span className="session-select-mark" aria-hidden="true">
-            {selection.selected ? '✓' : ''}
-          </span>
-        )}
         {sideCount > 0 && (
           <span className="badge" title={t('side.title')}>
             <ForkIcon size={14} /> {sideCount}
           </span>
         )}
         {index < 9 && <kbd>{index + 1}</kbd>}
+        {selection.selectionMode && selectionOrder !== undefined && (
+          <span className="session-select-mark" aria-hidden="true">
+            {selection.selected ? '✓' : ''}
+          </span>
+        )}
       </button>
       <KebabMenu
         items={[
