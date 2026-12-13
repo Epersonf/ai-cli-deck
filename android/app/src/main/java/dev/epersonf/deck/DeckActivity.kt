@@ -44,6 +44,7 @@ class DeckActivity : Activity() {
             setBackgroundColor(getColor(R.color.bg))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
+            settings.useWideViewPort = true
             settings.mediaPlaybackRequiresUserGesture = false
             settings.setSupportMultipleWindows(true)
             webViewClient = client(url)
