@@ -4,7 +4,6 @@ import { useT } from '../../shared/i18n/store';
 import { PencilIcon, TransferIcon } from '../../shared/ui/Icons';
 import { KebabMenu } from '../../shared/ui/KebabMenu';
 import { useFork } from './forkStore';
-import { useChatTitles } from './chatTitlesStore';
 import { useProfiles } from './profilesStore';
 import { sessionLabel } from './sessionLabel';
 import { activityOf, sessionTime } from './sessionTime';
@@ -24,7 +23,6 @@ export function SessionRow({ session, index, active, onPick }: Props) {
   const t = useT();
   const close = useCloseSession();
   const providers = useProfiles((s) => s.providers);
-  const title = useChatTitles((s) => s.titles[session.id]);
   const sideCount = useSessions((s) => s.sessions.filter((x) => x.parentId === session.id).length);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
@@ -69,12 +67,11 @@ export function SessionRow({ session, index, active, onPick }: Props) {
         <span className={`dot session-status ${session.status}`} aria-hidden="true" />
         <span className="session-main">
           <strong>{sessionLabel(session, providers)}</strong>
-          {title !== undefined && <small className="session-title">{title}</small>}
           <small>{session.cwd}</small>
+          <time className="session-time" dateTime={activityOf(session)}>
+            {sessionTime(activityOf(session))}
+          </time>
         </span>
-        <time className="session-time" dateTime={activityOf(session)}>
-          {sessionTime(activityOf(session))}
-        </time>
         {sideCount > 0 && (
           <span className="badge" title={t('side.title')}>
             <ForkIcon size={14} /> {sideCount}

@@ -7,7 +7,7 @@ import { invalid } from '../domain/errors.js';
 import type { ProviderContext, ProviderRegistry } from '../domain/provider.js';
 import { prependToPath } from '../infrastructure/config/platform.js';
 import { agentGuide } from '../infrastructure/providers/agentGuide.js';
-import { parseAutoCompact } from './autoCompact.js';
+import { DEFAULT_AUTO_COMPACT, parseAutoCompact } from './autoCompact.js';
 import { utf8Locale } from './utf8Env.js';
 
 export interface LauncherDeps {
@@ -141,7 +141,7 @@ export class AgentLauncher {
         ((provider.features?.efforts ?? AGENT_EFFORTS[provider.agent] ?? []).includes('low')
           ? 'low'
           : null),
-      autoCompact: parseAutoCompact(session.meta['autoCompact']),
+      autoCompact: parseAutoCompact(session.meta['autoCompact']) ?? DEFAULT_AUTO_COMPACT,
     };
   }
 
