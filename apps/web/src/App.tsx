@@ -41,10 +41,14 @@ export function App() {
   const [config, setConfig] = useState<PublicConfig | null>(null);
   const [desktopUpdate, setDesktopUpdate] = useState<DesktopUpdate | null>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [newFor, setNewFor] = useState<string | null>(null);
   const openNew = (profileId: string | null): void => (setNewFor(profileId), setDialog('new'));
   const [locked, setLocked] = useState(false);
   const wide = useMediaQuery('(min-width: 1000px)');
+  const desktopShell = window.deckDesktop !== undefined;
+  const switcherOpen = desktopShell ? sidebarOpen : dialog === 'switcher';
+  const closeSwitcher = (): void => (desktopShell ? setSidebarOpen(false) : setDialog(null));
 
   const reload = useCallback(() => {
     api
@@ -70,10 +74,7 @@ export function App() {
   useEffect(() => {
     window.deckDesktop?.setBusy(sessions.some((session) => session.status === 'working'));
   }, [sessions]);
-  useEffect(
-    () => window.deckDesktop?.onOpenSettings(() => setDialog('settings')),
-    [],
-  );
+  useEffect(() => window.deckDesktop?.onOpenSettings(() => setDialog('settings')), []);
   useEffect(() => {
     if (!wide || PEER_ID || config === null) return undefined;
     let current = true;
@@ -112,22 +113,27 @@ export function App() {
   if (locked) return <LoginScreen onDone={reload} />;
 
   return (
-    <div className={`app${wide ? ' wide' : ''}`}>
+    <div className={`app${wide ? ' wide' : ''}${window.deckDesktop ? ' desktop-shell' : ''}`}>
       <Topbar
         wide={wide}
         splitOn={layout.showRight}
         hasSession={sessions.length > 0}
-        onSwitcher={() => setDialog((current) => (current === 'switcher' ? null : 'switcher'))}
+        switcherOpen={switcherOpen}
+        onSwitcher={() =>
+          desktopShell
+            ? setSidebarOpen((current) => !current)
+            : setDialog((current) => (current === 'switcher' ? null : 'switcher'))
+        }
         onSplit={() => patch({ showRight: !layout.showRight })}
         onSettings={() => setDialog('settings')}
       />
       <div className="app-body">
-        {dialog === 'switcher' && wide && (
+        {switcherOpen && wide && (
           <SessionSwitcher
             wide={wide}
             onNew={openNew}
             onProfile={() => setDialog('profile')}
-            onClose={() => setDialog(null)}
+            onClose={closeSwitcher}
           />
         )}
         <Workspace
@@ -155,16 +161,21 @@ export function App() {
           onClose={() => setDialog(null)}
         />
       )}
-      {dialog === 'switcher' && !wide && (
+      {switcherOpen && !wide && (
         <SessionSwitcher
           wide={wide}
           onNew={openNew}
           onProfile={() => setDialog('profile')}
-          onClose={() => setDialog(null)}
+          onClose={closeSwitcher}
         />
       )}
       {dialog === 'profile' && (
-        <ProfileDialog onDone={() => setDialog('switcher')} onClose={() => setDialog(null)} />
+        <ProfileDialog
+          onDone={() =>
+            desktopShell ? (setDialog(null), setSidebarOpen(true)) : setDialog('switcher')
+          }
+          onClose={() => setDialog(null)}
+        />
       )}
       {dialog === 'settings' && <SettingsDialog onClose={() => setDialog(null)} />}
       <ApprovalsPanel />

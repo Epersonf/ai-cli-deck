@@ -13,6 +13,10 @@
   border-bottom: 3px double var(--brass);
   box-shadow: 0 4px 14px rgb(0 0 0 / 60%);
 }
+.app.desktop-shell .topbar {
+  position: relative;
+  z-index: 21;
+}
 .app-body {
   display: flex;
   flex: 1;

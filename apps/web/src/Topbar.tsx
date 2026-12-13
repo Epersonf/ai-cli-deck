@@ -12,12 +12,21 @@ interface Props {
   splitOn: boolean;
   /** The files/preview panel only exists once there is a terminal to browse. */
   hasSession: boolean;
+  switcherOpen: boolean;
   onSwitcher(): void;
   onSplit(): void;
   onSettings(): void;
 }
 
-export function Topbar({ wide, splitOn, hasSession, onSwitcher, onSplit, onSettings }: Props) {
+export function Topbar({
+  wide,
+  splitOn,
+  hasSession,
+  switcherOpen,
+  onSwitcher,
+  onSplit,
+  onSettings,
+}: Props) {
   const t = useT();
   const active = useActiveSession();
   const providers = useProfiles((s) => s.providers);
@@ -29,6 +38,7 @@ export function Topbar({ wide, splitOn, hasSession, onSwitcher, onSplit, onSetti
         onClick={onSwitcher}
         title={t('topbar.sessions')}
         aria-label={t('topbar.sessions')}
+        aria-expanded={switcherOpen}
       >
         <MenuIcon />
       </button>

@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { app, dialog } from 'electron/main';
-import { autoUpdater } from 'electron-updater';
+import updater from 'electron-updater';
+
+const { autoUpdater } = updater;
 
 const REGISTRY_KEY = 'HKCU\\Software\\Eperson\\CLI Deck';
 
@@ -38,7 +40,12 @@ export class ReleaseUpdater {
 
   private async prompt(): Promise<void> {
     const version = this.available;
-    if (!version || this.prompting || this.dismissed === version || this.skippedVersion() === version)
+    if (
+      !version ||
+      this.prompting ||
+      this.dismissed === version ||
+      this.skippedVersion() === version
+    )
       return;
     this.prompting = true;
     try {
@@ -50,7 +57,8 @@ export class ReleaseUpdater {
         defaultId: 0,
         cancelId: 2,
       });
-      if (result.response === 0) void autoUpdater.downloadUpdate().catch((error: unknown) => console.error(error));
+      if (result.response === 0)
+        void autoUpdater.downloadUpdate().catch((error: unknown) => console.error(error));
       if (result.response === 1) this.saveSkippedVersion(version);
       if (result.response === 2) this.dismissed = version;
     } finally {

@@ -1,5 +1,6 @@
 import { app, Menu, Tray } from 'electron/main';
 import { nativeImage, type NativeImage } from 'electron/common';
+import { join } from 'node:path';
 
 interface Actions {
   open(): void;
@@ -57,12 +58,6 @@ export class TrayController {
   }
 
   private icon(): NativeImage {
-    const status = this.busy
-      ? '<circle cx="27" cy="6" r="4.5" fill="#f3bd3c" stroke="#29190b" stroke-width="1.5"/>'
-      : '';
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="6" fill="#33231a" stroke="#c89b4b" stroke-width="2"/><path d="M9 10h14M9 16h14M9 22h14" stroke="#f1dfbd" stroke-width="2.5" stroke-linecap="round"/>${status}</svg>`;
-    return nativeImage.createFromDataURL(
-      `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`,
-    );
+    return nativeImage.createFromPath(join(app.getAppPath(), 'assets', 'icon.ico'));
   }
 }
