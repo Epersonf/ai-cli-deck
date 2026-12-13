@@ -4,6 +4,7 @@ dist/
 *.log
 .DS_Store
 coverage/
+release/
 .npmrc
 
 # Keep the Graphify graph and report under version control.

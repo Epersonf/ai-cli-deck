@@ -1,0 +1,72 @@
+{
+  "name": "@deck/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/main.mjs",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build:server": "esbuild src/serverRunner.ts --bundle --platform=node --format=esm --packages=external --alias:@deck/shared=../../packages/shared/src/index.ts --outfile=dist/server.mjs",
+    "build:main": "esbuild src/main.ts --bundle --platform=node --format=esm --external:electron --outfile=dist/main.mjs && esbuild src/preload.ts --bundle --platform=node --format=cjs --external:electron --outfile=dist/preload.cjs",
+    "build": "npm run build:server && npm run build:main && npm run build -w @deck/web",
+    "dist:win": "npm run build && electron-builder --win nsis"
+  },
+  "dependencies": {
+    "@deck/server": "*",
+    "electron-updater": "^6.7.3"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "typescript": "^6.0.3"
+  },
+  "build": {
+    "appId": "com.eperson.aicli.deck",
+    "productName": "CLI Deck",
+    "asar": false,
+    "npmRebuild": false,
+    "directories": {
+      "output": "../../release"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../../apps/web/dist",
+        "to": "deck/apps/web/dist"
+      },
+      {
+        "from": "../../apps/server/bin",
+        "to": "deck/apps/server/bin"
+      },
+      {
+        "from": "../../dependencies/graphify",
+        "to": "deck/dependencies/graphify",
+        "filter": ["!**/.git/**", "!**/node_modules/**"]
+      },
+      {
+        "from": "../../dependencies/caveman/skills/caveman/SKILL.md",
+        "to": "deck/dependencies/caveman/skills/caveman/SKILL.md"
+      }
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "CLI Deck"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "Epersonf",
+      "repo": "ai-cli-deck"
+    }
+  }
+}

@@ -1,6 +1,7 @@
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
+import type { FastifyInstance } from 'fastify';
 import { MCP_PATH, SETUP_SPECS } from '@deck/shared';
 import { PortAllocator } from './application/PortAllocator.js';
 import { PreviewService } from './application/PreviewService.js';
@@ -38,12 +39,14 @@ import { createApp } from './interface/http/createApp.js';
 import { liveServices, startWakeSignal } from './application/liveServices.js';
 import { listen } from './interface/http/listen.js';
 import { DesktopUpdateService } from './application/DesktopUpdateService.js';
-async function main(): Promise<void> {
+export async function startServer(): Promise<FastifyInstance> {
   const phone = phoneFromEnv(process.env); // before sessions copy the environment
   const { config, paths } = await loadConfig(process.env);
   const auth = await createAuth(paths.configDir, config.host, config.password);
   assertSecureBind(config.host, auth.required);
   const here = dirname(fileURLToPath(import.meta.url));
+  const appRoot = process.env['DECK_APP_ROOT'] ?? resolve(here, '..', '..', '..');
+  const serverDir = join(appRoot, 'apps', 'server');
   const providers = createProviderRegistry();
   const statusResolver = new ProviderStatusResolver(SETUP_SPECS, realStatusDeps());
   const system = new SystemAdapter();
@@ -53,7 +56,7 @@ async function main(): Promise<void> {
   const profileWiring = await tokenSavingWiring({
     configDir: paths.configDir,
     stateDir: paths.stateDir,
-    appDir: join(here, '..'),
+    appDir: serverDir,
     providers,
     status: statusResolver,
   });
@@ -68,7 +71,7 @@ async function main(): Promise<void> {
     briefingStore: new FileBriefingStore(join(paths.stateDir, 'briefings')),
     mcpBaseUrl: `http://127.0.0.1:${config.port}${MCP_PATH}`,
     deckUrl: `http://127.0.0.1:${config.port}`,
-    binDir: join(here, '..', 'bin'),
+    binDir: join(serverDir, 'bin'),
     baseEnv: stringEnv(),
     ...kept.launcher,
     ...profileWiring.launcherHooks,
@@ -137,11 +140,11 @@ async function main(): Promise<void> {
       allowedOrigins: config.allowedOrigins,
       isValidToken: (token, local) => auth.isValidToken(token, local) || isPeerToken(token),
     },
-    staticDir: paths.staticDir ?? join(here, '..', '..', 'web', 'dist'),
-    ...(process.platform === 'win32' && paths.staticDir !== null
+    staticDir: paths.staticDir ?? join(appRoot, 'apps', 'web', 'dist'),
+    ...(process.platform === 'win32' && paths.staticDir !== null && process.env['DECK_DESKTOP_SHELL'] !== '1'
       ? {
           desktopUpdate: new DesktopUpdateService(
-            join(here, '..', '..', '..'),
+            appRoot,
             process.pid,
             process.platform,
             config.port,
@@ -154,8 +157,13 @@ async function main(): Promise<void> {
     port: config.port,
     defaultPassword: auth.isDefault,
   });
+  return app;
 }
-main().catch((error: unknown) => {
-  console.error(error);
-  process.exit(1);
-});
+
+const entry = process.argv[1] ? resolve(process.argv[1]) === fileURLToPath(import.meta.url) : false;
+if (entry && process.env['DECK_EMBEDDED_SERVER'] !== '1') {
+  void startServer().catch((error: unknown) => {
+    console.error(error);
+    process.exit(1);
+  });
+}

@@ -16,6 +16,8 @@
     "dev:web": "npm run dev -w @deck/web",
     "build": "npm run build -w @deck/web",
     "start": "npm run start -w @deck/server",
+    "desktop:build": "npm run build -w @deck/desktop",
+    "desktop:dist:win": "npm run dist:win -w @deck/desktop",
     "serve": "npm run build && npm run start"
   },
   "devDependencies": {

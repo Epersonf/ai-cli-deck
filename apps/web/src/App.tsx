@@ -68,6 +68,13 @@ export function App() {
   );
   useEffect(reload, [reload]);
   useEffect(() => {
+    window.deckDesktop?.setBusy(sessions.some((session) => session.status === 'working'));
+  }, [sessions]);
+  useEffect(
+    () => window.deckDesktop?.onOpenSettings(() => setDialog('settings')),
+    [],
+  );
+  useEffect(() => {
     if (!wide || PEER_ID || config === null) return undefined;
     let current = true;
     void api

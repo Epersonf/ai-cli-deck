@@ -78,15 +78,17 @@ The startup log prints the LAN URLs. Without `DECK_PASSWORD` the built-in defaul
 
 ## Desktop app (Windows)
 
-With the server running, add **CLI Deck** to the Start menu (its own window, using Microsoft Edge):
+Build the per-user installer with `npm run desktop:dist:win`. Run the generated installer in
+`release/`. CLI Deck opens its own window and stays in the notification area after the window
+closes. The tray menu can enable **Start server when I sign in**; Windows then starts the same
+executable with `--server` in the background. Opening CLI Deck normally attaches to that server
+and shows the window. The tray dot turns yellow while any chat runs.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\windows\install-desktop-app.ps1
-```
-
-Searching `CLI Deck` or `clideck` finds it. It does not start or change the server. Add `-Url` for another address, or `-Uninstall` to remove it.
-
-On Windows desktop, the app checks Git for updates and offers to update and restart. Android updates come from Google Play. See [desktop update instructions](docs/desktop-updates.md). The Start-menu shortcut does not start the server.
+The app reuses a healthy server on its configured local port and preserves existing data under
+`Documents\CLIDeck\Data`. It does not stop an independently managed server. Packaged desktop
+updates come from GitHub Releases and offer **Skip this version**. Android updates come from
+Google Play. See [desktop update instructions](docs/desktop-updates.md). The old Edge launcher
+script remains available for users who prefer it.
 
 ## Keeping it fast with the screen off (Android)
 
