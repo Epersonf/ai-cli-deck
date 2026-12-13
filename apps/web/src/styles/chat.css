@@ -69,6 +69,7 @@
   padding: 12px 10px 8px;
 }
 .chat-column {
+  width: 100%;
   min-width: 0;
   overflow-wrap: anywhere;
   display: flex;
@@ -82,13 +83,17 @@
   justify-items: center;
   gap: 10px;
   margin: 8vh auto 0;
-  max-width: 420px;
+  width: min(100%, 420px);
+  min-width: 0;
   text-align: center;
   color: var(--muted);
   font-style: italic;
 }
+.chat-empty h2,
 .chat-empty p {
+  max-width: 100%;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 .jump-latest {
   position: absolute;
@@ -154,6 +159,8 @@
 .composer-row {
   display: flex;
   align-items: flex-end;
+  width: 100%;
+  min-width: 0;
   gap: 6px;
   max-width: 860px;
   margin: 0 auto;

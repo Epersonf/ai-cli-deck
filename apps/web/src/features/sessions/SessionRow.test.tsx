@@ -27,12 +27,15 @@ describe('SessionRow card', () => {
     return root;
   }
 
-  it('shows the title, the base folder and the time of the last message', () => {
+  it('shows the base folder and last-message time without a message preview', () => {
     show('idle');
     const row = host.querySelector('.session-row');
-    expect(row?.textContent).toContain('Fix the login bug');
+    expect(row?.textContent).not.toContain('Fix the login bug');
     expect(row?.textContent).toContain('/work/alpha');
     expect(row?.querySelector('time')?.getAttribute('datetime')).toBe('2026-01-05T10:30:00Z');
+    expect(
+      Array.from(row?.querySelector('.session-main')?.children ?? []).map((child) => child.tagName),
+    ).toEqual(['STRONG', 'SMALL', 'TIME']);
   });
 
   it('shows a working status dot and keeps the kebab menu', () => {
