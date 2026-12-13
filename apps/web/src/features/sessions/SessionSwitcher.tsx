@@ -12,6 +12,8 @@ import { ProfileView } from './ProfileView';
 import { useProfiles } from './profilesStore';
 import { useSessions } from './sessionsStore';
 import { ArchivedChats } from './ArchivedChats';
+import { SessionSelectionToolbar } from './SessionSelectionToolbar';
+import { useSessionSelection } from './sessionSelectionStore';
 
 interface Props {
   wide: boolean;
@@ -27,6 +29,7 @@ interface Props {
 export function SessionSwitcher({ wide, onNew, onProfile, onClose }: Props) {
   const t = useT();
   const { sessions, select, activeId } = useSessions();
+  const clearSelection = useSessionSelection((state) => state.clear);
   const providers = useProfiles((s) => s.providers);
   const visibleGroups = useMemo(
     () =>
@@ -49,19 +52,25 @@ export function SessionSwitcher({ wide, onNew, onProfile, onClose }: Props) {
     setOpenId(null);
     return true;
   }, 1);
-  const newIn = (id: string): void => (onClose(), onNew(id));
+  const close = (): void => (clearSelection(), onClose());
+  const newIn = (id: string): void => (close(), onNew(id));
   const pick = (id: string): void => {
     select(id);
-    if (!wide) onClose();
+    if (!wide) close();
   };
   return (
-    <div className={`drawer-backdrop${wide ? ' desktop-session-sidebar' : ''}`} onClick={onClose}>
+    <div className={`drawer-backdrop${wide ? ' desktop-session-sidebar' : ''}`} onClick={close}>
       <aside className="drawer" onClick={(event) => event.stopPropagation()}>
-        <ModalTitle title={t('switcher.profiles')} onClose={onClose} />
+        <ModalTitle title={t('switcher.profiles')} onClose={close} />
+        <SessionSelectionToolbar />
         {showArchived ? (
           <>
             <div className="archived-heading">
-              <button type="button" className="drawer-back" onClick={() => setShowArchived(false)}>
+              <button
+                type="button"
+                className="drawer-back"
+                onClick={() => (clearSelection(), setShowArchived(false))}
+              >
                 {t('common.back')}
               </button>
               <h3>{t('switcher.archived')}</h3>
@@ -83,14 +92,17 @@ export function SessionSwitcher({ wide, onNew, onProfile, onClose }: Props) {
           />
         ) : (
           <>
-            <button type="button" className="primary" onClick={() => (onClose(), onProfile())}>
+            <button type="button" className="primary" onClick={() => (close(), onProfile())}>
               {t('switcher.newProfile')}
             </button>
             <div className="drawer-action-row">
               <button type="button" onClick={() => (onClose(), useMemory.getState().show(null))}>
                 {t('memory.title')}
               </button>
-              <button type="button" onClick={() => (setOpenId(null), setShowArchived(true))}>
+              <button
+                type="button"
+                onClick={() => (clearSelection(), setOpenId(null), setShowArchived(true))}
+              >
                 {t('switcher.archived')}
               </button>
             </div>

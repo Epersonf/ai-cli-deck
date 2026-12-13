@@ -7,6 +7,7 @@ import { useFork } from './forkStore';
 import { useProfiles } from './profilesStore';
 import { sessionLabel } from './sessionLabel';
 import { activityOf, sessionTime } from './sessionTime';
+import { useSessionRowSelection } from './useSessionRowSelection';
 import { useCloseSession } from './useCloseSession';
 import { useSessions } from './sessionsStore';
 import { ForkIcon } from '../../shared/ui/GlyphIcons';
@@ -16,14 +17,16 @@ interface Props {
   index: number;
   active: boolean;
   onPick(): void;
+  selectionOrder?: readonly string[];
 }
 
 /** One entry of the terminals drawer: jump, rename inline, or end the session. */
-export function SessionRow({ session, index, active, onPick }: Props) {
+export function SessionRow({ session, index, active, onPick, selectionOrder }: Props) {
   const t = useT();
   const close = useCloseSession();
   const providers = useProfiles((s) => s.providers);
   const sideCount = useSessions((s) => s.sessions.filter((x) => x.parentId === session.id).length);
+  const selection = useSessionRowSelection(session.id, selectionOrder, onPick);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
 
@@ -58,11 +61,20 @@ export function SessionRow({ session, index, active, onPick }: Props) {
     <>
       <button
         type="button"
-        className={`session-row${active ? ' active' : ''}`}
+        className={`session-row${active ? ' active' : ''}${selection.selected ? ' selected' : ''}`}
         data-status={session.status}
         aria-busy={session.status === 'working'}
-        title={t(`status.${session.status}`)}
-        onClick={onPick}
+        aria-pressed={selectionOrder !== undefined ? selection.selected : undefined}
+        title={`${t(`status.${session.status}`)}${selectionOrder === undefined ? '' : ` · ${t('switcher.holdToSelect')}`}`}
+        onClick={selection.onClick}
+        onPointerDown={selection.onPointerDown}
+        onPointerMove={selection.onPointerMove}
+        onPointerUp={selection.stopPress}
+        onPointerLeave={selection.stopPress}
+        onPointerCancel={selection.onPointerCancel}
+        onContextMenu={(event) => {
+          if (selectionOrder !== undefined) event.preventDefault();
+        }}
       >
         <span className={`dot session-status ${session.status}`} aria-hidden="true" />
         <span className="session-main">
@@ -72,6 +84,11 @@ export function SessionRow({ session, index, active, onPick }: Props) {
             {sessionTime(activityOf(session))}
           </time>
         </span>
+        {selection.selectionMode && selectionOrder !== undefined && (
+          <span className="session-select-mark" aria-hidden="true">
+            {selection.selected ? '✓' : ''}
+          </span>
+        )}
         {sideCount > 0 && (
           <span className="badge" title={t('side.title')}>
             <ForkIcon size={14} /> {sideCount}

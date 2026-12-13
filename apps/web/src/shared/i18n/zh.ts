@@ -25,7 +25,8 @@ export const zh: Messages = {
   'preview.modeFrame': '框架',
   'preview.modeFrameHint': '快速的原生页面，适用于大多数网站。',
   'preview.modeBrowserHint': '服务器上的真实 Chromium。较慢，但可打开任何内容。',
-  'preview.frameUnavailable': '仅当在此设备上通过 localhost 使用 deck 时才能打开框架。请使用浏览器标签页。',
+  'preview.frameUnavailable':
+    '仅当在此设备上通过 localhost 使用 deck 时才能打开框架。请使用浏览器标签页。',
   'preview.openExternal': '在浏览器中打开',
   'common.save': '保存',
   'nav.changes': '更改',
@@ -580,11 +581,14 @@ export const zh: Messages = {
   'tokenSaving.name': 'RTK：精简命令输出',
   'tokenSaving.hint': '改写受支持代理的命令，让传给模型的输出更少。',
   'tokenSaving.supported': '支持的代理：{agents}。',
-  'tokenSaving.buildRequired': '请按 docs/token-saving.md 从 dependencies/rtk 构建 RTK，然后重启服务器。',
+  'tokenSaving.buildRequired':
+    '请按 docs/token-saving.md 从 dependencies/rtk 构建 RTK，然后重启服务器。',
   'agentTools.caveman': 'Caveman：回答更简短',
-  'agentTools.cavemanHint': '为新聊天添加 Caveman 技能。回答会更短；该技能本身会增加少量输入 token。',
+  'agentTools.cavemanHint':
+    '为新聊天添加 Caveman 技能。回答会更短；该技能本身会增加少量输入 token。',
   'agentTools.toolDiet': '工具瘦身：更轻的请求',
-  'agentTools.toolDietHint': 'Claude 按需加载 MCP 工具（tool search），而不是每次请求都发送全部 schema。减少输入 token；对新对话生效。',
+  'agentTools.toolDietHint':
+    'Claude 按需加载 MCP 工具（tool search），而不是每次请求都发送全部 schema。减少输入 token；对新对话生效。',
   'mcp.title': 'MCP 服务器',
   'mcp.settingsHint': '为 Claude 配置文件添加自己的 MCP 服务器。',
   'mcp.open': '管理 MCP 服务器',
@@ -603,7 +607,8 @@ export const zh: Messages = {
   'mcp.addButton': '添加',
   'mcp.reloadHint': '已打开的对话在你让它重新加载 MCP 服务器后才会载入更改。',
   'agentTools.graphify': 'Graphify：代码知识图谱',
-  'agentTools.graphifyHint': '从本地依赖源码安装 Graphify。需要时让聊天构建图谱；建立索引可能耗费时间和 token。',
+  'agentTools.graphifyHint':
+    '从本地依赖源码安装 Graphify。需要时让聊天构建图谱；建立索引可能耗费时间和 token。',
   'agentTools.graphifyReady': 'Graphify 已可在新聊天中使用。优先查询现有图谱；仅在要求时构建。',
   'update.title': 'Deck update available',
   'update.body': 'Git has {commits} commits ahead. Update to {commit} and restart the Deck?',
@@ -617,6 +622,14 @@ export const zh: Messages = {
   'update.retry': 'Check again',
   'chat.archive': 'Archive chat',
   'chat.unarchive': 'Restore chat',
+  'switcher.selectedCount': '已选择 {count} 个',
+  'switcher.clearSelection': '清除选择',
+  'switcher.archiveSelected': '归档所选聊天',
+  'switcher.selectRangeTitle': '也选择中间的聊天？',
+  'switcher.selectRangeBody': '这两个聊天之间有 {count} 个聊天。也要全部选中吗？',
+  'switcher.selectRangeAction': '选择整个范围',
+  'switcher.selectRangeOnlyEnds': '仅选择两端',
+  'switcher.holdToSelect': '长按以选择',
   'switcher.archived': 'Archived',
   'switcher.noArchived': 'No archived chats.',
 };

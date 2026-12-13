@@ -5,6 +5,7 @@ export interface ConfirmRequest {
   message: string;
   confirmLabel: string;
   cancelLabel: string;
+  danger?: boolean;
   onConfirm(): void;
 }
 

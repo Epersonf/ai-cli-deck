@@ -28,7 +28,8 @@ export const pt: Messages = {
   'preview.modeFrame': 'Frame',
   'preview.modeFrameHint': 'Página nativa e rápida. Funciona com a maioria dos sites.',
   'preview.modeBrowserHint': 'Chromium real no servidor. Mais lento, abre qualquer coisa.',
-  'preview.frameUnavailable': 'Frames só abrem quando o deck é usado em localhost neste aparelho. Use uma aba de browser.',
+  'preview.frameUnavailable':
+    'Frames só abrem quando o deck é usado em localhost neste aparelho. Use uma aba de browser.',
   'preview.openExternal': 'Abrir no seu navegador',
   'common.save': 'Salvar',
   'nav.changes': 'Alterações',
@@ -211,15 +212,19 @@ export const pt: Messages = {
   'tasks.stopClear': 'Parar e limpar',
   'saver.title': 'Economia de energia',
   'tokenSaving.supported': 'Agents compatíveis: {agents}.',
-  'tokenSaving.buildRequired': 'Compile o RTK em dependencies/rtk conforme docs/token-saving.md e reinicie o servidor.',
+  'tokenSaving.buildRequired':
+    'Compile o RTK em dependencies/rtk conforme docs/token-saving.md e reinicie o servidor.',
   'agentTools.caveman': 'Caveman: respostas mais curtas',
-  'agentTools.cavemanHint': 'Adiciona o skill Caveman aos novos chats. Reduz o tamanho das respostas; o próprio skill acrescenta alguns tokens de entrada.',
+  'agentTools.cavemanHint':
+    'Adiciona o skill Caveman aos novos chats. Reduz o tamanho das respostas; o próprio skill acrescenta alguns tokens de entrada.',
   'agentTools.toolDiet': 'Dieta de ferramentas: pedidos mais leves',
-  'agentTools.toolDietHint': 'O Claude carrega as ferramentas MCP sob demanda (tool search) em vez de enviar todos os schemas a cada pedido. Menos tokens de entrada; vale para novos chats.',
+  'agentTools.toolDietHint':
+    'O Claude carrega as ferramentas MCP sob demanda (tool search) em vez de enviar todos os schemas a cada pedido. Menos tokens de entrada; vale para novos chats.',
   'mcp.title': 'Servidores MCP',
   'mcp.settingsHint': 'Adicione seus próprios servidores MCP a um perfil do Claude.',
   'mcp.open': 'Gerenciar servidores MCP',
-  'mcp.hint': 'Servidores MCP personalizados de um perfil do Claude. Todo chat do perfil começa com eles.',
+  'mcp.hint':
+    'Servidores MCP personalizados de um perfil do Claude. Todo chat do perfil começa com eles.',
   'mcp.noProfile': 'Nenhum perfil do Claude ainda.',
   'mcp.profile': 'Perfil',
   'mcp.none': 'Nenhum servidor MCP personalizado neste perfil.',
@@ -232,10 +237,13 @@ export const pt: Messages = {
   'mcp.env': 'Ambiente, um CHAVE=valor por linha',
   'mcp.headers': 'Cabeçalhos, um Nome: valor por linha',
   'mcp.addButton': 'Adicionar',
-  'mcp.reloadHint': 'Um chat já aberto carrega as mudanças quando você pede para ele recarregar os servidores MCP.',
+  'mcp.reloadHint':
+    'Um chat já aberto carrega as mudanças quando você pede para ele recarregar os servidores MCP.',
   'agentTools.graphify': 'Graphify: grafos do código',
-  'agentTools.graphifyHint': 'Instala o Graphify a partir da dependência local. Peça ao chat para criar um grafo quando for útil; a indexação pode levar tempo e tokens.',
-  'agentTools.graphifyReady': 'Graphify está disponível nos novos chats. Grafos existentes são consultados primeiro; a criação continua sob demanda.',
+  'agentTools.graphifyHint':
+    'Instala o Graphify a partir da dependência local. Peça ao chat para criar um grafo quando for útil; a indexação pode levar tempo e tokens.',
+  'agentTools.graphifyReady':
+    'Graphify está disponível nos novos chats. Grafos existentes são consultados primeiro; a criação continua sob demanda.',
   'agentTools.graphifyInstalling': 'Instalando o Graphify… pode levar alguns minutos.',
   'saver.auto': 'Automático (app Android ou bateria baixa)',
   'saver.on': 'Sempre ligada',
@@ -313,7 +321,8 @@ export const pt: Messages = {
   'chat.send': 'Enviar',
   'chat.queue': 'Na fila',
   'chat.steer.title': 'Enviar mensagem',
-  'chat.steer.ask': 'O agente ainda está respondendo. Parar a resposta e enviar agora, ou esperar terminar?',
+  'chat.steer.ask':
+    'O agente ainda está respondendo. Parar a resposta e enviar agora, ou esperar terminar?',
   'chat.steer.steer': 'Steer: parar e enviar agora',
   'chat.steer.queue': 'Queue: enviar quando terminar',
   'chat.queue.now': 'Enviar agora',
@@ -630,10 +639,13 @@ export const pt: Messages = {
   'tools.search': 'Pesquisar ferramentas',
   'tools.none': 'Nenhuma ferramenta corresponde à busca.',
   'tokenSaving.name': 'RTK: saída de comandos mais enxuta',
-  'tokenSaving.hint': 'Reescreve os comandos dos agents compatíveis para o modelo receber menos saída.',
+  'tokenSaving.hint':
+    'Reescreve os comandos dos agents compatíveis para o modelo receber menos saída.',
   'update.title': 'Atualização do Deck disponível',
-  'update.body': 'O Git tem {commits} commits à frente. Atualizar para {commit} e reiniciar o Deck?',
-  'update.localChanges': 'Alterações locais rastreadas impedem a atualização automática. Salve-as primeiro.',
+  'update.body':
+    'O Git tem {commits} commits à frente. Atualizar para {commit} e reiniciar o Deck?',
+  'update.localChanges':
+    'Alterações locais rastreadas impedem a atualização automática. Salve-as primeiro.',
   'update.diverged': 'Este ramo tem commits locais. Mescle-os ou salve-os antes de atualizar.',
   'update.apply': 'Atualizar e reiniciar',
   'update.skip': 'Pular esta versão',
@@ -643,6 +655,14 @@ export const pt: Messages = {
   'update.retry': 'Verificar de novo',
   'chat.archive': 'Arquivar chat',
   'chat.unarchive': 'Restaurar chat',
+  'switcher.selectedCount': '{count} selecionados',
+  'switcher.clearSelection': 'Limpar seleção',
+  'switcher.archiveSelected': 'Arquivar selecionados',
+  'switcher.selectRangeTitle': 'Selecionar os chats entre eles?',
+  'switcher.selectRangeBody': 'Há {count} chats entre estes dois. Quer selecionar todos também?',
+  'switcher.selectRangeAction': 'Selecionar todo o intervalo',
+  'switcher.selectRangeOnlyEnds': 'Só os dois extremos',
+  'switcher.holdToSelect': 'Toque longo para selecionar',
   'switcher.archived': 'Arquivados',
   'switcher.noArchived': 'Nenhum chat arquivado.',
 };

@@ -53,6 +53,7 @@ export function ProfileList({ groups, onOpen, onNewSession, onPick }: Props) {
   const [query, setQuery] = useState('');
   const shown = filterGroups(groups, query);
   const terminals = query.trim() === '' ? [] : filterSessions(sessions, providers, query, titles);
+  const terminalIds = terminals.map((session) => session.id);
   return (
     <>
       <input
@@ -85,6 +86,7 @@ export function ProfileList({ groups, onOpen, onNewSession, onPick }: Props) {
                   session={session}
                   index={sessions.indexOf(session)}
                   active={session.id === activeId}
+                  selectionOrder={terminalIds}
                   onPick={() => onPick(session)}
                 />
               </li>

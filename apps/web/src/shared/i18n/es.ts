@@ -28,7 +28,8 @@ export const es: Messages = {
   'preview.modeFrame': 'Frame',
   'preview.modeFrameHint': 'Página nativa y rápida. Funciona con la mayoría de sitios.',
   'preview.modeBrowserHint': 'Chromium real en el servidor. Más lento, abre cualquier cosa.',
-  'preview.frameUnavailable': 'Los frames solo abren cuando el deck se usa en localhost en este dispositivo. Usa una pestaña de navegador.',
+  'preview.frameUnavailable':
+    'Los frames solo abren cuando el deck se usa en localhost en este dispositivo. Usa una pestaña de navegador.',
   'preview.openExternal': 'Abrir en tu navegador',
   'common.save': 'Guardar',
   'nav.changes': 'Cambios',
@@ -285,7 +286,8 @@ export const es: Messages = {
   'chat.send': 'Enviar',
   'chat.queue': 'En cola',
   'chat.steer.title': 'Enviar mensaje',
-  'chat.steer.ask': 'El agente sigue respondiendo. ¿Detener la respuesta y enviar ahora, o esperar a que termine?',
+  'chat.steer.ask':
+    'El agente sigue respondiendo. ¿Detener la respuesta y enviar ahora, o esperar a que termine?',
   'chat.steer.steer': 'Steer: detener y enviar ahora',
   'chat.steer.queue': 'Queue: enviar al terminar',
   'chat.queue.now': 'Enviar ahora',
@@ -607,17 +609,22 @@ export const es: Messages = {
   'tools.search': 'Buscar herramientas',
   'tools.none': 'Ninguna herramienta coincide con la búsqueda.',
   'tokenSaving.name': 'RTK: salida de comandos más corta',
-  'tokenSaving.hint': 'Reescribe los comandos de los agentes compatibles para que llegue menos salida al modelo.',
+  'tokenSaving.hint':
+    'Reescribe los comandos de los agentes compatibles para que llegue menos salida al modelo.',
   'tokenSaving.supported': 'Agentes compatibles: {agents}.',
-  'tokenSaving.buildRequired': 'Compila RTK desde dependencies/rtk según docs/token-saving.md y reinicia el servidor.',
+  'tokenSaving.buildRequired':
+    'Compila RTK desde dependencies/rtk según docs/token-saving.md y reinicia el servidor.',
   'agentTools.caveman': 'Caveman: respuestas más cortas',
-  'agentTools.cavemanHint': 'Añade la skill Caveman a los chats nuevos. Acorta las respuestas; la propia skill suma algunos tokens de entrada.',
+  'agentTools.cavemanHint':
+    'Añade la skill Caveman a los chats nuevos. Acorta las respuestas; la propia skill suma algunos tokens de entrada.',
   'agentTools.toolDiet': 'Dieta de herramientas: peticiones más ligeras',
-  'agentTools.toolDietHint': 'Claude carga las herramientas MCP bajo demanda (tool search) en lugar de enviar todos los esquemas cada vez. Menos tokens de entrada; vale para chats nuevos.',
+  'agentTools.toolDietHint':
+    'Claude carga las herramientas MCP bajo demanda (tool search) en lugar de enviar todos los esquemas cada vez. Menos tokens de entrada; vale para chats nuevos.',
   'mcp.title': 'Servidores MCP',
   'mcp.settingsHint': 'Añade tus propios servidores MCP a un perfil de Claude.',
   'mcp.open': 'Gestionar servidores MCP',
-  'mcp.hint': 'Servidores MCP personalizados de un perfil de Claude. Cada chat del perfil empieza con ellos.',
+  'mcp.hint':
+    'Servidores MCP personalizados de un perfil de Claude. Cada chat del perfil empieza con ellos.',
   'mcp.noProfile': 'Aún no hay perfil de Claude.',
   'mcp.profile': 'Perfil',
   'mcp.none': 'Este perfil no tiene servidores MCP personalizados.',
@@ -630,10 +637,13 @@ export const es: Messages = {
   'mcp.env': 'Entorno, un CLAVE=valor por línea',
   'mcp.headers': 'Cabeceras, un Nombre: valor por línea',
   'mcp.addButton': 'Añadir',
-  'mcp.reloadHint': 'Un chat ya abierto carga los cambios cuando le pides que recargue sus servidores MCP.',
+  'mcp.reloadHint':
+    'Un chat ya abierto carga los cambios cuando le pides que recargue sus servidores MCP.',
   'agentTools.graphify': 'Graphify: grafos del código',
-  'agentTools.graphifyHint': 'Instala Graphify desde la dependencia local. Pide a un chat que cree un grafo cuando sea útil; indexar puede llevar tiempo y tokens.',
-  'agentTools.graphifyReady': 'Graphify está disponible en los chats nuevos. Los grafos existentes se consultan primero; crearlos sigue siendo a petición.',
+  'agentTools.graphifyHint':
+    'Instala Graphify desde la dependencia local. Pide a un chat que cree un grafo cuando sea útil; indexar puede llevar tiempo y tokens.',
+  'agentTools.graphifyReady':
+    'Graphify está disponible en los chats nuevos. Los grafos existentes se consultan primero; crearlos sigue siendo a petición.',
   'update.title': 'Deck update available',
   'update.body': 'Git has {commits} commits ahead. Update to {commit} and restart the Deck?',
   'update.localChanges': 'Tracked local changes block automatic update. Save them first.',
@@ -646,6 +656,14 @@ export const es: Messages = {
   'update.retry': 'Check again',
   'chat.archive': 'Archive chat',
   'chat.unarchive': 'Restore chat',
+  'switcher.selectedCount': 'Seleccionados: {count}',
+  'switcher.clearSelection': 'Quitar selección',
+  'switcher.archiveSelected': 'Archivar seleccionados',
+  'switcher.selectRangeTitle': '¿Seleccionar también los chats intermedios?',
+  'switcher.selectRangeBody': 'Hay {count} chats entre estos dos. ¿Quieres seleccionarlos también?',
+  'switcher.selectRangeAction': 'Seleccionar todo el intervalo',
+  'switcher.selectRangeOnlyEnds': 'Solo los extremos',
+  'switcher.holdToSelect': 'Mantén pulsado para seleccionar',
   'switcher.archived': 'Archived',
   'switcher.noArchived': 'No archived chats.',
 };

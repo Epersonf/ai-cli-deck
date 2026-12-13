@@ -18,7 +18,11 @@ export function ConfirmHost() {
         <h2>{request.title}</h2>
         <p>{request.message}</p>
         <div className="dialog-actions">
-          <button type="button" className="danger" onClick={() => (dismiss(), request.onConfirm())}>
+          <button
+            type="button"
+            className={request.danger === false ? 'primary' : 'danger'}
+            onClick={() => (dismiss(), request.onConfirm())}
+          >
             {request.confirmLabel}
           </button>
           <button type="button" autoFocus onClick={dismiss}>

@@ -32,6 +32,25 @@
   min-width: 0;
   padding-inline: 6px;
 }
+.session-selection-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--amber);
+  border-radius: 8px;
+  background: var(--leather-2);
+}
+.session-selection-count {
+  grid-column: 1 / -1;
+  color: var(--brass-hi);
+  font-size: 13px;
+}
+.session-selection-toolbar button {
+  min-width: 0;
+  min-height: 34px;
+  padding-inline: 6px;
+}
 .archived-heading {
   display: flex;
   align-items: center;

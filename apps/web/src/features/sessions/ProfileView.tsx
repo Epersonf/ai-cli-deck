@@ -30,6 +30,7 @@ export function ProfileView({ group, onBack, onNewSession, onPick }: Props) {
   const actions = useProfileActions(group, onNewSession);
   const [query, setQuery] = useState('');
   const shown = filterSessions(group.sessions, providers, query, titles);
+  const selectionOrder = shown.map((session) => session.id);
   return (
     <>
       <div className="profile-head">
@@ -73,6 +74,7 @@ export function ProfileView({ group, onBack, onNewSession, onPick }: Props) {
               session={session}
               index={sessions.indexOf(session)}
               active={session.id === activeId}
+              selectionOrder={selectionOrder}
               onPick={() => onPick(session)}
             />
           </li>

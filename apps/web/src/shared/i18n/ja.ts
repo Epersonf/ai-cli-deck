@@ -28,7 +28,8 @@ export const ja: Messages = {
   'preview.modeFrame': 'フレーム',
   'preview.modeFrameHint': '高速なネイティブ表示。ほとんどのサイトで動作します。',
   'preview.modeBrowserHint': 'サーバー上の本物の Chromium。遅いですが何でも開けます。',
-  'preview.frameUnavailable': 'フレームは、このデバイスで localhost からデッキを使う場合のみ開けます。ブラウザタブを使ってください。',
+  'preview.frameUnavailable':
+    'フレームは、このデバイスで localhost からデッキを使う場合のみ開けます。ブラウザタブを使ってください。',
   'preview.openExternal': 'ブラウザで開く',
   'common.save': '保存',
   'nav.changes': '変更',
@@ -287,7 +288,8 @@ export const ja: Messages = {
   'chat.send': '送信',
   'chat.queue': '待機中',
   'chat.steer.title': 'メッセージを送信',
-  'chat.steer.ask': 'エージェントはまだ応答中です。応答を止めて今すぐ送信しますか、それとも終わるまで待ちますか？',
+  'chat.steer.ask':
+    'エージェントはまだ応答中です。応答を止めて今すぐ送信しますか、それとも終わるまで待ちますか？',
   'chat.steer.steer': 'Steer：止めて今すぐ送信',
   'chat.steer.queue': 'Queue：終了後に送信',
   'chat.queue.now': '今すぐ送信',
@@ -604,15 +606,19 @@ export const ja: Messages = {
   'tokenSaving.name': 'RTK: コマンド出力を短縮',
   'tokenSaving.hint': '対応エージェントのコマンドを書き換え、モデルに渡る出力を減らします。',
   'tokenSaving.supported': '対応エージェント: {agents}。',
-  'tokenSaving.buildRequired': 'docs/token-saving.md の手順で dependencies/rtk から RTK をビルドし、サーバーを再起動してください。',
+  'tokenSaving.buildRequired':
+    'docs/token-saving.md の手順で dependencies/rtk から RTK をビルドし、サーバーを再起動してください。',
   'agentTools.caveman': 'Caveman: 回答を短く',
-  'agentTools.cavemanHint': '新しいチャットに Caveman スキルを追加します。回答は短くなりますが、スキル自体で入力トークンが少し増えます。',
+  'agentTools.cavemanHint':
+    '新しいチャットに Caveman スキルを追加します。回答は短くなりますが、スキル自体で入力トークンが少し増えます。',
   'agentTools.toolDiet': 'ツールダイエット：軽いリクエスト',
-  'agentTools.toolDietHint': 'Claude は MCP ツールを毎回すべてのスキーマで送らず、必要なときに読み込みます（tool search）。入力トークンを節約。新しいチャットに適用。',
+  'agentTools.toolDietHint':
+    'Claude は MCP ツールを毎回すべてのスキーマで送らず、必要なときに読み込みます（tool search）。入力トークンを節約。新しいチャットに適用。',
   'mcp.title': 'MCP サーバー',
   'mcp.settingsHint': 'Claude プロファイルに独自の MCP サーバーを追加します。',
   'mcp.open': 'MCP サーバーを管理',
-  'mcp.hint': 'Claude プロファイルのカスタム MCP サーバー。プロファイルの各チャットはこれらを使って始まります。',
+  'mcp.hint':
+    'Claude プロファイルのカスタム MCP サーバー。プロファイルの各チャットはこれらを使って始まります。',
   'mcp.noProfile': 'Claude プロファイルがまだありません。',
   'mcp.profile': 'プロファイル',
   'mcp.none': 'このプロファイルにカスタム MCP サーバーはありません。',
@@ -625,10 +631,13 @@ export const ja: Messages = {
   'mcp.env': '環境変数（1 行に 1 つ KEY=value）',
   'mcp.headers': 'ヘッダー（1 行に 1 つ Name: value）',
   'mcp.addButton': '追加',
-  'mcp.reloadHint': 'すでに開いているチャットは、MCP サーバーの再読み込みを頼むと変更を取り込みます。',
+  'mcp.reloadHint':
+    'すでに開いているチャットは、MCP サーバーの再読み込みを頼むと変更を取り込みます。',
   'agentTools.graphify': 'Graphify: コードの知識グラフ',
-  'agentTools.graphifyHint': 'ローカルの依存ソースから Graphify をインストールします。必要なときにチャットでグラフ作成を依頼してください。索引作成には時間とトークンがかかることがあります。',
-  'agentTools.graphifyReady': 'Graphify は新しいチャットで使えます。既存のグラフを先に参照し、作成は依頼したときだけ行います。',
+  'agentTools.graphifyHint':
+    'ローカルの依存ソースから Graphify をインストールします。必要なときにチャットでグラフ作成を依頼してください。索引作成には時間とトークンがかかることがあります。',
+  'agentTools.graphifyReady':
+    'Graphify は新しいチャットで使えます。既存のグラフを先に参照し、作成は依頼したときだけ行います。',
   'update.title': 'Deck update available',
   'update.body': 'Git has {commits} commits ahead. Update to {commit} and restart the Deck?',
   'update.localChanges': 'Tracked local changes block automatic update. Save them first.',
@@ -641,6 +650,14 @@ export const ja: Messages = {
   'update.retry': 'Check again',
   'chat.archive': 'Archive chat',
   'chat.unarchive': 'Restore chat',
+  'switcher.selectedCount': '選択中: {count} 件',
+  'switcher.clearSelection': '選択を解除',
+  'switcher.archiveSelected': '選択したチャットをアーカイブ',
+  'switcher.selectRangeTitle': '間のチャットも選択しますか？',
+  'switcher.selectRangeBody': 'この2件の間に {count} 件のチャットがあります。すべて選択しますか？',
+  'switcher.selectRangeAction': '間のチャットも選択',
+  'switcher.selectRangeOnlyEnds': '両端だけ',
+  'switcher.holdToSelect': '長押しして選択',
   'switcher.archived': 'Archived',
   'switcher.noArchived': 'No archived chats.',
 };

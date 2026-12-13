@@ -26,7 +26,8 @@ export const en = {
   'preview.modeFrame': 'Frame',
   'preview.modeFrameHint': 'Fast, native page. Works with most sites.',
   'preview.modeBrowserHint': 'Real Chromium on the server. Slower, runs anything.',
-  'preview.frameUnavailable': 'Frames open only when the deck is used at localhost on this device. Use a browser tab.',
+  'preview.frameUnavailable':
+    'Frames open only when the deck is used at localhost on this device. Use a browser tab.',
   'preview.openExternal': 'Open in your browser',
   'common.save': 'Save',
   'nav.changes': 'Changes',
@@ -206,11 +207,14 @@ export const en = {
   'tasks.stopClear': 'Stop and clear',
   'saver.title': 'Energy saving',
   'tokenSaving.supported': 'Supported agents: {agents}.',
-  'tokenSaving.buildRequired': 'Build RTK from dependencies/rtk as described in docs/token-saving.md, then restart the server.',
+  'tokenSaving.buildRequired':
+    'Build RTK from dependencies/rtk as described in docs/token-saving.md, then restart the server.',
   'agentTools.caveman': 'Caveman: shorter answers',
-  'agentTools.cavemanHint': 'Adds the Caveman skill to new chats. It reduces response length; the skill itself adds some input tokens.',
+  'agentTools.cavemanHint':
+    'Adds the Caveman skill to new chats. It reduces response length; the skill itself adds some input tokens.',
   'agentTools.toolDiet': 'Tool diet: lighter requests',
-  'agentTools.toolDietHint': 'Claude loads MCP tools on demand (tool search) instead of sending every schema each time. Fewer input tokens; applies to new chats.',
+  'agentTools.toolDietHint':
+    'Claude loads MCP tools on demand (tool search) instead of sending every schema each time. Fewer input tokens; applies to new chats.',
   'mcp.title': 'MCP servers',
   'mcp.settingsHint': 'Add your own MCP servers to a Claude profile.',
   'mcp.open': 'Manage MCP servers',
@@ -229,8 +233,10 @@ export const en = {
   'mcp.addButton': 'Add',
   'mcp.reloadHint': 'A chat already open loads changes when you ask it to reload its MCP servers.',
   'agentTools.graphify': 'Graphify: code knowledge graphs',
-  'agentTools.graphifyHint': 'Installs Graphify from the local dependency source. Ask a chat to build a graph when useful; indexing can take time and tokens.',
-  'agentTools.graphifyReady': 'Graphify is ready in new chats. Existing graphs are queried first; graph building remains on request.',
+  'agentTools.graphifyHint':
+    'Installs Graphify from the local dependency source. Ask a chat to build a graph when useful; indexing can take time and tokens.',
+  'agentTools.graphifyReady':
+    'Graphify is ready in new chats. Existing graphs are queried first; graph building remains on request.',
   'agentTools.graphifyInstalling': 'Installing Graphify… this can take a few minutes.',
   'saver.auto': 'Automatic (Android app or low battery)',
   'saver.on': 'Always on',
@@ -308,7 +314,8 @@ export const en = {
   'chat.send': 'Send',
   'chat.queue': 'Queued',
   'chat.steer.title': 'Send message',
-  'chat.steer.ask': 'The agent is still answering. Stop the answer and send this now, or wait for it to finish?',
+  'chat.steer.ask':
+    'The agent is still answering. Stop the answer and send this now, or wait for it to finish?',
   'chat.steer.steer': 'Steer: stop and send now',
   'chat.steer.queue': 'Queue: send when it finishes',
   'chat.queue.now': 'Send now',
@@ -637,6 +644,14 @@ export const en = {
   'update.retry': 'Check again',
   'chat.archive': 'Archive chat',
   'chat.unarchive': 'Restore chat',
+  'switcher.selectedCount': '{count} selected',
+  'switcher.clearSelection': 'Clear selection',
+  'switcher.archiveSelected': 'Archive selected',
+  'switcher.selectRangeTitle': 'Select the chats in between?',
+  'switcher.selectRangeBody': 'There are {count} chats between these two. Select them all too?',
+  'switcher.selectRangeAction': 'Select the whole range',
+  'switcher.selectRangeOnlyEnds': 'Only the endpoints',
+  'switcher.holdToSelect': 'Hold to select',
   'switcher.archived': 'Archived',
   'switcher.noArchived': 'No archived chats.',
 } as const;

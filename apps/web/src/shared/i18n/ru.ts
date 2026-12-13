@@ -28,7 +28,8 @@ export const ru: Messages = {
   'preview.modeFrame': 'Фрейм',
   'preview.modeFrameHint': 'Быстрая нативная страница. Работает с большинством сайтов.',
   'preview.modeBrowserHint': 'Настоящий Chromium на сервере. Медленнее, открывает всё.',
-  'preview.frameUnavailable': 'Фреймы открываются, только когда дек используется через localhost на этом устройстве. Используйте вкладку браузера.',
+  'preview.frameUnavailable':
+    'Фреймы открываются, только когда дек используется через localhost на этом устройстве. Используйте вкладку браузера.',
   'preview.openExternal': 'Открыть в браузере',
   'common.save': 'Сохранить',
   'nav.changes': 'Изменения',
@@ -594,18 +595,23 @@ export const ru: Messages = {
   'retry.cancel': 'Отменить продолжение',
   'agentTools.graphifyInstalling': 'Устанавливается Graphify… это может занять несколько минут.',
   'tools.title': 'Инструменты',
-  'tools.settingsHint': 'Дополнительные возможности для агентов: включайте и выключайте по отдельности.',
+  'tools.settingsHint':
+    'Дополнительные возможности для агентов: включайте и выключайте по отдельности.',
   'tools.open': 'Открыть инструменты',
   'tools.search': 'Поиск инструментов',
   'tools.none': 'Ничего не найдено.',
   'tokenSaving.name': 'RTK: короче вывод команд',
-  'tokenSaving.hint': 'Переписывает команды поддерживаемых агентов, чтобы модель получала меньше вывода.',
+  'tokenSaving.hint':
+    'Переписывает команды поддерживаемых агентов, чтобы модель получала меньше вывода.',
   'tokenSaving.supported': 'Поддерживаемые агенты: {agents}.',
-  'tokenSaving.buildRequired': 'Соберите RTK из dependencies/rtk по инструкции docs/token-saving.md и перезапустите сервер.',
+  'tokenSaving.buildRequired':
+    'Соберите RTK из dependencies/rtk по инструкции docs/token-saving.md и перезапустите сервер.',
   'agentTools.caveman': 'Caveman: короткие ответы',
-  'agentTools.cavemanHint': 'Добавляет навык Caveman в новые чаты. Ответы становятся короче; сам навык добавляет немного входных токенов.',
+  'agentTools.cavemanHint':
+    'Добавляет навык Caveman в новые чаты. Ответы становятся короче; сам навык добавляет немного входных токенов.',
   'agentTools.toolDiet': 'Диета инструментов: легче запросы',
-  'agentTools.toolDietHint': 'Claude подгружает MCP-инструменты по требованию (tool search) вместо отправки всех схем в каждом запросе. Меньше входных токенов; действует для новых чатов.',
+  'agentTools.toolDietHint':
+    'Claude подгружает MCP-инструменты по требованию (tool search) вместо отправки всех схем в каждом запросе. Меньше входных токенов; действует для новых чатов.',
   'mcp.title': 'MCP-серверы',
   'mcp.settingsHint': 'Добавьте собственные MCP-серверы в профиль Claude.',
   'mcp.open': 'Управление MCP-серверами',
@@ -622,10 +628,13 @@ export const ru: Messages = {
   'mcp.env': 'Окружение, по одному KEY=value в строке',
   'mcp.headers': 'Заголовки, по одному Name: value в строке',
   'mcp.addButton': 'Добавить',
-  'mcp.reloadHint': 'Уже открытый чат подхватит изменения, когда вы попросите его перезагрузить MCP-серверы.',
+  'mcp.reloadHint':
+    'Уже открытый чат подхватит изменения, когда вы попросите его перезагрузить MCP-серверы.',
   'agentTools.graphify': 'Graphify: графы кода',
-  'agentTools.graphifyHint': 'Устанавливает Graphify из локальной зависимости. Попросите чат построить граф, когда это полезно; индексация может занять время и токены.',
-  'agentTools.graphifyReady': 'Graphify доступен в новых чатах. Сначала используются существующие графы; новые строятся по запросу.',
+  'agentTools.graphifyHint':
+    'Устанавливает Graphify из локальной зависимости. Попросите чат построить граф, когда это полезно; индексация может занять время и токены.',
+  'agentTools.graphifyReady':
+    'Graphify доступен в новых чатах. Сначала используются существующие графы; новые строятся по запросу.',
   'update.title': 'Deck update available',
   'update.body': 'Git has {commits} commits ahead. Update to {commit} and restart the Deck?',
   'update.localChanges': 'Tracked local changes block automatic update. Save them first.',
@@ -638,6 +647,14 @@ export const ru: Messages = {
   'update.retry': 'Check again',
   'chat.archive': 'Archive chat',
   'chat.unarchive': 'Restore chat',
+  'switcher.selectedCount': 'Выбрано: {count}',
+  'switcher.clearSelection': 'Снять выделение',
+  'switcher.archiveSelected': 'Архивировать выбранные',
+  'switcher.selectRangeTitle': 'Выбрать также чаты между ними?',
+  'switcher.selectRangeBody': 'Между ними находится {count} чатов. Выбрать их тоже?',
+  'switcher.selectRangeAction': 'Выбрать весь диапазон',
+  'switcher.selectRangeOnlyEnds': 'Только крайние чаты',
+  'switcher.holdToSelect': 'Удерживайте для выбора',
   'switcher.archived': 'Archived',
   'switcher.noArchived': 'No archived chats.',
 };

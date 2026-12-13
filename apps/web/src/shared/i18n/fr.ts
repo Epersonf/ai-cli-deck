@@ -28,7 +28,8 @@ export const fr: Messages = {
   'preview.modeFrame': 'Frame',
   'preview.modeFrameHint': 'Page native et rapide. Fonctionne avec la plupart des sites.',
   'preview.modeBrowserHint': 'Vrai Chromium sur le serveur. Plus lent, ouvre tout.',
-  'preview.frameUnavailable': 'Les frames ne s\'ouvrent que si le deck est utilisé sur localhost sur cet appareil. Utilisez un onglet navigateur.',
+  'preview.frameUnavailable':
+    "Les frames ne s'ouvrent que si le deck est utilisé sur localhost sur cet appareil. Utilisez un onglet navigateur.",
   'preview.openExternal': 'Ouvrir dans votre navigateur',
   'common.save': 'Enregistrer',
   'nav.changes': 'Modifications',
@@ -290,7 +291,8 @@ export const fr: Messages = {
   'chat.send': 'Envoyer',
   'chat.queue': 'En attente',
   'chat.steer.title': 'Envoyer le message',
-  'chat.steer.ask': 'L’agent répond encore. Arrêter la réponse et envoyer maintenant, ou attendre la fin ?',
+  'chat.steer.ask':
+    'L’agent répond encore. Arrêter la réponse et envoyer maintenant, ou attendre la fin ?',
   'chat.steer.steer': 'Steer : arrêter et envoyer maintenant',
   'chat.steer.queue': 'Queue : envoyer à la fin',
   'chat.queue.now': 'Envoyer maintenant',
@@ -609,18 +611,23 @@ export const fr: Messages = {
   'tools.search': 'Rechercher un outil',
   'tools.none': 'Aucun outil ne correspond à la recherche.',
   'tokenSaving.name': 'RTK : sorties de commandes plus courtes',
-  'tokenSaving.hint': 'Réécrit les commandes des agents compatibles pour que le modèle reçoive moins de sortie.',
+  'tokenSaving.hint':
+    'Réécrit les commandes des agents compatibles pour que le modèle reçoive moins de sortie.',
   'tokenSaving.supported': 'Agents compatibles : {agents}.',
-  'tokenSaving.buildRequired': 'Compilez RTK depuis dependencies/rtk comme décrit dans docs/token-saving.md, puis redémarrez le serveur.',
+  'tokenSaving.buildRequired':
+    'Compilez RTK depuis dependencies/rtk comme décrit dans docs/token-saving.md, puis redémarrez le serveur.',
   'agentTools.caveman': 'Caveman : réponses plus courtes',
-  'agentTools.cavemanHint': 'Ajoute la compétence Caveman aux nouveaux chats. Elle raccourcit les réponses ; elle ajoute elle-même quelques tokens en entrée.',
-  'agentTools.toolDiet': 'Régime d\'outils : requêtes plus légères',
-  'agentTools.toolDietHint': 'Claude charge les outils MCP à la demande (tool search) au lieu d\'envoyer chaque schéma à chaque requête. Moins de tokens en entrée ; s\'applique aux nouveaux chats.',
+  'agentTools.cavemanHint':
+    'Ajoute la compétence Caveman aux nouveaux chats. Elle raccourcit les réponses ; elle ajoute elle-même quelques tokens en entrée.',
+  'agentTools.toolDiet': "Régime d'outils : requêtes plus légères",
+  'agentTools.toolDietHint':
+    "Claude charge les outils MCP à la demande (tool search) au lieu d'envoyer chaque schéma à chaque requête. Moins de tokens en entrée ; s'applique aux nouveaux chats.",
   'mcp.title': 'Serveurs MCP',
   'mcp.settingsHint': 'Ajoutez vos propres serveurs MCP à un profil Claude.',
   'mcp.open': 'Gérer les serveurs MCP',
-  'mcp.hint': 'Serveurs MCP personnalisés d\'un profil Claude. Chaque chat du profil démarre avec eux.',
-  'mcp.noProfile': 'Aucun profil Claude pour l\'instant.',
+  'mcp.hint':
+    "Serveurs MCP personnalisés d'un profil Claude. Chaque chat du profil démarre avec eux.",
+  'mcp.noProfile': "Aucun profil Claude pour l'instant.",
   'mcp.profile': 'Profil',
   'mcp.none': 'Aucun serveur MCP personnalisé dans ce profil.',
   'mcp.remove': 'Retirer',
@@ -632,10 +639,13 @@ export const fr: Messages = {
   'mcp.env': 'Environnement, un CLÉ=valeur par ligne',
   'mcp.headers': 'En-têtes, un Nom: valeur par ligne',
   'mcp.addButton': 'Ajouter',
-  'mcp.reloadHint': 'Un chat déjà ouvert charge les changements quand vous lui demandez de recharger ses serveurs MCP.',
+  'mcp.reloadHint':
+    'Un chat déjà ouvert charge les changements quand vous lui demandez de recharger ses serveurs MCP.',
   'agentTools.graphify': 'Graphify : graphes du code',
-  'agentTools.graphifyHint': 'Installe Graphify depuis la dépendance locale. Demandez à un chat de créer un graphe quand c’est utile ; l’indexation peut prendre du temps et des tokens.',
-  'agentTools.graphifyReady': 'Graphify est disponible dans les nouveaux chats. Les graphes existants sont consultés d’abord ; leur création reste à la demande.',
+  'agentTools.graphifyHint':
+    'Installe Graphify depuis la dépendance locale. Demandez à un chat de créer un graphe quand c’est utile ; l’indexation peut prendre du temps et des tokens.',
+  'agentTools.graphifyReady':
+    'Graphify est disponible dans les nouveaux chats. Les graphes existants sont consultés d’abord ; leur création reste à la demande.',
   'update.title': 'Deck update available',
   'update.body': 'Git has {commits} commits ahead. Update to {commit} and restart the Deck?',
   'update.localChanges': 'Tracked local changes block automatic update. Save them first.',
@@ -648,6 +658,15 @@ export const fr: Messages = {
   'update.retry': 'Check again',
   'chat.archive': 'Archive chat',
   'chat.unarchive': 'Restore chat',
+  'switcher.selectedCount': 'Sélectionnés : {count}',
+  'switcher.clearSelection': 'Effacer la sélection',
+  'switcher.archiveSelected': 'Archiver la sélection',
+  'switcher.selectRangeTitle': 'Sélectionner aussi les discussions intermédiaires ?',
+  'switcher.selectRangeBody':
+    'Il y a {count} discussions entre les deux. Voulez-vous aussi toutes les sélectionner ?',
+  'switcher.selectRangeAction': 'Sélectionner tout l’intervalle',
+  'switcher.selectRangeOnlyEnds': 'Seulement les deux extrémités',
+  'switcher.holdToSelect': 'Maintenir appuyé pour sélectionner',
   'switcher.archived': 'Archived',
   'switcher.noArchived': 'No archived chats.',
 };

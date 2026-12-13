@@ -113,6 +113,18 @@
   border-color: var(--amber);
   box-shadow: var(--glow);
 }
+.session-row.selected {
+  border-color: var(--amber);
+  background: linear-gradient(180deg, #4a3322, var(--leather));
+  box-shadow: var(--glow);
+}
+.session-select-mark {
+  flex: none;
+  width: 16px;
+  color: var(--amber);
+  font-weight: 700;
+  text-align: center;
+}
 .session-main {
   display: grid;
   min-width: 0;
