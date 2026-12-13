@@ -10,7 +10,7 @@ import { sessionLabel } from './sessionLabel';
 import { activityOf, sessionTime } from './sessionTime';
 import { useCloseSession } from './useCloseSession';
 import { useSessions } from './sessionsStore';
-import { ForkIcon, WarnIcon } from '../../shared/ui/GlyphIcons';
+import { ForkIcon } from '../../shared/ui/GlyphIcons';
 
 interface Props {
   session: Session;
@@ -66,6 +66,7 @@ export function SessionRow({ session, index, active, onPick }: Props) {
         title={t(`status.${session.status}`)}
         onClick={onPick}
       >
+        <span className={`dot session-status ${session.status}`} aria-hidden="true" />
         <span className="session-main">
           <strong>{sessionLabel(session, providers)}</strong>
           {title !== undefined && <small className="session-title">{title}</small>}
@@ -77,11 +78,6 @@ export function SessionRow({ session, index, active, onPick }: Props) {
         {sideCount > 0 && (
           <span className="badge" title={t('side.title')}>
             <ForkIcon size={14} /> {sideCount}
-          </span>
-        )}
-        {session.sharedCwdWith.length > 0 && (
-          <span className="warn" title={t('tabs.sharedFolder')}>
-            <WarnIcon size={14} />
           </span>
         )}
         {index < 9 && <kbd>{index + 1}</kbd>}
@@ -97,6 +93,14 @@ export function SessionRow({ session, index, active, onPick }: Props) {
             label: t('fork.menu'),
             icon: <TransferIcon size={16} />,
             onSelect: () => useFork.getState().open(session),
+          },
+          {
+            label: t(session.archivedAt ? 'chat.unarchive' : 'chat.archive'),
+            onSelect: () =>
+              void useSessions
+                .getState()
+                .archive(session.id, session.archivedAt === null)
+                .catch(() => undefined),
           },
           { label: t('tabs.closeAria'), danger: true, onSelect: () => close(session) },
         ]}

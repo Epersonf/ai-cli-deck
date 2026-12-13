@@ -86,6 +86,14 @@ export function ChatHeader({ session, blocks, online, tasks, usage }: Props) {
           },
           ...(isMain
             ? [
+                {
+                  label: t(session.archivedAt ? 'chat.unarchive' : 'chat.archive'),
+                  onSelect: () =>
+                    void useSessions
+                      .getState()
+                      .archive(session.id, session.archivedAt === null)
+                      .catch(() => undefined),
+                },
                 { label: t('side.menu'), onSelect: openSide },
                 {
                   label: t('fork.menu'),

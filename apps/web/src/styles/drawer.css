@@ -23,6 +23,23 @@
   box-shadow: 8px 0 40px #000;
   animation: drawer-in 0.18s ease-out;
 }
+.drawer-action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.drawer-action-row button {
+  min-width: 0;
+  padding-inline: 6px;
+}
+.archived-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.archived-heading h3 {
+  margin: 0;
+}
 .app.wide .desktop-session-sidebar {
   position: relative;
   inset: auto;
@@ -79,6 +96,30 @@ button.danger {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--brass-hi);
+}
+.session-status {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+.session-row .session-status.working {
+  background: radial-gradient(circle at 35% 30%, #fff8, #ffd24a 48%, #b45e00);
+  box-shadow:
+    0 0 0 2px #8b5d13,
+    0 0 13px 4px rgb(255 190 38 / 75%);
+  animation: session-status-pulse 1.1s ease-in-out infinite alternate;
+}
+@keyframes session-status-pulse {
+  to {
+    box-shadow:
+      0 0 0 3px #d69719,
+      0 0 18px 7px rgb(255 190 38 / 90%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .session-row .session-status.working {
+    animation: none;
+  }
 }
 
 .profile-form {

@@ -38,6 +38,7 @@ import type { ProfileBundles } from '../infrastructure/providers/profileBundle.j
 import type { TokenSavingService } from '../application/TokenSavingService.js';
 import type { AgentToolsService } from '../application/AgentToolsService.js';
 import type { McpServers } from '../application/McpServers.js';
+import type { DesktopUpdateService } from '../application/DesktopUpdateService.js';
 
 export interface SecurityOptions {
   bindHost: string;
@@ -110,4 +111,5 @@ export interface Container {
   /** One-time-code sign-in and the switch between modes. */
   otp: OtpAccess;
   staticDir: string | null;
+  desktopUpdate?: DesktopUpdateService;
 }

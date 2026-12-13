@@ -18,6 +18,7 @@ const session = (id: string): Session => ({
   sharedCwdWith: [],
   name: null,
   parentId: null,
+  archivedAt: null,
   meta: {},
 });
 

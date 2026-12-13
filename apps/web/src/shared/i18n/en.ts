@@ -625,6 +625,20 @@ export const en = {
   'tools.none': 'No tool matches this search.',
   'tokenSaving.name': 'RTK: shorter command output',
   'tokenSaving.hint': 'Rewrites the commands of supported agents so less output reaches the model.',
+  'update.title': 'Deck update available',
+  'update.body': 'Git has {commits} commits ahead. Update to {commit} and restart the Deck?',
+  'update.localChanges': 'Tracked local changes block automatic update. Save them first.',
+  'update.diverged': 'This branch has local commits. Merge or back them up before updating.',
+  'update.apply': 'Update and restart',
+  'update.skip': 'Skip this version',
+  'update.later': 'Later',
+  'update.restarting': 'Staging update, then restarting the Deck…',
+  'update.failed': 'The Deck did not return yet. The updater log has recovery details.',
+  'update.retry': 'Check again',
+  'chat.archive': 'Archive chat',
+  'chat.unarchive': 'Restore chat',
+  'switcher.archived': 'Archived',
+  'switcher.noArchived': 'No archived chats.',
 } as const;
 
 export type MessageKey = keyof typeof en;

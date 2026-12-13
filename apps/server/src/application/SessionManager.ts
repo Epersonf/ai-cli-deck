@@ -113,6 +113,16 @@ export class SessionManager extends SessionChats {
     await this.reg.persist();
   }
 
+  async archive(id: string, archived: boolean): Promise<Session> {
+    const archivedAt = archived ? new Date().toISOString() : null;
+    for (const child of this.reg.childrenOf(id)) this.reg.update(child.id, { archivedAt });
+    this.reg.update(id, { archivedAt });
+    await this.reg.persist();
+    const session = this.get(id);
+    if (!session) throw new Error(`Session ${id} disappeared while archiving`);
+    return session;
+  }
+
   async switchProvider(id: string, provider: string): Promise<void> {
     const runtime: Runtime = this.reg.require(id);
     runtime.chat.close();

@@ -86,6 +86,8 @@ powershell -ExecutionPolicy Bypass -File scripts\windows\install-desktop-app.ps1
 
 Searching `CLI Deck` or `clideck` finds it. It does not start or change the server. Add `-Url` for another address, or `-Uninstall` to remove it.
 
+On Windows desktop, the app checks Git for updates and offers to update and restart. Android updates come from Google Play. See [desktop update instructions](docs/desktop-updates.md). The Start-menu shortcut does not start the server.
+
 ## Keeping it fast with the screen off (Android)
 
 With the screen off, Android sleeps the CPU and Wi-Fi radio and replies feel laggy. On

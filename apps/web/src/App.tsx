@@ -1,6 +1,7 @@
 import { useAndroidBack } from './features/layout/useAndroidBack';
 import { useCallback, useEffect, useState } from 'react';
 import type { PublicConfig } from '@deck/shared';
+import type { DesktopUpdate } from '@deck/shared';
 import { PaneTabs } from './PaneTabs';
 import { Topbar } from './Topbar';
 import { Workspace } from './Workspace';
@@ -29,6 +30,7 @@ import { useMediaQuery } from './shared/ui/useMediaQuery';
 import { useBackgroundPolling } from './useBackgroundPolling';
 
 import { useChatNotifications } from './features/chat/useChatNotifications';
+import { DesktopUpdateDialog } from './features/update/DesktopUpdateDialog';
 
 type Dialog = 'new' | 'settings' | 'switcher' | 'profile' | null;
 
@@ -37,6 +39,7 @@ export function App() {
   const { layout, patch } = useLayout();
   const profiles = useProfiles((s) => s.providers);
   const [config, setConfig] = useState<PublicConfig | null>(null);
+  const [desktopUpdate, setDesktopUpdate] = useState<DesktopUpdate | null>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [newFor, setNewFor] = useState<string | null>(null);
   const openNew = (profileId: string | null): void => (setNewFor(profileId), setDialog('new'));
@@ -64,8 +67,21 @@ export function App() {
     [],
   );
   useEffect(reload, [reload]);
+  useEffect(() => {
+    if (!wide || PEER_ID || config === null) return undefined;
+    let current = true;
+    void api
+      .desktopUpdate()
+      .then((status) => {
+        if (current && status.available) setDesktopUpdate(status);
+      })
+      .catch(() => undefined);
+    return () => {
+      current = false;
+    };
+  }, [wide, config]);
   useShortcuts(
-    sessions.filter((s) => s.parentId === null).map((s) => s.id),
+    sessions.filter((s) => s.parentId === null && s.archivedAt === null).map((s) => s.id),
     activeId,
     select,
   );
@@ -94,7 +110,7 @@ export function App() {
         wide={wide}
         splitOn={layout.showRight}
         hasSession={sessions.length > 0}
-        onSwitcher={() => setDialog('switcher')}
+        onSwitcher={() => setDialog((current) => (current === 'switcher' ? null : 'switcher'))}
         onSplit={() => patch({ showRight: !layout.showRight })}
         onSettings={() => setDialog('settings')}
       />
@@ -152,6 +168,9 @@ export function App() {
       <PairingRequestHost />
       <SendProfileHost />
       <ConfirmHost />
+      {desktopUpdate !== null && (
+        <DesktopUpdateDialog update={desktopUpdate} onClose={() => setDesktopUpdate(null)} />
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { $, click, mount, useSmokeApp } from './testing/smokeHarness';
+import { $, click, mount, setWide, useSmokeApp } from './testing/smokeHarness';
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
@@ -51,14 +51,28 @@ describe('App smoke', () => {
     expect($('.current-name')?.textContent).toBe('Claude Code · beta');
   });
 
-  it('opens the session list as a desktop sidebar beside the workspace', async () => {
+  it('toggles the desktop session sidebar beside the workspace', async () => {
     setWide(true);
     await mount();
     click($('button[aria-label="All chats"]'));
     expect($('.desktop-session-sidebar')).not.toBeNull();
     expect($('.workspace')?.parentElement?.className).toBe('app-body');
-    click(document.querySelector('.session-row'));
+    click($('button[aria-label="All chats"]'));
     expect($('.desktop-session-sidebar')).toBeNull();
+    click($('button[aria-label="All chats"]'));
+    click(document.querySelector('.session-row'));
+    expect($('.desktop-session-sidebar')).not.toBeNull();
+  });
+
+  it('places Archived beside Memory under New profile', async () => {
+    await mount();
+    click($('button[aria-label="All chats"]'));
+    click($('.drawer-back'));
+    expect(
+      [...document.querySelectorAll('.drawer-action-row button')].map(
+        (button) => button.textContent,
+      ),
+    ).toEqual(['Memory', 'Archived']);
   });
 
   it("opens on the profile of the terminal you are in, and 'back' lists all profiles", async () => {

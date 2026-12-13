@@ -37,6 +37,7 @@ import { runCommand } from './infrastructure/machine/exec.js';
 import { createApp } from './interface/http/createApp.js';
 import { liveServices, startWakeSignal } from './application/liveServices.js';
 import { listen } from './interface/http/listen.js';
+import { DesktopUpdateService } from './application/DesktopUpdateService.js';
 async function main(): Promise<void> {
   const phone = phoneFromEnv(process.env); // before sessions copy the environment
   const { config, paths } = await loadConfig(process.env);
@@ -137,6 +138,16 @@ async function main(): Promise<void> {
       isValidToken: (token, local) => auth.isValidToken(token, local) || isPeerToken(token),
     },
     staticDir: paths.staticDir ?? join(here, '..', '..', 'web', 'dist'),
+    ...(paths.staticDir === null
+      ? {
+          desktopUpdate: new DesktopUpdateService(
+            join(here, '..', '..', '..'),
+            process.pid,
+            process.platform,
+            config.port,
+          ),
+        }
+      : {}),
   });
   await listen(app, {
     host: config.host,

@@ -19,6 +19,7 @@ import {
   TokenSavingStatusSchema,
   AgentToolsSettingsSchema,
   AgentToolsStatusSchema,
+  DesktopUpdateSchema,
 } from '@deck/shared';
 import { z } from 'zod';
 import {
@@ -40,6 +41,13 @@ export const api = {
   changePassword: (current: string | null, next: string | null) =>
     request(LoginResponseSchema, 'PUT', '/api/password', { current, next }),
   config: () => request(PublicConfigSchema, 'GET', '/api/config'),
+  desktopUpdate: () => request(DesktopUpdateSchema, 'GET', '/api/desktop-update'),
+  skipDesktopUpdate: (target: string) =>
+    request(z.void(), 'POST', '/api/desktop-update/skip', { target }),
+  applyDesktopUpdate: (target: string) =>
+    request(z.object({ accepted: z.literal(true) }), 'POST', '/api/desktop-update/apply', {
+      target,
+    }),
   tokenSaving: () => request(TokenSavingStatusSchema, 'GET', '/api/token-saving'),
   setTokenSaving: (enabled: boolean) =>
     request(TokenSavingStatusSchema, 'PUT', '/api/token-saving', { enabled }),
@@ -55,6 +63,8 @@ export const api = {
     request(SessionSchema, 'PATCH', session(id), { name }),
   setSessionFolder: (id: string, path: string) =>
     request(SessionSchema, 'PUT', `${session(id)}/cwd`, { path }),
+  archiveSession: (id: string, archived: boolean) =>
+    request(SessionSchema, 'PATCH', `${session(id)}/archive`, { archived }),
   templates: () => request(z.array(TemplateInfoSchema), 'GET', '/api/templates'),
   templateSkeleton: () =>
     request(z.object({ text: z.string() }), 'GET', '/api/templates/skeleton').then((r) => r.text),

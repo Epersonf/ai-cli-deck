@@ -12,6 +12,7 @@ interface SessionsState {
   refresh(): Promise<void>;
   upsert(session: Session): void;
   remove(id: string): Promise<void>;
+  archive(id: string, archived: boolean): Promise<void>;
   rename(id: string, name: string | null): Promise<void>;
   /** Bases the session in another folder (Files, git and chats follow). */
   setFolder(id: string, path: string): Promise<void>;
@@ -42,6 +43,9 @@ export const useSessions = create<SessionsState>()((set, get) => ({
   async remove(id) {
     await api.deleteSession(id);
     await get().refresh();
+  },
+  async archive(id, archived) {
+    get().upsert(await api.archiveSession(id, archived));
   },
   async setFolder(id, path) {
     get().upsert(await api.setSessionFolder(id, path));

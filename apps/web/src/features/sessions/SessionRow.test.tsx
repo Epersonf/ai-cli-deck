@@ -12,10 +12,11 @@ describe('SessionRow card', () => {
   const host = document.createElement('div');
   afterEach(() => host.replaceChildren());
 
-  function show(status: 'idle' | 'working') {
+  function show(status: 'idle' | 'working', sharedCwdWith: string[] = []) {
     const session = {
       ...makeSession('s1', '/work/alpha'),
       status,
+      sharedCwdWith,
       lastMessageAt: '2026-01-05T10:30:00Z',
     };
     useChatTitles.setState({ titles: { s1: 'Fix the login bug' } });
@@ -34,9 +35,9 @@ describe('SessionRow card', () => {
     expect(row?.querySelector('time')?.getAttribute('datetime')).toBe('2026-01-05T10:30:00Z');
   });
 
-  it('has no status dot and no activity line; the kebab menu stays', () => {
+  it('shows a working status dot and keeps the kebab menu', () => {
     show('working');
-    expect(host.querySelector('.dot')).toBeNull();
+    expect(host.querySelector('.session-status.working')).not.toBeNull();
     expect(host.querySelector('.session-activity')).toBeNull();
     expect(host.querySelector('[aria-haspopup]')).not.toBeNull();
   });
@@ -51,5 +52,11 @@ describe('SessionRow card', () => {
   it('does not flag an idle chat', () => {
     show('idle');
     expect(host.querySelector('.session-row')?.getAttribute('aria-busy')).toBe('false');
+    expect(host.querySelector('.session-status.idle')).not.toBeNull();
+  });
+
+  it('does not show the shared-folder warning triangle', () => {
+    show('idle', ['s2']);
+    expect(host.querySelector('.warn')).toBeNull();
   });
 });

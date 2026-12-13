@@ -3,6 +3,15 @@ import { FakeChatLog } from '../testing/fakeAgent.js';
 import { agentBody, createHarness } from '../testing/harness.js';
 
 describe('a chat session', () => {
+  it('archives and restores a chat without deleting its conversation', async () => {
+    const h = createHarness();
+    const { id } = await h.sessions.create(agentBody());
+    await h.sessions.archive(id, true);
+    expect(h.sessions.get(id)?.archivedAt).not.toBeNull();
+    await h.sessions.archive(id, false);
+    expect(h.sessions.get(id)?.archivedAt).toBeNull();
+  });
+
   it('starts idle with no agent running, and the agent starts on the first message', async () => {
     const h = createHarness();
     const session = await h.sessions.create(agentBody());

@@ -15,6 +15,7 @@ import { parseWith } from '../errors.js';
 const IdParams = z.object({ id: z.string().min(1) });
 const ForceQuery = z.object({ force: z.enum(['0', '1']).optional() });
 const PreviewBody = z.object({ url: z.string().min(1) });
+const ArchiveBody = z.object({ archived: z.boolean() });
 
 export function sessionRoutes(app: FastifyInstance, c: Container): void {
   app.get('/api/config', () => c.publicConfig);
@@ -63,6 +64,12 @@ export function sessionRoutes(app: FastifyInstance, c: Container): void {
     const { id } = parseWith(IdParams, request.params);
     const { name } = parseWith(RenameSessionBodySchema, request.body);
     return c.sessions.rename(id, name);
+  });
+
+  app.patch('/api/sessions/:id/archive', async (request) => {
+    const { id } = parseWith(IdParams, request.params);
+    const { archived } = parseWith(ArchiveBody, request.body);
+    return c.sessions.archive(id, archived);
   });
 
   app.post('/api/profiles', async (request, reply) => {
