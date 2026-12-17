@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { notFound } from '../../domain/errors.js';
 import { createAgentTools } from '../agent/agentTools.js';
 import { createDeviceTools } from '../agent/deviceTools.js';
+import { createOrchestrationTools } from '../agent/orchestrationTools.js';
 import type { Container } from '../container.js';
 import { parseWith } from '../http/errors.js';
 import { buildMcpServer } from './mcpServer.js';
@@ -32,6 +33,7 @@ export function mcpRoutes(app: FastifyInstance, c: Container): void {
       devices,
       compact,
       claude ? () => c.agentTools.enableGraphify() : null,
+      createOrchestrationTools(c, sessionId),
     );
     const transport = new StreamableHTTPServerTransport({});
     reply.hijack();

@@ -2,6 +2,8 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import type { AgentTools } from '../agent/agentTools.js';
 import type { DeviceTools } from '../agent/deviceTools.js';
+import type { OrchestrationTools } from '../agent/orchestrationTools.js';
+import { registerOrchestrationTools } from './orchestrationMcp.js';
 import { registerDeviceTool } from './deviceTool.js';
 import { registerGraphifyTool } from './graphifyTool.js';
 import { registerMemoryTool } from './memoryTool.js';
@@ -16,6 +18,7 @@ export function buildMcpServer(
   devices: { tools: DeviceTools; cwd: string } | null = null,
   compact = false,
   enableGraphify: (() => Promise<unknown>) | null = null,
+  orchestration: OrchestrationTools | null = null,
 ): McpServer {
   const server = new McpServer({ name: 'ai-cli-deck', version: '0.1.0' });
 
@@ -104,6 +107,7 @@ export function buildMcpServer(
   registerBrowserTools(server, tools, compact ? 6000 : 16000);
   registerMemoryTool(server, tools);
   if (enableGraphify) registerGraphifyTool(server, enableGraphify);
+  if (orchestration) registerOrchestrationTools(server, orchestration);
   if (devices) registerDeviceTool(server, devices.tools, devices.cwd);
   return server;
 }

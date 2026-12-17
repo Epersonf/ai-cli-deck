@@ -1,4 +1,4 @@
-import type { ChatConfig, ChatEvent, ChatUsage, ImageInput } from '@deck/shared';
+import type { ChatConfig, ChatEvent, ChatOrigin, ChatUsage, ImageInput } from '@deck/shared';
 import type { AgentConfig, PermissionAnswer } from '../domain/agent.js';
 import type { ChatPage } from '../domain/ChatPage.js';
 import { recentText } from './chatRepair.js';
@@ -29,9 +29,10 @@ export class SessionChats {
     text: string,
     images: readonly ImageInput[] = [],
     steer = false,
+    origin?: ChatOrigin,
   ): Promise<void> {
     this.touch(id);
-    await this.chatOf(id).queue.sendOrQueue(text, images, steer);
+    await this.chatOf(id).queue.sendOrQueue(text, images, steer, origin);
   }
   readonly chooseRetry = (
     id: string,

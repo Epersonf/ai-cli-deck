@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import type { ChatOrigin } from '@deck/shared';
+import { OriginTag } from './OriginTag';
 import { useT } from '../../shared/i18n/store';
 import { PencilIcon } from '../../shared/ui/Icons';
 import type { Attachment } from './blocks';
@@ -10,12 +12,14 @@ interface Props {
   id: string;
   text: string;
   attachments: Attachment[];
+  /** The chat that sent it, when the person did not write it. */
+  origin: ChatOrigin | null;
   /** An answer is being written: editing waits (the person can stop it first). */
   busy: boolean;
 }
 
 /** The person's message: a plate with a pencil that opens an editor (the chat goes back to this point). */
-export function UserMessage({ sessionId, id, text, attachments, busy }: Props) {
+export function UserMessage({ sessionId, id, text, attachments, origin, busy }: Props) {
   const t = useT();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(text);
@@ -69,8 +73,9 @@ export function UserMessage({ sessionId, id, text, attachments, busy }: Props) {
             ))}
           </div>
         )}
+        {origin && <OriginTag origin={origin} />}
         <p className="user-text">{text}</p>
-        {!busy && (
+        {!busy && !origin && (
           <button
             type="button"
             className="bubble-edit"

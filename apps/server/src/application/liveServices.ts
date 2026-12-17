@@ -1,4 +1,7 @@
-import { basename } from 'node:path';
+import { chatLabel } from './chatLabel.js';
+import { ChatOrchestration } from './orchestration/ChatOrchestration.js';
+import { ChatSettle } from './orchestration/ChatSettle.js';
+import { ChatWatch } from './orchestration/ChatWatch.js';
 import type { EventBus } from '../domain/events.js';
 import type { PhonePort, SystemPort, WorktreePort } from '../domain/ports.js';
 import { ActivityTracker } from './ActivityTracker.js';
@@ -34,6 +37,8 @@ export function liveServices(deps: {
   viewers: ChatViewers;
   browserTabs: BrowserTabs;
   memoryAccess: AgentMemoryDeps;
+  orchestration: ChatOrchestration;
+  chatWatch: ChatWatch;
 } {
   const approvals = new ApprovalService({
     sessions: deps.sessions,
@@ -42,10 +47,21 @@ export function liveServices(deps: {
     bus: deps.bus,
     memory: { apply: (request) => applyMemoryRequest(deps.memory, request) },
   });
-  const label = (id: string): string => {
-    const session = deps.sessions.get(id);
-    return session?.name ?? basename(session?.cwd ?? id);
-  };
+  const label = chatLabel(deps.sessions);
+  const settle = new ChatSettle(deps.bus);
+  settle.start();
+  const chatWatch = new ChatWatch({
+    sessions: deps.sessions,
+    settle,
+    label,
+    now: () => new Date(),
+  });
+  chatWatch.start();
+  const orchestration = new ChatOrchestration({
+    sessions: deps.sessions,
+    label,
+    now: () => new Date(),
+  });
   const viewers = new ChatViewers();
   const replyLinks = new ReplyLinks();
   new TurnNotifier({
@@ -81,6 +97,8 @@ export function liveServices(deps: {
     viewers,
     browserTabs: new BrowserTabs(),
     memoryAccess,
+    orchestration,
+    chatWatch,
   };
 }
 

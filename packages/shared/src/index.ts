@@ -33,3 +33,5 @@ export * from './mcp.js';
 export * from './proxyHost.js';
 export * from './proxyUrl.js';
 export * from './desktopUpdate.js';
+export * from './chatOrigin.js';
+export * from './webhook.js';

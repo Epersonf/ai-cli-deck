@@ -65,4 +65,10 @@ export const CHAT_META = {
   mode: 'mode',
   effort: 'effort',
   autoCompact: 'autoCompact',
+  /** How many chats deep this one was created by agents (0 or absent: made by a person). */
+  depth: 'orchDepth',
+  /** How many chats this one created through the orchestration tools. */
+  created: 'orchCreated',
+  /** 'true': the person wants a webhook call when this chat finishes (when the webhook is limited to marked chats). */
+  webhook: 'webhook',
 } as const;

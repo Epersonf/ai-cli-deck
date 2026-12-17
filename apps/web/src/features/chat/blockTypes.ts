@@ -1,3 +1,5 @@
+import type { ChatOrigin } from '@deck/shared';
+
 export interface Attachment {
   mediaType: string;
   name: string | null;
@@ -5,7 +7,14 @@ export interface Attachment {
 
 /** What the chat draws: the conversation's events folded into rows. */
 export type Block =
-  | { kind: 'user'; id: string; text: string; attachments: Attachment[] }
+  | {
+      kind: 'user';
+      id: string;
+      text: string;
+      attachments: Attachment[];
+      /** Set when another chat sent it. */
+      origin?: ChatOrigin;
+    }
   | { kind: 'text' | 'thinking'; id: string; text: string; streaming: boolean }
   | { kind: 'image'; id: string; mediaType: string; data: string; name: string }
   | {

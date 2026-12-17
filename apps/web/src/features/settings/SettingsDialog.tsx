@@ -7,6 +7,7 @@ import { SaverSection } from './SaverSection';
 import { ToolsDialog } from '../tools/ToolsDialog';
 import type { ToolGroup } from '../tools/toolEntry';
 import { McpDialog } from './McpDialog';
+import { WebhookDialog } from './WebhookDialog';
 import { PasswordDialog } from './PasswordDialog';
 import { TemplatesDialog } from './TemplatesDialog';
 import { useMemory } from '../memory/memoryStore';
@@ -19,7 +20,9 @@ export function SettingsDialog({ onClose }: { onClose(): void }) {
   const [devicesOpen, setDevicesOpen] = useState(false);
   const [group, setGroup] = useState<ToolGroup | null>(null);
   const [mcpOpen, setMcpOpen] = useState(false);
+  const [webhookOpen, setWebhookOpen] = useState(false);
   if (mcpOpen) return <McpDialog onClose={() => setMcpOpen(false)} />;
+  if (webhookOpen) return <WebhookDialog onClose={() => setWebhookOpen(false)} />;
   if (group) return <ToolsDialog group={group} onClose={() => setGroup(null)} />;
   if (passwordOpen) return <PasswordDialog onClose={() => setPasswordOpen(false)} />;
   if (templatesOpen) return <TemplatesDialog onClose={() => setTemplatesOpen(false)} />;
@@ -42,6 +45,13 @@ export function SettingsDialog({ onClose }: { onClose(): void }) {
           <p className="hint">{t('mcp.settingsHint')}</p>
           <button type="button" onClick={() => setMcpOpen(true)}>
             {t('mcp.open')}
+          </button>
+        </div>
+        <div className="setting">
+          <h3>{t('webhook.title')}</h3>
+          <p className="hint">{t('webhook.settingsHint')}</p>
+          <button type="button" onClick={() => setWebhookOpen(true)}>
+            {t('webhook.open')}
           </button>
         </div>
         <div className="setting memory-entry">

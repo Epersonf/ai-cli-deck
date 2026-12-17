@@ -1,4 +1,5 @@
-import type { ChatUsage, Session } from '@deck/shared';
+import { CHAT_META, type ChatUsage, type Session } from '@deck/shared';
+import { webhookApi } from '../../shared/api/webhookApi';
 import { useT } from '../../shared/i18n/store';
 import { CopyIcon } from '../../shared/ui/ToolIcons';
 import { TransferIcon } from '../../shared/ui/Icons';
@@ -33,6 +34,7 @@ export function ChatHeader({ session, blocks, online, tasks, usage }: Props) {
   const ask = useConfirm((x) => x.ask);
   const sideCount = useSessions((s) => sideChatsOf(s.sessions, session.id).length);
   const isMain = session.parentId === null;
+  const marked = session.meta[CHAT_META.webhook] === 'true';
   const config = useChats((s) => s.byId[session.id]?.config);
   const busy = useChats((s) => s.byId[session.id]?.busy ?? false);
   const openSide = (): void =>
@@ -83,6 +85,10 @@ export function ChatHeader({ session, blocks, online, tasks, usage }: Props) {
               void copyText(transcript(blocks))
                 .then(() => toast(t('files.copied')))
                 .catch(() => undefined),
+          },
+          {
+            label: t(marked ? 'webhook.unmark' : 'webhook.mark'),
+            onSelect: () => void webhookApi.mark(session.id, !marked).catch(() => undefined),
           },
           ...(isMain
             ? [

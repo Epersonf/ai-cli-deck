@@ -1,4 +1,4 @@
-import type { ChatConfig, ChatEvent, ChatUsage, ImageInput } from '@deck/shared';
+import type { ChatConfig, ChatEvent, ChatOrigin, ChatUsage, ImageInput } from '@deck/shared';
 import type { AgentConfig, PermissionAnswer } from '../domain/agent.js';
 import { invalid } from '../domain/errors.js';
 import type { ChatSnapshot } from './ChatSnapshot.js';
@@ -8,6 +8,7 @@ import { runtimeWiring } from './runtimeWiring.js';
 import type { ChatRetry } from './ChatRetry.js';
 import type { ChatCompaction } from './ChatCompaction.js';
 import { ChatBook } from './ChatBook.js';
+import { originPrompt } from './orchestration/originPrompt.js';
 import { RESUME_TEXT } from './chatRepair.js';
 import { ChatEdits } from './ChatEdits.js';
 import { ChatSettings } from './ChatSettings.js';
@@ -70,16 +71,22 @@ export class ChatRuntime {
   }
 
   /** Gives the active provider a chance to accept input without waiting for this turn to end. */
-  async steerWhileBusy(text: string, images: readonly ImageInput[] = []): Promise<boolean> {
+  async steerWhileBusy(
+    text: string,
+    images: readonly ImageInput[] = [],
+    origin?: ChatOrigin,
+  ): Promise<boolean> {
     if (!this.busyNow) return false;
     const id = this.deps.uuid();
-    return this.runner.steer({ id, text, images }, () => {
+    const prompt = origin ? originPrompt(text, origin) : text;
+    return this.runner.steer({ id, text: prompt, images }, () => {
       this.book.add({
         t: 'user',
         id,
         text,
         attachments: images.map((image) => ({ mediaType: image.mediaType, name: image.name ?? null })),
         at: this.deps.now().toISOString(),
+        ...(origin && { origin }),
       });
     });
   }
@@ -93,7 +100,12 @@ export class ChatRuntime {
   readonly older = (before: number) => this.book.older(before);
   readonly pushUsage = (): void =>
     this.deps.bus.publish({ kind: 'usage', sessionId: this.deps.id, usage: this.usage() });
-  async send(text: string, images: readonly ImageInput[] = [], prompt = text): Promise<void> {
+  async send(
+    text: string,
+    images: readonly ImageInput[] = [],
+    prompt = text,
+    origin?: ChatOrigin,
+  ): Promise<void> {
     await this.ready();
     if (
       (this.deps.info.features?.compaction === 'native' ||
@@ -102,12 +114,18 @@ export class ChatRuntime {
       images.length === 0
     )
       return this.compact();
-    this.submit(text, images, prompt);
+    this.submit(text, images, origin ? originPrompt(prompt, origin) : prompt, origin);
   }
-  private submit(text: string, images: readonly ImageInput[], prompt: string): void {
+  private submit(
+    text: string,
+    images: readonly ImageInput[],
+    prompt: string,
+    origin?: ChatOrigin,
+  ): void {
     const attachments = images.map((i) => ({ mediaType: i.mediaType, name: i.name ?? null }));
     const id = this.deps.uuid();
-    this.book.add({ t: 'user', id, text, attachments, at: this.deps.now().toISOString() });
+    const at = this.deps.now().toISOString();
+    this.book.add({ t: 'user', id, text, attachments, at, ...(origin && { origin }) });
     this.runner.enqueue(id, prompt, images);
   }
   async rewind(userId: string, text: string, images: readonly ImageInput[], files: boolean) {

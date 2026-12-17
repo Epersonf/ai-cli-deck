@@ -1,4 +1,4 @@
-import type { ImageInput } from '@deck/shared';
+import type { ChatOrigin, ImageInput } from '@deck/shared';
 import type { EventBus } from '../domain/events.js';
 import type { QueueStore } from './QueueStore.js';
 
@@ -6,6 +6,8 @@ interface Queued {
   id: string;
   text: string;
   images: readonly ImageInput[];
+  /** Another chat sent it (kept in memory only). */
+  origin?: ChatOrigin;
 }
 
 /** Messages typed while an answer is being written; every change is published so each device shows the same list. */
@@ -18,8 +20,17 @@ export class MessageQueue {
     private readonly uuid: () => string,
     private readonly chat: {
       readonly isBusy: boolean;
-      send(text: string, images: readonly ImageInput[]): Promise<void>;
-      steerWhileBusy?(text: string, images: readonly ImageInput[]): Promise<boolean>;
+      send(
+        text: string,
+        images: readonly ImageInput[],
+        prompt?: string,
+        origin?: ChatOrigin,
+      ): Promise<void>;
+      steerWhileBusy?(
+        text: string,
+        images: readonly ImageInput[],
+        origin?: ChatOrigin,
+      ): Promise<boolean>;
       interrupt(): void;
     },
     private readonly store: QueueStore | null = null,
@@ -36,12 +47,17 @@ export class MessageQueue {
    * Sends the message, or holds it here while an answer is being written. With `steer`, a provider that
    * cannot take input mid-turn has the answer stopped and the message goes next, ahead of the queue.
    */
-  async sendOrQueue(text: string, images: readonly ImageInput[], steer = false): Promise<void> {
-    if (!this.chat.isBusy) return this.chat.send(text, images);
-    if (await this.chat.steerWhileBusy?.(text, images)) return;
+  async sendOrQueue(
+    text: string,
+    images: readonly ImageInput[],
+    steer = false,
+    origin?: ChatOrigin,
+  ): Promise<void> {
+    if (!this.chat.isBusy) return this.chat.send(text, images, text, origin);
+    if (await this.chat.steerWhileBusy?.(text, images, origin)) return;
     // Steering can lose a race with turn/completed; send now rather than publish into a drained queue.
-    if (!this.chat.isBusy) return this.chat.send(text, images);
-    const item = { id: this.uuid(), text, images };
+    if (!this.chat.isBusy) return this.chat.send(text, images, text, origin);
+    const item = { id: this.uuid(), text, images, ...(origin && { origin }) };
     if (steer) this.items.unshift(item);
     else this.items.push(item);
     this.publish();
@@ -57,7 +73,8 @@ export class MessageQueue {
 
   /** The answer ended: what waited goes out, in the order it was typed. */
   async flush(): Promise<void> {
-    for (const item of this.drain()) await this.chat.send(item.text, item.images);
+    for (const item of this.drain())
+      await this.chat.send(item.text, item.images, item.text, item.origin);
   }
 
   /** Moves one message to the front (to go first); false when it is not there. */

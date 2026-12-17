@@ -37,6 +37,7 @@ import { memoryServices } from './infrastructure/memoryWiring.js';
 import { runCommand } from './infrastructure/machine/exec.js';
 import { createApp } from './interface/http/createApp.js';
 import { liveServices, startWakeSignal } from './application/liveServices.js';
+import { createWebhook } from './application/webhook/createWebhook.js';
 import { listen } from './interface/http/listen.js';
 import { DesktopUpdateService } from './application/DesktopUpdateService.js';
 export async function startServer(): Promise<FastifyInstance> {
@@ -103,8 +104,10 @@ export async function startServer(): Promise<FastifyInstance> {
     newId: () => system.newId(),
   });
   startWakeSignal(bus, tasks);
+  const webhook = await createWebhook({ stateDir: paths.stateDir, bus, sessions });
   const app = await createApp({
     sessions,
+    webhook,
     phone,
     ...chatServices({ sessions, providers, system }),
     ...liveServices({

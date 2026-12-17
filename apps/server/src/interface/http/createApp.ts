@@ -41,6 +41,7 @@ import { voiceRoutes } from './routes/voice.js';
 import { workspaceRoutes } from './routes/workspace.js';
 import { registerSecurity } from './security.js';
 import { agentToolsRoutes } from './routes/agentTools.js';
+import { webhookRoutes } from './routes/webhook.js';
 import { mcpServerRoutes } from './routes/mcpServers.js';
 import { previewProxyRoutes } from './routes/previewProxy.js';
 import { desktopUpdateRoutes } from './routes/desktopUpdate.js';
@@ -72,6 +73,7 @@ export async function createApp(c: Container): Promise<FastifyInstance> {
   authOtpRoutes(app, c);
   sessionRoutes(app, c);
   agentToolsRoutes(app, c);
+  webhookRoutes(app, c);
   mcpServerRoutes(app, c);
   chatRoutes(app, c);
   installRoutes(app, c);

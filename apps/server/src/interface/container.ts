@@ -19,6 +19,9 @@ import type { AuthService } from '../application/AuthService.js';
 import type { OtpAccess } from '../application/OtpAccess.js';
 import type { LoginThrottle } from '../application/LoginThrottle.js';
 import type { ChatActions } from '../application/ChatActions.js';
+import type { ChatOrchestration } from '../application/orchestration/ChatOrchestration.js';
+import type { ChatWatch } from '../application/orchestration/ChatWatch.js';
+import type { WebhookService } from '../application/webhook/WebhookService.js';
 import type { ChatService } from '../application/ChatService.js';
 import type { BrowserService } from '../application/BrowserService.js';
 import type { PreviewService } from '../application/PreviewService.js';
@@ -52,6 +55,12 @@ export interface Container {
   sessions: SessionManager;
   chats: ChatService;
   chatActions: ChatActions;
+  /** What agents do with the other chats: list, read, start, message, archive. */
+  orchestration: ChatOrchestration;
+  /** "Tell me when that chat is done" requests of the agents. */
+  chatWatch: ChatWatch;
+  /** The address told when a chat finishes answering. */
+  webhook: WebhookService;
   /** A folder as typed by the user (`~` expanded). */
   resolveCwd(cwd: string): string;
   /** Null unless the Android app enabled phone access. */

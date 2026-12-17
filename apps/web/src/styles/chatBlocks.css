@@ -366,3 +366,16 @@ button.danger {
   max-width: 100%;
   height: auto;
 }
+
+.origin-tag {
+  display: inline-block;
+  min-height: 22px;
+  margin-bottom: 4px;
+  padding: 0 8px;
+  border-radius: 11px;
+  font-size: 11px;
+  opacity: 0.85;
+}
+.origin-tag:disabled {
+  opacity: 0.6;
+}

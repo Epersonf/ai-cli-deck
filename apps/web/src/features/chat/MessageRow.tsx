@@ -37,6 +37,7 @@ export const MessageRow = memo(function MessageRow({
           id={block.id}
           text={block.text}
           attachments={block.attachments}
+          origin={block.origin ?? null}
           busy={busy}
         />
       );

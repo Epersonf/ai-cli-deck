@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { AssistantImageEventSchema } from './assistantImage.js';
+import { ChatOriginSchema } from './chatOrigin.js';
 import { ChatRetrySchema, RetryHintSchema } from './retry.js';
 /** Which agent engine drives a session. They talk to the model themselves; the deck only renders the chat. */
 export const AgentKindSchema = z
@@ -55,6 +56,8 @@ export const ChatEventSchema = z.discriminatedUnion('t', [
       .array(z.object({ mediaType: z.string(), name: z.string().nullable() }))
       .default([]),
     at: z.string(),
+    /** Set when another chat sent this message (not the person). */
+    origin: ChatOriginSchema.optional(),
   }),
   /** A finished piece of the assistant's answer (markdown). Replaces the partial text with the same id. */
   z.object({ t: z.literal('text'), id: z.string(), text: z.string() }),

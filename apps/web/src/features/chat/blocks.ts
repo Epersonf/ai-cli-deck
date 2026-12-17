@@ -1,5 +1,6 @@
 import type { ChatEvent } from '@deck/shared';
 import type { Block, PartialText } from './blockTypes';
+import { userBlock } from './userBlock';
 
 export type { Attachment, Block, PartialText } from './blockTypes';
 
@@ -33,10 +34,7 @@ const itemId = (blocks: readonly Block[], id: string): string => {
 export function applyEvent(blocks: readonly Block[], event: ChatEvent): Block[] {
   switch (event.t) {
     case 'user':
-      return [
-        ...blocks,
-        { kind: 'user', id: event.id, text: event.text, attachments: event.attachments },
-      ];
+      return [...blocks, userBlock(event)];
     case 'text':
     case 'thinking': {
       const id = itemId(blocks, event.id);
