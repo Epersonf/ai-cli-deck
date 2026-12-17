@@ -75,6 +75,15 @@ describe('orchestration MCP tools', () => {
     expect(fake.all.get('worker')?.treeParentId).toBe('me');
   });
 
+  it('sets this chat free when chat is null', async () => {
+    const { client, fake } = await connect();
+    await client.callTool({ name: 'link_chat', arguments: { chat: 'worker', relation: 'child' } });
+    expect(fake.all.get('me')?.treeParentId).toBe('worker');
+    const result = await client.callTool({ name: 'link_chat', arguments: { chat: null } });
+    expect(JSON.parse(textOf(result))).toEqual({ id: 'me', treeParentId: null });
+    expect(fake.all.get('me')?.treeParentId).toBeNull();
+  });
+
   it('creates a child by default and a loose chat with as_child false', async () => {
     const { client, fake } = await connect();
     const child = JSON.parse(

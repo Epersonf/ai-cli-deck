@@ -50,6 +50,19 @@ describe('chat links', () => {
     expect(all.get('other')?.treeParentId).toBe('me');
   });
 
+  it('sets this chat free with no target', async () => {
+    const { orchestration, all } = setup();
+    await orchestration.link('me', 'other', 'child');
+    expect(await orchestration.link('me', null)).toEqual({ id: 'me', treeParentId: null });
+    expect(all.get('me')?.treeParentId).toBeNull();
+  });
+
+  it('setting free a chat that is already loose changes nothing', async () => {
+    const { orchestration, all } = setup();
+    expect(await orchestration.link('me', null)).toEqual({ id: 'me', treeParentId: null });
+    expect(all.get('me')?.treeParentId).toBeNull();
+  });
+
   it('refuses itself, other profiles and loops', async () => {
     const { orchestration } = setup();
     await expect(orchestration.link('me', 'me', 'child')).rejects.toThrow(/itself/);

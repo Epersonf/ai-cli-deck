@@ -72,6 +72,12 @@ export function sessionRoutes(app: FastifyInstance, c: Container): void {
     return c.sessions.archive(id, archived);
   });
 
+  /** Sets the chat free from its parent in the chat tree; the clients hear about it as a session event. */
+  app.delete('/api/sessions/:id/tree-parent', async (request) => {
+    const { id } = parseWith(IdParams, request.params);
+    return c.sessions.setTreeParent(id, null);
+  });
+
   app.post('/api/profiles', async (request, reply) => {
     const body = parseWith(CreateProfileBodySchema, request.body);
     return reply.code(201).send(await c.profiles.create(body));

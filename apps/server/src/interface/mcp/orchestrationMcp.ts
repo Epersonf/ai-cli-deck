@@ -90,9 +90,13 @@ export function registerOrchestrationTools(server: McpServer, tools: Orchestrati
       description:
         'Place chats in the chat tree shown in the chat list. relation "child": THIS chat goes under the other ' +
         '(the other becomes its parent). relation "parent": the OTHER chat goes under this one (it becomes your ' +
-        'child). Chats made with create_chat are already your children. Refused for yourself and when it would ' +
+        'child). Chats made with create_chat are already your children. With chat: null, THIS chat is set free ' +
+        'from its parent and becomes top level (relation is ignored). Refused for yourself and when it would ' +
         'make a loop (a chat under its own descendant).',
-      inputSchema: { chat, relation: z.enum(['child', 'parent']) },
+      inputSchema: {
+        chat: chat.nullable().describe('Id of the other chat, or null to set THIS chat free'),
+        relation: z.enum(['child', 'parent']).optional().describe('Needed unless chat is null'),
+      },
     },
     ({ chat: id, relation }) => runAsync(() => tools.linkChat(id, relation)),
   );

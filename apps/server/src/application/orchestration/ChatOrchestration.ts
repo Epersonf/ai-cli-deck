@@ -81,12 +81,20 @@ export class ChatOrchestration {
     return { sent: true, at: origin.at };
   }
 
-  /** `child`: this chat goes under the other; `parent`: the other goes under this one. */
+  /**
+   * `child`: this chat goes under the other; `parent`: the other goes under this one.
+   * No target: this chat is set free from its parent (the relation is ignored).
+   */
   async link(
     callerId: string,
-    targetId: string,
-    relation: 'child' | 'parent',
-  ): Promise<{ id: string; treeParentId: string }> {
+    targetId: string | null,
+    relation: 'child' | 'parent' = 'child',
+  ): Promise<{ id: string; treeParentId: string | null }> {
+    if (targetId === null) {
+      this.caller(callerId);
+      await this.deps.sessions.setTreeParent(callerId, null);
+      return { id: callerId, treeParentId: null };
+    }
     if (callerId === targetId) throw invalid('A chat cannot be linked to itself');
     this.target(callerId, targetId);
     const [under, over] = relation === 'child' ? [callerId, targetId] : [targetId, callerId];
