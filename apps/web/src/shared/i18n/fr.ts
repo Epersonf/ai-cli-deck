@@ -627,6 +627,9 @@ export const fr: Messages = {
   'agentTools.toolDiet': "Régime d'outils : requêtes plus légères",
   'agentTools.toolDietHint':
     "Claude charge les outils MCP à la demande (tool search) au lieu d'envoyer chaque schéma à chaque requête. Moins de tokens en entrée ; s'applique aux nouveaux chats.",
+  'agentTools.skillDiet': 'Régime de skills : chargement à la demande',
+  'agentTools.skillDietHint':
+    "Liste les skills actives dans les nouveaux chats et ne charge leurs instructions que si l'agent les demande. Moins de jetons en entrée ; s'applique aux nouveaux chats.",
   'agentTools.grillMe': 'Grill-me : être questionné sur un plan',
   'agentTools.grillMeHint':
     "Ajoute la skill Grill-me (de Matt Pocock) aux nouveaux chats. L'agent ne t'interroge sur un plan que si tu le demandes (« grill me »).",

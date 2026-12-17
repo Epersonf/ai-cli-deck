@@ -21,6 +21,8 @@ export const AgentToolsSettingsSchema = z.object({
   graphify: z.boolean(),
   /** Claude agents load MCP tools on demand (tool search) instead of listing every schema in each request. */
   toolDiet: z.boolean().default(false),
+  /** Agents get a short list of the enabled skills and load each one on demand (`load_skill`). */
+  skillDiet: z.boolean().default(false),
 });
 export type AgentToolsSettings = z.infer<typeof AgentToolsSettingsSchema>;
 

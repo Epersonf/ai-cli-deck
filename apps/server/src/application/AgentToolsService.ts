@@ -1,7 +1,9 @@
 import { join } from 'node:path';
 import type { AgentToolsSettings, AgentToolsStatus } from '@deck/shared';
+import { invalid } from '../domain/errors.js';
 import { GraphifyInstaller, type GraphifyDeps } from './GraphifyInstaller.js';
-import { skillBody } from './skillBody.js';
+import { SkillCatalog } from './SkillCatalog.js';
+import { skillList } from './skillList.js';
 import { JsonAgentToolsStore } from '../infrastructure/store/JsonAgentToolsStore.js';
 
 export interface AgentToolsDeps {
@@ -20,14 +22,15 @@ export class AgentToolsService {
     grillMe: false,
     graphify: false,
     toolDiet: false,
+    skillDiet: false,
   };
-  private cavemanInstructions = '';
-  private grillMeInstructions = '';
+  private readonly skills: SkillCatalog;
   private message: string | null = null;
   private readonly store: JsonAgentToolsStore;
   private readonly graphify: GraphifyInstaller;
 
-  constructor(private readonly deps: AgentToolsDeps) {
+  constructor(deps: AgentToolsDeps) {
+    this.skills = new SkillCatalog(deps);
     this.store = new JsonAgentToolsStore(join(deps.stateDir, 'agent-tools.json'));
     this.graphify = new GraphifyInstaller({
       home: join(deps.stateDir, 'agent-tools', 'graphify'),
@@ -39,7 +42,7 @@ export class AgentToolsService {
 
   async restore(): Promise<void> {
     this.settings = await this.store.load();
-    await this.loadSkills(this.settings);
+    await this.skills.load(this.settings);
     // Not awaited: a slow or offline reinstall must not keep the whole server from starting.
     if (this.settings.graphify) {
       void this.graphify.install().catch((error: unknown) => {
@@ -53,7 +56,7 @@ export class AgentToolsService {
   }
 
   async update(settings: AgentToolsSettings): Promise<AgentToolsStatus> {
-    await this.loadSkills(settings);
+    await this.skills.load(settings);
     // Only when it is being switched on, so a broken install never blocks the other switches.
     if (settings.graphify && !this.settings.graphify) await this.graphify.install();
     await this.store.save(settings);
@@ -64,14 +67,30 @@ export class AgentToolsService {
 
   /** `offerGraphify`: the agent can switch Graphify on through the deck's `enable_graphify` tool. */
   briefing(offerGraphify = false): string {
-    const { caveman, grillMe, graphify } = this.settings;
+    const { graphify, skillDiet } = this.settings;
+    const skills = this.skills.enabled(this.settings);
     const sections = [
-      caveman ? this.cavemanInstructions : '',
-      grillMe ? this.grillMeBriefing() : '',
+      skillDiet ? skillList(skills) : skills.map((skill) => skill.body).join('\n\n'),
       graphify && this.graphify.ready ? this.graphifyInstructions() : '',
       !graphify && offerGraphify ? this.graphifyOffer() : '',
     ];
     return sections.filter(Boolean).join('\n\n');
+  }
+
+  /** Whether agents get a short skill list and load each skill on demand. */
+  skillDiet(): boolean {
+    return this.settings.skillDiet;
+  }
+
+  /** The full instructions of an enabled skill, for the `load_skill` tool. */
+  loadSkill(name: string): { name: string; instructions: string } {
+    const enabled = this.skills.enabled(this.settings);
+    const skill = enabled.find((item) => item.name === name);
+    if (!skill) {
+      const names = enabled.map((item) => item.name).join(', ') || 'none';
+      throw invalid(`Unknown skill "${name}". Enabled skills: ${names}.`);
+    }
+    return { name: skill.name, instructions: skill.body };
   }
 
   /** Switches Graphify on at the agent's request; the tool call itself is approved by the user. */
@@ -90,20 +109,6 @@ export class AgentToolsService {
 
   graphifyBin(): string | null {
     return this.settings.graphify && this.graphify.ready ? this.graphify.binDir : null;
-  }
-
-  private async loadSkills(settings: AgentToolsSettings): Promise<void> {
-    if (settings.caveman) this.cavemanInstructions = await skillBody(this.deps.cavemanSkill);
-    if (settings.grillMe) this.grillMeInstructions = await skillBody(this.deps.grillMeSkill);
-  }
-
-  /** On only when asked: otherwise the agent would interview the user in every chat. */
-  private grillMeBriefing(): string {
-    return [
-      'Grill-me skill: use it ONLY when the user asks for it (for example "grill me", "me questione", "me interrogue sobre o plano").',
-      'Never start it on your own. When asked, follow these instructions:',
-      this.grillMeInstructions,
-    ].join('\n');
   }
 
   private graphifyOffer(): string {

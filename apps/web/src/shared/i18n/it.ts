@@ -624,6 +624,9 @@ export const it: Messages = {
   'agentTools.toolDiet': 'Dieta degli strumenti: richieste più leggere',
   'agentTools.toolDietHint':
     'Claude carica gli strumenti MCP su richiesta (tool search) invece di inviare ogni schema a ogni richiesta. Meno token in ingresso; vale per le nuove chat.',
+  'agentTools.skillDiet': 'Dieta delle skill: caricamento su richiesta',
+  'agentTools.skillDietHint':
+    "Elenca le skill attive nelle nuove chat e carica le istruzioni solo quando l'agente le chiede. Meno token in ingresso; vale per le nuove chat.",
   'agentTools.grillMe': 'Grill-me: fatti interrogare su un piano',
   'agentTools.grillMeHint':
     "Aggiunge la skill Grill-me (di Matt Pocock) alle nuove chat. L'agente ti interroga su un piano solo quando lo chiedi «grill me».",

@@ -13,6 +13,9 @@ interface AskOptions {
   decisionReason?: string;
 }
 
+/** Deck tools that only read and never need the user's yes (the `deck` server name is set in claudeOptions). */
+const READ_ONLY_TOOLS: ReadonlySet<string> = new Set(['mcp__deck__load_skill']);
+
 /** The questions the SDK asks before using a tool: each becomes a `permission` step the person answers. */
 export class ClaudePermissions {
   private readonly waiting = new Map<string, Waiting>();
@@ -25,7 +28,16 @@ export class ClaudePermissions {
     input: Record<string, unknown>,
     options: AskOptions,
   ): Promise<Record<string, unknown>> =>
-    new Promise((resolve) => {
+    READ_ONLY_TOOLS.has(tool)
+      ? Promise.resolve({ behavior: 'allow', updatedInput: input })
+      : this.question(tool, input, options);
+
+  private question(
+    tool: string,
+    input: Record<string, unknown>,
+    options: AskOptions,
+  ): Promise<Record<string, unknown>> {
+    return new Promise((resolve) => {
       const id = randomUUID();
       this.waiting.set(id, { input, suggestions: options.suggestions, resolve });
       options.signal.addEventListener('abort', () => {
@@ -43,6 +55,7 @@ export class ClaudePermissions {
         reason: options.decisionReason ?? null,
       });
     });
+  }
 
   answer(id: string, answer: PermissionAnswer): void {
     const item = this.waiting.get(id);

@@ -55,3 +55,40 @@ describe('offering Graphify', () => {
     expect(python.calls.some((call) => call.args.includes('pip'))).toBe(true);
   });
 });
+
+describe('the skill diet', () => {
+  const diet = { ...OFF, caveman: true, grillMe: true, skillDiet: true };
+
+  it('lists the skills in one line each instead of their full text', async () => {
+    const tools = service(fakePython().run);
+    await tools.update(diet);
+    const briefing = tools.briefing();
+    expect(briefing).toContain('- caveman:');
+    expect(briefing).toContain('call load_skill for it right now');
+    expect(briefing).toContain('- grill-me:');
+    expect(briefing).not.toContain('Short answers.');
+    expect(briefing).not.toContain('Interview the user.');
+  });
+
+  it('load_skill returns the full instructions of an enabled skill', async () => {
+    const tools = service(fakePython().run);
+    await tools.update(diet);
+    expect(tools.loadSkill('caveman').instructions).toContain('Short answers.');
+    expect(tools.loadSkill('grill-me').instructions).toMatch(/ONLY when the user asks[\s\S]*Interview the user\./);
+  });
+
+  it('an unknown or disabled skill is a clear error listing the enabled ones', async () => {
+    const tools = service(fakePython().run);
+    await tools.update({ ...diet, grillMe: false });
+    expect(() => tools.loadSkill('grill-me')).toThrow('Unknown skill "grill-me". Enabled skills: caveman.');
+    expect(() => tools.loadSkill('nope')).toThrow(/Enabled skills: caveman/);
+  });
+
+  it('keeps the full text when the diet is off', async () => {
+    const tools = service(fakePython().run);
+    await tools.update({ ...diet, skillDiet: false });
+    expect(tools.briefing()).toContain('Short answers.');
+    expect(tools.briefing()).not.toContain('load_skill');
+    expect(tools.skillDiet()).toBe(false);
+  });
+});

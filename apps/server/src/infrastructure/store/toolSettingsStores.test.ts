@@ -14,8 +14,8 @@ const times = Array.from({ length: 20 }, (_, i) => i);
 describe('tool settings saved at the same moment', () => {
   it('all succeed and the last one wins (chat tools)', async () => {
     const store = new JsonAgentToolsStore(join(dir, 'agent-tools.json'));
-    await Promise.all(times.map((i) => store.save({ caveman: i === 19, grillMe: i === 19, graphify: false, toolDiet: false })));
-    expect(await store.load()).toEqual({ caveman: true, grillMe: true, graphify: false, toolDiet: false });
+    await Promise.all(times.map((i) => store.save({ caveman: i === 19, grillMe: i === 19, graphify: false, toolDiet: false, skillDiet: false })));
+    expect(await store.load()).toEqual({ caveman: true, grillMe: true, graphify: false, toolDiet: false, skillDiet: false });
   });
 
   it('reads a file saved before grill-me existed as off', async () => {

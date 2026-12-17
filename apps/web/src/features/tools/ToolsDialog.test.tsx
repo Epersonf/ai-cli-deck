@@ -13,6 +13,7 @@ const OFF = {
   grillMe: false,
   graphify: false,
   toolDiet: false,
+  skillDiet: false,
   graphifyReady: false,
   message: null,
 };
@@ -46,14 +47,14 @@ async function open(group: ToolGroup = 'tools') {
 describe('tools dialog', () => {
   it('lists the tools apart from the skills and narrows the list as you type', async () => {
     const { host, ids, search } = await open();
-    expect(ids()).toEqual(['rtk', 'graphify', 'toolDiet']);
+    expect(ids()).toEqual(['rtk', 'graphify', 'toolDiet', 'skillDiet']);
     await search('graph');
     expect(ids()).toEqual(['graphify']);
     await search('no such tool');
     expect(ids()).toEqual([]);
     expect(host.textContent).toContain('No tool matches');
     await search('');
-    expect(ids()).toHaveLength(3);
+    expect(ids()).toHaveLength(4);
   });
 
   it('lists only the skills, searchable the same way', async () => {
@@ -76,6 +77,7 @@ describe('tools dialog', () => {
       grillMe: true,
       graphify: false,
       toolDiet: false,
+      skillDiet: false,
     });
   });
 

@@ -619,6 +619,9 @@ export const ja: Messages = {
   'agentTools.toolDiet': 'ツールダイエット：軽いリクエスト',
   'agentTools.toolDietHint':
     'Claude は MCP ツールを毎回すべてのスキーマで送らず、必要なときに読み込みます（tool search）。入力トークンを節約。新しいチャットに適用。',
+  'agentTools.skillDiet': 'スキルダイエット：必要なときだけ読み込む',
+  'agentTools.skillDietHint':
+    '新しいチャットでは有効なスキルの一覧だけを渡し、エージェントが求めたときに指示を読み込みます。入力トークンが減ります。新しいチャットに適用されます。',
   'agentTools.grillMe': 'Grill-me：計画について質問攻めにする',
   'agentTools.grillMeHint':
     '新しいチャットに Grill-me スキル（Matt Pocock 作）を追加します。エージェントは、あなたが頼んだとき（「grill me」）だけ計画について質問します。',

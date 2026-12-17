@@ -34,6 +34,7 @@ export function mcpRoutes(app: FastifyInstance, c: Container): void {
       compact,
       claude ? () => c.agentTools.enableGraphify() : null,
       createOrchestrationTools(c, sessionId),
+      c.agentTools.skillDiet() ? (name) => c.agentTools.loadSkill(name) : null,
     );
     const transport = new StreamableHTTPServerTransport({});
     reply.hijack();

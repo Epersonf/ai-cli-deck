@@ -6,11 +6,11 @@ import { useServerSettings } from './useServerSettings';
 
 const load = () => api.agentTools();
 
-type Key = 'caveman' | 'grillMe' | 'graphify' | 'toolDiet';
+type Key = 'caveman' | 'grillMe' | 'graphify' | 'toolDiet' | 'skillDiet';
 
 const SKILLS: readonly Key[] = ['caveman', 'grillMe'];
 
-/** Caveman and Grill-me (skills), Graphify and the tool diet: saved together by the server, so one change at a time. */
+/** Caveman and Grill-me (skills), Graphify and the tool and skill diets: saved together by the server, so one change at a time. */
 export function useChatTools(): ToolEntry[] {
   const t = useT();
   const { status, busy, error, save } = useServerSettings(load);
@@ -26,6 +26,7 @@ export function useChatTools(): ToolEntry[] {
       grillMe: status.grillMe,
       graphify: status.graphify,
       toolDiet: status.toolDiet,
+      skillDiet: status.skillDiet,
       [key]: enabled,
     };
     void save(api.setAgentTools(next)).finally(() => setInstalling(false));
@@ -52,5 +53,6 @@ export function useChatTools(): ToolEntry[] {
     entry('grillMe', t('agentTools.grillMeHint')),
     graphify,
     entry('toolDiet', t('agentTools.toolDietHint')),
+    entry('skillDiet', t('agentTools.skillDietHint')),
   ];
 }

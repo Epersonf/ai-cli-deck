@@ -594,6 +594,9 @@ export const zh: Messages = {
   'agentTools.toolDiet': '工具瘦身：更轻的请求',
   'agentTools.toolDietHint':
     'Claude 按需加载 MCP 工具（tool search），而不是每次请求都发送全部 schema。减少输入 token；对新对话生效。',
+  'agentTools.skillDiet': '技能瘦身：按需加载',
+  'agentTools.skillDietHint':
+    '新对话中只列出已启用的技能，智能体需要时才加载其完整说明。减少输入令牌；适用于新对话。',
   'agentTools.grillMe': 'Grill-me：就计划向我追问',
   'agentTools.grillMeHint':
     '向新聊天添加 Grill-me 技能（作者 Matt Pocock）。只有你提出要求（“grill me”）时，智能体才会就计划向你追问。',

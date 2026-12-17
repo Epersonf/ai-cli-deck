@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { AgentToolsService, type AgentToolsDeps } from '../application/AgentToolsService.js';
 
-export const OFF = { caveman: false, grillMe: false, graphify: false, toolDiet: false };
+export const OFF = { caveman: false, grillMe: false, graphify: false, toolDiet: false, skillDiet: false };
 
 /** Stands for python and pip: records each step; a successful pip leaves the graphify program. */
 export function fakePython(dir: string, fail?: string) {

@@ -215,6 +215,9 @@ export const en = {
   'agentTools.toolDiet': 'Tool diet: lighter requests',
   'agentTools.toolDietHint':
     'Claude loads MCP tools on demand (tool search) instead of sending every schema each time. Fewer input tokens; applies to new chats.',
+  'agentTools.skillDiet': 'Skill diet: load skills on demand',
+  'agentTools.skillDietHint':
+    'Lists enabled skills in new chats and loads their instructions only when the agent asks for them. Fewer input tokens; applies to new chats.',
   'agentTools.grillMe': 'Grill-me: question me about a plan',
   'agentTools.grillMeHint':
     'Adds the Grill-me skill (by Matt Pocock) to new chats. The agent interviews you about a plan only when you ask ("grill me").',

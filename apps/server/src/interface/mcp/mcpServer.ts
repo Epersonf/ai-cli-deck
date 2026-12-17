@@ -6,6 +6,7 @@ import type { OrchestrationTools } from '../agent/orchestrationTools.js';
 import { registerOrchestrationTools } from './orchestrationMcp.js';
 import { registerDeviceTool } from './deviceTool.js';
 import { registerGraphifyTool } from './graphifyTool.js';
+import { registerSkillTool } from './skillTool.js';
 import { registerMemoryTool } from './memoryTool.js';
 import { registerBrowserTools } from './browserTools.js';
 import { registerMcpTools, registerPhoneAndTaskTools } from './phoneTaskTools.js';
@@ -19,6 +20,7 @@ export function buildMcpServer(
   compact = false,
   enableGraphify: (() => Promise<unknown>) | null = null,
   orchestration: OrchestrationTools | null = null,
+  loadSkill: ((name: string) => unknown) | null = null,
 ): McpServer {
   const server = new McpServer({ name: 'ai-cli-deck', version: '0.1.0' });
 
@@ -107,6 +109,7 @@ export function buildMcpServer(
   registerBrowserTools(server, tools, compact ? 6000 : 16000);
   registerMemoryTool(server, tools);
   if (enableGraphify) registerGraphifyTool(server, enableGraphify);
+  if (loadSkill) registerSkillTool(server, loadSkill);
   if (orchestration) registerOrchestrationTools(server, orchestration);
   if (devices) registerDeviceTool(server, devices.tools, devices.cwd);
   return server;
