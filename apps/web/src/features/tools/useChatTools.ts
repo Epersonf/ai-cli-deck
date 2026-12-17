@@ -6,9 +6,11 @@ import { useServerSettings } from './useServerSettings';
 
 const load = () => api.agentTools();
 
-type Key = 'caveman' | 'graphify' | 'toolDiet';
+type Key = 'caveman' | 'grillMe' | 'graphify' | 'toolDiet';
 
-/** Caveman, Graphify and the tool diet: saved together by the server, so one change at a time. */
+const SKILLS: readonly Key[] = ['caveman', 'grillMe'];
+
+/** Caveman and Grill-me (skills), Graphify and the tool diet: saved together by the server, so one change at a time. */
 export function useChatTools(): ToolEntry[] {
   const t = useT();
   const { status, busy, error, save } = useServerSettings(load);
@@ -21,6 +23,7 @@ export function useChatTools(): ToolEntry[] {
     setInstalling(key === 'graphify' && enabled && !status.graphifyReady);
     const next = {
       caveman: status.caveman,
+      grillMe: status.grillMe,
       graphify: status.graphify,
       toolDiet: status.toolDiet,
       [key]: enabled,
@@ -29,6 +32,7 @@ export function useChatTools(): ToolEntry[] {
   };
   const entry = (key: Key, description: string): ToolEntry => ({
     id: key,
+    group: SKILLS.includes(key) ? 'skills' : 'tools',
     name: t(`agentTools.${key}`),
     description,
     notes: error && (changed ?? 'caveman') === key ? [{ text: error, kind: 'error' }] : [],
@@ -43,5 +47,10 @@ export function useChatTools(): ToolEntry[] {
   );
   if (installing) graphify.notes.push({ text: t('agentTools.graphifyInstalling'), kind: 'status' });
   if (status?.message) graphify.notes.push({ text: status.message, kind: 'error' });
-  return [entry('caveman', t('agentTools.cavemanHint')), graphify, entry('toolDiet', t('agentTools.toolDietHint'))];
+  return [
+    entry('caveman', t('agentTools.cavemanHint')),
+    entry('grillMe', t('agentTools.grillMeHint')),
+    graphify,
+    entry('toolDiet', t('agentTools.toolDietHint')),
+  ];
 }

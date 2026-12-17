@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { AgentTools } from '../agent/agentTools.js';
 import type { DeviceTools } from '../agent/deviceTools.js';
 import { registerDeviceTool } from './deviceTool.js';
+import { registerGraphifyTool } from './graphifyTool.js';
 import { registerMemoryTool } from './memoryTool.js';
 import { registerBrowserTools } from './browserTools.js';
 import { registerMcpTools, registerPhoneAndTaskTools } from './phoneTaskTools.js';
@@ -14,6 +15,7 @@ export function buildMcpServer(
   tools: AgentTools,
   devices: { tools: DeviceTools; cwd: string } | null = null,
   compact = false,
+  enableGraphify: (() => Promise<unknown>) | null = null,
 ): McpServer {
   const server = new McpServer({ name: 'ai-cli-deck', version: '0.1.0' });
 
@@ -101,6 +103,7 @@ export function buildMcpServer(
   registerMcpTools(server, tools);
   registerBrowserTools(server, tools, compact ? 6000 : 16000);
   registerMemoryTool(server, tools);
+  if (enableGraphify) registerGraphifyTool(server, enableGraphify);
   if (devices) registerDeviceTool(server, devices.tools, devices.cwd);
   return server;
 }

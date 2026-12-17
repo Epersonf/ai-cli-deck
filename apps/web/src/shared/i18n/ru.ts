@@ -600,6 +600,11 @@ export const ru: Messages = {
   'tools.open': 'Открыть инструменты',
   'tools.search': 'Поиск инструментов',
   'tools.none': 'Ничего не найдено.',
+  'skills.title': 'Навыки',
+  'skills.settingsHint': 'Инструкции, которым следуют агенты: включайте и выключайте каждую.',
+  'skills.open': 'Открыть навыки',
+  'skills.search': 'Искать навыки',
+  'skills.none': 'Нет навыков, подходящих под поиск.',
   'tokenSaving.name': 'RTK: короче вывод команд',
   'tokenSaving.hint':
     'Переписывает команды поддерживаемых агентов, чтобы модель получала меньше вывода.',
@@ -612,6 +617,9 @@ export const ru: Messages = {
   'agentTools.toolDiet': 'Диета инструментов: легче запросы',
   'agentTools.toolDietHint':
     'Claude подгружает MCP-инструменты по требованию (tool search) вместо отправки всех схем в каждом запросе. Меньше входных токенов; действует для новых чатов.',
+  'agentTools.grillMe': 'Grill-me: допрос по плану',
+  'agentTools.grillMeHint':
+    'Добавляет навык Grill-me (автор Matt Pocock) в новые чаты. Агент допрашивает вас о плане только по вашей просьбе («grill me»).',
   'mcp.title': 'MCP-серверы',
   'mcp.settingsHint': 'Добавьте собственные MCP-серверы в профиль Claude.',
   'mcp.open': 'Управление MCP-серверами',

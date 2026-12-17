@@ -15,7 +15,7 @@ import { createHarness, agentBody } from '../../testing/harness.js';
 import { createAgentTools } from '../agent/agentTools.js';
 import { buildMcpServer } from './mcpServer.js';
 
-async function connect() {
+async function connect(graphify = false) {
   const h = createHarness();
   const session = await h.sessions.create(agentBody('/work', true));
   const approvals = new ApprovalService({
@@ -43,7 +43,12 @@ async function connect() {
     session.id,
   );
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
-  await buildMcpServer(tools).connect(serverSide);
+  await buildMcpServer(
+    tools,
+    null,
+    false,
+    graphify ? () => Promise.resolve({ note: 'applies from the next message' }) : null,
+  ).connect(serverSide);
   const client = new Client({ name: 'test', version: '0' });
   await client.connect(clientSide);
   return client;
@@ -77,6 +82,19 @@ describe('MCP server', () => {
       'suggest_new_tab',
       'task',
     ]);
+  });
+
+  it('offers enable_graphify only to agents that ask the user first', async () => {
+    const names = async (graphify: boolean) =>
+      (await (await connect(graphify)).listTools()).tools.map((t) => t.name);
+    expect(await names(false)).not.toContain('enable_graphify');
+    expect(await names(true)).toContain('enable_graphify');
+  });
+
+  it('enable_graphify switches Graphify on and says when it applies', async () => {
+    const client = await connect(true);
+    const reply = await client.callTool({ name: 'enable_graphify', arguments: {} });
+    expect(textOf(reply)).toContain('next message');
   });
 
   it('drives the browser through the same page the user sees', async () => {

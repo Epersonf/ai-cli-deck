@@ -603,6 +603,11 @@ export const ja: Messages = {
   'tools.open': 'ツールを開く',
   'tools.search': 'ツールを検索',
   'tools.none': '検索に一致するツールはありません。',
+  'skills.title': 'スキル',
+  'skills.settingsHint': 'エージェントが従う指示です。それぞれオン・オフを切り替えます。',
+  'skills.open': 'スキルを開く',
+  'skills.search': 'スキルを検索',
+  'skills.none': '検索に一致するスキルはありません。',
   'tokenSaving.name': 'RTK: コマンド出力を短縮',
   'tokenSaving.hint': '対応エージェントのコマンドを書き換え、モデルに渡る出力を減らします。',
   'tokenSaving.supported': '対応エージェント: {agents}。',
@@ -614,6 +619,9 @@ export const ja: Messages = {
   'agentTools.toolDiet': 'ツールダイエット：軽いリクエスト',
   'agentTools.toolDietHint':
     'Claude は MCP ツールを毎回すべてのスキーマで送らず、必要なときに読み込みます（tool search）。入力トークンを節約。新しいチャットに適用。',
+  'agentTools.grillMe': 'Grill-me：計画について質問攻めにする',
+  'agentTools.grillMeHint':
+    '新しいチャットに Grill-me スキル（Matt Pocock 作）を追加します。エージェントは、あなたが頼んだとき（「grill me」）だけ計画について質問します。',
   'mcp.title': 'MCP サーバー',
   'mcp.settingsHint': 'Claude プロファイルに独自の MCP サーバーを追加します。',
   'mcp.open': 'MCP サーバーを管理',

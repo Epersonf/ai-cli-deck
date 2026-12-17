@@ -215,6 +215,9 @@ export const en = {
   'agentTools.toolDiet': 'Tool diet: lighter requests',
   'agentTools.toolDietHint':
     'Claude loads MCP tools on demand (tool search) instead of sending every schema each time. Fewer input tokens; applies to new chats.',
+  'agentTools.grillMe': 'Grill-me: question me about a plan',
+  'agentTools.grillMeHint':
+    'Adds the Grill-me skill (by Matt Pocock) to new chats. The agent interviews you about a plan only when you ask ("grill me").',
   'mcp.title': 'MCP servers',
   'mcp.settingsHint': 'Add your own MCP servers to a Claude profile.',
   'mcp.open': 'Manage MCP servers',
@@ -630,6 +633,11 @@ export const en = {
   'tools.open': 'Open tools',
   'tools.search': 'Search tools',
   'tools.none': 'No tool matches this search.',
+  'skills.title': 'Skills',
+  'skills.settingsHint': 'Prompts the agents follow: turn each one on or off.',
+  'skills.open': 'Open skills',
+  'skills.search': 'Search skills',
+  'skills.none': 'No skill matches this search.',
   'tokenSaving.name': 'RTK: shorter command output',
   'tokenSaving.hint': 'Rewrites the commands of supported agents so less output reaches the model.',
   'update.title': 'Deck update available',

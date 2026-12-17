@@ -5,6 +5,7 @@ import { ModalTitle } from '../../shared/ui/ModalTitle';
 import { LanguageSection } from './LanguageSection';
 import { SaverSection } from './SaverSection';
 import { ToolsDialog } from '../tools/ToolsDialog';
+import type { ToolGroup } from '../tools/toolEntry';
 import { McpDialog } from './McpDialog';
 import { PasswordDialog } from './PasswordDialog';
 import { TemplatesDialog } from './TemplatesDialog';
@@ -16,10 +17,10 @@ export function SettingsDialog({ onClose }: { onClose(): void }) {
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const [devicesOpen, setDevicesOpen] = useState(false);
-  const [toolsOpen, setToolsOpen] = useState(false);
+  const [group, setGroup] = useState<ToolGroup | null>(null);
   const [mcpOpen, setMcpOpen] = useState(false);
   if (mcpOpen) return <McpDialog onClose={() => setMcpOpen(false)} />;
-  if (toolsOpen) return <ToolsDialog onClose={() => setToolsOpen(false)} />;
+  if (group) return <ToolsDialog group={group} onClose={() => setGroup(null)} />;
   if (passwordOpen) return <PasswordDialog onClose={() => setPasswordOpen(false)} />;
   if (templatesOpen) return <TemplatesDialog onClose={() => setTemplatesOpen(false)} />;
   if (devicesOpen) return <DevicesDialog onClose={() => setDevicesOpen(false)} />;
@@ -27,13 +28,15 @@ export function SettingsDialog({ onClose }: { onClose(): void }) {
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" onClick={(event) => event.stopPropagation()}>
         <ModalTitle title={t('settings.title')} onClose={onClose} />
-        <div className="setting">
-          <h3>{t('tools.title')}</h3>
-          <p className="hint">{t('tools.settingsHint')}</p>
-          <button type="button" className="primary" onClick={() => setToolsOpen(true)}>
-            {t('tools.open')}
-          </button>
-        </div>
+        {(['tools', 'skills'] as const).map((name) => (
+          <div className="setting" key={name}>
+            <h3>{t(`${name}.title`)}</h3>
+            <p className="hint">{t(`${name}.settingsHint`)}</p>
+            <button type="button" className="primary" onClick={() => setGroup(name)}>
+              {t(`${name}.open`)}
+            </button>
+          </div>
+        ))}
         <div className="setting">
           <h3>{t('mcp.title')}</h3>
           <p className="hint">{t('mcp.settingsHint')}</p>

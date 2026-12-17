@@ -16,6 +16,8 @@ export type TokenSavingState = z.infer<typeof TokenSavingStateSchema>;
 
 export const AgentToolsSettingsSchema = z.object({
   caveman: z.boolean(),
+  /** The grill-me skill: the agent interviews the user about a plan, only when asked. */
+  grillMe: z.boolean().default(false),
   graphify: z.boolean(),
   /** Claude agents load MCP tools on demand (tool search) instead of listing every schema in each request. */
   toolDiet: z.boolean().default(false),

@@ -1,6 +1,10 @@
 /** One switchable tool as the list shows it. A new tool is one more of these (see useTools). */
+/** Which list of the deck an entry belongs to: tools, or skills (prompts the agent follows). */
+export type ToolGroup = 'tools' | 'skills';
+
 export interface ToolEntry {
   id: string;
+  group: ToolGroup;
   name: string;
   description: string;
   notes: { text: string; kind?: 'error' | 'status' }[];

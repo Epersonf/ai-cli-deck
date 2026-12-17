@@ -578,6 +578,11 @@ export const zh: Messages = {
   'tools.open': '打开工具',
   'tools.search': '搜索工具',
   'tools.none': '没有匹配的工具。',
+  'skills.title': '技能',
+  'skills.settingsHint': '智能体遵循的指令：可逐项开启或关闭。',
+  'skills.open': '打开技能',
+  'skills.search': '搜索技能',
+  'skills.none': '没有符合搜索的技能。',
   'tokenSaving.name': 'RTK：精简命令输出',
   'tokenSaving.hint': '改写受支持代理的命令，让传给模型的输出更少。',
   'tokenSaving.supported': '支持的代理：{agents}。',
@@ -589,6 +594,9 @@ export const zh: Messages = {
   'agentTools.toolDiet': '工具瘦身：更轻的请求',
   'agentTools.toolDietHint':
     'Claude 按需加载 MCP 工具（tool search），而不是每次请求都发送全部 schema。减少输入 token；对新对话生效。',
+  'agentTools.grillMe': 'Grill-me：就计划向我追问',
+  'agentTools.grillMeHint':
+    '向新聊天添加 Grill-me 技能（作者 Matt Pocock）。只有你提出要求（“grill me”）时，智能体才会就计划向你追问。',
   'mcp.title': 'MCP 服务器',
   'mcp.settingsHint': '为 Claude 配置文件添加自己的 MCP 服务器。',
   'mcp.open': '管理 MCP 服务器',

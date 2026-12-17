@@ -1,0 +1,37 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { AgentToolsService, type AgentToolsDeps } from '../application/AgentToolsService.js';
+
+export const OFF = { caveman: false, grillMe: false, graphify: false, toolDiet: false };
+
+/** Stands for python and pip: records each step; a successful pip leaves the graphify program. */
+export function fakePython(dir: string, fail?: string) {
+  const calls: { args: string[]; timeoutMs: number }[] = [];
+  const state = { fail };
+  const run: AgentToolsDeps['run'] = (_command, args, _env, timeoutMs) => {
+    calls.push({ args, timeoutMs });
+    if (state.fail) return Promise.reject(new Error(state.fail));
+    if (args.includes('pip')) {
+      const bin = join(dir, 'agent-tools', 'graphify', 'bin');
+      mkdirSync(bin, { recursive: true });
+      writeFileSync(join(bin, 'graphify'), '');
+    }
+    return Promise.resolve('');
+  };
+  return { calls, state, run };
+}
+
+export function service(dir: string, run: AgentToolsDeps['run']) {
+  const skill = join(dir, 'SKILL.md');
+  writeFileSync(skill, '---\nname: caveman\n---\nShort answers.');
+  const grill = join(dir, 'GRILL.md');
+  writeFileSync(grill, '<!-- credit -->\n---\nname: grilling\n---\nInterview the user.');
+  return new AgentToolsService({
+    stateDir: dir,
+    graphifySource: '/src/graphify',
+    cavemanSkill: skill,
+    grillMeSkill: grill,
+    run,
+    platform: 'linux',
+  });
+}

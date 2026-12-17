@@ -34,7 +34,8 @@ export interface LauncherDeps {
   /** App-local RTK binary directory, only when token saving is enabled. */
   tokenSavingBin?(providerId: string): string | null;
   graphifyBin?(): string | null;
-  agentToolsBriefing?(): string;
+  /** `offerGraphify`: the agent can switch Graphify on itself (Claude agents only). */
+  agentToolsBriefing?(offerGraphify: boolean): string;
   /** The tool diet is on: Claude agents defer MCP tool schemas behind tool search. */
   toolDiet?(): boolean;
   /** The custom MCP servers of a profile (SDK config, by name). */
@@ -70,7 +71,7 @@ export class AgentLauncher {
           devices: [...(this.deps.pairedDevices?.() ?? [])].sort(),
         }),
         this.deps.memoryBriefing?.(session.provider) ?? '',
-        this.deps.agentToolsBriefing?.() ?? '',
+        this.deps.agentToolsBriefing?.(this.provider(session.provider).agent === 'claude') ?? '',
       ]
         .filter((part) => part !== '')
         .join('\n\n'),

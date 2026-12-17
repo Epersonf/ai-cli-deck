@@ -3,24 +3,31 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../shared/api/endpoints';
-import { searchTools, type ToolEntry } from './toolEntry';
+import { searchTools, type ToolEntry, type ToolGroup } from './toolEntry';
 import { ToolsDialog } from './ToolsDialog';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const OFF = { caveman: false, graphify: false, toolDiet: false, graphifyReady: false, message: null };
+const OFF = {
+  caveman: false,
+  grillMe: false,
+  graphify: false,
+  toolDiet: false,
+  graphifyReady: false,
+  message: null,
+};
 const RTK = { enabled: false, binaryReady: false, supportedAgents: [], message: null };
 
 let unmount = (): void => undefined;
 afterEach(() => (unmount(), vi.restoreAllMocks()));
 
-async function open() {
+async function open(group: ToolGroup = 'tools') {
   vi.spyOn(api, 'agentTools').mockResolvedValue(OFF);
   vi.spyOn(api, 'tokenSaving').mockResolvedValue(RTK);
   const host = document.body.appendChild(document.createElement('div'));
   const root = createRoot(host);
   unmount = () => (act(() => root.unmount()), host.remove());
-  await act(async () => root.render(<ToolsDialog onClose={() => undefined} />));
+  await act(async () => root.render(<ToolsDialog group={group} onClose={() => undefined} />));
   const ids = () =>
     [...host.querySelectorAll('[data-tool]')].map((row) => row.getAttribute('data-tool'));
   const search = async (text: string) => {
@@ -37,16 +44,39 @@ async function open() {
 }
 
 describe('tools dialog', () => {
-  it('lists every tool and narrows the list as you type', async () => {
+  it('lists the tools apart from the skills and narrows the list as you type', async () => {
     const { host, ids, search } = await open();
-    expect(ids()).toEqual(['rtk', 'caveman', 'graphify', 'toolDiet']);
+    expect(ids()).toEqual(['rtk', 'graphify', 'toolDiet']);
     await search('graph');
     expect(ids()).toEqual(['graphify']);
     await search('no such tool');
     expect(ids()).toEqual([]);
     expect(host.textContent).toContain('No tool matches');
     await search('');
-    expect(ids()).toHaveLength(4);
+    expect(ids()).toHaveLength(3);
+  });
+
+  it('lists only the skills, searchable the same way', async () => {
+    const { host, ids, search } = await open('skills');
+    expect(ids()).toEqual(['caveman', 'grillMe']);
+    expect(host.querySelector('h2, h3')?.textContent).toBe('Skills');
+    await search('GRILL');
+    expect(ids()).toEqual(['grillMe']);
+    await search('graph');
+    expect(ids()).toEqual([]);
+    expect(host.textContent).toContain('No skill matches');
+  });
+
+  it('saves the Grill-me switch together with the others', async () => {
+    const { toggle } = await open('skills');
+    const save = vi.spyOn(api, 'setAgentTools').mockResolvedValue({ ...OFF, grillMe: true });
+    await toggle('grillMe');
+    expect(save).toHaveBeenCalledWith({
+      caveman: false,
+      grillMe: true,
+      graphify: false,
+      toolDiet: false,
+    });
   });
 
   it('ignores case and accents, and needs every word', () => {

@@ -32,6 +32,7 @@ export async function tokenSavingWiring(deps: {
     stateDir: deps.stateDir,
     graphifySource: join(deps.appDir, '..', '..', 'dependencies', 'graphify'),
     cavemanSkill: join(deps.appDir, '..', '..', 'dependencies', 'caveman', 'skills', 'caveman', 'SKILL.md'),
+    grillMeSkill: join(deps.appDir, '..', '..', 'dependencies', 'grill-me', 'skills', 'grill-me', 'SKILL.md'),
     run: runInstallCommand,
   });
   const profiles = await createProfileService({
@@ -49,7 +50,7 @@ export async function tokenSavingWiring(deps: {
   const launcherHooks = {
     tokenSavingBin: (providerId: string) => tokenSaving.binFor(providerId),
     graphifyBin: () => agentTools.graphifyBin(),
-    agentToolsBriefing: () => agentTools.briefing(),
+    agentToolsBriefing: (offerGraphify: boolean) => agentTools.briefing(offerGraphify),
     toolDiet: () => agentTools.toolDiet(),
     mcpServers: (providerId: string) => mcpServers.sdk(providerId),
   };

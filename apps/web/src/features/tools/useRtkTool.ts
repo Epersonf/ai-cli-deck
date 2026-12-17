@@ -19,6 +19,7 @@ export function useRtkTool(): ToolEntry {
   if (error) notes.push({ text: error, kind: 'error' });
   return {
     id: 'rtk',
+    group: 'tools',
     name: t('tokenSaving.name'),
     description: t('tokenSaving.hint'),
     notes,

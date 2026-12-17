@@ -607,6 +607,11 @@ export const it: Messages = {
   'tools.open': 'Apri strumenti',
   'tools.search': 'Cerca strumenti',
   'tools.none': 'Nessuno strumento corrisponde alla ricerca.',
+  'skills.title': 'Skill',
+  'skills.settingsHint': 'Istruzioni che gli agenti seguono: attiva o disattiva ciascuna.',
+  'skills.open': 'Apri le skill',
+  'skills.search': 'Cerca skill',
+  'skills.none': 'Nessuna skill corrisponde alla ricerca.',
   'tokenSaving.name': 'RTK: output dei comandi più breve',
   'tokenSaving.hint':
     'Riscrive i comandi degli agenti compatibili perché al modello arrivi meno output.',
@@ -619,6 +624,9 @@ export const it: Messages = {
   'agentTools.toolDiet': 'Dieta degli strumenti: richieste più leggere',
   'agentTools.toolDietHint':
     'Claude carica gli strumenti MCP su richiesta (tool search) invece di inviare ogni schema a ogni richiesta. Meno token in ingresso; vale per le nuove chat.',
+  'agentTools.grillMe': 'Grill-me: fatti interrogare su un piano',
+  'agentTools.grillMeHint':
+    "Aggiunge la skill Grill-me (di Matt Pocock) alle nuove chat. L'agente ti interroga su un piano solo quando lo chiedi «grill me».",
   'mcp.title': 'Server MCP',
   'mcp.settingsHint': 'Aggiungi i tuoi server MCP a un profilo Claude.',
   'mcp.open': 'Gestisci server MCP',
