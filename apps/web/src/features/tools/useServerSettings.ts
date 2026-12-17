@@ -16,12 +16,13 @@ export function useServerSettings<T>(load: () => Promise<T>) {
       alive = false;
     };
   }, [load]);
-  const save = (change: Promise<T>): Promise<void> => {
+  /** Resolves true when the server accepted the change. */
+  const save = (change: Promise<T>): Promise<boolean> => {
     setBusy(true);
     setError(null);
     return change
-      .then(setStatus)
-      .catch((e: unknown) => setError(reason(e)))
+      .then((value) => (setStatus(value), true))
+      .catch((e: unknown) => (setError(reason(e)), false))
       .finally(() => setBusy(false));
   };
   return { status, busy, error, save };

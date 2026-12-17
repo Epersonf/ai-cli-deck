@@ -10,7 +10,8 @@ import {
 } from '@deck/shared';
 import type { EventBus } from '../../domain/events.js';
 import { cutText } from '../cutText.js';
-import { checkTarget, type Resolve } from './checkTarget.js';
+import { checkTarget } from './checkTarget.js';
+import type { Resolve } from './vetTarget.js';
 
 const MESSAGE_CHARS = 800;
 

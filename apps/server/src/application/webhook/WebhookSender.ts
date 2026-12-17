@@ -1,11 +1,10 @@
 import type { WebhookPayload, WebhookSettings, WebhookTestResult } from '@deck/shared';
-import { checkTarget, resolveHost, type Resolve } from './checkTarget.js';
+import { postPinned, type Post } from './postPinned.js';
+import { resolveHost, vetTarget, type Resolve, type VettedTarget } from './vetTarget.js';
 import { signBody } from './signBody.js';
 
-export type Fetcher = (url: string, init: RequestInit) => Promise<Response>;
-
 export interface WebhookSenderDeps {
-  fetch?: Fetcher;
+  post?: Post;
   resolve?: Resolve;
   timeoutMs?: number;
   retryDelayMs?: number;
@@ -16,25 +15,26 @@ const RETRY_DELAY_MS = 1000;
 
 /**
  * One POST with a short timeout and one retry. Errors come back as plain text that never holds the secret or
- * the address (which may carry a token). Redirects are not followed: they could lead to an internal address.
+ * the address (which may carry a token). The name is resolved once, at the check, and the call connects to
+ * those checked IPs (no DNS rebinding). Redirects are not followed: they could lead to an internal address.
  */
 export class WebhookSender {
-  private readonly fetcher: Fetcher;
+  private readonly post: Post;
   private readonly resolve: Resolve;
   private readonly timeoutMs: number;
   private readonly retryDelayMs: number;
 
   constructor(deps: WebhookSenderDeps = {}) {
-    this.fetcher = deps.fetch ?? ((url, init) => fetch(url, init));
+    this.post = deps.post ?? postPinned;
     this.resolve = deps.resolve ?? resolveHost;
     this.timeoutMs = deps.timeoutMs ?? TIMEOUT_MS;
     this.retryDelayMs = deps.retryDelayMs ?? RETRY_DELAY_MS;
   }
 
   async send(settings: WebhookSettings, payload: WebhookPayload): Promise<WebhookTestResult> {
-    let target: URL;
+    let target: VettedTarget;
     try {
-      target = await checkTarget(settings.url, settings.allowLocal, this.resolve);
+      target = await vetTarget(settings.url, settings.allowLocal, this.resolve);
     } catch (error) {
       return { ok: false, error: error instanceof Error ? error.message : 'Blocked address' };
     }
@@ -45,7 +45,7 @@ export class WebhookSender {
   }
 
   private async attempt(
-    target: URL,
+    target: VettedTarget,
     secret: string,
     payload: WebhookPayload,
   ): Promise<WebhookTestResult> {
@@ -53,16 +53,15 @@ export class WebhookSender {
     const headers: Record<string, string> = { 'content-type': 'application/json' };
     if (secret !== '') headers['x-deck-signature'] = signBody(secret, body);
     try {
-      const response = await this.fetcher(target.href, {
-        method: 'POST',
+      const status = await this.post({
+        ...target,
         headers,
         body,
-        redirect: 'manual',
-        signal: AbortSignal.timeout(this.timeoutMs),
+        timeoutMs: this.timeoutMs,
       });
-      return response.status >= 200 && response.status < 300
+      return status >= 200 && status < 300
         ? { ok: true, error: null }
-        : { ok: false, error: `The server answered ${response.status}` };
+        : { ok: false, error: `The server answered ${status}` };
     } catch (error) {
       const timedOut = error instanceof Error && error.name === 'TimeoutError';
       return { ok: false, error: timedOut ? 'Timed out' : 'The request failed' };

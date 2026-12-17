@@ -23,7 +23,7 @@ export function WebhookDialog({ onClose }: { onClose(): void }) {
   const apply = async (): Promise<void> => {
     const { enabled, url, onlyMarked, allowLocal } = form;
     const update = { enabled, url, onlyMarked, allowLocal, ...(secret !== '' && { secret }) };
-    await save(webhookApi.save(update));
+    if (!(await save(webhookApi.save(update)))) return;
     setDraft({});
     setSecret('');
     setResult('saved');
