@@ -14,8 +14,8 @@ export function createOrchestrationTools(deps: OrchestrationDeps, sessionId: str
       }),
     readChat: (chat: string, before?: number, limit?: number) =>
       orchestration.read(sessionId, chat, before, limit),
-    createChat: (instructions: string, cwd?: string) =>
-      orchestration.create(sessionId, instructions, cwd),
+    createChat: (instructions: string, cwd?: string, asChild?: boolean) =>
+      orchestration.create(sessionId, instructions, cwd, asChild),
     sendToChat: (chat: string, text: string) => orchestration.send(sessionId, chat, text),
     archiveChat: (chat: string, archived?: boolean) =>
       orchestration.archive(sessionId, chat, archived),

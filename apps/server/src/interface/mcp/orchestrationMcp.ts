@@ -44,7 +44,8 @@ export function registerOrchestrationTools(server: McpServer, tools: Orchestrati
     {
       description:
         'Start a new chat of your profile with these instructions; it begins answering by itself. Returns its id. ' +
-        'The new chat starts as a child of yours in the chat tree. ' +
+        'By default the new chat starts as a child of yours in the chat tree; pass as_child: false to start it ' +
+        'loose, with no parent (link_chat can place it later). ' +
         'Limits: chats made this way may nest only 2 levels deep, and a chat may create at most 10. ' +
         'Use notify_when_done or read_chat to follow it.',
       inputSchema: {
@@ -53,9 +54,14 @@ export function registerOrchestrationTools(server: McpServer, tools: Orchestrati
           .min(1)
           .describe('The first message: complete, the new chat cannot see this one'),
         cwd: z.string().optional().describe('Absolute folder; defaults to yours'),
+        as_child: z
+          .boolean()
+          .optional()
+          .describe('Start as a child of this chat in the chat tree (default true); false = loose'),
       },
     },
-    ({ instructions, cwd }) => runAsync(() => tools.createChat(instructions, cwd)),
+    ({ instructions, cwd, as_child }) =>
+      runAsync(() => tools.createChat(instructions, cwd, as_child)),
   );
   server.registerTool(
     'send_to_chat',

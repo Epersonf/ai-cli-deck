@@ -42,11 +42,12 @@ export class ChatOrchestration {
     return pageChat(events, before, size, LIMITS.messageChars);
   }
 
-  /** A new chat of the same profile that starts answering `instructions` at once. */
+  /** A new chat of the same profile that starts answering `instructions` at once; by default under the caller in the chat tree. */
   async create(
     callerId: string,
     instructions: string,
     cwd?: string,
+    asChild = true,
   ): Promise<{ id: string; at: string }> {
     const { sessions } = this.deps;
     const me = this.caller(callerId);
@@ -60,7 +61,7 @@ export class ChatOrchestration {
     this.created.set(callerId, made + 1);
     const session = await sessions.create(
       { provider: me.provider, cwd: cwd ?? me.cwd, useWorktree: false, chatId: null },
-      { meta: { [CHAT_META.depth]: String(depth + 1) }, treeParentId: callerId },
+      { meta: { [CHAT_META.depth]: String(depth + 1) }, ...(asChild && { treeParentId: callerId }) },
     );
     const origin = this.origin(callerId);
     await sessions.sendOrQueue(session.id, instructions, [], false, origin);

@@ -75,6 +75,23 @@ describe('orchestration MCP tools', () => {
     expect(fake.all.get('worker')?.treeParentId).toBe('me');
   });
 
+  it('creates a child by default and a loose chat with as_child false', async () => {
+    const { client, fake } = await connect();
+    const child = JSON.parse(
+      textOf(await client.callTool({ name: 'create_chat', arguments: { instructions: 'go' } })),
+    );
+    const loose = JSON.parse(
+      textOf(
+        await client.callTool({
+          name: 'create_chat',
+          arguments: { instructions: 'go', as_child: false },
+        }),
+      ),
+    );
+    expect(fake.all.get(child.id)?.treeParentId).toBe('me');
+    expect(fake.all.get(loose.id)?.treeParentId).toBeNull();
+  });
+
   it('refuses to wait for a chat that is not answering', async () => {
     const { client } = await connect();
     const result = await client.callTool({

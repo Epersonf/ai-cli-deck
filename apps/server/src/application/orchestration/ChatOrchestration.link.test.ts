@@ -24,6 +24,12 @@ describe('chat links', () => {
     expect(made.at).toBe('2026-01-03T00:00:00.000Z');
   });
 
+  it('starts a chat loose when asChild is false', async () => {
+    const { orchestration, all } = setup();
+    const made = await orchestration.create('me', 'do it', undefined, false);
+    expect(all.get(made.id)?.treeParentId).toBeNull();
+  });
+
   it('says when a message was sent', async () => {
     const { orchestration } = setup();
     expect(await orchestration.send('me', 'other', 'hi')).toEqual({
