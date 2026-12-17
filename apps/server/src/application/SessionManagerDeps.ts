@@ -35,6 +35,8 @@ export interface CreateOptions {
   fork?: boolean;
   /** Notes to start with (a side chat keeps its source's model, mode and effort). */
   meta?: Record<string, string>;
+  /** Start under this chat in the chat tree. */
+  treeParentId?: string;
   /** Copy stable instructions for a native fork. */
   briefingFrom?: string;
 }

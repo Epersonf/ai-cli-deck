@@ -19,6 +19,8 @@ export function createOrchestrationTools(deps: OrchestrationDeps, sessionId: str
     sendToChat: (chat: string, text: string) => orchestration.send(sessionId, chat, text),
     archiveChat: (chat: string, archived?: boolean) =>
       orchestration.archive(sessionId, chat, archived),
+    linkChat: (chat: string, relation: 'child' | 'parent') =>
+      orchestration.link(sessionId, chat, relation),
     notifyWhenDone: (chat: string) => chatWatch.watch(sessionId, chat),
   };
 }

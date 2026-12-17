@@ -32,12 +32,13 @@ const textOf = (result: unknown): string =>
   (result as { content: Array<{ text: string }> }).content[0]?.text ?? '';
 
 describe('orchestration MCP tools', () => {
-  it('offers the six tools', async () => {
+  it('offers the seven tools', async () => {
     const { client } = await connect();
     const names = (await client.listTools()).tools.map((t) => t.name).sort();
     expect(names).toEqual([
       'archive_chat',
       'create_chat',
+      'link_chat',
       'list_chats',
       'notify_when_done',
       'read_chat',
@@ -62,6 +63,16 @@ describe('orchestration MCP tools', () => {
     const result = await client.callTool({ name: 'archive_chat', arguments: { chat: 'me' } });
     expect(result.isError).toBe(true);
     expect(textOf(result)).toContain('itself');
+  });
+
+  it('links the other chat under this one', async () => {
+    const { client, fake } = await connect();
+    const result = await client.callTool({
+      name: 'link_chat',
+      arguments: { chat: 'worker', relation: 'parent' },
+    });
+    expect(JSON.parse(textOf(result))).toEqual({ id: 'worker', treeParentId: 'me' });
+    expect(fake.all.get('worker')?.treeParentId).toBe('me');
   });
 
   it('refuses to wait for a chat that is not answering', async () => {

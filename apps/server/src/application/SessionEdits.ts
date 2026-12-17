@@ -3,6 +3,7 @@ import type { AgentConfig } from '../domain/agent.js';
 import { conflict, invalid } from '../domain/errors.js';
 import type { SystemPort } from '../domain/ports.js';
 import { existingDir } from './cwd.js';
+import { underItself } from './tree/underItself.js';
 import type { SessionRegistry } from './SessionRegistry.js';
 import { withMeta } from './sessionMeta.js';
 
@@ -27,6 +28,19 @@ export class SessionEdits {
 
   async rename(id: string, name: string | null): Promise<Session> {
     this.reg.update(id, { name });
+    await this.reg.persist();
+    return this.get(id) ?? this.reg.require(id).session;
+  }
+
+  /** Hangs the chat under another in the chat tree (null = top level); never under itself or its own descendant. */
+  async setTreeParent(id: string, treeParentId: string | null): Promise<Session> {
+    this.reg.require(id);
+    if (treeParentId !== null) {
+      this.reg.require(treeParentId);
+      if (underItself(this.reg.list(), id, treeParentId))
+        throw invalid('That would make a loop: a chat cannot go under itself or its own children');
+    }
+    this.reg.update(id, { treeParentId });
     await this.reg.persist();
     return this.get(id) ?? this.reg.require(id).session;
   }

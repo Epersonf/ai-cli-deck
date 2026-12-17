@@ -5,7 +5,7 @@ import { run, runAsync } from './mcpResult.js';
 
 const chat = z.string().min(1).describe('Id of the other chat (from list_chats)');
 
-/** Tools to work with the other chats of the same profile: find, read, start, message, archive, wait. */
+/** Tools to work with the other chats of the same profile: find, read, start, message, link, archive, wait. */
 export function registerOrchestrationTools(server: McpServer, tools: OrchestrationTools): void {
   server.registerTool(
     'list_chats',
@@ -44,6 +44,7 @@ export function registerOrchestrationTools(server: McpServer, tools: Orchestrati
     {
       description:
         'Start a new chat of your profile with these instructions; it begins answering by itself. Returns its id. ' +
+        'The new chat starts as a child of yours in the chat tree. ' +
         'Limits: chats made this way may nest only 2 levels deep, and a chat may create at most 10. ' +
         'Use notify_when_done or read_chat to follow it.',
       inputSchema: {
@@ -76,6 +77,18 @@ export function registerOrchestrationTools(server: McpServer, tools: Orchestrati
       inputSchema: { chat },
     },
     ({ chat: id }) => run(() => tools.notifyWhenDone(id)),
+  );
+  server.registerTool(
+    'link_chat',
+    {
+      description:
+        'Place chats in the chat tree shown in the chat list. relation "child": THIS chat goes under the other ' +
+        '(the other becomes its parent). relation "parent": the OTHER chat goes under this one (it becomes your ' +
+        'child). Chats made with create_chat are already your children. Refused for yourself and when it would ' +
+        'make a loop (a chat under its own descendant).',
+      inputSchema: { chat, relation: z.enum(['child', 'parent']) },
+    },
+    ({ chat: id, relation }) => runAsync(() => tools.linkChat(id, relation)),
   );
   server.registerTool(
     'archive_chat',

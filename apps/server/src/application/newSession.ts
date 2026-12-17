@@ -25,6 +25,7 @@ export function newSession(
     sharedCwdWith: [],
     name: null,
     parentId: body.parentId ?? null,
+    treeParentId: null,
     archivedAt: null,
     meta: {},
   };

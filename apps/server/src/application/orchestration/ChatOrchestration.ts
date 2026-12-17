@@ -43,7 +43,11 @@ export class ChatOrchestration {
   }
 
   /** A new chat of the same profile that starts answering `instructions` at once. */
-  async create(callerId: string, instructions: string, cwd?: string): Promise<{ id: string }> {
+  async create(
+    callerId: string,
+    instructions: string,
+    cwd?: string,
+  ): Promise<{ id: string; at: string }> {
     const { sessions } = this.deps;
     const me = this.caller(callerId);
     const depth = Number(me.meta[CHAT_META.depth] ?? 0);
@@ -56,18 +60,37 @@ export class ChatOrchestration {
     this.created.set(callerId, made + 1);
     const session = await sessions.create(
       { provider: me.provider, cwd: cwd ?? me.cwd, useWorktree: false, chatId: null },
-      { meta: { [CHAT_META.depth]: String(depth + 1) } },
+      { meta: { [CHAT_META.depth]: String(depth + 1) }, treeParentId: callerId },
     );
-    await sessions.sendOrQueue(session.id, instructions, [], false, this.origin(callerId));
-    return { id: session.id };
+    const origin = this.origin(callerId);
+    await sessions.sendOrQueue(session.id, instructions, [], false, origin);
+    return { id: session.id, at: origin.at };
   }
 
   /** Joins the chat's turn when it is answering. The message carries who sent it. */
-  async send(callerId: string, targetId: string, text: string): Promise<{ sent: true }> {
+  async send(
+    callerId: string,
+    targetId: string,
+    text: string,
+  ): Promise<{ sent: true; at: string }> {
     this.target(callerId, targetId);
     if (text.trim() === '') throw invalid('Message is empty');
-    await this.deps.sessions.sendOrQueue(targetId, text, [], false, this.origin(callerId));
-    return { sent: true };
+    const origin = this.origin(callerId);
+    await this.deps.sessions.sendOrQueue(targetId, text, [], false, origin);
+    return { sent: true, at: origin.at };
+  }
+
+  /** `child`: this chat goes under the other; `parent`: the other goes under this one. */
+  async link(
+    callerId: string,
+    targetId: string,
+    relation: 'child' | 'parent',
+  ): Promise<{ id: string; treeParentId: string }> {
+    if (callerId === targetId) throw invalid('A chat cannot be linked to itself');
+    this.target(callerId, targetId);
+    const [under, over] = relation === 'child' ? [callerId, targetId] : [targetId, callerId];
+    await this.deps.sessions.setTreeParent(under, over);
+    return { id: under, treeParentId: over };
   }
 
   /** Never the chat itself, and never one that is answering. */

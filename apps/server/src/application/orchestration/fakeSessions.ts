@@ -1,4 +1,6 @@
 import type { ChatEvent, Session } from '@deck/shared';
+import { invalid } from '../../domain/errors.js';
+import { underItself } from '../tree/underItself.js';
 import type { OrchestrationSessions } from './OrchestrationSessions.js';
 
 export const sessionOf = (id: string, patch: Partial<Session> = {}): Session => ({
@@ -14,6 +16,7 @@ export const sessionOf = (id: string, patch: Partial<Session> = {}): Session => 
   sharedCwdWith: [],
   name: null,
   parentId: null,
+  treeParentId: null,
   archivedAt: null,
   meta: {},
   ...patch,
@@ -38,12 +41,20 @@ export function fakeSessions(initial: Session[]) {
         provider: body.provider,
         cwd: body.cwd,
         meta: options?.meta ?? {},
+        treeParentId: options?.treeParentId ?? null,
       });
       all.set(made.id, made);
       return made;
     },
     sendOrQueue: async (id, text, _images, _steer, origin) => {
       sent.push({ id, text, ...(origin && { origin }) });
+    },
+    setTreeParent: async (id, treeParentId) => {
+      if (treeParentId !== null && underItself([...all.values()], id, treeParentId))
+        throw invalid('That would make a loop');
+      const session = { ...(all.get(id) as Session), treeParentId };
+      all.set(id, session);
+      return session;
     },
     archive: async (id, archived) => {
       const archivedAt = archived ? '2026-01-02T00:00:00.000Z' : null;

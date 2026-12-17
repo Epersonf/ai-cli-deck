@@ -58,6 +58,7 @@ export class SessionManager extends SessionChats {
       now: system.now(),
     });
     session.meta = options.meta ?? {};
+    if (options.treeParentId) session.treeParentId = this.reg.require(options.treeParentId).session.id;
     const chatId = options.chatId ?? body.chatId;
     if (chatId) session.meta = withMeta(session.meta, CHAT_META.chat, chatId);
     if (chatId && options.fork) session.meta = withMeta(session.meta, CHAT_META.fork, 'true');
@@ -102,6 +103,8 @@ export class SessionManager extends SessionChats {
   async remove(id: string): Promise<void> {
     const runtime = this.reg.require(id);
     for (const child of this.reg.childrenOf(id)) await this.remove(child.id);
+    for (const kid of this.reg.list().filter((s) => s.treeParentId === id))
+      this.reg.update(kid.id, { treeParentId: null });
     runtime.chat.close();
     this.deps.launcher.forget(id);
     this.deps.usageHistoryStore?.remove(id);
@@ -143,6 +146,8 @@ export class SessionManager extends SessionChats {
     await this.reg.persist();
   }
 
+  readonly setTreeParent = (id: string, treeParentId: string | null) =>
+    this.edits.setTreeParent(id, treeParentId);
   readonly setMeta = (id: string, key: string, value: string) => this.edits.setMeta(id, key, value);
   readonly rename = (id: string, name: string | null) => this.edits.rename(id, name);
   readonly setPreview = (id: string, url: string) => this.edits.setPreview(id, url);

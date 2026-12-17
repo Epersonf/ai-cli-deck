@@ -18,6 +18,7 @@ const session = (id: string): Session => ({
   sharedCwdWith: [],
   name: null,
   parentId: null,
+  treeParentId: null,
   archivedAt: null,
   meta: {},
 });
@@ -31,5 +32,11 @@ describe('the saved session list', () => {
     const store = new JsonSessionStore(join(dir, 'sessions.json'));
     await Promise.all(['a', 'b', 'c', 'd'].map((id) => store.save([session(id)])));
     expect((await store.load()).map((s) => s.id)).toEqual(['d']);
+  });
+
+  it('keeps the place of a chat in the chat tree', async () => {
+    const store = new JsonSessionStore(join(dir, 'sessions.json'));
+    await store.save([session('a'), { ...session('b'), treeParentId: 'a' }]);
+    expect((await store.load()).map((s) => s.treeParentId)).toEqual([null, 'a']);
   });
 });

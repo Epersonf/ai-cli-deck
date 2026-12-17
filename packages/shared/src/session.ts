@@ -29,6 +29,8 @@ export const SessionSchema = z.object({
   name: z.string().nullable().default(null),
   /** Set for a side chat opened from another session. */
   parentId: z.string().nullable().default(null),
+  /** The chat this one hangs under in the chat tree (set when a chat starts or links another); null = top level. */
+  treeParentId: z.string().nullable().default(null),
   /** Archived chats leave the default profile lists but remain available for restoration. */
   archivedAt: z.string().nullable().default(null),
   /** Small notes kept with the session: the deck's own (`chat`, `model`, `mode`, `effort`, see CHAT_META) and the agent's. */

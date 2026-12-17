@@ -13,6 +13,8 @@ export interface OrchestrationSessions {
     steer: boolean,
     origin?: ChatOrigin,
   ): Promise<void>;
+  /** Hangs the chat under another in the chat tree (null = top level). */
+  setTreeParent(id: string, treeParentId: string | null): Promise<Session>;
   archive(id: string, archived: boolean): Promise<Session>;
   snapshotEvents(id: string): Promise<ChatEvent[]>;
   isBusy(id: string): boolean;
