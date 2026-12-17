@@ -684,6 +684,11 @@ export const en = {
   'webhook.unmark': 'Stop calling the webhook for this chat',
   'chat.fromOther': 'Message from chat {name}',
   'chat.fromOther.open': 'Open the chat that sent this message',
+  'chat.tool.openChat': 'Open chat',
+  'chat.tool.openChat.gone': 'That chat no longer exists',
+  'switcher.tree.collapse': 'Hide {n} sub-chats',
+  'switcher.tree.expand': 'Show {n} sub-chats',
+  'switcher.tree.free': 'Release from tree',
 } as const;
 
 export type MessageKey = keyof typeof en;

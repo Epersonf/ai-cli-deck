@@ -662,4 +662,9 @@ export const zh: Messages = {
   'webhook.unmark': '不再为此对话调用 Webhook',
   'chat.fromOther': '来自对话 {name} 的消息',
   'chat.fromOther.open': '打开发送此消息的对话',
+  'chat.tool.openChat': '打开对话',
+  'chat.tool.openChat.gone': '该对话已不存在',
+  'switcher.tree.collapse': '收起 {n} 个子对话',
+  'switcher.tree.expand': '展开 {n} 个子对话',
+  'switcher.tree.free': '从树中移出',
 };

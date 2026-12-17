@@ -1,5 +1,5 @@
 import type { Session } from '@deck/shared';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useT } from '../../shared/i18n/store';
 import { PlusIcon } from '../../shared/ui/Icons';
 import { KebabMenu } from '../../shared/ui/KebabMenu';
@@ -8,7 +8,10 @@ import { TasksSection } from '../tasks/TasksSection';
 import { ProfileRename } from './ProfileRename';
 import { useChatTitles } from './chatTitlesStore';
 import { useProfiles } from './profilesStore';
+import { chatTree } from './chatTree';
+import { useCollapsed } from './collapsedStore';
 import { SessionRow } from './SessionRow';
+import { TreeToggle } from './TreeToggle';
 import { useSessions } from './sessionsStore';
 import { filterSessions } from './switcherSearch';
 import { useProfileActions } from './useProfileActions';
@@ -29,8 +32,14 @@ export function ProfileView({ group, onBack, onNewSession, onPick }: Props) {
   const titles = useChatTitles((s) => s.titles);
   const actions = useProfileActions(group, onNewSession);
   const [query, setQuery] = useState('');
-  const shown = filterSessions(group.sessions, providers, query, titles);
-  const selectionOrder = shown.map((session) => session.id);
+  const collapsed = useCollapsed((s) => s.ids);
+  const found = filterSessions(group.sessions, providers, query, titles);
+  // A search lists matches flat: a hit may sit under a folded or non-matching parent.
+  const rows =
+    query.trim() === ''
+      ? chatTree(found, collapsed, activeId)
+      : found.map((session) => ({ session, depth: 0, kids: 0, collapsed: false }));
+  const selectionOrder = rows.map((row) => row.session.id);
   return (
     <>
       <div className="profile-head">
@@ -64,12 +73,17 @@ export function ProfileView({ group, onBack, onNewSession, onPick }: Props) {
         onChange={(e) => setQuery(e.target.value)}
       />
       {group.sessions.length === 0 && <p className="empty">{t('profile.noTerminals')}</p>}
-      {group.sessions.length > 0 && shown.length === 0 && (
+      {group.sessions.length > 0 && rows.length === 0 && (
         <p className="empty">{t('switcher.noMatch')}</p>
       )}
       <ul className="session-list">
-        {shown.map((session) => (
-          <li key={session.id}>
+        {rows.map(({ session, depth, kids, collapsed: folded }) => (
+          <li
+            key={session.id}
+            className={depth > 0 ? 'tree-child' : undefined}
+            style={depth > 0 ? ({ '--depth': Math.min(depth, 3) } as CSSProperties) : undefined}
+          >
+            {kids > 0 && <TreeToggle id={session.id} kids={kids} collapsed={folded} />}
             <SessionRow
               session={session}
               index={sessions.indexOf(session)}

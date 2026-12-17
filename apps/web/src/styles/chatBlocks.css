@@ -379,3 +379,35 @@ button.danger {
 .origin-tag:disabled {
   opacity: 0.6;
 }
+
+/* The button of a chat-tool card that opens the chat the call acted on. */
+.tool-actions {
+  display: flex;
+  padding: 0 8px 6px;
+}
+.open-chat {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 0 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msg-focus .bubble {
+  animation: msg-focus 2.5s ease-out;
+}
+@keyframes msg-focus {
+  0%,
+  60% {
+    box-shadow: 0 0 0 3px var(--amber), var(--glow);
+  }
+  100% {
+    box-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .msg-focus .bubble {
+    animation: none;
+    box-shadow: 0 0 0 3px var(--amber);
+  }
+}

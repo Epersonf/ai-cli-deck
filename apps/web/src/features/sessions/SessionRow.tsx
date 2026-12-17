@@ -108,6 +108,18 @@ export function SessionRow({ session, index, active, onPick, selectionOrder }: P
             icon: <TransferIcon size={16} />,
             onSelect: () => useFork.getState().open(session),
           },
+          ...(session.treeParentId === null
+            ? []
+            : [
+                {
+                  label: t('switcher.tree.free'),
+                  onSelect: () =>
+                    void useSessions
+                      .getState()
+                      .freeFromTree(session.id)
+                      .catch(() => undefined),
+                },
+              ]),
           {
             label: t(session.archivedAt ? 'chat.unarchive' : 'chat.archive'),
             onSelect: () =>

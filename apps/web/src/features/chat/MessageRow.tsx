@@ -64,6 +64,7 @@ export const MessageRow = memo(function MessageRow({
       return (
         <ToolCard
           block={block}
+          sessionId={sessionId}
           open={openToolId === block.id}
           onToggle={() => toggleTool(block.id)}
         />

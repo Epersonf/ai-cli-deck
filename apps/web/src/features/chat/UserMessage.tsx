@@ -34,7 +34,7 @@ export function UserMessage({ sessionId, id, text, attachments, origin, busy }: 
 
   if (editing) {
     return (
-      <div className="msg user editing">
+      <div className="msg user editing" data-msg={id}>
         <div className="bubble edit-box">
           <textarea
             autoFocus
@@ -61,7 +61,7 @@ export function UserMessage({ sessionId, id, text, attachments, origin, busy }: 
     );
   }
   return (
-    <div className="msg user">
+    <div className="msg user" data-msg={id}>
       <div className="bubble">
         {attachments.length > 0 && (
           <div className="chips">

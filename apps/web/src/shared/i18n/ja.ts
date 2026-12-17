@@ -690,4 +690,9 @@ export const ja: Messages = {
   'webhook.unmark': 'このチャットの Webhook 呼び出しをやめる',
   'chat.fromOther': 'チャット {name} からのメッセージ',
   'chat.fromOther.open': 'このメッセージを送ったチャットを開く',
+  'chat.tool.openChat': 'チャットを開く',
+  'chat.tool.openChat.gone': 'そのチャットはもう存在しません',
+  'switcher.tree.collapse': '子チャット {n} 件を折りたたむ',
+  'switcher.tree.expand': '子チャット {n} 件を表示',
+  'switcher.tree.free': 'ツリーから外す',
 };

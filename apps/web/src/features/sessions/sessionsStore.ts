@@ -14,6 +14,8 @@ interface SessionsState {
   remove(id: string): Promise<void>;
   archive(id: string, archived: boolean): Promise<void>;
   rename(id: string, name: string | null): Promise<void>;
+  /** Takes the chat out from under its parent in the chat tree. */
+  freeFromTree(id: string): Promise<void>;
   /** Bases the session in another folder (Files, git and chats follow). */
   setFolder(id: string, path: string): Promise<void>;
   select(id: string): void;
@@ -49,6 +51,9 @@ export const useSessions = create<SessionsState>()((set, get) => ({
   },
   async setFolder(id, path) {
     get().upsert(await api.setSessionFolder(id, path));
+  },
+  async freeFromTree(id) {
+    get().upsert(await api.freeSessionFromTree(id));
   },
   async rename(id, name) {
     get().upsert(await api.renameSession(id, name));

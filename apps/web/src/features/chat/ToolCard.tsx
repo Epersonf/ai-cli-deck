@@ -1,5 +1,7 @@
 import { useT } from '../../shared/i18n/store';
 import type { Block } from './blocks';
+import { OpenChatButton } from './OpenChatButton';
+import { orchestrationTarget } from './orchestrationTarget';
 import { ToolGlyph } from './ToolGlyph';
 import { editParts, inputText, summarize } from './toolInfo';
 
@@ -26,10 +28,13 @@ export function EditView({ name, input }: { name: string; input: unknown }) {
 /** One tool call: a line saying what it is doing, opened for its input and output. */
 export function ToolCard({
   block,
+  sessionId = '',
   open,
   onToggle,
 }: {
   block: Tool;
+  /** The chat this card is shown in. */
+  sessionId?: string;
   open: boolean;
   onToggle(): void;
 }) {
@@ -39,6 +44,7 @@ export function ToolCard({
   const shownTitle = missingWebDetails ? t('chat.tool.webUnknown') : title;
   const state = block.result === null ? 'running' : block.result.isError ? 'error' : 'done';
   const output = block.result?.output ?? '';
+  const target = orchestrationTarget(block.name, block.input, output);
   const isEdit = editParts(block.name, block.input).length > 0;
   return (
     <div className={`tool-card ${state}`}>
@@ -55,6 +61,7 @@ export function ToolCard({
         <span className="tool-title">{shownTitle}</span>
         <span className="tool-state">{t(`chat.tool.${state}`)}</span>
       </button>
+      {target && <OpenChatButton target={target} from={sessionId} />}
       {open && (
         <div className="tool-body">
           {isEdit ? (

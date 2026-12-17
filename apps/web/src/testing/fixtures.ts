@@ -13,6 +13,7 @@ export const makeSession = (id: string, cwd: string, provider = 'claude'): Sessi
   sharedCwdWith: [],
   name: null,
   parentId: null,
+  treeParentId: null,
   archivedAt: null,
   meta: {},
 });

@@ -5,6 +5,7 @@ import type { Block } from './blocks';
 import { MessageRow } from './MessageRow';
 import { OlderButton } from './OlderButton';
 import { TodoPanel } from './TodoPanel';
+import { useFocusMessage } from './useFocusMessage';
 import { useLoadOlder } from './useLoadOlder';
 import { useStickToBottom } from './useStickToBottom';
 
@@ -29,6 +30,7 @@ export function MessageList({ sessionId, visible, blocks, busy, empty, older }: 
     ...older,
     firstKey: first ? `${first.kind}-${first.id}` : '',
   });
+  useFocusMessage(box, sessionId, blocks, visible, older);
   const toggleTool = (id: string): void =>
     setOpenToolId((current) => (current === id ? null : id));
   return (

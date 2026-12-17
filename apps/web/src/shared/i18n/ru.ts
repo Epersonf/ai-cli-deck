@@ -687,4 +687,9 @@ export const ru: Messages = {
   'webhook.unmark': 'Больше не вызывать webhook для этого чата',
   'chat.fromOther': 'Сообщение из чата {name}',
   'chat.fromOther.open': 'Открыть чат, приславший это сообщение',
+  'chat.tool.openChat': 'Открыть чат',
+  'chat.tool.openChat.gone': 'Этого чата больше нет',
+  'switcher.tree.collapse': 'Свернуть вложенные чаты ({n})',
+  'switcher.tree.expand': 'Показать вложенные чаты ({n})',
+  'switcher.tree.free': 'Убрать из дерева',
 };

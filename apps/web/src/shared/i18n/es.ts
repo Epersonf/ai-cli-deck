@@ -696,4 +696,9 @@ export const es: Messages = {
   'webhook.unmark': 'Dejar de llamar al webhook para este chat',
   'chat.fromOther': 'Mensaje del chat {name}',
   'chat.fromOther.open': 'Abrir el chat que envió este mensaje',
+  'chat.tool.openChat': 'Abrir el chat',
+  'chat.tool.openChat.gone': 'Ese chat ya no existe',
+  'switcher.tree.collapse': 'Ocultar {n} subchats',
+  'switcher.tree.expand': 'Mostrar {n} subchats',
+  'switcher.tree.free': 'Soltar del árbol',
 };

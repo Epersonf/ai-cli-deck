@@ -65,6 +65,8 @@ export const api = {
     request(SessionSchema, 'PUT', `${session(id)}/cwd`, { path }),
   archiveSession: (id: string, archived: boolean) =>
     request(SessionSchema, 'PATCH', `${session(id)}/archive`, { archived }),
+  freeSessionFromTree: (id: string) =>
+    request(SessionSchema, 'DELETE', `${session(id)}/tree-parent`),
   templates: () => request(z.array(TemplateInfoSchema), 'GET', '/api/templates'),
   templateSkeleton: () =>
     request(z.object({ text: z.string() }), 'GET', '/api/templates/skeleton').then((r) => r.text),

@@ -699,4 +699,9 @@ export const fr: Messages = {
   'webhook.unmark': 'Ne plus appeler le webhook pour cette conversation',
   'chat.fromOther': 'Message de la conversation {name}',
   'chat.fromOther.open': 'Ouvrir la conversation qui a envoyé ce message',
+  'chat.tool.openChat': 'Ouvrir la conversation',
+  'chat.tool.openChat.gone': "Cette conversation n'existe plus",
+  'switcher.tree.collapse': 'Masquer {n} sous-conversations',
+  'switcher.tree.expand': 'Afficher {n} sous-conversations',
+  'switcher.tree.free': "Détacher de l'arborescence",
 };
