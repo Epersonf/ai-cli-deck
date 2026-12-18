@@ -11,10 +11,12 @@ import { ToolsDialog } from './ToolsDialog';
 const OFF = {
   caveman: false,
   grillMe: false,
+  browserHarness: false,
   graphify: false,
   toolDiet: false,
   skillDiet: false,
   graphifyReady: false,
+  browserHarnessReady: false,
   message: null,
 };
 const RTK = { enabled: false, binaryReady: false, supportedAgents: [], message: null };
@@ -45,6 +47,26 @@ async function open(group: ToolGroup = 'tools') {
 }
 
 describe('tools dialog', () => {
+  it('shows loading state before server settings arrive', async () => {
+    let resolveTools!: (value: typeof OFF) => void;
+    let resolveRtk!: (value: typeof RTK) => void;
+    vi.spyOn(api, 'agentTools').mockReturnValue(new Promise((resolve) => (resolveTools = resolve)));
+    vi.spyOn(api, 'tokenSaving').mockReturnValue(new Promise((resolve) => (resolveRtk = resolve)));
+    const host = document.body.appendChild(document.createElement('div'));
+    const root = createRoot(host);
+    unmount = () => (act(() => root.unmount()), host.remove());
+    await act(async () => root.render(<ToolsDialog group="skills" onClose={() => undefined} />));
+
+    expect(host.querySelector('[role="status"]')?.textContent).toContain('Loading');
+    expect(host.querySelector('input[type="checkbox"]')).toBeNull();
+
+    await act(async () => {
+      resolveTools(OFF);
+      resolveRtk(RTK);
+    });
+    expect(host.querySelector('[data-tool="grillMe"] input')).not.toBeNull();
+  });
+
   it('lists the tools apart from the skills and narrows the list as you type', async () => {
     const { host, ids, search } = await open();
     expect(ids()).toEqual(['rtk', 'graphify', 'toolDiet', 'skillDiet']);
@@ -59,7 +81,7 @@ describe('tools dialog', () => {
 
   it('lists only the skills, searchable the same way', async () => {
     const { host, ids, search } = await open('skills');
-    expect(ids()).toEqual(['caveman', 'grillMe']);
+    expect(ids()).toEqual(['caveman', 'grillMe', 'browserHarness']);
     expect(host.querySelector('h2, h3')?.textContent).toBe('Skills');
     await search('GRILL');
     expect(ids()).toEqual(['grillMe']);
@@ -75,6 +97,7 @@ describe('tools dialog', () => {
     expect(save).toHaveBeenCalledWith({
       caveman: false,
       grillMe: true,
+      browserHarness: false,
       graphify: false,
       toolDiet: false,
       skillDiet: false,

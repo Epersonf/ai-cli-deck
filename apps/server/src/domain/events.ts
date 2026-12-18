@@ -25,9 +25,15 @@ export type DeckEvent =
   | { kind: 'memory'; scope: 'global' | 'profile'; profileId: string | null }
   | { kind: 'removed'; sessionId: string }
   | { kind: 'approval'; request: ApprovalRequest }
-  | { kind: 'preview'; sessionId: string; url: string }
-  | { kind: 'new-tab'; sessionId: string; url: string }
-  | { kind: 'agent-browser'; sessionId: string };
+  | {
+      kind: 'secret-request';
+      sessionId: string;
+      requestId: string;
+      prompt: string;
+      destination: string;
+      details?: string;
+      expiresAt: number;
+    };
 
 export type EventListener = (event: DeckEvent) => void;
 

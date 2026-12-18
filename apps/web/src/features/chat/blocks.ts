@@ -3,7 +3,6 @@ import type { Block, PartialText } from './blockTypes';
 import { userBlock } from './userBlock';
 
 export type { Attachment, Block, PartialText } from './blockTypes';
-
 const indexOf = (blocks: readonly Block[], kind: Block['kind'], id: string): number => {
   for (let i = blocks.length - 1; i >= 0; i -= 1) {
     const block = blocks[i];
@@ -39,19 +38,16 @@ export function applyEvent(blocks: readonly Block[], event: ChatEvent): Block[] 
     case 'thinking': {
       const id = itemId(blocks, event.id);
       const at = indexOf(blocks, event.t, id);
-      const block: Block = { kind: event.t, id, text: event.text, streaming: false };
+      const block: Block = { kind: event.t, id, text: event.text, streaming: false,
+        ...(event.t === 'text' && event.at ? { at: event.at } : {}) };
       return at < 0 ? [...blocks, block] : replaceAt(blocks, at, block);
     }
     case 'image':
       return [
         ...blocks,
-        {
-          kind: 'image',
-          id: itemId(blocks, event.id),
-          mediaType: event.mediaType,
-          data: event.data,
-          name: event.name,
-        },
+        { kind: 'image', id: itemId(blocks, event.id), sourceId: event.id,
+          mediaType: event.mediaType, data: event.data, name: event.name,
+          ...(event.at ? { at: event.at } : {}) },
       ];
     case 'tool': {
       const id = itemId(blocks, event.id);
@@ -132,10 +128,7 @@ export function applyDelta(blocks: readonly Block[], delta: PartialText): Block[
   return [...blocks, { kind: delta.kind, id, text: delta.text, streaming: true }];
 }
 
-export function fromReplay(
-  events: readonly ChatEvent[],
-  partials: readonly PartialText[],
-): Block[] {
+export function fromReplay(events: readonly ChatEvent[], partials: readonly PartialText[]): Block[] {
   let blocks: Block[] = [];
   for (const event of events) blocks = applyEvent(blocks, event);
   for (const partial of partials) {

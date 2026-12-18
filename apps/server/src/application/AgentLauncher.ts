@@ -1,6 +1,6 @@
 import { BriefingBook } from './BriefingBook.js';
 import type { BriefingStore } from './BriefingStore.js';
-import { AGENT_EFFORTS, type PermissionMode, type Session } from '@deck/shared';
+import { AGENT_EFFORTS, type Effort, type PermissionMode, type Session } from '@deck/shared';
 import type { AgentConfig, AgentSpec } from '../domain/agent.js';
 import type { RunState } from './ChatSettings.js';
 import { invalid } from '../domain/errors.js';
@@ -24,7 +24,7 @@ export interface LauncherDeps {
   /** The permission mode last chosen in a provider; new chats start with it. */
   defaultMode?(providerId: string): string | null;
   /** The reasoning effort last chosen in this provider/profile. */
-  defaultEffort?(providerId: string): string | null;
+  defaultEffort?(providerId: string): Effort | null;
   /** The Memory section of the briefing for a provider's chats (changes show in new conversations). */
   memoryBriefing?(providerId: string): string;
   /** True when the Android app lets agents use the phone: the briefing then tells them so. */
@@ -34,6 +34,7 @@ export interface LauncherDeps {
   /** App-local RTK binary directory, only when token saving is enabled. */
   tokenSavingBin?(providerId: string): string | null;
   graphifyBin?(): string | null;
+  browserHarnessBin?(): string | null;
   /** `offerGraphify`: the agent can switch Graphify on itself (Claude agents only). */
   agentToolsBriefing?(offerGraphify: boolean): string;
   /** The tool diet is on: Claude agents defer MCP tool schemas behind tool search. */
@@ -93,15 +94,16 @@ export class AgentLauncher {
       this.deps.binDir,
       this.deps.tokenSavingBin?.(providerId) ?? null,
       this.deps.graphifyBin?.() ?? null,
-    ].filter(
-      (value): value is string => value !== null,
-    );
+      this.deps.browserHarnessBin?.() ?? null,
+    ].filter((value): value is string => value !== null);
     let env = this.deps.baseEnv;
     for (const dir of dirs) {
       const { key, value } = prependToPath(env, dir);
       env = { ...env, [key]: value };
     }
-    return Object.fromEntries(Object.entries(env).filter(([key, value]) => this.deps.baseEnv[key] !== value));
+    return Object.fromEntries(
+      Object.entries(env).filter(([key, value]) => this.deps.baseEnv[key] !== value),
+    );
   }
 
   private env(session: Session, ctx: ProviderContext, own: Record<string, string>) {
@@ -114,6 +116,7 @@ export class AgentLauncher {
       DECK_URL: this.deps.deckUrl,
       DECK_SESSION_ID: session.id,
       DECK_MCP_URL: ctx.mcpUrl,
+      ...(this.deps.browserHarnessBin?.() ? { BROWSER_USE_HEADLESS: '1' } : {}),
       ...(this.dieting(session) ? { ENABLE_TOOL_SEARCH: 'true' } : {}),
     };
   }

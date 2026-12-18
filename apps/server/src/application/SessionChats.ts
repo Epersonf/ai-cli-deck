@@ -1,4 +1,4 @@
-import type { ChatConfig, ChatEvent, ChatOrigin, ChatUsage, ImageInput } from '@deck/shared';
+import type { ChatConfig, ChatEvent, ChatMessageOrigin, ChatUsage, ImageInput } from '@deck/shared';
 import type { AgentConfig, PermissionAnswer } from '../domain/agent.js';
 import type { ChatPage } from '../domain/ChatPage.js';
 import { recentText } from './chatRepair.js';
@@ -24,15 +24,23 @@ export class SessionChats {
     this.touch(id);
     await this.chatOf(id).send(text, images);
   }
+  /** Sends an agent-to-agent message and records the calling chat and exact call time. */
+  async sendFromAgent(
+    id: string,
+    text: string,
+    origin: ChatMessageOrigin,
+  ): Promise<void> {
+    this.touch(id);
+    await this.chatOf(id).send(text, [], text, origin);
+  }
   async sendOrQueue(
     id: string,
     text: string,
     images: readonly ImageInput[] = [],
     steer = false,
-    origin?: ChatOrigin,
   ): Promise<void> {
     this.touch(id);
-    await this.chatOf(id).queue.sendOrQueue(text, images, steer, origin);
+    await this.chatOf(id).queue.sendOrQueue(text, images, steer);
   }
   readonly chooseRetry = (
     id: string,
@@ -84,6 +92,15 @@ export class SessionChats {
     await chat.ready();
     return chat.older(before);
   }
+
+  async image(id: string, imageId: string) {
+    const chat = this.chatOf(id);
+    await chat.ready();
+    return chat.image(imageId);
+  }
+
+  readonly appendImage = (id: string, data: Buffer, name: string): Promise<string> =>
+    this.chatOf(id).appendImage(data, name);
 
   async settings(id: string): Promise<ChatConfig> {
     return (await this.snapshot(id)).config;

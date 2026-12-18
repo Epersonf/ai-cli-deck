@@ -25,5 +25,5 @@ export function useServerSettings<T>(load: () => Promise<T>) {
       .catch((e: unknown) => (setError(reason(e)), false))
       .finally(() => setBusy(false));
   };
-  return { status, busy, error, save };
+  return { status, busy, error, loading: status === null && error === null, save };
 }

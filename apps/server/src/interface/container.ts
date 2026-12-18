@@ -2,6 +2,7 @@ import type { ProviderPlugins } from '../infrastructure/plugins/registry.js';
 import type { PublicConfig } from '@deck/shared';
 import type { AgentMemoryDeps } from '../application/AgentMemory.js';
 import type { MemoryService } from '../application/MemoryService.js';
+import type { MemoryRagService } from '../application/MemoryRagService.js';
 import type { ModelBook } from '../application/ModelBook.js';
 import type { ModelCatalog } from '../application/ModelCatalog.js';
 import type { ProfileService } from '../application/ProfileService.js';
@@ -9,7 +10,6 @@ import type { SignInService } from '../application/SignInService.js';
 import type { TaskService } from '../application/TaskService.js';
 import type { TemplateService } from '../application/TemplateService.js';
 import type { ProviderStatusInfo } from '../infrastructure/providers/status.js';
-import type { BrowserTabs } from '../application/BrowserTabs.js';
 import type { ChatViewers } from '../application/ChatViewers.js';
 import type { ActivityTracker } from '../application/ActivityTracker.js';
 import type { ReplyLinks } from '../application/ReplyLinks.js';
@@ -24,7 +24,6 @@ import type { ChatWatch } from '../application/orchestration/ChatWatch.js';
 import type { WebhookService } from '../application/webhook/WebhookService.js';
 import type { ChatService } from '../application/ChatService.js';
 import type { BrowserService } from '../application/BrowserService.js';
-import type { PreviewService } from '../application/PreviewService.js';
 import type { SessionManager } from '../application/SessionManager.js';
 import type { WorkspaceService } from '../application/WorkspaceService.js';
 import type { GitReviewService } from '../application/GitReviewService.js';
@@ -42,6 +41,9 @@ import type { TokenSavingService } from '../application/TokenSavingService.js';
 import type { AgentToolsService } from '../application/AgentToolsService.js';
 import type { McpServers } from '../application/McpServers.js';
 import type { DesktopUpdateService } from '../application/DesktopUpdateService.js';
+import type { LuaPlugins } from '../application/LuaPlugins.js';
+import type { SecretBroker } from '../application/SecretBroker.js';
+import type { SecretEnvWriter } from '../infrastructure/machine/SecretEnvWriter.js';
 
 export interface SecurityOptions {
   bindHost: string;
@@ -75,11 +77,11 @@ export interface Container {
   /** Which chats are on someone's screen (their finished answers are not announced). */
   viewers?: ChatViewers;
   /** The browser tabs of each session, one list for every device. */
-  browserTabs?: BrowserTabs;
   workspace: WorkspaceService;
   gitReview: GitReviewService;
-  preview: PreviewService;
   browser: BrowserService;
+  secretBroker: SecretBroker;
+  secretEnv: SecretEnvWriter;
   providers: ProviderRegistry;
   bus: EventBus;
   publicConfig: PublicConfig;
@@ -92,6 +94,9 @@ export interface Container {
   tasks: TaskService;
   /** The deck's notes, global and per profile. */
   memory: MemoryService;
+  memoryRag: MemoryRagService;
+  /** Agent-created Lua hooks in a restricted interpreter. */
+  luaPlugins?: LuaPlugins;
   tokenSaving: TokenSavingService;
   agentTools: AgentToolsService;
   /** The custom MCP servers of each profile. */

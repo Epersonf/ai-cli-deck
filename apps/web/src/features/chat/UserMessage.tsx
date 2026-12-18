@@ -1,29 +1,49 @@
 import { useState } from 'react';
-import type { ChatOrigin } from '@deck/shared';
-import { OriginTag } from './OriginTag';
 import { useT } from '../../shared/i18n/store';
 import { PencilIcon } from '../../shared/ui/Icons';
 import type { Attachment } from './blocks';
 import { sendChat } from './connection';
 import { FileIcon } from '../../shared/ui/ShapeIcons';
+import type { MessageOrigin } from './blockTypes';
+import { messageTime } from './messageTime';
+import { useSessions } from '../sessions/sessionsStore';
+import { PEER_ID } from '../../shared/api/base';
+import { PEER_PATH } from '@deck/shared';
+import { useNetwork } from '../devices/networkStore';
 
 interface Props {
   sessionId: string;
   id: string;
   text: string;
   attachments: Attachment[];
-  /** The chat that sent it, when the person did not write it. */
-  origin: ChatOrigin | null;
+  at: string;
+  origin?: MessageOrigin;
   /** An answer is being written: editing waits (the person can stop it first). */
   busy: boolean;
 }
 
 /** The person's message: a plate with a pencil that opens an editor (the chat goes back to this point). */
-export function UserMessage({ sessionId, id, text, attachments, origin, busy }: Props) {
+export function UserMessage({ sessionId, id, text, attachments, at, origin, busy }: Props) {
   const t = useT();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(text);
   const [revert, setRevert] = useState(false);
+  const openOrigin = async (): Promise<void> => {
+    const currentDevice = PEER_ID ?? useNetwork.getState().status?.id;
+    if (origin?.deviceId && currentDevice && origin.deviceId !== currentDevice) {
+      const peer = encodeURIComponent(origin.deviceId);
+      const chat = encodeURIComponent(origin.sessionId);
+      window.location.assign(`${PEER_PATH}/${peer}/?chat=${chat}`);
+      return;
+    }
+    let sessions = useSessions.getState().sessions;
+    if (!sessions.some((session) => session.id === origin?.sessionId)) {
+      await useSessions.getState().refresh();
+      sessions = useSessions.getState().sessions;
+    }
+    if (origin && sessions.some((session) => session.id === origin.sessionId))
+      useSessions.getState().select(origin.sessionId);
+  };
 
   const save = (): void => {
     const next = draft.trim();
@@ -34,7 +54,7 @@ export function UserMessage({ sessionId, id, text, attachments, origin, busy }: 
 
   if (editing) {
     return (
-      <div className="msg user editing" data-msg={id}>
+      <div className="msg user editing">
         <div className="bubble edit-box">
           <textarea
             autoFocus
@@ -61,7 +81,7 @@ export function UserMessage({ sessionId, id, text, attachments, origin, busy }: 
     );
   }
   return (
-    <div className="msg user" data-msg={id}>
+    <div className="msg user">
       <div className="bubble">
         {attachments.length > 0 && (
           <div className="chips">
@@ -73,9 +93,23 @@ export function UserMessage({ sessionId, id, text, attachments, origin, busy }: 
             ))}
           </div>
         )}
-        {origin && <OriginTag origin={origin} />}
         <p className="user-text">{text}</p>
-        {!busy && !origin && (
+        <div className="message-meta">
+          {origin && (
+            <>
+              <span>{t('chat.message.relayed')}</span>
+              <button type="button" className="message-origin" onClick={() => void openOrigin()}>
+                {t('chat.message.openOrigin', {
+                  name: origin.deviceName ? `${origin.name} · ${origin.deviceName}` : origin.name,
+                })}
+              </button>
+            </>
+          )}
+          {messageTime(origin?.calledAt ?? at) && (
+            <time dateTime={origin?.calledAt ?? at}>{messageTime(origin?.calledAt ?? at)}</time>
+          )}
+        </div>
+        {!busy && (
           <button
             type="button"
             className="bubble-edit"

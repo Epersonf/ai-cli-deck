@@ -1,4 +1,4 @@
-import { McpServerSchema } from '@deck/shared';
+import { McpServerSchema, type ActiveIntegration } from '@deck/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { notFound } from '../../../domain/errors.js';
@@ -17,6 +17,31 @@ export function mcpServerRoutes(app: FastifyInstance, c: Container): void {
   };
 
   app.get('/api/profiles/:id/mcp', (request) => c.mcpServers.list(profile(request.params)));
+  app.get('/api/profiles/:id/integrations', async (request): Promise<ActiveIntegration[]> => {
+    const id = profile(request.params);
+    const servers = await c.mcpServers.list(id);
+    const skills = c.agentTools.skills();
+    return [
+      ...servers.map((server) => ({
+        kind: 'mcp' as const,
+        name: server.name,
+        source: 'provider' as const,
+        scope: id,
+        state: 'unknown' as const,
+        detail: `${server.type}: ${server.target}`,
+        secrets: server.secrets,
+      })),
+      ...skills.map((skill) => ({
+        kind: 'skill' as const,
+        name: skill.name,
+        source: 'deck' as const,
+        scope: id,
+        state: 'available' as const,
+        detail: skill.description,
+        secrets: [],
+      })),
+    ];
+  });
   app.put('/api/profiles/:id/mcp', (request) =>
     c.mcpServers.put(profile(request.params), parseWith(McpServerSchema, request.body)),
   );

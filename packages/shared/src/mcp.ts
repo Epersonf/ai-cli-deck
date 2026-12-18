@@ -14,7 +14,10 @@ export const McpServerSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.enum(['http', 'sse']),
     name: McpNameSchema,
-    url: z.string().max(2000).refine((value) => /^https?:\/\//.test(value), 'Use an http(s) URL'),
+    url: z
+      .string()
+      .max(2000)
+      .refine((value) => /^https?:\/\//.test(value), 'Use an http(s) URL'),
     headers: Pairs.default({}),
   }),
   z.object({
@@ -41,6 +44,29 @@ export const McpServerViewSchema = z.object({
 export type McpServerView = z.infer<typeof McpServerViewSchema>;
 
 export const McpServerListSchema = z.array(McpServerViewSchema);
+
+export const IntegrationStateSchema = z.enum([
+  'configured',
+  'available',
+  'connecting',
+  'ready',
+  'failed',
+  'disabled',
+  'unknown',
+]);
+
+export const ActiveIntegrationSchema = z.object({
+  kind: z.enum(['mcp', 'skill']),
+  name: z.string(),
+  source: z.enum(['deck', 'provider', 'project']),
+  scope: z.string(),
+  state: IntegrationStateSchema,
+  detail: z.string().nullable(),
+  secrets: z.array(z.string()).default([]),
+});
+
+export const ActiveIntegrationListSchema = z.array(ActiveIntegrationSchema);
+export type ActiveIntegration = z.infer<typeof ActiveIntegrationSchema>;
 
 /** The result of loading a profile's servers into a chat that is already running. */
 export const McpReloadResultSchema = z.object({

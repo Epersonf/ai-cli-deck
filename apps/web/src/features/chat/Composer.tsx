@@ -1,7 +1,9 @@
 import { useCacheSend } from './useCacheSend';
+import { useChats } from './chatStore';
 import {
   useCallback,
   useEffect,
+  memo,
   useRef,
   useState,
   type ClipboardEvent,
@@ -27,8 +29,12 @@ import { ComposerRow } from './ComposerRow';
 import { useDraftText } from './useDraftText';
 import { useShortcuts } from './useShortcuts';
 import { withShellOutput } from './shellOutput';
+import { TextareaSizer } from './TextareaSizer';
 
 const MAX_HEIGHT = 220;
+const textareaSizer = new TextareaSizer(
+  typeof CSS !== 'undefined' && CSS.supports('field-sizing', 'content'),
+);
 const coarse = (): boolean => window.matchMedia?.('(pointer: coarse)').matches ?? false;
 
 interface Props {
@@ -38,7 +44,7 @@ interface Props {
 }
 
 /** The message box: Enter sends (a phone's Enter is a new line), pictures and PDFs can be pasted or dropped. */
-export function Composer({ sessionId, busy, visible }: Props) {
+export const Composer = memo(function Composer({ sessionId, busy, visible }: Props) {
   const [text, setText] = useDraftText(sessionId);
   const cacheSend = useCacheSend(sessionId);
   const [over, setOver] = useState(false);
@@ -60,8 +66,7 @@ export function Composer({ sessionId, busy, visible }: Props) {
   const fit = (): void => {
     const el = area.current;
     if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = `${Math.min(el.scrollHeight, MAX_HEIGHT)}px`;
+    textareaSizer.fit(el, MAX_HEIGHT);
   };
   const {
     suggest,
@@ -83,12 +88,19 @@ export function Composer({ sessionId, busy, visible }: Props) {
       setText('');
       return;
     }
-    if (busy && choice === undefined) return setChoosing(true);
+    const nativeSteering = useChats.getState().byId[sessionId]?.config?.agent === 'codex';
+    if (busy && choice === undefined && !nativeSteering) return setChoosing(true);
     cacheSend.request(() => {
       askNotifyPermission();
       // While an answer is being written the server holds the message in the chat's queue.
       const body = withShellOutput(sessionId, text.trim());
-      sendChat(sessionId, { type: 'send', text: body, images: files.items, queue: true, steer: choice === 'steer' });
+      sendChat(sessionId, {
+        type: 'send',
+        text: body,
+        images: files.items,
+        queue: true,
+        steer: choice === 'steer' || (choice === undefined && nativeSteering),
+      });
       shortcuts.sentNow();
       setText('');
       files.clear();
@@ -104,7 +116,8 @@ export function Composer({ sessionId, busy, visible }: Props) {
     requestAnimationFrame(fit);
   };
   const onKey = (event: KeyboardEvent): void => {
-    if (completionKey(event) || shortcuts.onKey(event as KeyboardEvent<HTMLTextAreaElement>)) return;
+    if (completionKey(event) || shortcuts.onKey(event as KeyboardEvent<HTMLTextAreaElement>))
+      return;
     if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing || coarse())
       return;
     event.preventDefault();
@@ -161,4 +174,4 @@ export function Composer({ sessionId, busy, visible }: Props) {
       />
     </div>
   );
-}
+});

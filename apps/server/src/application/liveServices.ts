@@ -6,7 +6,6 @@ import type { EventBus } from '../domain/events.js';
 import type { PhonePort, SystemPort, WorktreePort } from '../domain/ports.js';
 import { ActivityTracker } from './ActivityTracker.js';
 import { ApprovalNotifier } from './ApprovalNotifier.js';
-import { BrowserTabs } from './BrowserTabs.js';
 import { ApprovalService } from './ApprovalService.js';
 import type { AgentMemoryDeps } from './AgentMemory.js';
 import { applyMemoryRequest } from './memoryApply.js';
@@ -35,7 +34,6 @@ export function liveServices(deps: {
   replyLinks: ReplyLinks;
   activity: ActivityTracker;
   viewers: ChatViewers;
-  browserTabs: BrowserTabs;
   memoryAccess: AgentMemoryDeps;
   orchestration: ChatOrchestration;
   chatWatch: ChatWatch;
@@ -95,7 +93,6 @@ export function liveServices(deps: {
     replyLinks,
     activity,
     viewers,
-    browserTabs: new BrowserTabs(),
     memoryAccess,
     orchestration,
     chatWatch,

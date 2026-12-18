@@ -42,4 +42,14 @@ describe('groupSessions', () => {
     const groups = groupSessions(providers, [makeSession('a', '/w', 'gone')]);
     expect(groups.at(-1)).toMatchObject({ id: 'gone', label: 'gone', profile: false });
   });
+
+  it('lists child chats as ordinary chats in their provider group', () => {
+    const parent = makeSession('parent', '/w', 'claude');
+    const child = { ...makeSession('child', '/w', 'claude'), parentId: parent.id };
+    const groups = groupSessions(providers, [parent, child]);
+    expect(groups.find((group) => group.id === 'claude')?.sessions.map((item) => item.id)).toEqual([
+      'parent',
+      'child',
+    ]);
+  });
 });

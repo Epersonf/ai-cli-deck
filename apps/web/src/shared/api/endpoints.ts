@@ -19,19 +19,12 @@ import {
   TokenSavingStatusSchema,
   AgentToolsSettingsSchema,
   AgentToolsStatusSchema,
+  ActiveIntegrationListSchema,
   DesktopUpdateSchema,
 } from '@deck/shared';
 import { z } from 'zod';
-import {
-  BrowserStatusSchema,
-  PageInfoSchema,
-  type BrowserInput,
-  type BrowserStatus,
-  type PageInfo,
-} from './browserTypes';
 import { extensionOf, request, sendRaw, withToken } from './client';
 
-export type { BrowserInput, BrowserStatus, PageInfo };
 type CreateSessionBodyInput = Omit<CreateSessionBody, 'chatId'> & { chatId?: string | null };
 
 const enc = encodeURIComponent;
@@ -52,10 +45,23 @@ export const api = {
   setTokenSaving: (enabled: boolean) =>
     request(TokenSavingStatusSchema, 'PUT', '/api/token-saving', { enabled }),
   agentTools: () => request(AgentToolsStatusSchema, 'GET', '/api/agent-tools'),
+  answerSecretRequest: (id: string, requestId: string, secret: string) =>
+    request(z.object({ accepted: z.literal(true) }), 'POST', `${session(id)}/secret-request`, {
+      requestId,
+      secret,
+    }),
   setAgentTools: (settings: z.infer<typeof AgentToolsSettingsSchema>) =>
     request(AgentToolsStatusSchema, 'PUT', '/api/agent-tools', settings),
   providers: () => request(z.array(ProviderInfoSchema), 'GET', '/api/providers'),
+  integrations: (profile: string) =>
+    request(ActiveIntegrationListSchema, 'GET', `/api/profiles/${enc(profile)}/integrations`),
   sessions: () => request(z.array(SessionSchema), 'GET', '/api/sessions'),
+  chatImage: (sessionId: string, imageId: string) =>
+    request(
+      z.object({ mediaType: z.string(), data: z.string(), name: z.string() }),
+      'GET',
+      `${session(sessionId)}/images/${enc(imageId)}`,
+    ),
   createSession: (body: CreateSessionBodyInput) =>
     request(SessionSchema, 'POST', '/api/sessions', body),
   openSide: (id: string) => request(SessionSchema, 'POST', `${session(id)}/side`, {}),
@@ -97,16 +103,6 @@ export const api = {
   renameProfile: (id: string, label: string) =>
     request(ProfileSchema, 'PATCH', `/api/profiles/${enc(id)}`, { label }),
   deleteSession: (id: string) => request(z.void(), 'DELETE', session(id)),
-  browserTabs: (id: string) =>
-    request(
-      z.object({ tabs: z.array(z.number()).nullable() }),
-      'GET',
-      `${session(id)}/browser-tabs`,
-    ),
-  setBrowserTabs: (id: string, tabs: number[]) =>
-    request(z.object({ tabs: z.array(z.number()) }), 'PUT', `${session(id)}/browser-tabs`, {
-      tabs,
-    }),
   tree: (id: string, path: string, show: { hidden: boolean; ignored: boolean }) =>
     request(
       TreeResponseSchema,
@@ -125,15 +121,6 @@ export const api = {
     sendRaw(`${session(id)}/upload?dir=${enc(dir)}&name=${enc(file.name)}`, file),
   paste: (id: string, blob: Blob) =>
     sendRaw(`${session(id)}/paste?ext=${enc(extensionOf(blob.type))}`, blob),
-  browserStatus: () => request(BrowserStatusSchema, 'GET', '/api/browser'),
-  browserInstall: () => request(BrowserStatusSchema, 'POST', '/api/browser/install'),
-  browserState: (id: string) => request(PageInfoSchema, 'GET', `${session(id)}/browser`),
-  browserClose: (id: string) =>
-    request(z.object({ ok: z.boolean() }), 'DELETE', `${session(id)}/browser`),
-  browserNavigate: (id: string, url: string) =>
-    request(PageInfoSchema, 'POST', `${session(id)}/browser/navigate`, { url }),
-  browserInput: (id: string, input: BrowserInput) =>
-    request(PageInfoSchema, 'POST', `${session(id)}/browser/input`, input),
   approvals: () => request(z.array(ApprovalRequestSchema), 'GET', '/api/approvals?status=pending'),
   decide: (id: string, decision: ApprovalDecision) =>
     request(ApprovalRequestSchema, 'POST', `/api/approvals/${enc(id)}/decision`, { decision }),
@@ -150,7 +137,3 @@ export const downloadUrl = (id: string, path: string): string =>
 /** A session folder as a .zip download. */
 export const zipUrl = (id: string, path: string): string =>
   withToken(`${session(id)}/zip?path=${enc(path)}`);
-
-/** Current screenshot of the session's browser; `stamp` defeats caching. */
-export const browserShotUrl = (id: string, stamp: number): string =>
-  withToken(`${session(id)}/browser/screenshot?t=${stamp}`);

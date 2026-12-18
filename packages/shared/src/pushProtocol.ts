@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { ApprovalRequestSchema } from './approval.js';
-import { PREVIEW_TABS_MAX } from './browserProtocol.js';
 import { MemoryScopeSchema } from './memory.js';
 import { SessionSchema } from './session.js';
 
@@ -10,11 +9,14 @@ export const EVENTS_WS_PATH = '/ws/events';
 export const PushMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('session'), session: SessionSchema }),
   z.object({ type: z.literal('approval'), request: ApprovalRequestSchema }),
-  /** The browser tabs a session has open, the same on every device. */
   z.object({
-    type: z.literal('browser-tabs'),
+    type: z.literal('secret-request'),
     sessionId: z.string(),
-    tabs: z.array(z.number().int()).max(PREVIEW_TABS_MAX),
+    requestId: z.string(),
+    prompt: z.string(),
+    destination: z.string(),
+    details: z.string().max(8000).optional(),
+    expiresAt: z.number(),
   }),
   z.object({ type: z.literal('exit'), sessionId: z.string(), code: z.number().int().nullable() }),
   /** What a terminal is doing: printing right now (busy) or waiting, and its last line. */

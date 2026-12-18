@@ -56,6 +56,7 @@ describe('the briefing at the start of every request', () => {
     expect(next).not.toBe(first);
     expect(next).toContain('PC');
     expect(next).toContain('use tabs');
+    expect(next).toContain('Memory is a required source of user preferences');
     expect(launcher.spec(session, state('chat-2')).guide).toBe(next);
   });
   it('selects the smaller guide only for Codex profiles', async () => {

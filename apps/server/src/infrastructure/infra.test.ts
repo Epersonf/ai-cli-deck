@@ -21,7 +21,7 @@ describe('providers', () => {
     const ids = createProviderRegistry()
       .list()
       .map((p) => p.id);
-    expect(ids).toEqual(['claude', 'codex']);
+    expect(ids).toEqual(['claude', 'codex', 'opencode']);
   });
 });
 

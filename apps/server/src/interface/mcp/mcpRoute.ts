@@ -5,7 +5,6 @@ import { z } from 'zod';
 import { notFound } from '../../domain/errors.js';
 import { createAgentTools } from '../agent/agentTools.js';
 import { createDeviceTools } from '../agent/deviceTools.js';
-import { createOrchestrationTools } from '../agent/orchestrationTools.js';
 import type { Container } from '../container.js';
 import { parseWith } from '../http/errors.js';
 import { buildMcpServer } from './mcpServer.js';
@@ -24,18 +23,19 @@ export function mcpRoutes(app: FastifyInstance, c: Container): void {
     const session = c.sessions.get(sessionId);
     if (!session) throw notFound(`Session ${sessionId}`);
     // Always offered: "here" lets an agent manage this deck's terminals, tasks and files too.
-    const devices = { tools: createDeviceTools(c), cwd: session.cwd };
+    const local = c.network.status();
+    const devices = {
+      tools: createDeviceTools(c, {
+        sessionId, name: session.name ?? session.provider,
+        deviceId: local.id, deviceName: local.name,
+      }),
+      cwd: session.cwd,
+    };
     const compact = c.providers.get(session.provider)?.compactTools === true;
-    // Only Claude agents ask the user before a deck tool runs, so only they get the Graphify switch.
-    const claude = c.providers.get(session.provider)?.agent === 'claude';
-    const server = buildMcpServer(
-      createAgentTools(c, sessionId),
-      devices,
-      compact,
-      claude ? () => c.agentTools.enableGraphify() : null,
-      createOrchestrationTools(c, sessionId),
-      c.agentTools.skillDiet() ? (name) => c.agentTools.loadSkill(name) : null,
-    );
+    const loadSkill = c.agentTools.skillDiet()
+      ? (name: string) => c.agentTools.readSkill(name)
+      : null;
+    const server = buildMcpServer(createAgentTools(c, sessionId), devices, compact, loadSkill);
     const transport = new StreamableHTTPServerTransport({});
     reply.hijack();
     reply.raw.on('close', () => {

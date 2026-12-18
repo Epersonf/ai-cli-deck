@@ -98,6 +98,10 @@ export class FakeChatLog implements ChatLogPort {
   load(id: string): Promise<ChatEvent[]> {
     return Promise.resolve([...(this.logs.get(id) ?? [])]);
   }
+  image(id: string, imageId: string): Promise<string | null> {
+    const image = (this.logs.get(id) ?? []).find((event) => event.t === 'image' && event.id === imageId);
+    return Promise.resolve(image?.t === 'image' ? image.data || null : null);
+  }
   append(id: string, events: readonly ChatEvent[]): Promise<void> {
     this.logs.set(id, [...(this.logs.get(id) ?? []), ...events]);
     return Promise.resolve();

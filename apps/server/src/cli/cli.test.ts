@@ -20,12 +20,8 @@ describe('parseArgs', () => {
     expect(command('--help')).toEqual({ name: 'help' });
   });
 
-  it('expands ports and joins the free text of a reason', () => {
-    expect(command('preview', '3000')).toEqual({ name: 'preview', url: 'http://localhost:3000' });
-    expect(command('newtab', 'localhost:8080/x')).toEqual({
-      name: 'newtab',
-      url: 'http://localhost:8080/x',
-    });
+  it('parses screenshot and joins the free text of a reason', () => {
+    expect(command('preview')).toEqual({ name: 'preview' });
     expect(command('worktree', 'refactor', 'auth', 'module')).toEqual({
       name: 'worktree',
       reason: 'refactor auth module',
@@ -62,13 +58,23 @@ describe('parseArgs', () => {
   });
 
   it('reports usage errors', () => {
-    expect(parseArgs(['preview'])).toEqual({
+    expect(parseArgs(['preview', '3000'])).toEqual({
       ok: false,
-      error: 'usage: clideck preview <url|port>',
+      error: 'usage: clideck preview',
     });
     expect(parseArgs(['worktree'])).toMatchObject({ ok: false });
     expect(parseArgs(['status'])).toMatchObject({ ok: false });
     expect(parseArgs(['dance'])).toMatchObject({ ok: false });
+  });
+
+  it('parses Skill diet catalog and read commands', () => {
+    expect(command('skill', 'list')).toEqual({ name: 'skill', action: 'list', skill: null });
+    expect(command('skill', 'read', 'caveman')).toEqual({
+      name: 'skill',
+      action: 'read',
+      skill: 'caveman',
+    });
+    expect(parseArgs(['skill', 'read'])).toMatchObject({ ok: false });
   });
 });
 
@@ -81,7 +87,6 @@ describe('help and slash commands', () => {
       'port',
       'title',
       'preview',
-      'newtab',
       'worktree',
       'status',
       'install',

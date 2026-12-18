@@ -13,7 +13,6 @@ import './styles/explorer.css';
 import './styles/files.css';
 import './styles/tools.css';
 import './styles/viewer.css';
-import './styles/preview.css';
 import './styles/changes.css';
 import './styles/activity.css';
 import './styles/chat.css';

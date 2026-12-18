@@ -170,6 +170,7 @@
   min-width: 0;
   max-height: 220px;
   padding: 9px 10px;
+  field-sizing: content;
   resize: none;
 }
 .composer .send {

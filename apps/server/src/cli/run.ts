@@ -33,11 +33,27 @@ async function execute(command: Command, env: NodeJS.ProcessEnv): Promise<string
     case 'sessions':
       return show(await call(deck, 'GET', '/sessions'));
     case 'mcp':
-      return show(await call(deck, command.action === 'reload' ? 'POST' : 'GET', command.action === 'reload' ? '/mcp/reload' : '/mcp', command.action === 'reload' ? {} : undefined));
+      return show(
+        await call(
+          deck,
+          command.action === 'reload' ? 'POST' : 'GET',
+          command.action === 'reload' ? '/mcp/reload' : '/mcp',
+          command.action === 'reload' ? {} : undefined,
+        ),
+      );
     case 'task':
       return runTask(deck, command.action, command.args);
     case 'memory':
       return memoryCommand(deck, command.args);
+    case 'skill': {
+      if (command.action === 'list') return show(await call(deck, 'GET', '/skills'));
+      const result = (await call(
+        deck,
+        'GET',
+        `/skills/${encodeURIComponent(command.skill ?? '')}`,
+      )) as { content: string };
+      return result.content;
+    }
     case 'device':
       return deviceCommand(deck, command.args);
     case 'phone':
@@ -54,10 +70,9 @@ async function execute(command: Command, env: NodeJS.ProcessEnv): Promise<string
         : call(deck, 'POST', '/title', { title: command.title }))) as { title: string | null };
       return reply.title ?? '(no title)';
     }
-    case 'preview':
-      return show(await call(deck, 'POST', '/preview', { url: command.url }));
-    case 'newtab':
-      return show(await call(deck, 'POST', '/newtab', { url: command.url }));
+    case 'preview': {
+      return show(await call(deck, 'POST', '/browser/screenshot'));
+    }
     case 'folder':
       return show(
         await call(deck, 'POST', '/folder', { path: command.path, reason: command.reason }),

@@ -11,10 +11,10 @@ describe('clampRatio', () => {
 });
 
 describe('parseLayout', () => {
-  it('reads a valid stored layout', () => {
+  it('moves legacy preview layouts to Files after removing that panel', () => {
     expect(parseLayout('{"showRight":false,"rightView":"preview","ratio":0.4}')).toEqual({
       showRight: false,
-      rightView: 'preview',
+      rightView: 'files',
       ratio: 0.4,
     });
   });

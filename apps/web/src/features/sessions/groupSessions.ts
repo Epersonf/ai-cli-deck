@@ -9,15 +9,14 @@ export interface SessionGroup {
 }
 
 /**
- * One group per profile, in creation order. Built-in CLIs only appear while they have terminals;
+ * One group per profile, in creation order. Child chats remain selectable in the same profile;
  * a profile you made always appears, even when empty, so you can add a terminal to it.
  */
 export function groupSessions(
   providers: readonly ProviderInfo[],
   sessions: readonly Session[],
 ): SessionGroup[] {
-  // Sub-terminals live in the tabs of their main session, not in the profile lists.
-  const main = sessions.filter((s) => s.parentId === null);
+  const main = [...sessions];
   const known = new Set(providers.map((p) => p.id));
   const groups: SessionGroup[] = providers.map((p) => ({
     id: p.id,

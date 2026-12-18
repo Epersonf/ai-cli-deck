@@ -5,7 +5,7 @@ import type { AgentTools } from '../agent/agentTools.js';
 import { pageText } from './pagination.js';
 import { runAsync } from './mcpResult.js';
 
-/** The tools that drive the deck's Chromium (shown to the user in the Preview pane). */
+/** The tools that drive the headless Chromium and post screenshots into chat. */
 export function registerBrowserTools(server: McpServer, tools: AgentTools, pageSize = 16000): void {
   const target = z
     .string()
@@ -15,7 +15,7 @@ export function registerBrowserTools(server: McpServer, tools: AgentTools, pageS
     'browser_navigate',
     {
       description:
-        "Open an http(s) address in the deck's real Chromium (shown to the user in the Preview pane). Works for localhost and the internet.",
+        "Open an http(s) address in the deck's headless Chromium. Works for localhost and the internet.",
       inputSchema: { url: z.string().min(1).describe('URL, host or just a port') },
     },
     ({ url }) => runAsync(() => tools.browserNavigate(url)),
@@ -47,7 +47,7 @@ export function registerBrowserTools(server: McpServer, tools: AgentTools, pageS
     { description: 'Screenshot (JPEG) of the current page.' },
     async () => {
       try {
-        const image = await tools.browserScreenshot();
+        const { image } = await tools.browserScreenshot();
         return {
           content: [
             { type: 'image' as const, data: image.toString('base64'), mimeType: 'image/jpeg' },

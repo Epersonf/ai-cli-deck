@@ -1,4 +1,4 @@
-import { CHAT_META, parseLocalUrl, type Session } from '@deck/shared';
+import { CHAT_META, type Session } from '@deck/shared';
 import type { AgentConfig } from '../domain/agent.js';
 import { conflict, invalid } from '../domain/errors.js';
 import type { SystemPort } from '../domain/ports.js';
@@ -7,7 +7,7 @@ import { underItself } from './tree/underItself.js';
 import type { SessionRegistry } from './SessionRegistry.js';
 import { withMeta } from './sessionMeta.js';
 
-/** The small edits a session takes after it exists: notes, name, preview, base folder, worktree. */
+/** The small edits a session takes after it exists: notes, name, base folder, worktree. */
 export class SessionEdits {
   constructor(
     private readonly reg: SessionRegistry,
@@ -43,13 +43,6 @@ export class SessionEdits {
     this.reg.update(id, { treeParentId });
     await this.reg.persist();
     return this.get(id) ?? this.reg.require(id).session;
-  }
-
-  setPreview(id: string, url: string): string {
-    const safe = parseLocalUrl(url);
-    if (safe === null) throw invalid('Preview URL must be http(s) on localhost');
-    this.reg.update(id, { previewUrl: safe });
-    return safe;
   }
 
   /** Bases the session in another folder: Files, git status and chats follow it. The running program stays where it is. */

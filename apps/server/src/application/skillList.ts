@@ -8,7 +8,7 @@ export function skillList(skills: readonly Skill[]): string {
       `- ${name}: ${summary}${always ? ' Applies to ALL your answers: call load_skill for it right now, at the start of the chat.' : ''}`,
   );
   return [
-    'Skills available. To use one, call the `load_skill` tool of the deck MCP server with its name to get the full instructions; load only the ones that apply.',
+    'Skills available. Read one with `clideck skill read <name>` or call `load_skill` with its name; load only the ones that apply.',
     ...lines,
   ].join('\n');
 }

@@ -8,6 +8,7 @@ const usage = (ttlMs: number | null, age: number): ChatUsage => ({
   contextTokens: 42000,
   contextWindow: 200000,
   limits: [],
+  credits: [],
   cache: { read: 40000, write: null, ttlMs, at: new Date(now - age).toISOString() },
 });
 

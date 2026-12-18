@@ -8,6 +8,7 @@ const usage: ChatUsage = {
   costUsd: null,
   cache: null,
   limits: [],
+  credits: [],
 };
 afterEach(() => vi.restoreAllMocks());
 describe('when to resume a limited task', () => {

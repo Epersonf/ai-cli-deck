@@ -6,6 +6,7 @@ const usage = {
   contextTokens: 50_000,
   contextWindow: 200_000,
   limits: [],
+  credits: [],
   cache: null,
 };
 

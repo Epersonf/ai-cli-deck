@@ -7,7 +7,6 @@ import { FilesPanel } from './features/files/FilesPanel';
 import { useLayout } from './features/layout/layoutStore';
 import { Splitter } from './features/layout/Splitter';
 import { SidePane } from './features/side/SidePane';
-import { PreviewPanel } from './features/preview/PreviewPanel';
 import { useSessions, type View } from './features/sessions/sessionsStore';
 import { useT } from './shared/i18n/store';
 import { Gear } from './shared/ui/Gear';
@@ -30,6 +29,10 @@ export function Workspace({ sessions, activeId, wide, hasProfile, onNew, onProfi
   const split = wide && layout.showRight && sessions.length > 0;
   const children = sessions.filter((s) => s.parentId !== null);
   const mains = sessions.filter((s) => s.parentId === null);
+  const visibleChats =
+    activeId !== null && children.some((child) => child.id === activeId)
+      ? [...mains, ...children.filter((child) => child.id === activeId)]
+      : mains;
 
   const showing = (id: string, pane: View): boolean => {
     if (id !== activeId) return false;
@@ -43,7 +46,7 @@ export function Workspace({ sessions, activeId, wide, hasProfile, onNew, onProfi
   return (
     <main className={`workspace${split ? ' split' : ''}`} ref={root} style={columns}>
       <div className="col-left">
-        {mains.map((s) => (
+        {visibleChats.map((s) => (
           <ChatPane key={s.id} sessionId={s.id} visible={showing(s.id, 'chat')} />
         ))}
       </div>
@@ -59,7 +62,7 @@ export function Workspace({ sessions, activeId, wide, hasProfile, onNew, onProfi
         {split && (
           <div className="right-header">
             <PaneTabs
-              views={['files', 'changes', 'preview']}
+              views={['files', 'changes']}
               active={layout.rightView}
               className="right-tabs"
               onSelect={(v) => patch({ rightView: v === 'chat' ? 'files' : v })}
@@ -75,14 +78,11 @@ export function Workspace({ sessions, activeId, wide, hasProfile, onNew, onProfi
             </button>
           </div>
         )}
-        {mains.map((s) => (
+        {visibleChats.map((s) => (
           <FilesPanel key={`f${s.id}`} sessionId={s.id} visible={showing(s.id, 'files')} />
         ))}
-        {mains.map((s) => (
+        {visibleChats.map((s) => (
           <ChangesPanel key={`c${s.id}`} sessionId={s.id} visible={showing(s.id, 'changes')} />
-        ))}
-        {mains.map((s) => (
-          <PreviewPanel key={`p${s.id}`} sessionId={s.id} visible={showing(s.id, 'preview')} />
         ))}
       </div>
       {children.map((child) => (

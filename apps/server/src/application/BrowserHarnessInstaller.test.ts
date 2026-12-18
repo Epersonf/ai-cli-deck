@@ -1,0 +1,63 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { BrowserHarnessInstaller } from './BrowserHarnessInstaller.js';
+
+const dirs: string[] = [];
+afterEach(() => dirs.splice(0).forEach((dir) => rmSync(dir, { recursive: true, force: true })));
+
+function fixture(platform: NodeJS.Platform = 'linux') {
+  const dir = mkdtempSync(join(tmpdir(), 'browser-harness-'));
+  dirs.push(dir);
+  const home = join(dir, 'agent-tools', 'browser-harness');
+  const calls: { command: string; args: string[] }[] = [];
+  const installer = new BrowserHarnessInstaller({
+    home,
+    platform,
+    run: async (command, args) => {
+      calls.push({ command, args });
+      if (args.includes('pip')) {
+        const bin = join(home, platform === 'win32' ? 'Scripts' : 'bin');
+        mkdirSync(bin, { recursive: true });
+        writeFileSync(join(bin, platform === 'win32' ? 'browser-use.exe' : 'browser-use'), '');
+      }
+      return '';
+    },
+  });
+  return { installer, calls };
+}
+
+describe('Browser Harness installer', () => {
+  it('installs Browser Use CLI into an isolated venv', async () => {
+    const { installer, calls } = fixture();
+    await installer.install();
+    expect(installer.ready).toBe(true);
+    expect(calls.map(({ args }) => args)).toEqual([
+      ['-m', 'venv', '--clear', installer.home],
+      ['-m', 'pip', 'install', '--disable-pip-version-check', '--no-input', 'browser-use'],
+      ['install'],
+    ]);
+  });
+
+  it('keeps the install path correct on Windows', async () => {
+    const { installer } = fixture('win32');
+    expect(installer.binDir).toContain('Scripts');
+    await installer.install();
+    expect(installer.ready).toBe(true);
+  });
+
+  it('reports the failure without marking the CLI ready', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'browser-harness-fail-'));
+    dirs.push(dir);
+    const installer = new BrowserHarnessInstaller({
+      home: join(dir, 'venv'),
+      run: async () => { throw new Error('package unavailable'); },
+    });
+    await expect(installer.install()).rejects.toMatchObject({
+      kind: 'unavailable',
+      message: 'Could not install Browser Harness: package unavailable',
+    });
+    expect(installer.ready).toBe(false);
+  });
+});

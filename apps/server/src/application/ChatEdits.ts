@@ -1,4 +1,5 @@
 import type { ChatBook } from './ChatBook.js';
+import { withoutImageData } from '../domain/chatImage.js';
 import { planRewind } from './chatRewind.js';
 import type { ChatSettings } from './ChatSettings.js';
 import type { RuntimeDeps } from './ChatRuntime.js';
@@ -34,7 +35,8 @@ export class ChatEdits {
   private async show(events: Parameters<ChatBook['replace']>[0]): Promise<void> {
     this.d.meter.reset();
     await this.book.replace(events);
-    this.d.bus.publish({ kind: 'reset', sessionId: this.d.id, ...this.book.recent() });
+    const page = this.book.recent();
+    this.d.bus.publish({ kind: 'reset', sessionId: this.d.id, ...page, events: withoutImageData(page.events) });
   }
 
   async startOver(): Promise<void> {

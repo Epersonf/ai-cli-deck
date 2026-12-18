@@ -12,7 +12,7 @@ export class JsonAgentToolsStore {
     try {
       return AgentToolsSettingsSchema.parse(JSON.parse(await readFile(this.path, 'utf8')));
     } catch {
-      return { caveman: false, grillMe: false, graphify: false, toolDiet: false, skillDiet: false };
+      return { caveman: false, grillMe: false, browserHarness: false, graphify: false, toolDiet: false, skillDiet: false };
     }
   }
 
@@ -26,7 +26,9 @@ export class JsonAgentToolsStore {
   private async write(settings: AgentToolsSettings): Promise<void> {
     await mkdir(dirname(this.path), { recursive: true });
     const temporary = `${this.path}.tmp`;
-    await writeFile(temporary, JSON.stringify(AgentToolsSettingsSchema.parse(settings)), { mode: 0o600 });
+    await writeFile(temporary, JSON.stringify(AgentToolsSettingsSchema.parse(settings)), {
+      mode: 0o600,
+    });
     await rename(temporary, this.path);
   }
 }

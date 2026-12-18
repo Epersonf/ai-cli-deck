@@ -9,6 +9,7 @@ import type { ModelBook } from './ModelBook.js';
 import type { ModelCatalog } from './ModelCatalog.js';
 import type { QueueStore } from './QueueStore.js';
 import type { UsageHistoryStore } from './UsageHistoryStore.js';
+import type { LuaPlugins } from './LuaPlugins.js';
 
 export interface SessionManagerDeps {
   launcher: AgentLauncher;
@@ -27,6 +28,9 @@ export interface SessionManagerDeps {
   models: ModelBook;
   /** The models each provider offers. */
   catalog: ModelCatalog;
+  /** Retrieves per-turn memory for the session's provider and prompt. */
+  memoryContext?(profileId: string, query: string): Promise<string>;
+  luaPlugins?: LuaPlugins;
 }
 
 export interface CreateOptions {

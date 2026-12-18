@@ -1,4 +1,4 @@
-import { AGENT_PATH } from '@deck/shared';
+import { AGENT_PATH, ChatMessageOriginSchema } from '@deck/shared';
 import type { FastifyInstance } from 'fastify';
 import { RunTaskBodySchema, WatchBatteryBodySchema } from '@deck/shared';
 import { z } from 'zod';
@@ -9,7 +9,7 @@ import { parseWith } from '../errors.js';
 const Params = z.object({ sessionId: z.string().min(1) });
 const TaskParams = Params.extend({ taskId: z.string().min(1) });
 const RequestParams = Params.extend({ requestId: z.string().min(1) });
-const UrlBody = z.object({ url: z.string().min(1) });
+const SkillParams = Params.extend({ name: z.string().min(1).max(40) });
 const TitleBody = z.object({ title: z.string().max(200) });
 const MetaQuery = z.object({ key: z.string().min(1).optional() });
 const MetaBody = z.object({ key: z.string().min(1), value: z.string() });
@@ -31,6 +31,10 @@ const FolderBody = z.object({
   reason: z.string().max(500).default(''),
 });
 const ReasonBody = z.object({ reason: z.string().min(1).max(500) });
+const ChatMessageBody = z.object({
+  text: z.string().min(1).max(20_000),
+  origin: ChatMessageOriginSchema,
+});
 
 /** HTTP face of the agent tools, used by the `clideck` command. Loopback only. */
 export function agentRoutes(app: FastifyInstance, c: Container): void {
@@ -39,6 +43,11 @@ export function agentRoutes(app: FastifyInstance, c: Container): void {
 
   app.get(`${base}/whoami`, (request) => tools(request.params).whoami());
   app.get(`${base}/sessions`, (request) => tools(request.params).listSessions());
+  app.post(`${base}/message`, async (request) => {
+    const { text, origin } = parseWith(ChatMessageBody, request.body);
+    await c.sessions.sendFromAgent(parseWith(Params, request.params).sessionId, text, origin);
+    return { sent: true };
+  });
   app.get(`${base}/title`, (request) => tools(request.params).title());
   app.post(`${base}/title`, (request) =>
     tools(request.params).title(parseWith(TitleBody, request.body).title),
@@ -50,6 +59,10 @@ export function agentRoutes(app: FastifyInstance, c: Container): void {
   app.put(`${base}/meta`, (request) => {
     const { key, value } = parseWith(MetaBody, request.body);
     return tools(request.params).meta(key, value);
+  });
+  app.post(`${base}/browser/screenshot`, async (request) => {
+    const { image } = await tools(request.params).browserScreenshot();
+    return { image: image.toString('base64'), mediaType: 'image/jpeg' };
   });
   app.get(`${base}/phone/battery`, (request) => tools(request.params).phoneBattery());
   app.get(`${base}/phone/device`, (request) => tools(request.params).phoneDevice());
@@ -73,6 +86,13 @@ export function agentRoutes(app: FastifyInstance, c: Container): void {
   });
   app.get(`${base}/mcp`, (request) => tools(request.params).mcpList());
   app.post(`${base}/mcp/reload`, (request) => tools(request.params).mcpReload());
+  app.get(`${base}/skills`, (request) => tools(request.params).skills());
+  app.get(`${base}/skills/:name`, (request) => {
+    const { name } = parseWith(SkillParams, request.params);
+    return tools(request.params)
+      .readSkill(name)
+      .then((content) => ({ name, content }));
+  });
   app.get(`${base}/tasks`, (request) => tools(request.params).taskList());
   app.post(`${base}/tasks`, (request) => {
     const { command, name } = parseWith(RunTaskBodySchema, request.body);
@@ -87,12 +107,6 @@ export function agentRoutes(app: FastifyInstance, c: Container): void {
   );
   app.get(`${base}/tasks/:taskId/log`, (request) =>
     tools(request.params).taskLog(parseWith(TaskParams, request.params).taskId),
-  );
-  app.post(`${base}/preview`, (request) =>
-    tools(request.params).openPreview(parseWith(UrlBody, request.body).url),
-  );
-  app.post(`${base}/newtab`, (request) =>
-    tools(request.params).suggestNewTab(parseWith(UrlBody, request.body).url),
   );
   app.post(`${base}/worktree`, (request) =>
     tools(request.params).proposeWorktree(parseWith(ReasonBody, request.body).reason),

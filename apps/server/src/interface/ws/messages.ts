@@ -28,12 +28,8 @@ export function eventToMessage(event: DeckEvent, sessionId: string): ServerMessa
       return event.request.sessionId === sessionId
         ? { type: 'approval-request', request: event.request }
         : null;
-    case 'preview':
-      return event.sessionId === sessionId ? { type: 'preview-open', url: event.url } : null;
-    case 'agent-browser':
-      return event.sessionId === sessionId ? { type: 'preview-browser' } : null;
-    case 'new-tab':
-      return event.sessionId === sessionId ? { type: 'new-tab', url: event.url } : null;
+    case 'secret-request':
+      return null;
     case 'removed':
     case 'turn-done':
     case 'notify':

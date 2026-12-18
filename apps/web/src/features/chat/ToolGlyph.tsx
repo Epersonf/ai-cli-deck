@@ -1,6 +1,7 @@
 import { Gear } from '../../shared/ui/Gear';
 import { FileIcon, GlobeIcon, ListIcon, WrenchIcon } from '../../shared/ui/ShapeIcons';
 import { PencilIcon, SearchIcon, TerminalIcon } from '../../shared/ui/Icons';
+import { MessageIcon } from '../../shared/ui/MessageIcon';
 import type { ToolKind } from './toolInfo';
 
 /** The small picture in front of a tool's name. */
@@ -18,6 +19,8 @@ export function ToolGlyph({ kind }: { kind: ToolKind }) {
       return <GlobeIcon size={16} />;
     case 'task':
       return <Gear size={16} teeth={8} />;
+    case 'message':
+      return <MessageIcon size={16} />;
     case 'todo':
       return <ListIcon size={16} />;
     case 'other':

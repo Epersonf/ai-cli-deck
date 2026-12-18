@@ -25,6 +25,7 @@ export class SessionManager extends SessionChats {
     this.runtimes = new RuntimeFactory({
       ...deps,
       reg,
+      ...(deps.memoryContext ? { memoryContext: deps.memoryContext } : {}),
       remember: (id, patch) => void this.edits.remember(id, patch),
     });
     // The default model and the list of models are the same in every chat of that provider.
@@ -150,7 +151,6 @@ export class SessionManager extends SessionChats {
     this.edits.setTreeParent(id, treeParentId);
   readonly setMeta = (id: string, key: string, value: string) => this.edits.setMeta(id, key, value);
   readonly rename = (id: string, name: string | null) => this.edits.rename(id, name);
-  readonly setPreview = (id: string, url: string) => this.edits.setPreview(id, url);
   readonly setCwd = (id: string, path: string) => this.edits.setCwd(id, path);
   readonly applyWorktree = (id: string, path: string, branch: string) =>
     this.edits.applyWorktree(id, path, branch);

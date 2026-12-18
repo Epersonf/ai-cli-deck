@@ -9,7 +9,10 @@ async function app() {
   const h = createHarness();
   const server = Fastify();
   registerErrorHandler(server);
-  memoryRoutes(server, { memory: h.memory } as unknown as Container);
+  memoryRoutes(server, {
+    memory: h.memory,
+    memoryRag: { related: async () => [] },
+  } as unknown as Container);
   await server.ready();
   const send = (method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, payload?: object) =>
     server.inject({ method, url, ...(payload ? { payload } : {}) });

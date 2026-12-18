@@ -11,6 +11,7 @@ import { NamePrompt } from './NamePrompt';
 import { NoteEditor } from './NoteEditor';
 import { useExplorerActions, type Moving, type Naming } from './useExplorerActions';
 import { useMemoryView } from './useMemoryView';
+import { MemoryRelations } from './MemoryRelations';
 
 interface Props {
   scope: MemoryScope;
@@ -105,6 +106,9 @@ export function MemoryExplorer({ scope, profileId }: Props) {
             onSave={(draft) => act.saveNote(editing, draft)}
             onClose={() => setEditing(null)}
           />
+        )}
+        {editing !== 'new' && (
+          <MemoryRelations note={editing} profileId={profileId} onOpen={setEditing} />
         )}
       </div>
       {moving !== null && (

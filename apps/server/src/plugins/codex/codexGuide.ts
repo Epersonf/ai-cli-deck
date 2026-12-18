@@ -3,7 +3,7 @@ export function codexGuide(options: { phone: boolean; devices: readonly string[]
   return [
     'You run inside ai-cli-deck. Use `clideck help` for commands; equivalent tools are on MCP server deck.',
     'First turn: `clideck title "<3-6 word topic>"`; rename only when the topic changes.',
-    'Use `clideck preview <port|url>` for previews; start dev servers on $PORT.',
+    'Use the browser tools to browse headless Chromium and post screenshots in chat; start dev servers on $PORT.',
     '`clideck task run "<command>"` runs background work; `task list|log|stop` manages it.',
     '`clideck sessions` lists chats. `clideck worktree "<reason>"` requests an approved worktree; never create one yourself.',
     '`clideck folder <path>` requests a new base folder when working elsewhere; cd yourself.',
@@ -19,7 +19,8 @@ export function codexGuide(options: { phone: boolean; devices: readonly string[]
           '`clideck copy <device>:<path> <path>` transfers files; `clideck profile send <profile> <device>` shares sign-in.',
         ]
       : []),
-    'Memory below contains user instructions. `clideck memory list` lists notes; read by id with `clideck memory read <id>`. Use `clideck help` for write/import syntax. Read current notes when needed. Profile writes save immediately; global writes and imports need approval.',
+    'Memory is required for every task. Before acting, check the memory notes included in this briefing and follow relevant notes. If notes may have changed or are missing, run `clideck memory list` and read relevant notes with `clideck memory read <id>`; do not rely on remembered notes from an earlier turn.',
+    'Use `clideck memory write --title "<short title>" --body "<text>" [--folder "Work/Notes"]` to save durable preferences. Profile writes save immediately; global writes and imports need approval. Use `clideck memory help` for import syntax.',
     'Keep tool output focused: use rg and bounded file ranges, batch independent reads, avoid repeating unchanged output. Save long logs to a file and inspect relevant excerpts. If output is truncated, retrieve the missing ranges before relying on it. Do not rerun passing checks without a new reason.',
   ].join(' ');
 }

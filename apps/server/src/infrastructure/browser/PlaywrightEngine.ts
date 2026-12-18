@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { chromium, type Browser } from 'playwright-core';
-import { VIEWPORT, type BrowserEngine, type PageDriver } from '../../application/browserTypes.js';
+import { type BrowserEngine, type PageDriver } from '../../application/browserTypes.js';
 import { PlaywrightPage } from './PlaywrightPage.js';
 
 /**
@@ -96,7 +96,7 @@ export class PlaywrightEngine implements BrowserEngine {
       browser.once('disconnected', () => {
         if (this.browser && this.browser === launched) this.browser = null;
       });
-      const context = await browser.newContext({ viewport: VIEWPORT });
+      const context = await browser.newContext({ viewport: { width: 1000, height: 720 } });
       return new PlaywrightPage(await context.newPage());
     } catch (e) {
       this.browser = null;

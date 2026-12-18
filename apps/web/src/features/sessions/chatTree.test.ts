@@ -14,6 +14,19 @@ describe('chatTree', () => {
   it('lists each chat after its parent, children indented by depth', () =>
     expect(show()).toEqual(['0:s1', '1:s2', '2:s3', '1:s5', '0:s4']));
 
+  it('places side chats under their parent session', () => {
+    const rows = chatTree(
+      [
+        { ...of('parent'), parentId: null },
+        { ...of('side'), parentId: 'parent' },
+      ],
+      new Set(),
+      null,
+    );
+    expect(rows.map((row) => `${row.depth}:${row.session.id}`)).toEqual(['0:parent', '1:side']);
+    expect(rows[0]?.kids).toBe(1);
+  });
+
   it('counts the direct children', () => {
     const rows = chatTree(list, new Set(), null);
     expect(rows.map((r) => r.kids)).toEqual([2, 1, 0, 0, 0]);

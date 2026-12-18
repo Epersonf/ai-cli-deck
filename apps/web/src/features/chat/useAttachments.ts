@@ -28,5 +28,5 @@ export function useAttachments() {
   return { items, tooBig, add, remove, clear };
 }
 
-export const previewUrl = (image: ImageInput): string | null =>
+export const attachmentImageUrl = (image: ImageInput): string | null =>
   image.mediaType.startsWith('image/') ? `data:${image.mediaType};base64,${image.data}` : null;

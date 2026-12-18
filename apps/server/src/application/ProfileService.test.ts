@@ -11,7 +11,7 @@ function setup(reserved: string[] = ['claude']) {
   const service = new ProfileService({
     template: (id) => BUILTIN_TEMPLATES.find((t) => t.id === id),
     store: { load: () => Promise.resolve([]), save: (p) => (saved.push(p), Promise.resolve()) },
-    register: (p) => registered.push(p),
+    register: (p) => void registered.push(p),
     unregister: (id) => void removed.push(id),
     reservedIds: () => reserved,
     wipeData: (id) => (wiped.push(id), Promise.resolve()),

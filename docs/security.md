@@ -89,13 +89,15 @@ SHA-1, 30 s steps; the previous, current and next step are accepted, compared in
 - Upload names are reduced to a base name without separators or control characters, never overwrite
   an existing file, and go through `resolveInside`. The `.zip` export skips symlinks, `.git` and
   `node_modules`, and downloads are served as attachments with `nosniff` and the sandbox CSP.
-- Saved conversations (`<state dir>/chats/*.jsonl`) hold everything said and every tool output, so they may contain secrets the agent read.
+- Saved conversations (`<state dir>/chats/*.jsonl`) hold text and tool output, so they may contain secrets the agent read. Generated image bytes live in sidecar files under the same private state directory.
 - API keys of profiles are plain files (`<config dir>/profiles/<id>/.deck-key`, mode 0600) and travel inside a profile bundle.
   They are mode 0600, only written for ids that are plain tokens, and deleted with the session.
   Deleting a profile also erases its CLI config folder (logins, history).
 
 ## Agents
 
+- Claude Code's collaborator-start tools (`Agent` and legacy `Task`) are approved automatically so the agent decides whether to delegate. Other tool permission requests keep the configured approval flow.
+- Agent-created Lua plugins run in Fengari without filesystem, network, shell or process APIs. Hooks have a 2,000 instruction budget and 16 KB input cap; scripts can only transform prompt and response text.
 - Agents can only propose a worktree. `ApprovalService.decide` with `approve` is the single code
   path that runs `git worktree add`, and tests cover that rejecting, failing or never approving
   creates nothing.

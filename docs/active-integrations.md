@@ -21,15 +21,15 @@ Provide filters for profile, session, source and state. On mobile, show a compac
 
 Use explicit states rather than a single “active” flag:
 
-| State | Meaning |
-| --- | --- |
-| Configured | Saved in Deck or provider configuration. |
-| Available | The runtime can resolve its command, endpoint or skill files. |
-| Connecting | A health check or provider startup is in progress. |
-| Ready | The selected session has confirmed the integration is usable. |
-| Failed | The latest check failed; show a safe, bounded error summary. |
-| Disabled | Present in configuration but deliberately not offered. |
-| Unknown | Provider does not report runtime state. |
+| State      | Meaning                                                       |
+| ---------- | ------------------------------------------------------------- |
+| Configured | Saved in Deck or provider configuration.                      |
+| Available  | The runtime can resolve its command, endpoint or skill files. |
+| Connecting | A health check or provider startup is in progress.            |
+| Ready      | The selected session has confirmed the integration is usable. |
+| Failed     | The latest check failed; show a safe, bounded error summary.  |
+| Disabled   | Present in configuration but deliberately not offered.        |
+| Unknown    | Provider does not report runtime state.                       |
 
 Never infer `Ready` from configuration alone. Some native CLIs do not expose live connection status; show `Unknown` and explain that limitation rather than claim certainty.
 
@@ -47,4 +47,6 @@ MCP tools already available to an agent and human-facing integration status are 
 4. Build the unified settings view with profile and session selectors, safe details, and mobile layout.
 5. Add tests for profile isolation, secret redaction, unknown states and configured-versus-ready behavior.
 
-This is a proposed feature; no unified active-integration view is shipped yet.
+The first profile-level inventory is implemented in Settings. Live provider connection reporting and project-local
+integration discovery remain future work; the current view marks MCP connectivity as unknown when it cannot be
+observed.

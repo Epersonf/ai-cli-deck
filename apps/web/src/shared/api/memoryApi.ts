@@ -36,4 +36,15 @@ export const memoryApi = {
   deleteFolder: (id: string) => request(z.void(), 'DELETE', `/api/memory/folders/${enc(id)}`),
   importNotes: (body: ImportMemoryBody) =>
     request(MemoryTreeSchema, 'POST', '/api/memory/import', body),
+  related: (id: string, profileId: string) =>
+    request(
+      z.array(
+        z.object({
+          entry: MemoryEntrySchema,
+          relation: z.enum(['semantic', 'linked']),
+        }),
+      ),
+      'GET',
+      `/api/memory/${enc(id)}/related?profileId=${enc(profileId)}`,
+    ),
 };

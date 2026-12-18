@@ -16,6 +16,7 @@ const TreeQuery = z.object({
   scope: MemoryScopeSchema,
   profileId: z.string().min(1).optional(),
 });
+const RelatedQuery = z.object({ profileId: z.string().min(1) });
 
 /** The memory screen's API: notes and the folders they are organized in, global and per profile. */
 export function memoryRoutes(app: FastifyInstance, c: Container): void {
@@ -24,6 +25,11 @@ export function memoryRoutes(app: FastifyInstance, c: Container): void {
   app.get('/api/memory', (request) => {
     const { scope, profileId } = parseWith(TreeQuery, request.query);
     return memory.tree(scope, profileId ?? null);
+  });
+  app.get('/api/memory/:id/related', (request) => {
+    const { id } = parseWith(IdParams, request.params);
+    const { profileId } = parseWith(RelatedQuery, request.query);
+    return c.memoryRag.related(id, profileId);
   });
 
   app.post('/api/memory', async (request, reply) =>

@@ -62,7 +62,6 @@ export function ChatPane({ sessionId, visible }: Props) {
     <section className={`pane chat-pane${visible ? '' : ' hidden'}`}>
       <ChatHeader
         session={session}
-        blocks={chat.blocks}
         online={chat.online}
         tasks={chat.tasks}
         usage={chat.usage}

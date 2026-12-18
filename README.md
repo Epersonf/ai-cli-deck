@@ -24,6 +24,7 @@ on any Linux box, Windows and desktop browser.
 - Custom **MCP servers per Claude profile** (Settings > MCP servers: http, sse or a local command). A chat that is
   already open loads them when asked to reload (`clideck mcp reload`, or the `mcp_servers` tool): no new chat needed
 - **Tool diet** (Settings > Tools): Claude loads MCP tools on demand (tool search) instead of sending every schema each time
+- **Skill diet** (Settings > Tools): agents see a short list of enabled skills, then load instructions with `clideck skill read <name>` only when relevant
 - Message box habits from the terminal: ↑/↓ walk through sent messages, Shift+Tab changes the mode, `!command` runs on
   the machine and sends its output with the next message
 - Usage gauges: context window, cost, and the account limit with its reset time

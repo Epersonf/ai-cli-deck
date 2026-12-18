@@ -1,7 +1,6 @@
-import { BROWSER_VIEWPORT } from '@deck/shared';
 import { invalid } from '../domain/errors.js';
 
-/** One live web page. The deck user and the agent drive the same page. */
+/** One headless web page, driven only by the agent. */
 export interface PageDriver {
   goto(url: string): Promise<void>;
   back(): Promise<void>;
@@ -18,24 +17,10 @@ export interface PageDriver {
   type(text: string): Promise<void>;
   press(key: string): Promise<void>;
   scroll(dy: number, dx?: number): Promise<void>;
-  /** Why a page may look blank: WebGL support, canvases, and what its console and network reported. */
-  diagnose(): Promise<PageDiagnosis>;
-  /** The page's size in CSS pixels; `resize` fits it to the device showing it. */
-  size(): { width: number; height: number };
-  resize(width: number, height: number): Promise<void>;
-  /** Streams a JPEG each time the page changes; resolves to the function that stops it. */
-  screencast(onFrame: (jpeg: Buffer) => void): Promise<() => Promise<void>>;
-  /** Closes the page (a tab the person closed). */
+  /** Closes this page. */
   close(): Promise<void>;
   /** Calls `listener` once when the page is gone: closed here, or its browser died. */
   onClose(listener: () => void): void;
-}
-
-export interface PageDiagnosis {
-  webgl: string;
-  visibility: string;
-  canvases: string[];
-  problems: string[];
 }
 
 /** The real browser (Chromium) behind the pages; a fake in tests. */
@@ -59,9 +44,7 @@ export type BrowserInput =
   | { kind: 'scroll'; dy: number; dx?: number | undefined }
   | { kind: 'back' | 'forward' | 'reload' };
 
-export const VIEWPORT = BROWSER_VIEWPORT;
-
-/** Turns what a person or agent typed into an http(s) URL; nothing else (file:, javascript:) passes. */
+/** Turns an agent-provided address into http(s); rejects unsupported schemes. */
 export function toHttpUrl(raw: string): string {
   const text = raw.trim();
   if (text === '') throw invalid('Empty address');
@@ -86,7 +69,4 @@ export function toHttpUrl(raw: string): string {
 export interface PageInfo {
   url: string;
   title: string;
-  /** The page size in CSS pixels (what click coordinates refer to). */
-  width: number;
-  height: number;
 }

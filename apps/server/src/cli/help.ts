@@ -4,7 +4,7 @@ Usage: clideck <command> [arguments]
 
 Commands:
   help                     Show this help
-  whoami                   This session: id, CLI, folder, preview port
+  whoami                   This session: id, CLI, folder, port
   sessions                 Other sessions open in the deck
   title ["<name>"]         Name this terminal in the deck (no argument: print the current name)
   task run "<cmd>" | battery --below N | list | stop <id> | log <id>
@@ -21,10 +21,10 @@ Commands:
                            Send a profile with its sign-in/API key to another device
   memory list|read <id>|write --title T --body B [--folder F] [--scope global]|delete <id>|profiles|import --from <profile> ...
                            The deck's notes for every chat and for this profile (global writes and imports need approval)
+  skill list|read <name>   List enabled skills or load one on demand
   meta [get|set|del ...]   Notes kept with this terminal (no argument: list them)
   port                     Print this session's PORT (use it for dev servers)
-  preview <url|port>       Open a localhost page in this session's preview panel
-  newtab <url|port>        Offer the user a button to open a page in a new tab
+  preview                  Capture the current headless browser page in chat
   worktree "<reason>"      Ask the user to create a git worktree (needs approval)
   folder <path> ["<reason>"]
                            Ask the user to base this session in another folder (needs approval)
@@ -35,7 +35,7 @@ Commands:
   install [--force]        Add /clideck slash commands for Claude Code and Codex
 
 Examples:
-  clideck preview 3000
+  clideck preview
   clideck worktree "refactor the auth module in isolation"
   clideck status 4f2a9c1e
 

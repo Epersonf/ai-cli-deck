@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ToolCard } from './ToolCard';
 import { MessageList } from './MessageList';
 import { summarize } from './toolInfo';
-import { applyEvent } from './blocks';
+import { applyEvent, type Block } from './blocks';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let dispose = (): void => {};
@@ -75,7 +75,7 @@ describe('web activity cards', () => {
     const root = createRoot(host);
     dispose = () => act(() => root.unmount());
     let visible = false;
-    const blocks = [{ kind: 'user', id: 'u1', text: 'latest', attachments: [] }] as const;
+    const blocks: Block[] = [{ kind: 'user', id: 'u1', text: 'latest', attachments: [] }];
     const list = () => (
       <MessageList
         sessionId="s1"

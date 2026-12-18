@@ -1,4 +1,4 @@
-import { MEMORY_LIMITS, type MemoryEntry, type MemoryTree } from '@deck/shared';
+import type { MemoryEntry, MemoryTree } from '@deck/shared';
 import { describe, expect, it } from 'vitest';
 import { memoryBriefing } from './memoryBriefing.js';
 
@@ -27,12 +27,12 @@ const tree = (entries: MemoryEntry[], folders: MemoryTree['folders'] = []): Memo
 });
 
 describe('the memory in a briefing', () => {
-  it('is empty without notes, and skips the disabled ones', () => {
+  it('gives no memory instruction when every note is disabled or absent', () => {
     expect(memoryBriefing(tree([]), tree([]))).toBe('');
     expect(memoryBriefing(tree([note('1', 'x', 'y', { enabled: false })]), tree([]))).toBe('');
   });
 
-  it('lists global notes then the profile ones as path/title: body', () => {
+  it('instructs agents to retrieve task-relevant notes instead of injecting the full library', () => {
     const folders = [
       { id: 'f', scope: 'global' as const, profileId: null, name: 'Style', parentId: null },
     ];
@@ -40,30 +40,28 @@ describe('the memory in a briefing', () => {
       tree([note('1', 'Tabs', 'use spaces', { folderId: 'f' })], folders),
       tree([note('2', 'Stack', 'pnpm')]),
     );
-    expect(text).toContain('Notes for every chat:\n- Style/Tabs: use spaces');
-    expect(text.indexOf('Style/Tabs')).toBeLessThan(text.indexOf('Stack: pnpm'));
+    expect(text).toContain('Retrieve only task-relevant notes');
+    expect(text).not.toContain('use spaces');
+    expect(text).not.toContain('pnpm');
   });
 
-  it('stops at the limit and lists the rest by title with ids', () => {
-    const big = 'x'.repeat(MEMORY_LIMITS.briefing - 650);
+  it('keeps instructions short even when many notes exist', () => {
+    const big = 'x'.repeat(8000);
     const text = memoryBriefing(
       tree([note('1', 'A', big), note('2', 'B', 'y'.repeat(1000))]),
       tree([note('3', 'C', 'z')]),
     );
-    expect(text).toContain('- A: xxx');
-    expect(text).not.toContain('yyy');
-    expect(text).toContain('More notes');
-    expect(text).toContain('- B (id 2)');
-    expect(text).toContain('- C (id 3)');
-    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(MEMORY_LIMITS.briefing);
+    expect(text).toContain('Retrieve only task-relevant notes');
+    expect(text).not.toContain('xxx');
+    expect(Buffer.byteLength(text)).toBeLessThan(500);
   });
-  it('bounds headers, unicode bodies and the index even with thousands of notes', () => {
+  it('keeps the briefing short even with thousands of notes', () => {
     const entries = Array.from({ length: 2000 }, (_, i) =>
       note(String(i), `Nota ${i} 漢字`, '😀'.repeat(4000)),
     );
     const text = memoryBriefing(tree(entries), tree([]));
-    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(MEMORY_LIMITS.briefing);
-    expect(text).toContain('offset/limit');
+    expect(Buffer.byteLength(text)).toBeLessThan(500);
+    expect(text).toContain('Retrieve only task-relevant notes');
     expect(text).not.toContain('😀');
   });
 });

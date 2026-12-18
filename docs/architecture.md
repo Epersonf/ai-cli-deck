@@ -2,6 +2,9 @@
 
 ## Decisions
 
+- **Lazy chat images.** Chat text, replay and paginated history keep image metadata only. `FileChatLog` stores image bytes in separate per-session binary files; the client fetches them from `/api/sessions/:id/images/:imageId` when their card approaches the viewport. Older JSONL image payloads move to sidecar files on first read. This keeps chat replay small and avoids loading image bytes into memory after restart.
+- **Profiles after idle.** The new-session dialog retries empty or failed provider lists, refreshes on focus/visibility resume and offers a manual retry. This covers local Deck startup races without blocking the rest of the workspace.
+
 - **npm 10 instead of apt npm 9.2.** On this device (PRoot, Node 22) `npm@9.2` fails with
   `ENOENT ... rename` / "Invalid response body" while filling its cache. npm 10.9.9 installs
   cleanly. Install it from the registry tarball (it bundles its dependencies) and call it through
@@ -118,12 +121,18 @@
   last model that really answered. Chats are told when any of them changes.
 - **Finished answers always notify.** `TurnNotifier` turns a `turn-done` (answer ended, not stopped by the person) or
   a permission request into a `notify` push and a phone notification; there is no per-chat opt-in.
-- **Memory is notes in files, applied per run.** `MemoryService` keeps the global and per-profile trees in memory and
-  writes `memory/global.json` / `memory/profiles/<id>.json` atomically on each change (`JsonMemoryStore`); pure
-  folder rules (depth, count, no cycles, cascade delete) live in `memoryFolders`. `AgentLauncher` appends
-  `memoryBriefing` to the guide whenever a run starts, so edits apply to the next run without a restart. Agents reach
-  it through `agentMemory` (MCP tool and `clideck memory`); their global writes and imports go through the approval
-  service (`kind: 'memory'`) and only `applyMemoryRequest` performs them after the person approves.
+- **Memory is Markdown with per-turn local RAG.** `MemoryService` keeps global and per-profile trees in memory and
+  writes canonical Markdown notes under `memory/global` and `memory/profiles/<id>`; old JSON memory files are ignored.
+  `LanceMemoryVectorStore` indexes note passages locally, and `MemoryEmbedder` runs multilingual E5 in a disposable
+  child process. Each message retrieves relevant global and active-profile notes, expands explicit `[[note-id]]`
+  links, and adds bounded context without changing the visible user message. The startup guide gives short retrieval
+  instructions instead of injecting the whole library. Agents still use `agentMemory` (MCP and `clideck memory`);
+  global writes and imports require approval (`kind: 'memory'`). Markdown files are split so each stays under 150 lines.
+- **Integration visibility.** Settings includes an inventory of Deck skills and profile MCP configuration. MCP
+  connection state is shown as unknown unless the provider reports a reliable live status; secret values are never
+  returned to the browser. The current inventory is profile-level and does not yet enumerate project-local skills.
+- **Child chats are ordinary sessions.** Side chats keep a `parentId` link and can open in the side pane or be selected
+  from the normal profile chat list. Selecting a child shows it in the main chat workspace.
 - **Auth is a domain service** (`AuthService`) behind ports, so password rules are unit tested
   without touching disk or crypto.
 - **Localization without a library.** `apps/web/src/shared/i18n` holds one typed dictionary per

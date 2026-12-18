@@ -1,4 +1,4 @@
-import type { ChatConfig, ChatEvent, ChatOrigin, ChatUsage, ImageInput } from '@deck/shared';
+import type { ChatConfig, ChatEvent, ChatMessageOrigin, ChatUsage, ImageInput } from '@deck/shared';
 import type { AgentConfig, PermissionAnswer } from '../domain/agent.js';
 import { invalid } from '../domain/errors.js';
 import type { ChatSnapshot } from './ChatSnapshot.js';
@@ -8,13 +8,13 @@ import { runtimeWiring } from './runtimeWiring.js';
 import type { ChatRetry } from './ChatRetry.js';
 import type { ChatCompaction } from './ChatCompaction.js';
 import { ChatBook } from './ChatBook.js';
-import { originPrompt } from './orchestration/originPrompt.js';
 import { RESUME_TEXT } from './chatRepair.js';
 import { ChatEdits } from './ChatEdits.js';
 import { ChatSettings } from './ChatSettings.js';
 import type { ChatTuning } from './ChatTuning.js';
 import { MessageQueue } from './MessageQueue.js';
 import type { TurnRunner } from './TurnRunner.js';
+import { ChatSender } from './ChatSender.js';
 /** One session's conversation: its steps, the answer being written, and the agent run behind it. */
 export class ChatRuntime {
   private readonly book: ChatBook;
@@ -25,10 +25,11 @@ export class ChatRuntime {
   private busyNow = false;
   private readonly compaction: ChatCompaction;
   private readonly retry: ChatRetry;
+  private readonly sender: ChatSender;
   readonly queue: MessageQueue;
 
   constructor(private readonly deps: RuntimeDeps) {
-    this.book = new ChatBook(deps.id, deps.log, deps.bus);
+    this.book = new ChatBook(deps.id, deps.log, deps.bus, (text) => deps.luaPlugins?.response(text) ?? text, deps.now);
     this.queue = new MessageQueue(deps.id, deps.bus, deps.uuid, this, deps.queueStore ?? null);
     this.settings = new ChatSettings(deps.initial, deps.info);
     this.edits = new ChatEdits(deps, this.book, this.settings);
@@ -41,9 +42,18 @@ export class ChatRuntime {
       config: () => this.config(),
       isBusy: () => this.busyNow,
       setBusy: (busy, force) => this.setBusy(busy, force),
-      submitCompact: () => this.submit('/compact', [], '/compact'),
+      submitCompact: () => this.sender.submit('/compact', [], '/compact'),
       pushUsage: () => this.pushUsage(),
     }));
+    this.sender = new ChatSender({
+      id: deps.id,
+      book: this.book,
+      run: this.runner,
+      uuid: deps.uuid,
+      now: deps.now,
+      ...(deps.memoryContext ? { memoryContext: deps.memoryContext } : {}),
+      ...(deps.luaPlugins ? { luaPlugins: deps.luaPlugins } : {}),
+    });
   }
 
   readonly ready = (): Promise<void> => this.book.ready();
@@ -59,7 +69,7 @@ export class ChatRuntime {
   /** After a restart: carries on a turn it cut short, so the user does not have to type "continue". */
   async resumeCut(): Promise<void> {
     await this.ready();
-    if (this.book.takeCut()) this.submit(RESUME_TEXT, [], RESUME_TEXT);
+    if (this.book.takeCut()) this.sender.submit(RESUME_TEXT, [], RESUME_TEXT);
   }
   readonly restoreRetry = (): Promise<void> => this.retry.restore();
   readonly chooseRetry = (id: string, action: 'wait' | 'now' | 'cancel'): Promise<void> =>
@@ -71,26 +81,9 @@ export class ChatRuntime {
   }
 
   /** Gives the active provider a chance to accept input without waiting for this turn to end. */
-  async steerWhileBusy(
-    text: string,
-    images: readonly ImageInput[] = [],
-    origin?: ChatOrigin,
-  ): Promise<boolean> {
-    if (!this.busyNow) return false;
-    const id = this.deps.uuid();
-    const prompt = origin ? originPrompt(text, origin) : text;
-    return this.runner.steer({ id, text: prompt, images }, () => {
-      this.book.add({
-        t: 'user',
-        id,
-        text,
-        attachments: images.map((image) => ({ mediaType: image.mediaType, name: image.name ?? null })),
-        at: this.deps.now().toISOString(),
-        ...(origin && { origin }),
-      });
-    });
+  async steerWhileBusy(text: string, images: readonly ImageInput[] = []): Promise<boolean> {
+    return this.sender.steer(this.busyNow, text, images);
   }
-
   /** The conversation: all of it, or with `newest` only its newest steps (and where they begin). */
   snapshot(newest = false): ChatSnapshot {
     this.deps.info.models.refresh();
@@ -98,14 +91,19 @@ export class ChatRuntime {
     return { ...page, busy: this.busyNow, partials: this.book.pending(), config: this.config() };
   }
   readonly older = (before: number) => this.book.older(before);
+  readonly image = (id: string) => this.book.image(id);
+  async appendImage(data: Buffer, name: string): Promise<string> {
+    await this.ready();
+    const id = this.deps.uuid();
+    this.book.add({
+      t: 'image', id, mediaType: 'image/jpeg', data: data.toString('base64'), name,
+      at: this.deps.now().toISOString(),
+    });
+    return id;
+  }
   readonly pushUsage = (): void =>
     this.deps.bus.publish({ kind: 'usage', sessionId: this.deps.id, usage: this.usage() });
-  async send(
-    text: string,
-    images: readonly ImageInput[] = [],
-    prompt = text,
-    origin?: ChatOrigin,
-  ): Promise<void> {
+  async send(text: string, images: readonly ImageInput[] = [], prompt = text, origin?: ChatMessageOrigin): Promise<void> {
     await this.ready();
     if (
       (this.deps.info.features?.compaction === 'native' ||
@@ -114,19 +112,7 @@ export class ChatRuntime {
       images.length === 0
     )
       return this.compact();
-    this.submit(text, images, origin ? originPrompt(prompt, origin) : prompt, origin);
-  }
-  private submit(
-    text: string,
-    images: readonly ImageInput[],
-    prompt: string,
-    origin?: ChatOrigin,
-  ): void {
-    const attachments = images.map((i) => ({ mediaType: i.mediaType, name: i.name ?? null }));
-    const id = this.deps.uuid();
-    const at = this.deps.now().toISOString();
-    this.book.add({ t: 'user', id, text, attachments, at, ...(origin && { origin }) });
-    this.runner.enqueue(id, prompt, images);
+    this.sender.submit(text, images, await this.sender.prompt(text, prompt), origin);
   }
   async rewind(userId: string, text: string, images: readonly ImageInput[], files: boolean) {
     await this.ready();

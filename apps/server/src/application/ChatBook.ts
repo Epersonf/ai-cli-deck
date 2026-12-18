@@ -3,6 +3,7 @@ import type { EventBus } from '../domain/events.js';
 import type { ChatPage } from '../domain/ChatPage.js';
 import { ChatWindow } from '../domain/ChatWindow.js';
 import type { ChatLogPort } from '../domain/ports.js';
+import { withoutImageData } from '../domain/chatImage.js';
 import { KEEP_EVENTS, PAGE_EVENTS, closeDangling, lastAnswer, shouldResume, trimLog } from './chatRepair.js';
 
 /** One conversation's steps: kept in memory, appended to the log on disk, and announced on the bus. */
@@ -19,6 +20,8 @@ export class ChatBook {
     private readonly id: string,
     private readonly log: ChatLogPort,
     private readonly bus: EventBus,
+    private readonly transformResponse?: (text: string) => string,
+    private readonly now: () => Date = () => new Date(),
   ) {}
 
   /** Reads the log once; what a restart left half done is closed first. */
@@ -44,11 +47,21 @@ export class ChatBook {
   }
 
   add(event: ChatEvent): void {
+    if ((event.t === 'text' || event.t === 'image') && !event.at)
+      event = { ...event, at: this.now().toISOString() };
+    if (event.t === 'text' && this.transformResponse) {
+      try {
+        event = { ...event, text: this.transformResponse(event.text) };
+      } catch {
+        // A broken optional plugin must not interrupt an agent turn.
+      }
+    }
     if (event.t === 'text' || event.t === 'thinking') this.partials.delete(event.id);
     this.events.push(event);
     if (this.events.length > KEEP_EVENTS * 2) this.keepNewest();
     void this.log.append(this.id, [event]).catch(() => undefined);
-    this.bus.publish({ kind: 'chat', sessionId: this.id, event });
+    const visible = event.t === 'image' ? withoutImageData([event])[0] : event;
+    if (visible) this.bus.publish({ kind: 'chat', sessionId: this.id, event: visible });
   }
 
   delta(id: string, part: 'text' | 'thinking', text: string): void {
@@ -91,6 +104,16 @@ export class ChatBook {
 
   all(): readonly ChatEvent[] {
     return this.events;
+  }
+
+  async image(id: string): Promise<Extract<ChatEvent, { t: 'image' }> | null> {
+    const event = this.events.find((event): event is Extract<ChatEvent, { t: 'image' }> =>
+      event.t === 'image' && event.id === id,
+    );
+    if (!event) return null;
+    if (event.data !== '') return event;
+    const data = await this.log.image(this.id, id);
+    return data === null ? null : { ...event, data };
   }
 
   pending(): ChatPartial[] {

@@ -1,13 +1,13 @@
-import type { ProviderInfo } from '@deck/shared';
 import { useEffect, useState, type FormEvent } from 'react';
 import { FolderPicker } from '../folders/FolderPicker';
 import { api } from '../../shared/api/endpoints';
 import { signinApi } from '../../shared/api/signinApi';
 import { useT } from '../../shared/i18n/store';
-import { choices, pickDefault } from './profileChoices';
+import { choices } from './profileChoices';
 import { ProviderPicker } from './ProviderPicker';
 import { forgetFolder, loadRecent, rememberFolder } from './recentFolders';
 import { useSessions } from './sessionsStore';
+import { useSessionProviders } from './useSessionProviders';
 
 interface Props {
   defaultCwd: string | null;
@@ -17,23 +17,15 @@ interface Props {
   onClose(): void;
 }
 
-/** The agent of the chat the user is looking at, so "new" starts with the same profile selected. */
-const activeProvider = (): string => {
-  const { sessions, activeId } = useSessions.getState();
-  return sessions.find((s) => s.id === activeId)?.provider ?? '';
-};
-
 export function NewSessionDialog({ defaultCwd, profileId, onProfile, onClose }: Props) {
   const t = useT();
-  const [providers, setProviders] = useState<ProviderInfo[]>([]);
-  const [provider, setProvider] = useState(
-    () => profileId ?? activeProvider(),
-  );
+  const { providers, provider, setProvider, error: providerError, refreshProviders } =
+    useSessionProviders(profileId);
   const [cwd, setCwd] = useState(() => loadRecent()[0] ?? defaultCwd ?? '');
   const [useWorktree, setUseWorktree] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   // A remembered folder that does not exist on this machine is dropped for the default (the home folder).
   useEffect(() => {
@@ -46,24 +38,10 @@ export function NewSessionDialog({ defaultCwd, profileId, onProfile, onClose }: 
     // only the folder the dialog opened with
   }, []);
 
-  useEffect(() => {
-    api
-      .providers()
-      .then((list) => {
-        setProviders(list);
-        setProvider((current) =>
-          list.some((p) => p.id === current && choices([p], profileId).length > 0)
-            ? current
-            : pickDefault(choices(list, profileId)),
-        );
-      })
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : 'failed'));
-  }, []);
-
   const submit = async (event: FormEvent): Promise<void> => {
     event.preventDefault();
     setBusy(true);
-    setError(null);
+    setFormError(null);
     try {
       const session = await api.createSession({
         provider,
@@ -76,7 +54,7 @@ export function NewSessionDialog({ defaultCwd, profileId, onProfile, onClose }: 
       useSessions.getState().select(session.id);
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'failed');
+      setFormError(e instanceof Error ? e.message : 'failed');
       setBusy(false);
     }
   };
@@ -96,6 +74,14 @@ export function NewSessionDialog({ defaultCwd, profileId, onProfile, onClose }: 
           value={provider}
           onChange={setProvider}
         />
+        {providers.length === 0 && (
+          <div className="hint">
+            <p>{t('newSession.profilesUnavailable')}</p>
+            <button type="button" onClick={() => void refreshProviders()}>
+              {t('newSession.retryProfiles')}
+            </button>
+          </div>
+        )}
         <div className="field-row">
           {t('newSession.folder')}
           <div className="field-inline">
@@ -120,7 +106,8 @@ export function NewSessionDialog({ defaultCwd, profileId, onProfile, onClose }: 
           />
           {t('newSession.worktree')}
         </label>
-        {error !== null && <p className="notice error">{error}</p>}
+        {providerError !== null && <p className="notice error">{providerError}</p>}
+        {formError !== null && <p className="notice error">{formError}</p>}
         <div className="dialog-actions">
           <button
             type="submit"

@@ -5,8 +5,8 @@ export interface SlashFile {
 }
 
 const CLAUDE = `---
-description: Talk to ai-cli-deck (help, preview, sessions, worktree, status...)
-argument-hint: help | preview <url|port> | sessions | worktree "<reason>" | status <id>
+description: Talk to ai-cli-deck (help, sessions, worktree, status...)
+argument-hint: help | sessions | worktree "<reason>" | status <id>
 allowed-tools: Bash(clideck:*)
 ---
 !\`clideck $ARGUMENTS\`

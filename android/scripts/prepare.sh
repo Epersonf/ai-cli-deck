@@ -34,6 +34,9 @@ tar -czf "$APP/assets/deck-src.bin" -C "$ROOT" \
   --exclude=node_modules --exclude=.git --exclude=android --exclude='*.log' \
   package.json package-lock.json tsconfig.base.json apps packages \
   dependencies/caveman/skills/caveman/SKILL.md dependencies/caveman/LICENSE-MIT \
+  dependencies/grill-me/skills/grill-me/SKILL.md \
+  dependencies/browser-harness/skills/browser-harness/SKILL.md \
+  dependencies/browser-harness/LICENSE \
   dependencies/graphify/pyproject.toml dependencies/graphify/README.md \
   dependencies/graphify/LICENSE dependencies/graphify/LICENSE-MIT dependencies/graphify/NOTICE \
   dependencies/graphify/graphify

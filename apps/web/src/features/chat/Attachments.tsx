@@ -1,6 +1,6 @@
 import type { ImageInput } from '@deck/shared';
 import { useT } from '../../shared/i18n/store';
-import { previewUrl } from './useAttachments';
+import { attachmentImageUrl } from './useAttachments';
 import { FileIcon } from '../../shared/ui/ShapeIcons';
 
 interface Props {
@@ -16,7 +16,7 @@ export function Attachments({ items, tooBig, onRemove }: Props) {
   return (
     <div className="composer-files">
       {items.map((item, i) => {
-        const src = previewUrl(item);
+        const src = attachmentImageUrl(item);
         return (
           <span key={i} className="composer-file">
             {src ? (

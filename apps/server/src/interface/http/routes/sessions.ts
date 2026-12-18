@@ -9,12 +9,12 @@ import {
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { removeProfile } from '../../../application/removeProfile.js';
+import { notFound } from '../../../domain/errors.js';
 import type { Container } from '../../container.js';
 import { parseWith } from '../errors.js';
 
 const IdParams = z.object({ id: z.string().min(1) });
 const ForceQuery = z.object({ force: z.enum(['0', '1']).optional() });
-const PreviewBody = z.object({ url: z.string().min(1) });
 const ArchiveBody = z.object({ archived: z.boolean() });
 
 export function sessionRoutes(app: FastifyInstance, c: Container): void {
@@ -25,8 +25,9 @@ export function sessionRoutes(app: FastifyInstance, c: Container): void {
     return c.tokenSaving.setEnabled(enabled);
   });
 
-  app.get('/api/providers', () =>
-    Promise.all(
+  app.get('/api/providers', async (_request, reply) => {
+    reply.header('cache-control', 'no-store');
+    return Promise.all(
       c.providers.list().map(async (provider) => ({
         id: provider.id,
         label: provider.label,
@@ -43,10 +44,18 @@ export function sessionRoutes(app: FastifyInstance, c: Container): void {
           : {}),
         ...(await c.providerStatus(provider.id)),
       })),
-    ),
-  );
+    );
+  });
 
   app.get('/api/sessions', () => c.sessions.list());
+
+  app.get('/api/sessions/:id/images/:imageId', async (request) => {
+    const { id } = parseWith(IdParams, request.params);
+    const { imageId } = parseWith(z.object({ imageId: z.string().min(1) }), request.params);
+    const image = await c.sessions.image(id, imageId);
+    if (!image) throw notFound('Image');
+    return { mediaType: image.mediaType, data: image.data, name: image.name };
+  });
 
   app.post('/api/sessions', async (request, reply) => {
     const body = parseWith(CreateSessionBodySchema, request.body);
@@ -112,9 +121,4 @@ export function sessionRoutes(app: FastifyInstance, c: Container): void {
     return c.sessions.setCwd(id, path);
   });
 
-  app.put('/api/sessions/:id/preview', (request) => {
-    const { id } = parseWith(IdParams, request.params);
-    const { url } = parseWith(PreviewBody, request.body);
-    return { url: c.sessions.setPreview(id, url) };
-  });
 }

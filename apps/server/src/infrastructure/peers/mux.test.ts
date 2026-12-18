@@ -9,14 +9,11 @@ class FakeLink implements SecureLink {
   readonly sent: Head[] = [];
   closed = false;
   private closeListeners: (() => void)[] = [];
-  private frameListener: ((head: Head, body: Buffer) => void) | null = null;
 
   send(head: Head): void {
     this.sent.push(head);
   }
-  onFrame(listener: (head: Head, body: Buffer) => void): void {
-    this.frameListener = listener;
-  }
+  onFrame(_listener: (head: Head, body: Buffer) => void): void {}
   onClose(listener: () => void): void {
     this.closeListeners.push(listener);
   }

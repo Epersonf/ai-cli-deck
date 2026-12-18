@@ -29,6 +29,50 @@ function walkBack(book: ChatBook): ChatEvent[] {
 }
 
 describe('ChatBook pages', () => {
+  it('adds a timestamp when an assistant message is recorded', async () => {
+    const at = '2026-12-16T10:15:00.000Z';
+    const book = new ChatBook('timestamp-chat', new FakeChatLog(), new EventBus(), undefined, () => new Date(at));
+    await book.ready();
+    book.add({ t: 'text', id: 'answer', text: 'hello' });
+    expect(book.all()).toEqual([{ t: 'text', id: 'answer', text: 'hello', at }]);
+  });
+
+  it('keeps the originating chat and call time on relayed agent messages', async () => {
+    const origin = {
+      sessionId: 'orchestrator', name: 'Orchestrator', calledAt: '2026-12-16T10:14:59.000Z',
+    };
+    const book = new ChatBook('target-chat', new FakeChatLog(), new EventBus());
+    await book.ready();
+    book.add({
+      t: 'user', id: 'request', text: 'inspect this', attachments: [],
+      at: '2026-12-16T10:15:00.000Z', origin,
+    });
+    expect(book.all()[0]).toMatchObject({ origin });
+  });
+
+  it('applies enabled response hooks before storing visible text', async () => {
+    const book = new ChatBook('hook-chat', new FakeChatLog(), new EventBus(), (text) => text.toUpperCase());
+    await book.ready();
+    book.add({ t: 'text', id: 'answer', text: 'hello' });
+    expect(book.lastAnswer()).toBe('HELLO');
+  });
+
+  it('keeps image bytes stored but emits placeholders to connected clients', async () => {
+    const bus = new EventBus();
+    const log = new FakeChatLog();
+    const at = '2026-12-16T10:15:00.000Z';
+    const book = new ChatBook('image-chat', log, bus, undefined, () => new Date(at));
+    await book.ready();
+    const image: ChatEvent = {
+      t: 'image', id: 'image-1', mediaType: 'image/png', data: 'large-base64', name: 'chart.png',
+    };
+    let pushed: ChatEvent | undefined;
+    bus.subscribe((event) => { if (event.kind === 'chat') pushed = event.event; });
+    book.add(image);
+    expect(pushed).toEqual({ ...image, data: '', at });
+    expect(await book.image('image-1')).toEqual({ ...image, at });
+  });
+
   it('opens a short conversation whole, with nothing older', async () => {
     const book = await bookWith(2);
     expect(book.recent()).toEqual({ events: [...book.all()], start: 0 });

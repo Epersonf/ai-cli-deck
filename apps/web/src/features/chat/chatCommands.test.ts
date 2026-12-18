@@ -80,12 +80,11 @@ describe('running commands', () => {
     const ctx = context();
     run('/stop', ctx);
     run('/files', ctx);
-    run('/preview', ctx);
     run('/fork', ctx);
     expect(ctx.interrupt).toHaveBeenCalled();
     expect(ctx.show).toHaveBeenNthCalledWith(1, 'files');
-    expect(ctx.show).toHaveBeenNthCalledWith(2, 'preview');
     expect(ctx.openFork).toHaveBeenCalled();
+    expect(commandOf('/preview')).toBeNull();
   });
 
   it('sets the model by id or label, and back to default', () => {

@@ -4,3 +4,10 @@
 # Local untracked scratch output.
 /artifacts/
 /work/
+# Generated dependencies and local Android SDK/build output.
+/node_modules/
+/**/node_modules/
+/.android-sdk/
+/android/.gradle/
+/android/app/build/
+/apps/web/dist/

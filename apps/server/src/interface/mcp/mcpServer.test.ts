@@ -4,16 +4,21 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { LuaPlugins } from '../../application/LuaPlugins.js';
+import { LuaScriptSandbox } from '../../infrastructure/plugins/LuaScriptSandbox.js';
+import { FileLuaPluginStore } from '../../infrastructure/plugins/FileLuaPluginStore.js';
 import { McpServers } from '../../application/McpServers.js';
 import { ApprovalService } from '../../application/ApprovalService.js';
 import { BrowserService } from '../../application/BrowserService.js';
-import { PreviewService } from '../../application/PreviewService.js';
+import { SecretBroker } from '../../application/SecretBroker.js';
 import { FakeBrowserEngine } from '../../testing/fakeBrowser.js';
 import { applyMemoryRequest } from '../../application/memoryApply.js';
 import { memoryAccess } from '../../testing/memoryKit.js';
 import { createHarness, agentBody } from '../../testing/harness.js';
 import { createAgentTools } from '../agent/agentTools.js';
 import { buildMcpServer } from './mcpServer.js';
+import { createMachine } from '../../infrastructure/machine/machineWiring.js';
+import { SecretEnvWriter } from '../../infrastructure/machine/SecretEnvWriter.js';
 
 async function connect(graphify = false) {
   const h = createHarness();
@@ -36,9 +41,15 @@ async function connect(graphify = false) {
         providers: h.providers,
         sessions: h.sessions,
       }),
-      preview: new PreviewService(h.sessions, h.bus),
       browser: new BrowserService(new FakeBrowserEngine()),
+      secretBroker: new SecretBroker(h.bus),
+      secretEnv: new SecretEnvWriter(),
+      machine: createMachine({ defaultCwd: '/work' }),
       mcpServers: new McpServers(mkdtempSync(join(tmpdir(), 'mcp-'))),
+      luaPlugins: new LuaPlugins(
+        new FileLuaPluginStore(mkdtempSync(join(tmpdir(), 'mcp-lua-'))),
+        new LuaScriptSandbox(),
+      ),
     },
     session.id,
   );
@@ -58,7 +69,7 @@ const textOf = (result: unknown): string =>
   (result as { content: Array<{ text: string }> }).content[0]?.text ?? '';
 
 describe('MCP server', () => {
-  it('exposes exactly the session and browser tools', async () => {
+  it('exposes the generic secret tool and session tools', async () => {
     const client = await connect();
     const names = (await client.listTools()).tools.map((t) => t.name).sort();
     expect(names).toEqual([
@@ -70,16 +81,24 @@ describe('MCP server', () => {
       'browser_scroll',
       'browser_snapshot',
       'browser_type',
+      'create_chat',
       'get_request_status',
+      'list_chats',
       'list_sessions',
       'mcp_servers',
       'memory',
-      'open_preview',
+      'plugin_disable',
+      'plugin_enable',
+      'plugin_install',
+      'plugin_list',
+      'plugin_remove',
       'propose_folder',
       'propose_worktree',
+      'read_chat',
+      'request_secret',
+      'send_to_chat',
       'session_meta',
       'session_title',
-      'suggest_new_tab',
       'task',
     ]);
   });
@@ -121,13 +140,16 @@ describe('MCP server', () => {
     expect(JSON.parse(textOf(polled))).toEqual({ status: 'pending', path: null });
   });
 
-  it('returns tool errors instead of crashing for rejected URLs', async () => {
+  it('lets a session install and list sandboxed Lua plugins', async () => {
     const client = await connect();
-    const result = await client.callTool({
-      name: 'open_preview',
-      arguments: { url: 'https://example.com' },
+    await client.callTool({
+      name: 'plugin_install',
+      arguments: {
+        id: 'reply_style',
+        source: 'function onPrompt(text) return string.upper(text) end',
+      },
     });
-    expect(result.isError).toBe(true);
-    expect(textOf(result)).toContain('localhost');
+    const result = await client.callTool({ name: 'plugin_list', arguments: {} });
+    expect(JSON.parse(textOf(result))).toEqual([{ id: 'reply_style', enabled: true }]);
   });
 });

@@ -1,4 +1,4 @@
-import { appendFile, mkdtemp, readFile } from 'node:fs/promises';
+import { appendFile, mkdir, mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ChatEvent } from '@deck/shared';
@@ -26,5 +26,39 @@ describe('the chat log on disk', () => {
     await log.remove('s1');
     expect(await log.load('s1')).toEqual([]);
     await expect(log.load('../evil')).rejects.toThrow();
+  });
+
+  it('stores image bytes separately so opening a text log does not read them', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'deck-chat-image-'));
+    const log = new FileChatLog(dir);
+    await log.append('s1', [{
+      t: 'image', id: 'image-1', mediaType: 'image/png', data: 'aGVsbG8=', name: 'chart.png',
+    }]);
+    const saved = await readFile(join(dir, 's1.jsonl'), 'utf8');
+    expect(saved).not.toContain('aGVsbG8=');
+    expect((await log.load('s1'))[0]).toMatchObject({ t: 'image', data: '' });
+    expect(await log.image('s1', 'image-1')).toBe('aGVsbG8=');
+  });
+
+  it('moves image bytes out of older chat logs on their first read', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'deck-chat-legacy-image-'));
+    const log = new FileChatLog(dir);
+    await mkdir(dir, { recursive: true });
+    await appendFile(join(dir, 's1.jsonl'), `${JSON.stringify({
+      t: 'image', id: 'image-1', mediaType: 'image/png', data: 'aGVsbG8=', name: 'chart.png',
+    })}\n`);
+    expect((await log.load('s1'))[0]).toMatchObject({ data: '' });
+    expect(await readFile(join(dir, 's1.jsonl'), 'utf8')).not.toContain('aGVsbG8=');
+    expect(await log.image('s1', 'image-1')).toBe('aGVsbG8=');
+  });
+
+  it('removes sidecar images when a chat is cleared', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'deck-chat-clear-image-'));
+    const log = new FileChatLog(dir);
+    await log.append('s1', [{
+      t: 'image', id: 'image-1', mediaType: 'image/png', data: 'aGVsbG8=', name: 'chart.png',
+    }]);
+    await log.replace('s1', []);
+    expect(await log.image('s1', 'image-1')).toBeNull();
   });
 });

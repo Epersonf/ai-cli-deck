@@ -85,7 +85,6 @@ export const COMMANDS: readonly Command[] = [
   },
   { name: 'files', desc: 'cmd.files', run: (c) => c.show('files') },
   { name: 'changes', desc: 'cmd.changes', run: (c) => c.show('changes') },
-  { name: 'preview', desc: 'cmd.preview', run: (c) => c.show('preview') },
   {
     name: 'copy',
     arg: '[all]',

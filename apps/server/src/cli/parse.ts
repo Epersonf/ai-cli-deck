@@ -1,4 +1,3 @@
-import { normalizeUrl } from '@deck/shared';
 import { DEVICE_USAGE } from './deviceCommand.js';
 
 export type Command =
@@ -6,14 +5,14 @@ export type Command =
   | { name: 'whoami' }
   | { name: 'sessions' }
   | { name: 'port' }
-  | { name: 'preview'; url: string }
-  | { name: 'newtab'; url: string }
+  | { name: 'preview' }
   | { name: 'title'; title: string | null }
   | { name: 'meta'; key: string | null; value: string | null }
   | { name: 'task'; action: string; args: string[] }
   | { name: 'mcp'; action: string; args: string[] }
   | { name: 'device'; args: string[] }
   | { name: 'memory'; args: string[] }
+  | { name: 'skill'; action: 'list' | 'read'; skill: string | null }
   | { name: 'phone'; action: string; text: string; title: string; args: string[] }
   | { name: 'worktree'; reason: string }
   | { name: 'folder'; path: string; reason: string }
@@ -52,10 +51,7 @@ export function parseArgs(argv: readonly string[]): Parsed {
     case 'port':
       return ok({ name });
     case 'preview':
-    case 'newtab':
-      return text === ''
-        ? fail(`usage: clideck ${name} <url|port>`)
-        : ok({ name, url: normalizeUrl(text) });
+      return text === '' ? ok({ name }) : fail('usage: clideck preview');
     case 'meta': {
       const [verb = 'list', key, ...value] = rest;
       if (verb === 'list') return ok({ name, key: null, value: null });
@@ -97,6 +93,13 @@ export function parseArgs(argv: readonly string[]): Parsed {
     }
     case 'memory':
       return ok({ name, args: rest });
+    case 'skill': {
+      const [action = 'list', skill] = rest;
+      if (action === 'list' && skill === undefined) return ok({ name, action, skill: null });
+      if (action === 'read' && skill !== undefined && rest.length === 2)
+        return ok({ name, action, skill });
+      return fail('usage: clideck skill list | read <name>');
+    }
     case 'devices':
       return ok({ name: 'device', args: [] });
     case 'copy':

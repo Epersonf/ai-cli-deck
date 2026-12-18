@@ -37,6 +37,7 @@ export interface SessionStorePort {
 /** The steps of each session's conversation, kept on disk so a chat survives restarts and reloads. */
 export interface ChatLogPort {
   load(id: string): Promise<ChatEvent[]>;
+  image(id: string, imageId: string): Promise<string | null>;
   append(id: string, events: readonly ChatEvent[]): Promise<void>;
   /** Rewrites the log with exactly these events. */
   replace(id: string, events: readonly ChatEvent[]): Promise<void>;

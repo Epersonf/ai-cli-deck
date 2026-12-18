@@ -1,19 +1,17 @@
-import { unavailable } from '../domain/errors.js';
 import type { BrowserEngine, PageDriver } from './browserTypes.js';
 
-/** The open page of each preview key: made on first use, dropped when closed, replaced when its Chromium died. */
+/** The open headless page of each session, replaced after Chromium exits. */
 export class BrowserPages {
   private readonly pages = new Map<string, Promise<PageDriver>>();
 
-  /** `startUrl` is the page a session's browser opens first: what its preview shows. */
   constructor(
     private readonly engine: BrowserEngine,
-    private readonly startUrl: (sessionId: string) => string | null,
+    private readonly ensureInstalled: () => Promise<void>,
     private readonly used: () => void,
   ) {}
 
-  private page(key: string): Promise<PageDriver> {
-    if (!this.engine.isInstalled()) throw unavailable('Browser is not installed yet');
+  private async page(key: string): Promise<PageDriver> {
+    await this.ensureInstalled();
     this.used();
     let page = this.pages.get(key);
     if (!page) {
@@ -32,8 +30,6 @@ export class BrowserPages {
         if (cached === page) this.pages.delete(key);
       });
     });
-    const start = this.startUrl(key);
-    if (start) await page.goto(start).catch(() => undefined); // a dev server still starting is fine
     return page;
   }
 

@@ -54,12 +54,15 @@ describe('agent tools', () => {
     expect(a.id).not.toBe(other.id);
   });
 
-  it('opens previews on localhost only and expands bare ports', async () => {
-    const { tools, deps, a } = await setup();
-    expect(tools.openPreview('3000')).toEqual({ url: 'http://localhost:3000/' });
-    expect(deps.sessions.get(a.id)?.previewUrl).toBe('http://localhost:3000/');
-    expect(() => tools.openPreview('https://example.com')).toThrow('localhost');
-    expect(() => tools.suggestNewTab('http://evil.com')).toThrow('localhost');
-    expect(tools.suggestNewTab('localhost:5173')).toEqual({ url: 'http://localhost:5173/' });
+  it('posts browser screenshots in the chat history', async () => {
+    const { tools, h, a } = await setup();
+    await expect(tools.browserScreenshot()).resolves.toMatchObject({ shownInChat: true });
+    const chat = await h.sessions.snapshot(a.id);
+    expect(chat.events.at(-1)).toMatchObject({
+      t: 'image',
+      mediaType: 'image/jpeg',
+      data: 'anBlZw==',
+      name: 'Browser screenshot',
+    });
   });
 });

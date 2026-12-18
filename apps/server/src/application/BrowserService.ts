@@ -1,11 +1,11 @@
 import { BrowserPages } from './BrowserPages.js';
 import { applyInput, asBadRequest } from './browserInput.js';
+import { unavailable } from '../domain/errors.js';
 import {
   toHttpUrl,
   type BrowserEngine,
   type BrowserInput,
   type BrowserStatus,
-  type PageDiagnosis,
   type PageDriver,
   type PageInfo,
 } from './browserTypes.js';
@@ -19,12 +19,8 @@ export class BrowserService {
   private error: string | null = null;
   private idle: NodeJS.Timeout | null = null;
 
-  /** `startUrl` is the page a session's browser opens first: what its preview shows. */
-  constructor(
-    private readonly engine: BrowserEngine,
-    startUrl: (sessionId: string) => string | null = () => null,
-  ) {
-    this.pages = new BrowserPages(engine, startUrl, () => this.touch());
+  constructor(private readonly engine: BrowserEngine) {
+    this.pages = new BrowserPages(engine, () => this.ensureInstalled(), () => this.touch());
   }
 
   /** Closes the page of a tab the person closed. */
@@ -57,6 +53,13 @@ export class BrowserService {
     return this.status();
   }
 
+  private async ensureInstalled(): Promise<void> {
+    this.install();
+    await this.installing;
+    if (!this.engine.isInstalled())
+      throw unavailable(this.error ?? 'Chromium could not be installed');
+  }
+
   private touch(): void {
     if (this.idle) clearTimeout(this.idle);
     this.idle = setTimeout(() => void this.shutdown(), IDLE_MS);
@@ -68,14 +71,6 @@ export class BrowserService {
       const url = toHttpUrl(raw);
       return this.pages.run(sessionId, async (page) => (await page.goto(url), this.info(page)));
     });
-  }
-
-  async state(sessionId: string): Promise<PageInfo> {
-    return asBadRequest(() => this.pages.run(sessionId, (page) => this.info(page)));
-  }
-
-  async diagnose(sessionId: string): Promise<PageDiagnosis> {
-    return asBadRequest(() => this.pages.run(sessionId, (page) => page.diagnose()));
   }
 
   async screenshot(sessionId: string): Promise<Buffer> {
@@ -95,23 +90,6 @@ export class BrowserService {
     return this.act(sessionId, (page) => applyInput(page, input));
   }
 
-  /** Fits the page to the device showing it. */
-  async resize(sessionId: string, width: number, height: number): Promise<PageInfo> {
-    return this.act(sessionId, (page) => page.resize(width, height));
-  }
-
-  /** Streams the page while someone watches; resolves to the function that stops it. */
-  async watch(sessionId: string, onFrame: (jpeg: Buffer) => void): Promise<() => Promise<void>> {
-    return asBadRequest(() =>
-      this.pages.run(sessionId, (page) =>
-        page.screencast((jpeg) => {
-          this.touch(); // someone is looking: not idle
-          onFrame(jpeg);
-        }),
-      ),
-    );
-  }
-
   async click(sessionId: string, target: string): Promise<PageInfo> {
     return this.act(sessionId, (page) => page.clickTarget(target));
   }
@@ -127,7 +105,7 @@ export class BrowserService {
   }
 
   private async info(page: PageDriver): Promise<PageInfo> {
-    return { url: page.url(), title: await page.title(), ...page.size() };
+    return { url: page.url(), title: await page.title() };
   }
 
   async shutdown(): Promise<void> {

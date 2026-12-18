@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { useT } from '../../shared/i18n/store';
 import { ModalTitle } from '../../shared/ui/ModalTitle';
-import { useChat, useChats } from './chatStore';
+import { useChats } from './chatStore';
 import { cacheWarning, type CacheWarning } from './cacheWarning';
 import { tokens } from './usageFormat';
 
 /** Keep the draft and attachments intact until the user confirms this send. */
 export function useCacheSend(sessionId: string) {
   const t = useT();
-  const current = useChat(sessionId);
+  const chatId = useChats((s) => s.byId[sessionId]?.config?.chatId ?? null);
+  const online = useChats((s) => s.byId[sessionId]?.online ?? false);
   const [pending, setPending] = useState<{
     sessionId: string;
     thread: string | null;
@@ -30,8 +31,7 @@ export function useCacheSend(sessionId: string) {
     if (warning) setPending({ sessionId, thread: chat?.config?.chatId ?? null, warning, send });
     else send();
   };
-  const valid =
-    pending?.sessionId === sessionId && pending.thread === (current.config?.chatId ?? null);
+  const valid = pending?.sessionId === sessionId && pending.thread === chatId;
   const dialog = pending && valid && (
     <div className="modal-backdrop" onClick={cancel}>
       <div
@@ -55,7 +55,7 @@ export function useCacheSend(sessionId: string) {
         )}
         <button
           type="button"
-          disabled={!current.online}
+          disabled={!online}
           onClick={() => {
             const live = useChats.getState().byId[sessionId];
             if (!live?.online || (live.config?.chatId ?? null) !== pending.thread) return;

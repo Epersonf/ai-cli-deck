@@ -1,6 +1,6 @@
 # Agent evolution
 
-This document records a proposed path for agents to improve Deck workflows over time. It is a design, not a description of shipped functionality.
+This document records the design and shipped foundation for agent-created Deck plugins. The current runtime supports bounded Lua prompt and response transforms.
 
 ## Goals
 
@@ -48,14 +48,22 @@ Keep trusted Deck mechanisms separate from evolvable policy. The runtime owns du
 
 The same event and capability contracts should work on PC and Android. Platform adapters may differ in sandbox implementation, but must report unsupported capabilities instead of silently granting broader access.
 
+## Current Lua runtime
+
+Agents can use the Deck MCP tools `plugin_list`, `plugin_install`, `plugin_enable`, `plugin_disable` and `plugin_remove`. Plugins live under the Deck config directory as `.lua` files. The runtime calls `onEnable` and `onDisable` during lifecycle changes, and calls `onPrompt(text)` and `onResponse(text)` for each chat turn.
+
+Lua runs in Fengari with base, table, string and math libraries. The runtime removes `dofile`, `loadfile`, `load`, `require`, `collectgarbage`, `print`, `string.rep` and `string.format`; it does not expose `io`, `os`, filesystem, network or process APIs. Each hook has a 2,000 instruction budget, input is limited to 16 KB and source is limited to 64 KB. A failed response hook leaves the agent output unchanged. Disabled plugins stay installed across restarts.
+
+This is a constrained first version. Hooks transform prompt and response text only; they cannot call Deck tools or subscribe to arbitrary events. Android performance, memory exhaustion beyond the instruction cap, proposal review, test fixtures, versions and rollback still need work.
+
 ## Phased implementation
 
-1. Document and expose active MCP servers and skills, with status by profile and session.
-2. Define typed lifecycle events, manifest validation and plugin enable/disable state.
-3. Add a declarative plugin format and a test runner that cannot affect live sessions.
-4. Prototype Lua on desktop and Android; measure startup, memory, timeout and isolation behavior.
-5. Add agent-generated proposals, review UI, version history, approval and rollback.
-6. Explore harness-level changes only after the event, test and rollback foundations work.
+1. Shipped: expose configured MCP servers and Deck skills in the integrations panel.
+2. Shipped: agent-managed Lua plugin install, enable, disable and removal with lifecycle hooks.
+3. Shipped: bounded prompt and response transforms in a Fengari sandbox.
+4. Next: add typed Deck events and capability-scoped operations to plugins.
+5. Next: add saved examples, proposal review, versions, approval and rollback.
+6. Validate Android resource limits and plugin behavior before adding broader capabilities.
 
 ## References
 

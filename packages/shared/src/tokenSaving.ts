@@ -18,6 +18,8 @@ export const AgentToolsSettingsSchema = z.object({
   caveman: z.boolean(),
   /** The grill-me skill: the agent interviews the user about a plan, only when asked. */
   grillMe: z.boolean().default(false),
+  /** Browser Harness instructions loaded as an optional skill. */
+  browserHarness: z.boolean().default(false),
   graphify: z.boolean(),
   /** Claude agents load MCP tools on demand (tool search) instead of listing every schema in each request. */
   toolDiet: z.boolean().default(false),
@@ -28,6 +30,7 @@ export type AgentToolsSettings = z.infer<typeof AgentToolsSettingsSchema>;
 
 export const AgentToolsStatusSchema = AgentToolsSettingsSchema.extend({
   graphifyReady: z.boolean(),
+  browserHarnessReady: z.boolean(),
   message: z.string().nullable(),
 });
 export type AgentToolsStatus = z.infer<typeof AgentToolsStatusSchema>;

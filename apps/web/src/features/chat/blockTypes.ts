@@ -1,22 +1,21 @@
-import type { ChatOrigin } from '@deck/shared';
-
 export interface Attachment {
   mediaType: string;
   name: string | null;
 }
+export interface MessageOrigin {
+  sessionId: string;
+  name: string;
+  calledAt: string;
+  deviceId?: string | undefined;
+  deviceName?: string | undefined;
+}
 
 /** What the chat draws: the conversation's events folded into rows. */
 export type Block =
-  | {
-      kind: 'user';
-      id: string;
-      text: string;
-      attachments: Attachment[];
-      /** Set when another chat sent it. */
-      origin?: ChatOrigin;
-    }
-  | { kind: 'text' | 'thinking'; id: string; text: string; streaming: boolean }
-  | { kind: 'image'; id: string; mediaType: string; data: string; name: string }
+  | { kind: 'user'; id: string; text: string; attachments: Attachment[]; at?: string; origin?: MessageOrigin }
+  | { kind: 'text'; id: string; text: string; streaming: boolean; at?: string }
+  | { kind: 'thinking'; id: string; text: string; streaming: boolean }
+  | { kind: 'image'; id: string; sourceId: string; mediaType: string; data: string; name: string; at?: string }
   | {
       kind: 'tool';
       id: string;

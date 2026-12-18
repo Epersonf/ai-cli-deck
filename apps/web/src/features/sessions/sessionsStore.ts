@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { api } from '../../shared/api/endpoints';
 import { activityOf } from './sessionTime';
 
-export type View = 'chat' | 'files' | 'changes' | 'preview';
+export type View = 'chat' | 'files' | 'changes';
 
 interface SessionsState {
   sessions: Session[];

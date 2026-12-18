@@ -122,6 +122,7 @@ export function TerminalIcon({ size = 18 }: Props) {
   );
 }
 
+
 /** A magnifier: find text in the terminal. */
 export function ToolsIcon({ size = 20 }: Props) {
   return (
@@ -130,7 +131,6 @@ export function ToolsIcon({ size = 20 }: Props) {
     </svg>
   );
 }
-
 export function SearchIcon({ size = 20 }: Props) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden {...base}>

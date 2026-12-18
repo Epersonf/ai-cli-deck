@@ -1,6 +1,6 @@
 # Project: ai-cli-deck
 
-Build a local web app that acts as a unified interface for native AI coding CLIs (claude, codex, and others). It does NOT implement its own agent harness. Each session is a real CLI process running inside a pty, streamed to the browser with xterm.js. Around the terminal, the app adds a file explorer, a per-session preview browser (iframe), and an MCP server that lets the agents talk back to the app.
+Build a local web app that acts as a unified interface for native AI coding CLIs (claude, codex, and others). It does NOT implement its own agent harness. Each session is a real CLI process running inside a pty, streamed to the browser with xterm.js. Around the terminal, the app adds a file explorer, headless Chromium controlled by agents with screenshots in chat, and an MCP server that lets the agents talk back to the app.
 
 ## Environment (important)
 
@@ -45,7 +45,7 @@ ai-cli-deck/
         main.ts           composition root only
     web/                  React + Vite + xterm.js
       src/
-        features/         sessions, terminal, files, preview, approvals
+        features/         sessions, terminal, files, browser screenshots, approvals
         shared/           api client, ws client, hooks, ui primitives
   packages/
     shared/               zod schemas, protocol types, constants
@@ -62,7 +62,7 @@ Tooling: TypeScript, Vitest, ESLint, Prettier, tsx for dev.
 
 ### Session
 
-A session = one CLI process in a pty, bound to a working directory, a provider, and its own preview state. Fields: id, provider, cwd, status (starting, running, exited), createdAt, previewUrl, port, worktree (optional). Sessions are managed by a `SessionManager` in the application layer behind ports (`PtyPort`, `ProcessMultiplexerPort`).
+A session = one CLI process in a pty, bound to a working directory, a provider, and its own headless browser state. Fields: id, provider, cwd, status (starting, running, exited), createdAt, port, worktree (optional). Sessions are managed by a `SessionManager` in the application layer behind ports (`PtyPort`, `ProcessMultiplexerPort`).
 
 ### Persistence
 
@@ -80,19 +80,17 @@ One `Provider` interface: `id`, `label`, `buildCommand(ctx)` returning command, 
 
 ### WebSocket protocol (packages/shared)
 
-One WebSocket per open session terminal. Messages are zod-validated discriminated unions: client to server (`input`, `resize`, `ping`), server to client (`output`, `status`, `exit`, `approval-request`, `preview-open`, `pong`). Output is raw pty bytes (base64 or binary frames). Support reconnect with a short scrollback replay from tmux.
+One WebSocket per open session terminal. Messages are zod-validated discriminated unions: client to server (`input`, `resize`, `ping`), server to client (`output`, `status`, `exit`, `approval-request`, `pong`). Output is raw pty bytes (base64 or binary frames). Support reconnect with a short scrollback replay from tmux.
 
 ### HTTP API
 
 REST for: list/create/delete sessions, list providers, file tree and file read (read-only, plus optional write later), git status, approvals (list, approve, reject). All responses typed from shared schemas.
 
-### Per-session preview browser
+### Headless browser
 
-- Each session tab owns its own preview panel (URL plus back/forward history), so two sessions can show different apps.
-- xterm web-links addon: clicking a `http://localhost:<port>` or `127.0.0.1` URL in the terminal opens it in THAT session's iframe.
-- The iframe accepts only localhost and 127.0.0.1 URLs, uses a restrictive `sandbox` attribute, and the app does not proxy anything.
-- If the page cannot be embedded (X-Frame-Options or CSP frame-ancestors), show a fallback button "Open in new tab".
-- Each session gets its own `PORT` env var (allocator that picks free ports from a configurable range) so dev servers do not collide.
+- The agent controls Chromium inside the server's proot environment.
+- The user sees screenshots in chat and can open them fullscreen.
+- Passwords are entered through a private modal and sent directly to the browser action.
 
 ### MCP server (agents talk back to the app)
 
@@ -100,8 +98,7 @@ Expose an HTTP MCP endpoint per session: `http://127.0.0.1:<serverPort>/mcp/<ses
 
 - `list_sessions()`: other sessions with provider and cwd (so an agent can notice another session in the same folder).
 - `propose_worktree({ reason })`: creates a PENDING approval request. It must NOT run git. Returns `{ status: "pending", requestId }`; the agent can poll `get_request_status(requestId)`.
-- `open_preview({ url })`: opens a localhost URL in the session iframe (validate with the same localhost guard).
-- `suggest_new_tab({ url })`: shows an "Open in new tab" button in the UI (browsers block `window.open` without a user gesture, so the click must be the user's).
+- `browser_*`: control headless Chromium; screenshots append to chat. `browser_fill_secret` handles passwords through a private prompt.
 - `get_request_status({ requestId })`: pending, approved (with new path) or rejected.
   No MCP tool may call git or modify the filesystem directly.
 
@@ -118,7 +115,7 @@ Tree view of the session cwd with lazy loading, file viewer (read-only first, sy
 
 ### UI
 
-Mobile first (narrow viewport, touch friendly), but works on desktop. Layout: top bar with session tabs and a "new session" button; main area switchable between Terminal, Files and Preview (on wide screens show them side by side). An approvals badge opens the pending requests list. Extra keys bar for the terminal (Esc, Tab, Ctrl, arrows) because mobile keyboards lack them.
+Mobile first (narrow viewport, touch friendly), but works on desktop. Layout: top bar with session tabs and a "new session" button; main area switchable between Terminal, Files and Changes (on wide screens show them side by side). Browser screenshots appear in chat. An approvals badge opens the pending requests list. Extra keys bar for the terminal (Esc, Tab, Ctrl, arrows) because mobile keyboards lack them.
 
 #### Extra keys bar (Termux style, required)
 
@@ -142,7 +139,7 @@ Mobile first (narrow viewport, touch friendly), but works on desktop. Layout: to
 0. Repo bootstrap: workspaces, tsconfig strict, ESLint (with max-lines 150), Prettier, Vitest, CI script. Spike: confirm node-pty builds and spawns `bash` on this device. Report the result. If it fails, switch to the documented fallback.
 1. Server core: session domain, SessionManager, pty plus tmux adapters, provider registry with `claude` and `custom`, HTTP routes, WS protocol, tests.
 2. Web core: session tabs, xterm.js terminal with resize and reconnect, extra keys bar, new session dialog.
-3. Preview: per-session iframe, web-links addon, localhost guard, new-tab fallback, per-session PORT allocator.
+3. Browser: headless Chromium, agent-controlled actions, screenshots in chat, private password prompts.
 4. File explorer: tree, viewer, path guard, tests.
 5. MCP server: per-session endpoint and the five tools, wiring into the claude provider config.
 6. Approvals and worktree flow with UI and tests, same-folder warning.

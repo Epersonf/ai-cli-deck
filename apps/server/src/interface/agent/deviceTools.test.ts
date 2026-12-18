@@ -48,7 +48,7 @@ function setup(
       };
     },
   } as unknown as DeviceDeps;
-  return { tools: createDeviceTools(deps), calls };
+  return { tools: createDeviceTools(deps), calls, deps };
 }
 
 describe('devices for agents', () => {

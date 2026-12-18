@@ -10,6 +10,16 @@ function toPush(event: DeckEvent): PushMessage | null {
       return { type: 'session', session: event.session };
     case 'approval':
       return { type: 'approval', request: event.request };
+    case 'secret-request':
+      return {
+        type: 'secret-request',
+        sessionId: event.sessionId,
+        requestId: event.requestId,
+        prompt: event.prompt,
+        destination: event.destination,
+        ...(event.details === undefined ? {} : { details: event.details }),
+        expiresAt: event.expiresAt,
+      };
     case 'memory':
       return { type: 'memory', scope: event.scope, profileId: event.profileId };
     case 'notify':
@@ -39,11 +49,7 @@ export function eventsSocket(app: FastifyInstance, c: Container): void {
     };
     const stopActivity = c.activity?.subscribe((a) => send({ type: 'activity', ...a }));
     for (const a of c.activity?.snapshot() ?? []) send({ type: 'activity', ...a });
-    const stopTabs = c.browserTabs?.subscribe((sessionId, tabs) =>
-      send({ type: 'browser-tabs', sessionId, tabs }),
-    );
     const stop = (): void => {
-      stopTabs?.();
       unsubscribe();
       stopActivity?.();
     };

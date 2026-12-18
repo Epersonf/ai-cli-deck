@@ -9,6 +9,7 @@ export interface ToolEntry {
   description: string;
   notes: { text: string; kind?: 'error' | 'status' }[];
   enabled: boolean;
+  loading: boolean;
   /** Not loaded yet, or a change is being applied. */
   disabled: boolean;
   toggle(enabled: boolean): void;

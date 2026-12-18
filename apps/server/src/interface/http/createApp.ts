@@ -5,14 +5,12 @@ import fastifyWebsocket from '@fastify/websocket';
 import Fastify, { type FastifyInstance } from 'fastify';
 import type { Container } from '../container.js';
 import { mcpRoutes } from '../mcp/mcpRoute.js';
-import { browserSocket } from '../ws/browserSocket.js';
-import { browserTabsRoutes } from './routes/browserTabs.js';
 import { notifyActionRoutes } from './routes/notifyAction.js';
 import { notifyReplyRoutes } from './routes/notifyReply.js';
 import { eventsSocket } from '../ws/eventsSocket.js';
 import { chatSocket } from '../ws/chatSocket.js';
-import { browserRoutes } from './routes/browser.js';
 import { registerErrorHandler } from './errors.js';
+import { secretRequestRoutes } from './routes/secretRequest.js';
 import { agentRoutes } from './routes/agent.js';
 import { agentDeviceRoutes } from './routes/agentDevices.js';
 import { approvalRoutes } from './routes/approvals.js';
@@ -43,7 +41,6 @@ import { registerSecurity } from './security.js';
 import { agentToolsRoutes } from './routes/agentTools.js';
 import { webhookRoutes } from './routes/webhook.js';
 import { mcpServerRoutes } from './routes/mcpServers.js';
-import { previewProxyRoutes } from './routes/previewProxy.js';
 import { desktopUpdateRoutes } from './routes/desktopUpdate.js';
 
 async function serveStatic(app: FastifyInstance, dir: string): Promise<void> {
@@ -97,9 +94,7 @@ export async function createApp(c: Container): Promise<FastifyInstance> {
   agentRoutes(app, c);
   agentMemoryRoutes(app, c);
   agentDeviceRoutes(app, c);
-  browserRoutes(app, c);
-  browserTabsRoutes(app, c);
-  await app.register(previewProxyRoutes);
+  secretRequestRoutes(app, c);
   networkRoutes(app, c);
   machineRoutes(app, c);
   fileRoutes(app);
@@ -107,7 +102,6 @@ export async function createApp(c: Container): Promise<FastifyInstance> {
   await peerProxyRoutes(app, c);
   eventsSocket(app, c);
   chatSocket(app, c);
-  browserSocket(app, c);
   if (c.staticDir !== null && existsSync(c.staticDir)) await serveStatic(app, c.staticDir);
   return app;
 }

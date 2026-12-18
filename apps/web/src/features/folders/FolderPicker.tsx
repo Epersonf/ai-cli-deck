@@ -66,11 +66,13 @@ export function FolderPicker({ start, onPick, onClose }: Props) {
         {recent.length > 0 && (
           <div className="folder-recent">
             <span className="hint">{t('folder.recent')}</span>
-            {recent.map((folder) => (
-              <button key={folder} type="button" title={folder} onClick={() => onPick(folder)}>
-                {folder}
-              </button>
-            ))}
+            <div className="folder-recent-list">
+              {recent.map((folder) => (
+                <button key={folder} type="button" title={folder} onClick={() => onPick(folder)}>
+                  {folder}
+                </button>
+              ))}
+            </div>
           </div>
         )}
         <form className="field-inline" onSubmit={submit}>

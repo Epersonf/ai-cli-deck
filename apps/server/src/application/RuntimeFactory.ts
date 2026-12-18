@@ -29,6 +29,8 @@ export interface FactoryDeps {
   limits: LimitBook;
   models: ModelBook;
   catalog: ModelCatalog;
+  memoryContext?(profileId: string, query: string): Promise<string>;
+  luaPlugins?: import('./LuaPlugins.js').LuaPlugins;
   remember(id: string, patch: { chatId?: string; config?: AgentConfig }): void;
 }
 
@@ -55,6 +57,10 @@ export class RuntimeFactory {
       ...(this.d.queueStore ? { queueStore: this.d.queueStore } : {}),
       uuid: randomUUID,
       now: () => system.now(),
+      ...(this.d.memoryContext
+        ? { memoryContext: (query: string) => this.d.memoryContext?.(session.provider, query) ?? Promise.resolve('') }
+        : {}),
+      ...(this.d.luaPlugins ? { luaPlugins: this.d.luaPlugins } : {}),
       spec: (state) => launcher.spec(reg.require(id).session, state),
       remember: (patch) => this.d.remember(id, patch),
       busy: (busy) => reg.update(id, { status: busy ? 'working' : 'idle' }),

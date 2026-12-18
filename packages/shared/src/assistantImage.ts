@@ -7,4 +7,5 @@ export const AssistantImageEventSchema = z.object({
   mediaType: z.string().regex(/^image\//),
   data: z.string(),
   name: z.string().min(1).max(200),
+  at: z.string().optional(),
 });

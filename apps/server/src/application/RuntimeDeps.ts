@@ -6,6 +6,7 @@ import type { EventBus } from '../domain/events.js';
 import type { ChatLogPort } from '../domain/ports.js';
 import type { ModelSource, RunState } from './ChatSettings.js';
 import type { UsageMeter } from './UsageMeter.js';
+import type { LuaPlugins } from './LuaPlugins.js';
 
 export interface RuntimeDeps {
   id: string;
@@ -19,6 +20,9 @@ export interface RuntimeDeps {
   /** A fresh uuid: the id of a `user` step, which Claude keeps as the message's uuid. */
   uuid(): string;
   now(): Date;
+  /** Retrieves relevant global and profile notes for each user turn. */
+  memoryContext?(query: string): Promise<string>;
+  luaPlugins?: LuaPlugins;
   spec(state: RunState): AgentSpec;
   remember(patch: { chatId?: string; config?: AgentConfig }): void;
   busy(busy: boolean): void;

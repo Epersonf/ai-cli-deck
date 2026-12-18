@@ -16,12 +16,13 @@ afterEach(() => {
   useChats.getState().forget('test');
 });
 
-function show() {
+function show(onRender: () => void = () => undefined) {
   useChats.getState().setUsage('test', {
     costUsd: null,
     contextTokens: 42000,
     contextWindow: 200000,
     limits: [],
+    credits: [],
     cache: {
       read: 40000,
       write: null,
@@ -32,6 +33,7 @@ function show() {
   useChats.getState().setOnline('test', true);
   const send = vi.fn();
   function Demo() {
+    onRender();
     const guard = useCacheSend('test');
     return (
       <>
@@ -58,6 +60,16 @@ function dialog(): Element {
 }
 
 describe('cache warning confirmation', () => {
+  it('does not rerender its guard for streamed text changes', () => {
+    const render = vi.fn();
+    show(render);
+    const count = render.mock.calls.length;
+
+    act(() => useChats.getState().delta('test', { id: 'answer', kind: 'text', text: 'token' }));
+
+    expect(render).toHaveBeenCalledTimes(count);
+  });
+
   it('does not send until confirmed; cancellation preserves the unsent action', () => {
     const send = show();
     act(() => button().click());

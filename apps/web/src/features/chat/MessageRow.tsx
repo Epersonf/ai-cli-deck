@@ -8,6 +8,7 @@ import { PermissionCard } from './PermissionCard';
 import { QuestionCard } from './QuestionCard';
 import { ToolCard } from './ToolCard';
 import { UserMessage } from './UserMessage';
+import { messageTime } from './messageTime';
 
 const seconds = (ms: number): string =>
   ms < 10_000 ? `${(ms / 1000).toFixed(1)}s` : `${Math.round(ms / 1000)}s`;
@@ -37,14 +38,18 @@ export const MessageRow = memo(function MessageRow({
           id={block.id}
           text={block.text}
           attachments={block.attachments}
-          origin={block.origin ?? null}
+          at={block.at ?? ''}
+          {...(block.origin ? { origin: block.origin } : {})}
           busy={busy}
         />
       );
     case 'text':
       return (
         <div className={`msg assistant${block.streaming ? ' streaming' : ''}`}>
-          <Markdown text={block.text} sessionId={sessionId} />
+          <Markdown text={block.text} />
+          {block.at && messageTime(block.at) && (
+            <time className="message-time" dateTime={block.at}>{messageTime(block.at)}</time>
+          )}
         </div>
       );
     case 'thinking':
@@ -57,14 +62,16 @@ export const MessageRow = memo(function MessageRow({
     case 'image':
       return (
         <div className="msg assistant image-message">
-          <ImageCard mediaType={block.mediaType} data={block.data} name={block.name} />
+          <ImageCard sessionId={sessionId} imageId={block.sourceId} mediaType={block.mediaType} data={block.data} name={block.name} />
+          {block.at && messageTime(block.at) && (
+            <time className="message-time" dateTime={block.at}>{messageTime(block.at)}</time>
+          )}
         </div>
       );
     case 'tool':
       return (
         <ToolCard
           block={block}
-          sessionId={sessionId}
           open={openToolId === block.id}
           onToggle={() => toggleTool(block.id)}
         />

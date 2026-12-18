@@ -8,7 +8,7 @@ const load = () => api.tokenSaving();
 /** RTK: shorter command output for the agents that have a hook for it. */
 export function useRtkTool(): ToolEntry {
   const t = useT();
-  const { status, busy, error, save } = useServerSettings(load);
+  const { status, busy, error, loading, save } = useServerSettings(load);
   const notes: ToolEntry['notes'] = [];
   if (status?.enabled)
     notes.push({
@@ -24,6 +24,7 @@ export function useRtkTool(): ToolEntry {
     description: t('tokenSaving.hint'),
     notes,
     enabled: status?.enabled ?? false,
+    loading,
     disabled: !status || busy,
     toggle: (enabled) => void save(api.setTokenSaving(enabled)),
   };

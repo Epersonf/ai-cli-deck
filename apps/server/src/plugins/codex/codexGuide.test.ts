@@ -18,6 +18,7 @@ describe('compact Codex briefing', () => {
       expect(guide).toContain(command);
     expect(guide).toContain('never create one yourself');
     expect(guide).toContain('retrieve the missing ranges');
+    expect(guide).toContain('Memory is required for every task');
     expect(guide).toContain('PC');
   });
   it('does not advertise disabled phone access or paired devices', () => {

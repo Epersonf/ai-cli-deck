@@ -7,8 +7,11 @@ import type { EventBus } from '../domain/events.js';
 import type { SystemPort } from '../domain/ports.js';
 import type { ProviderRegistry } from '../domain/provider.js';
 import { JsonLimitStore } from './store/JsonLimitStore.js';
-import { JsonMemoryStore } from './store/JsonMemoryStore.js';
+import { MarkdownMemoryStore } from './store/MarkdownMemoryStore.js';
 import { JsonModelStore } from './store/JsonModelStore.js';
+import { LanceMemoryVectorStore } from './memory/LanceMemoryVectorStore.js';
+import { MemoryEmbedder } from './memory/MemoryEmbedder.js';
+import { MemoryRagService } from '../application/MemoryRagService.js';
 
 interface Deps {
   configDir: string;
@@ -26,17 +29,23 @@ export async function memoryServices({ configDir, stateDir, providers, bus, syst
   const limits = new LimitBook(new JsonLimitStore(join(stateDir, 'limits.json')));
   const models = new ModelBook(new JsonModelStore(join(stateDir, 'models.json')));
   const memory = new MemoryService({
-    store: new JsonMemoryStore(join(configDir, 'memory')),
+    store: new MarkdownMemoryStore(join(configDir, 'memory')),
     bus,
     newId: () => system.newId(),
     now: () => system.now(),
   });
   await Promise.all([limits.restore(), models.restore(), memory.restore()]);
+  const rag = new MemoryRagService(
+    memory,
+    new LanceMemoryVectorStore(join(stateDir, 'memory-vectors')),
+    new MemoryEmbedder(join(stateDir, 'models', 'multilingual-e5-small')),
+  );
   return {
     limits,
     models,
     flush: () => models.flush(),
     memory,
+    rag,
     catalog: new ModelCatalog(providers),
     launcher: {
       defaultModel: (id: string) => models.defaultOf(id),

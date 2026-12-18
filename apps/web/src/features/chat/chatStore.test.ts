@@ -55,6 +55,7 @@ describe('chat store', () => {
       contextTokens: 10,
       contextWindow: 100,
       limits: [],
+      credits: [],
       cache: null,
     });
     expect(state()?.usage?.costUsd).toBe(0.2);

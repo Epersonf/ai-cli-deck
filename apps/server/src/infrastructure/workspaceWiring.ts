@@ -21,10 +21,8 @@ export function workspaceServices({ sessions, setCwd, git, system }: Deps) {
   return {
     workspace: new WorkspaceService({ sessions, setCwd, system, files: new FileReader(), git }),
     gitReview: new GitReviewService({ sessions, git: new GitReviewCli(runGit) }),
-    // A session's browser opens on what its preview shows.
     browser: new BrowserService(
       new PlaywrightEngine(),
-      (id) => sessions.get(id)?.previewUrl ?? null,
     ),
   };
 }

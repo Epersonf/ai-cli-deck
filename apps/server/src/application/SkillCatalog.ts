@@ -5,18 +5,21 @@ import { skillBody } from './skillBody.js';
 export interface SkillFiles {
   cavemanSkill: string;
   grillMeSkill: string;
+  browserHarnessSkill: string;
 }
 
 /** The optional prompt skills, read from their SKILL.md when switched on. */
 export class SkillCatalog {
   private caveman = '';
   private grillMe = '';
+  private browserHarness = '';
 
   constructor(private readonly files: SkillFiles) {}
 
   async load(settings: AgentToolsSettings): Promise<void> {
     if (settings.caveman) this.caveman = await skillBody(this.files.cavemanSkill);
     if (settings.grillMe) this.grillMe = await skillBody(this.files.grillMeSkill);
+    if (settings.browserHarness) this.browserHarness = await skillBody(this.files.browserHarnessSkill);
   }
 
   enabled({ caveman, grillMe }: AgentToolsSettings): Skill[] {
@@ -24,7 +27,7 @@ export class SkillCatalog {
     if (caveman) {
       skills.push({
         name: 'caveman',
-        summary: 'Terse answers: drop filler, keep every technical fact.',
+        summary: 'Concise answers.',
         always: true,
         body: this.caveman,
       });
@@ -35,6 +38,14 @@ export class SkillCatalog {
         summary: 'Interview the user about a plan. Use it ONLY when the user asks for it.',
         always: false,
         body: this.grillMeBody(),
+      });
+    }
+    if (this.browserHarness !== '') {
+      skills.push({
+        name: 'browser-harness',
+        summary: 'Use Browser Harness for interactive web browsing through CDP.',
+        always: false,
+        body: this.browserHarness,
       });
     }
     return skills;

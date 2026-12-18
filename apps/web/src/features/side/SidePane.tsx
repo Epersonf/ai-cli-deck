@@ -41,7 +41,7 @@ export function SidePane({ child, parentActive }: Props) {
           {t('side.discard')}
         </button>
       </div>
-      <ChatPane sessionId={child.id} visible={shown} />
+      {shown && <ChatPane sessionId={child.id} visible />}
     </aside>
   );
 }

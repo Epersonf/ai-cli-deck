@@ -1,4 +1,5 @@
 /** What is remembered about models between server runs. */
+import { EffortSchema, type Effort } from '@deck/shared';
 export interface ModelState {
   /** The model the person made the default of each provider/profile. */
   defaults: Record<string, string>;
@@ -63,8 +64,9 @@ export class ModelBook {
     if (this.modeOf(providerId) !== mode) this.put('modes', providerId, mode);
   }
 
-  effortOf(providerId: string): string | null {
-    return this.state.efforts[providerId] ?? null;
+  effortOf(providerId: string): Effort | null {
+    const parsed = EffortSchema.safeParse(this.state.efforts[providerId]);
+    return parsed.success ? parsed.data : null;
   }
 
   setEffort(providerId: string, effort: string): void {

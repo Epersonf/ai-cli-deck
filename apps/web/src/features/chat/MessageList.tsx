@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { useT } from '../../shared/i18n/store';
 import { Gear } from '../../shared/ui/Gear';
 import type { Block } from './blocks';
@@ -31,8 +31,10 @@ export function MessageList({ sessionId, visible, blocks, busy, empty, older }: 
     firstKey: first ? `${first.kind}-${first.id}` : '',
   });
   useFocusMessage(box, sessionId, blocks, visible, older);
-  const toggleTool = (id: string): void =>
-    setOpenToolId((current) => (current === id ? null : id));
+  const toggleTool = useCallback(
+    (id: string): void => setOpenToolId((current) => (current === id ? null : id)),
+    [],
+  );
   return (
     <div className="chat-scroll-wrap">
       <div className="chat-scroll" ref={box} onScroll={() => (keepEnd(), loadEarlier())}>

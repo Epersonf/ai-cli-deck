@@ -21,8 +21,8 @@ export function chatTree(
   const ids = new Set(sessions.map((s) => s.id));
   const byParent = new Map<string | null, Session[]>();
   for (const session of sessions) {
-    const { treeParentId } = session;
-    const parent = treeParentId !== null && ids.has(treeParentId) ? treeParentId : null;
+    const parentId = session.parentId ?? session.treeParentId;
+    const parent = parentId !== null && ids.has(parentId) ? parentId : null;
     byParent.set(parent, [...(byParent.get(parent) ?? []), session]);
   }
   const rows: TreeRow[] = [];

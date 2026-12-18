@@ -91,9 +91,7 @@ export function SessionRow({ session, index, active, onPick, selectionOrder }: P
         )}
         {index < 9 && <kbd>{index + 1}</kbd>}
         {selection.selectionMode && selectionOrder !== undefined && (
-          <span className="session-select-mark" aria-hidden="true">
-            {selection.selected ? '✓' : ''}
-          </span>
+          <span className="session-select-mark" aria-hidden="true" />
         )}
       </button>
       <KebabMenu

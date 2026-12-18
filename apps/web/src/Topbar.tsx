@@ -10,7 +10,7 @@ import { RemoteBadge } from './features/devices/RemoteBadge';
 interface Props {
   wide: boolean;
   splitOn: boolean;
-  /** The files/preview panel only exists once there is a terminal to browse. */
+  /** The files panel only exists once there is a terminal to browse. */
   hasSession: boolean;
   switcherOpen: boolean;
   onSwitcher(): void;

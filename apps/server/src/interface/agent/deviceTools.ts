@@ -1,4 +1,4 @@
-import type { ExecResult, ProviderInfo, ScreenText, Session, Task } from '@deck/shared';
+import type { ChatMessageOrigin, ExecResult, ProviderInfo, ScreenText, Session, Task } from '@deck/shared';
 import { createDeviceTransfer } from './deviceTransfer.js';
 import { deviceRouter, type DeviceDeps } from './deviceRoute.js';
 
@@ -11,7 +11,10 @@ const enc = encodeURIComponent;
  * phone, and back). Run a command and wait, use its terminals (start, message and read an agent there,
  * restart or close one), its background tasks, and move files and profiles between devices.
  */
-export function createDeviceTools(deps: DeviceDeps) {
+export function createDeviceTools(
+  deps: DeviceDeps,
+  origin?: Omit<ChatMessageOrigin, 'calledAt'>,
+) {
   const route = deviceRouter(deps);
   const { call } = route;
   const terminal = (id: string): string => `/api/sessions/${enc(id)}`;
@@ -59,7 +62,12 @@ export function createDeviceTools(deps: DeviceDeps) {
 
     /** Sends a message to one of its sessions' agents. */
     send: async (name: string, id: string, text: string) => {
-      await call(name, 'POST', `${terminal(id)}/input`, { text });
+      if (origin) {
+        await call(name, 'POST', `/agent/${enc(id)}/message`, {
+          text,
+          origin: { ...origin, calledAt: new Date().toISOString() },
+        });
+      } else await call(name, 'POST', `${terminal(id)}/input`, { text });
       return { sent: true };
     },
 

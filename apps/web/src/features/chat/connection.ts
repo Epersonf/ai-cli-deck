@@ -1,8 +1,6 @@
 import type { ClientMessage, ServerMessage } from '@deck/shared';
 import { openChatSocket, type ChatSocket } from '../../shared/ws/chatSocket';
 import { useApprovals } from '../approvals/approvalsStore';
-import { showSidePane } from '../layout/layoutStore';
-import { usePreview } from '../preview/previewStore';
 import { useSessions } from '../sessions/sessionsStore';
 import { useChats } from './chatStore';
 import { useQueue } from './queueStore';
@@ -45,20 +43,6 @@ export function dispatchMessage(sessionId: string, message: ServerMessage): void
       break;
     case 'approval-request':
       useApprovals.getState().receive(message.request);
-      break;
-    case 'preview-open':
-      if (usePreview.getState().open(sessionId, message.url)) {
-        if (useSessions.getState().activeId === sessionId) showSidePane('preview');
-      }
-      break;
-    case 'preview-browser':
-      // The agent is driving the browser: show it doing so.
-      if (useSessions.getState().activeId === sessionId) showSidePane('preview');
-      break;
-    case 'new-tab':
-      if (usePreview.getState().openInNewTab(sessionId, message.url)) {
-        if (useSessions.getState().activeId === sessionId) showSidePane('preview');
-      }
       break;
     case 'pong':
     case 'ack':

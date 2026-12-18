@@ -44,15 +44,4 @@ describe('eventToMessage', () => {
     ).toEqual({ type: 'delta', id: 'a', kind: 'text', text: 'hi' });
   });
 
-  it('maps preview and new-tab events', () => {
-    expect(
-      eventToMessage({ kind: 'preview', sessionId: 's1', url: 'http://localhost:1' }, 's1'),
-    ).toEqual({
-      type: 'preview-open',
-      url: 'http://localhost:1',
-    });
-    expect(
-      eventToMessage({ kind: 'new-tab', sessionId: 's1', url: 'http://localhost:1' }, 's1')?.type,
-    ).toBe('new-tab');
-  });
 });

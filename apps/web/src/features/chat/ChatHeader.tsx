@@ -1,4 +1,5 @@
 import { CHAT_META, type ChatUsage, type Session } from '@deck/shared';
+import { memo } from 'react';
 import { webhookApi } from '../../shared/api/webhookApi';
 import { useT } from '../../shared/i18n/store';
 import { CopyIcon } from '../../shared/ui/ToolIcons';
@@ -12,27 +13,30 @@ import { useSignIn } from '../signin/signInStore';
 import { sideChatsOf, useSide } from '../side/sideStore';
 import { copyText } from '../settings/templateFile';
 import { toast } from '../../shared/ui/toast';
-import type { Block } from './blocks';
 import { ChatTasks } from './ChatTasks';
 import type { ChatTask } from './tasks';
 import { useChats } from './chatStore';
 import { UsageGauge } from './UsageGauge';
 import { transcript } from './transcript';
 import { ForkIcon } from '../../shared/ui/GlyphIcons';
+import { HeaderPopover } from './HeaderPopover';
+import { sessionLabel } from '../sessions/sessionLabel';
+import { useProfiles } from '../sessions/profilesStore';
 
 interface Props {
   session: Session;
-  blocks: readonly Block[];
   online: boolean;
   tasks: readonly ChatTask[];
   usage: ChatUsage | null;
 }
 
 /** The strip over a chat: where it is based, whether it is connected, and its menu. */
-export function ChatHeader({ session, blocks, online, tasks, usage }: Props) {
+export const ChatHeader = memo(function ChatHeader({ session, online, tasks, usage }: Props) {
   const t = useT();
   const ask = useConfirm((x) => x.ask);
   const sideCount = useSessions((s) => sideChatsOf(s.sessions, session.id).length);
+  const sideChats = useSessions((s) => sideChatsOf(s.sessions, session.id));
+  const providers = useProfiles((s) => s.providers);
   const isMain = session.parentId === null;
   const marked = session.meta[CHAT_META.webhook] === 'true';
   const config = useChats((s) => s.byId[session.id]?.config);
@@ -66,10 +70,34 @@ export function ChatHeader({ session, blocks, online, tasks, usage }: Props) {
         compacting={config?.compacting ?? false}
       />
       <ChatTasks sessionId={session.id} tasks={tasks} />
-      {sideCount > 0 && (
-        <button type="button" className="header-pop-btn" title={t('side.title')} onClick={openSide}>
+      {sideCount > 0 && sideCount === 1 && (
+        <button
+          type="button"
+          className="header-pop-btn"
+          title={t('side.title')}
+          onClick={() => useSide.getState().openChild(sideChats[0]!.id)}
+        >
           <ForkIcon size={16} /> <span className="badge">{sideCount}</span>
         </button>
+      )}
+      {sideCount > 1 && (
+        <HeaderPopover
+          label={`${t('side.title')} (${sideCount})`}
+          title={t('side.title')}
+          closeOnContentClick
+        >
+          <div className="side-chat-choices">
+            {sideChats.map((child, index) => (
+              <button
+                key={child.id}
+                type="button"
+                onClick={() => useSide.getState().openChild(child.id)}
+              >
+                {index + 1}. {sessionLabel(child, providers)}
+              </button>
+            ))}
+          </div>
+        </HeaderPopover>
       )}
       <KebabMenu
         items={[
@@ -82,7 +110,7 @@ export function ChatHeader({ session, blocks, online, tasks, usage }: Props) {
             label: t('chat.copyAll'),
             icon: <CopyIcon size={16} />,
             onSelect: () =>
-              void copyText(transcript(blocks))
+              void copyText(transcript(useChats.getState().byId[session.id]?.blocks ?? []))
                 .then(() => toast(t('files.copied')))
                 .catch(() => undefined),
           },
@@ -112,4 +140,4 @@ export function ChatHeader({ session, blocks, online, tasks, usage }: Props) {
       />
     </div>
   );
-}
+});

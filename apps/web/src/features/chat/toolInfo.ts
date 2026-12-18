@@ -23,7 +23,7 @@ const firstText = (input: Record<string, unknown>, keys: readonly string[]): str
   return '';
 };
 
-export type ToolKind = 'shell' | 'edit' | 'read' | 'search' | 'web' | 'task' | 'todo' | 'other';
+export type ToolKind = 'shell' | 'edit' | 'read' | 'search' | 'web' | 'task' | 'message' | 'todo' | 'other';
 
 const KIND: readonly [RegExp, ToolKind][] = [
   [/^(bash|shell|command|exec|local_shell)/i, 'shell'],
@@ -31,6 +31,7 @@ const KIND: readonly [RegExp, ToolKind][] = [
   [/^(read|view|cat)/i, 'read'],
   [/^(glob|grep|search|find|ls)/i, 'search'],
   [/^(web|fetch|browse)/i, 'web'],
+  [/(^|__)(create_chat|send_to_chat|read_chat|list_chats)$/i, 'message'],
   [/^(task|agent)/i, 'task'],
   [/^todo/i, 'todo'],
 ];
@@ -48,6 +49,10 @@ const PRIMARY = [
   'url',
   'query',
   'queries',
+  'text',
+  'instructions',
+  'chatId',
+  'terminal',
   'description',
   'prompt',
 ] as const;
@@ -55,7 +60,8 @@ const PRIMARY = [
 export function summarize(name: string, input: unknown): ToolSummary {
   const record = asRecord(input);
   const main = firstText(record, PRIMARY).replace(/\s+/g, ' ').trim();
-  return { icon: iconFor(name), title: main.slice(0, 160) };
+  const chatAction = name === 'device' && ['open', 'send'].includes(text(record['action']));
+  return { icon: chatAction ? 'message' : iconFor(name), title: main.slice(0, 160) };
 }
 
 /** An edit as before/after text: the diff-ish view of Edit, MultiEdit, Write and patches. */

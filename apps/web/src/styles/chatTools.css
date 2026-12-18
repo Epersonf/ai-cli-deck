@@ -32,6 +32,14 @@
 .header-pop-panel h3 {
   font-size: 14px;
 }
+.side-chat-choices {
+  display: grid;
+  gap: 6px;
+}
+.side-chat-choices button {
+  padding: 8px 10px;
+  text-align: left;
+}
 .badge {
   min-width: 18px;
   padding: 0 5px;

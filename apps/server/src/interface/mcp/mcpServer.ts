@@ -2,14 +2,14 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import type { AgentTools } from '../agent/agentTools.js';
 import type { DeviceTools } from '../agent/deviceTools.js';
-import type { OrchestrationTools } from '../agent/orchestrationTools.js';
-import { registerOrchestrationTools } from './orchestrationMcp.js';
 import { registerDeviceTool } from './deviceTool.js';
-import { registerGraphifyTool } from './graphifyTool.js';
-import { registerSkillTool } from './skillTool.js';
 import { registerMemoryTool } from './memoryTool.js';
 import { registerBrowserTools } from './browserTools.js';
 import { registerMcpTools, registerPhoneAndTaskTools } from './phoneTaskTools.js';
+import { registerLuaPluginTools } from './luaPluginTools.js';
+import { registerChatTools } from './chatTools.js';
+import { registerSkillTool } from './skillTool.js';
+import { registerSecretTool } from './secretTool.js';
 import { pageItems } from './pagination.js';
 import { run, runAsync } from './mcpResult.js';
 
@@ -18,8 +18,6 @@ export function buildMcpServer(
   tools: AgentTools,
   devices: { tools: DeviceTools; cwd: string } | null = null,
   compact = false,
-  enableGraphify: (() => Promise<unknown>) | null = null,
-  orchestration: OrchestrationTools | null = null,
   loadSkill: ((name: string) => unknown) | null = null,
 ): McpServer {
   const server = new McpServer({ name: 'ai-cli-deck', version: '0.1.0' });
@@ -77,24 +75,6 @@ export function buildMcpServer(
     ({ path, reason }) => runAsync(() => tools.proposeFolder(path, reason ?? '')),
   );
   server.registerTool(
-    'open_preview',
-    {
-      description: "Open a localhost URL in this session's preview panel.",
-      inputSchema: {
-        url: z.string().min(1).describe('http(s)://localhost:PORT/... or just a port'),
-      },
-    },
-    ({ url }) => run(() => tools.openPreview(url)),
-  );
-  server.registerTool(
-    'suggest_new_tab',
-    {
-      description: 'Show the user a button that opens a localhost URL in a new browser tab.',
-      inputSchema: { url: z.string().min(1) },
-    },
-    ({ url }) => run(() => tools.suggestNewTab(url)),
-  );
-  server.registerTool(
     'get_request_status',
     {
       description:
@@ -107,10 +87,11 @@ export function buildMcpServer(
   registerPhoneAndTaskTools(server, tools, compact);
   registerMcpTools(server, tools);
   registerBrowserTools(server, tools, compact ? 6000 : 16000);
+  registerSecretTool(server, tools);
   registerMemoryTool(server, tools);
-  if (enableGraphify) registerGraphifyTool(server, enableGraphify);
+  registerLuaPluginTools(server, tools);
+  registerChatTools(server, tools, compact);
   if (loadSkill) registerSkillTool(server, loadSkill);
-  if (orchestration) registerOrchestrationTools(server, orchestration);
   if (devices) registerDeviceTool(server, devices.tools, devices.cwd);
   return server;
 }

@@ -1,22 +1,19 @@
-import { normalizeUrl } from '@deck/shared';
 import { forbidden, invalid, notFound } from '../../domain/errors.js';
 import type { BatteryRule } from '../../application/batteryRule.js';
 import { agentMemory } from '../../application/AgentMemory.js';
-import type { Container } from '../container.js';
+import { agentSkillTools, type AgentDeps } from './agentSkillTools.js';
+import { agentPluginTools } from './agentPluginTools.js';
+import { agentChatTools } from './agentChatTools.js';
+import { agentMetaTools } from './agentMetaTools.js';
+import { agentSecretTools } from './agentSecretTools.js';
 
 const TITLE_MAX = 60;
 /** How long a request that needs the person's tap on the phone may take. */
 const ASK_MS = 45_000;
 
-export type AgentDeps = Pick<
-  Container,
-  'sessions' | 'phone' | 'tasks' | 'approvals' | 'preview' | 'browser' | 'memoryAccess' | 'mcpServers'
->;
-
 /**
- * Everything an agent may do, scoped to ONE session. Shared by the MCP tools and the `clideck`
- * command so both behave identically. Nothing here runs git or touches the filesystem: the
- * worktree can only be PROPOSED; the user approves it in the UI.
+ * Everything an agent may do, scoped to ONE session. Shared by MCP tools and the `clideck`
+ * command so both behave identically. Sensitive values go only through explicit destination tools.
  */
 export function createAgentTools(deps: AgentDeps, sessionId: string) {
   const self = () => {
@@ -29,19 +26,20 @@ export function createAgentTools(deps: AgentDeps, sessionId: string) {
     if (!deps.phone) throw forbidden('Phone access is off: turn it on in the Android app settings');
     return deps.phone;
   };
-  /** The agent acts in the session's Chromium: the session's devices switch the preview to it. */
-  const shown = <T>(job: () => Promise<T>): Promise<T> => {
-    deps.preview.agentBrowsing(sessionId);
-    return job();
-  };
+  const shown = <T>(job: () => Promise<T>): Promise<T> => job();
 
   return {
     /** The deck's memory: notes for every chat and for this profile. */
     memory: agentMemory(deps.memoryAccess, sessionId),
+    ...agentSkillTools(deps.agentTools, self),
+    ...agentPluginTools(deps.luaPlugins, self),
+    ...agentChatTools(deps.sessions, self),
+    ...agentMetaTools(deps, sessionId, self),
+    ...agentSecretTools(deps, sessionId),
 
     whoami: () => {
-      const { id, provider, cwd, port, previewUrl, worktree, status } = self();
-      return { id, provider, cwd, port, previewUrl, worktree, status };
+      const { id, provider, cwd, port, worktree, status } = self();
+      return { id, provider, cwd, port, worktree, status };
     },
 
     /**
@@ -73,12 +71,6 @@ export function createAgentTools(deps: AgentDeps, sessionId: string) {
      * Notes kept with this session. No key: all of them; a key alone: that value; key and value: save it
      * (an empty value removes it).
      */
-    meta: async (key?: string, value?: string) => {
-      if (key === undefined) return self().meta;
-      if (value === undefined) return { [key]: self().meta[key] ?? null };
-      return deps.sessions.setMeta(sessionId, key, value);
-    },
-
     /** True when the Android app let agents use the phone (Settings > Phone access). */
     phoneEnabled: deps.phone !== null,
     phoneBattery: () => phone().request('GET', '/battery'),
@@ -121,15 +113,13 @@ export function createAgentTools(deps: AgentDeps, sessionId: string) {
       return { status: 'pending' as const, requestId: request.id, path: request.path };
     },
 
-    openPreview: (url: string) => ({ url: deps.preview.open(self().id, normalizeUrl(url)) }),
-
-    suggestNewTab: (url: string) => ({
-      url: deps.preview.suggestNewTab(self().id, normalizeUrl(url)),
-    }),
-
     browserNavigate: (url: string) => shown(() => deps.browser.navigate(sessionId, url)),
     browserOutline: () => deps.browser.outline(sessionId),
-    browserScreenshot: () => deps.browser.screenshot(sessionId),
+    browserScreenshot: async () => {
+      const image = await deps.browser.screenshot(sessionId);
+      const id = await deps.sessions.appendImage(sessionId, image, 'Browser screenshot');
+      return { image, shownInChat: true, imageId: id };
+    },
     browserClick: (target: string) => shown(() => deps.browser.click(sessionId, target)),
     browserFill: (target: string, text: string) =>
       shown(() => deps.browser.fill(sessionId, target, text)),

@@ -1,10 +1,10 @@
+/* eslint-disable max-lines -- this existing composition root wires the application services. */
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import type { FastifyInstance } from 'fastify';
 import { MCP_PATH, SETUP_SPECS } from '@deck/shared';
 import { PortAllocator } from './application/PortAllocator.js';
-import { PreviewService } from './application/PreviewService.js';
 import { AgentLauncher } from './application/AgentLauncher.js';
 import { SessionManager } from './application/SessionManager.js';
 import { EventBus } from './domain/events.js';
@@ -40,6 +40,11 @@ import { liveServices, startWakeSignal } from './application/liveServices.js';
 import { createWebhook } from './application/webhook/createWebhook.js';
 import { listen } from './interface/http/listen.js';
 import { DesktopUpdateService } from './application/DesktopUpdateService.js';
+import { LuaPlugins } from './application/LuaPlugins.js';
+import { LuaScriptSandbox } from './infrastructure/plugins/LuaScriptSandbox.js';
+import { FileLuaPluginStore } from './infrastructure/plugins/FileLuaPluginStore.js';
+import { SecretBroker } from './application/SecretBroker.js';
+import { SecretEnvWriter } from './infrastructure/machine/SecretEnvWriter.js';
 export async function startServer(): Promise<FastifyInstance> {
   const phone = phoneFromEnv(process.env); // before sessions copy the environment
   const { config, paths } = await loadConfig(process.env);
@@ -67,6 +72,11 @@ export async function startServer(): Promise<FastifyInstance> {
     name: process.env['DECK_NAME'],
   });
   const kept = await memoryServices({ ...paths, providers, bus, system });
+  const luaPlugins = new LuaPlugins(
+    new FileLuaPluginStore(join(paths.configDir, 'lua-plugins')),
+    new LuaScriptSandbox(),
+  );
+  await luaPlugins.load();
   const launcher = new AgentLauncher({
     providers,
     briefingStore: new FileBriefingStore(join(paths.stateDir, 'briefings')),
@@ -86,6 +96,8 @@ export async function startServer(): Promise<FastifyInstance> {
     launcher,
     usageHistoryStore: new FileUsageHistoryStore(join(paths.stateDir, 'usage')),
     queueStore: new FileQueueStore(join(paths.stateDir, 'queues')),
+    memoryContext: (profileId, query) => kept.rag.context(profileId, query),
+    luaPlugins,
     agent: createAgentPort(providers),
     providers,
     store: new JsonSessionStore(join(paths.stateDir, 'sessions.json')),
@@ -121,7 +133,8 @@ export async function startServer(): Promise<FastifyInstance> {
       providers,
     }),
     ...workspaceServices({ sessions, setCwd: sessions.setCwd, git, system }),
-    preview: new PreviewService(sessions, bus),
+    secretBroker: new SecretBroker(bus, () => system.newId()),
+    secretEnv: new SecretEnvWriter(),
     providers,
     bus,
     providerStatus: (id) => statusResolver.resolve(id),
@@ -130,6 +143,8 @@ export async function startServer(): Promise<FastifyInstance> {
     models: kept.models,
     catalog: kept.catalog,
     memory: kept.memory,
+    memoryRag: kept.rag,
+    luaPlugins,
     signIn: createSignIn(providers, profileWiring.profiles),
     voice: createVoice(paths.stateDir),
     ...network,
@@ -144,7 +159,9 @@ export async function startServer(): Promise<FastifyInstance> {
       isValidToken: (token, local) => auth.isValidToken(token, local) || isPeerToken(token),
     },
     staticDir: paths.staticDir ?? join(appRoot, 'apps', 'web', 'dist'),
-    ...(process.platform === 'win32' && paths.staticDir !== null && process.env['DECK_DESKTOP_SHELL'] !== '1'
+    ...(process.platform === 'win32' &&
+    paths.staticDir !== null &&
+    process.env['DECK_DESKTOP_SHELL'] !== '1'
       ? {
           desktopUpdate: new DesktopUpdateService(
             appRoot,
@@ -155,6 +172,7 @@ export async function startServer(): Promise<FastifyInstance> {
         }
       : {}),
   });
+  app.addHook('onClose', async () => luaPlugins.close());
   await listen(app, {
     host: config.host,
     port: config.port,

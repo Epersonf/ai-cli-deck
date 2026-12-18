@@ -25,6 +25,12 @@ describe('renderMarkdown', () => {
     expect(html).toContain('noopener');
   });
 
+  it('keeps safe Markdown image URLs for deferred rendering', () => {
+    const html = renderMarkdown('![diagram](https://example.com/diagram.png)');
+    expect(html).toContain('<img');
+    expect(html).toContain('https://example.com/diagram.png');
+  });
+
   it('wraps code in a block with a labelled copy button and escapes it', () => {
     const html = renderMarkdown('```ts\nconst a = "<b>";\n```', 'Copy code');
     expect(html).toContain('class="md-code"');

@@ -9,11 +9,10 @@ import { useTools } from './useTools';
 export function ToolsDialog({ group, onClose }: { group: ToolGroup; onClose(): void }) {
   const t = useT();
   const tools = useTools();
+  const groupTools = tools.filter((tool) => tool.group === group);
+  const loading = groupTools.some((tool) => tool.loading);
   const [query, setQuery] = useState('');
-  const found = searchTools(
-    tools.filter((tool) => tool.group === group),
-    query,
-  );
+  const found = searchTools(groupTools, query);
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal tools-dialog" onClick={(event) => event.stopPropagation()}>
@@ -25,12 +24,20 @@ export function ToolsDialog({ group, onClose }: { group: ToolGroup; onClose(): v
           aria-label={t(`${group}.search`)}
           onChange={(event) => setQuery(event.target.value)}
         />
-        {found.length === 0 && <p className="hint">{t(`${group}.none`)}</p>}
-        <ul className="tool-list">
-          {found.map((tool) => (
-            <ToolRow key={tool.id} tool={tool} />
-          ))}
-        </ul>
+        {loading ? (
+          <p className="hint" role="status" aria-live="polite">
+            {t('common.loading')}
+          </p>
+        ) : (
+          <>
+            {found.length === 0 && <p className="hint">{t(`${group}.none`)}</p>}
+            <ul className="tool-list">
+              {found.map((tool) => (
+                <ToolRow key={tool.id} tool={tool} />
+              ))}
+            </ul>
+          </>
+        )}
       </div>
     </div>
   );

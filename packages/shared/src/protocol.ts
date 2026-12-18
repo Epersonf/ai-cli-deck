@@ -126,10 +126,6 @@ export const ServerMessageSchema = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('config'), config: ChatConfigSchema }),
   z.object({ type: z.literal('approval-request'), request: ApprovalRequestSchema }),
-  z.object({ type: z.literal('preview-open'), url: z.string() }),
-  /** The agent is using the session's Chromium: show it. */
-  z.object({ type: z.literal('preview-browser') }),
-  z.object({ type: z.literal('new-tab'), url: z.string() }),
   /** `lag`: how long (ms) the server's event loop was blocked lately. */
   z.object({ type: z.literal('pong'), lag: z.number().nonnegative().optional() }),
   /** The `send` numbered `seq` (and every one before it) was taken. */

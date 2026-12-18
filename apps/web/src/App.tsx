@@ -31,6 +31,7 @@ import { useBackgroundPolling } from './useBackgroundPolling';
 
 import { useChatNotifications } from './features/chat/useChatNotifications';
 import { DesktopUpdateDialog } from './features/update/DesktopUpdateDialog';
+import { SecretRequestDialog } from './features/secrets/SecretRequestDialog';
 
 type Dialog = 'new' | 'settings' | 'switcher' | 'profile' | null;
 
@@ -101,7 +102,7 @@ export function App() {
       return true;
     }
     if (activeId === null) return false;
-    // Files / changes / preview: Back returns to the default chat tab first, then opens the menu.
+    // Files / changes: Back returns to the default chat tab first, then opens the menu.
     if (view !== 'chat') {
       setView('chat');
       return true;
@@ -147,7 +148,7 @@ export function App() {
       </div>
       {!wide && sessions.length > 0 && (
         <PaneTabs
-          views={['chat', 'files', 'changes', 'preview']}
+          views={['chat', 'files', 'changes']}
           active={view}
           className="bottom-nav"
           onSelect={setView}
@@ -179,6 +180,7 @@ export function App() {
       )}
       {dialog === 'settings' && <SettingsDialog onClose={() => setDialog(null)} />}
       <ApprovalsPanel />
+      <SecretRequestDialog />
       <ForkHost />
       <SignInHost />
       <ToastHost />

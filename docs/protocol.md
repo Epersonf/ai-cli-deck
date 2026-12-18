@@ -21,7 +21,7 @@ Server to client (JSON text frames):
 
 | type               | fields                                          | meaning                                                                                          |
 | ------------------ | ----------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `status`           | `session`                                       | session changed (status, cwd, preview, ...)                                                      |
+| `status`           | `session`                                       | session changed (status, cwd, ...)                                                      |
 | `replay`           | `events`, `start`, `busy`, `partials`, `config` | the newest steps of the chat, sent once on connect (`start`: where they begin; 0: nothing older) |
 | `older`            | `events`, `start`                               | the page asked for with `older` (`start` 0: nothing older is left)                               |
 | `event`            | `event`                                         | one new step (see `ChatEvent` in `packages/shared`)                                              |
@@ -31,7 +31,6 @@ Server to client (JSON text frames):
 | `reset`            | `events`, `start`                               | the chat was cut back (an edit) or emptied: show exactly these steps                             |
 | `config`           | `config`                                        | the chat's settings changed (on any device)                                                      |
 | `approval-request` | `request`                                       | a pending approval for this session                                                              |
-| `preview-open`     | `url`                                           | open this localhost URL in the preview                                                           |
 | `new-tab`          | `url`                                           | offer an "open in new tab" button                                                                |
 | `pong`             | `lag?`                                          | answer to `ping`                                                                                 |
 | `ack`              | `seq`                                           | the `send` numbered `seq` was taken                                                              |
@@ -55,7 +54,7 @@ A long chat is shown in pages so a device never draws thousands of steps at once
 
 ## Push: `/ws/events`
 
-Besides `session`, `approval`, `activity` and `browser-tabs`, the server pushes
+Besides `session`, `approval` and `activity`, the server pushes
 `{type:'notify', sessionId, title, text, reason}` (`reason`: `done` | `error` | `permission`) whenever an answer
 ends by itself (not when the person stopped it) or the agent waits for a decision: `title` is the chat's name and
 `text` the first line of the answer or the error. The phone also gets a system notification when phone access is on.
@@ -100,7 +99,6 @@ An agent sees only the titles of another profile's notes, never their bodies.
 | POST            | `/sessions/:id/notify-idle`                     | kept for old clients: answers 204 and does nothing (every finished answer notifies)                    |
 | GET/POST        | `/sessions`                                     | list / create (`{provider, cwd, useWorktree, chatId?}`)                                                |
 | DELETE          | `/sessions/:id`                                 | stop and remove                                                                                        |
-| PUT             | `/sessions/:id/preview`                         | set the preview URL (localhost only)                                                                   |
 | GET             | `/sessions/:id/tree?path=&hidden=&ignored=`     | folder listing; `hidden` adds dotfiles, `ignored` adds git-ignored entries                             |
 | GET             | `/sessions/:id/file?path=`                      | text content (512 KiB cap)                                                                             |
 | GET             | `/sessions/:id/raw?path=[&download=1]`          | file bytes with `Range` (media viewer); `download=1` sends an attachment                               |
@@ -137,9 +135,9 @@ The token goes in the `x-deck-token` header (or `?token=` for WebSockets and med
 ## Agent endpoints (loopback only)
 
 - MCP, Streamable HTTP, stateless: `POST /mcp/<sessionId>` with tools `list_sessions`,
-  `session_title({title?})`, `session_meta({key?,value?})`, `task({action,...})`, `phone({action,...})`, `propose_worktree({reason})`, `open_preview({url})`, `suggest_new_tab({url})`,
+  `session_title({title?})`, `session_meta({key?,value?})`, `task({action,...})`, `phone({action,...})`, `propose_worktree({reason})`, `browser_screenshot()`,
   `get_request_status({requestId})`.
-- `clideck` uses `GET|POST /agent/<sessionId>/{whoami,sessions,preview,newtab,worktree,requests/:id}`.
+- `clideck` uses `GET|POST /agent/<sessionId>/{whoami,sessions,browser/screenshot,worktree,requests/:id}`.
 - Devices: MCP tool `device({action, ...})` and `clideck devices|device|copy|profile send`, both through
   `POST /agent/<sessionId>/devices` with the same body. Actions: list, run, terminals, open, send, read,
   restart, close, task_run|list|log|stop, copy, profiles, send_profile. The device is `here` (this deck, through
@@ -148,17 +146,9 @@ The token goes in the `x-deck-token` header (or `?token=` for WebSockets and med
 Both are thin wrappers over the same `createAgentTools`, so they behave identically. No tool runs
 git or writes files: `propose_worktree` only creates a pending request.
 
-## Live browser (`/ws/browser/:sessionId`)
+## Headless browser
 
-The preview's Browser mode shows the session's Chromium (the one the agent drives with the `browser_*`
-MCP tools) over its own socket, same token rule as the terminal socket.
-
-- **Server to device:** a binary message is one JPEG frame, sent only when the page changed (Chromium's
-  screencast; a frame is skipped while the socket is backed up). JSON messages are
-  `{type:"page", url, title, width, height}` (re-read about once a second while frames flow) and
-  `{type:"error", message}`.
-- **Device to server:** JSON input in page (CSS) pixels: `click {x,y}`, `scroll {dy, dx?}`,
-  `type {text}`, `key {key}`, `back` / `forward` / `reload`, `navigate {url}`, and `resize {width,height}`
-  so the page is laid out at the size of the pane showing it.
-- When the agent acts in the browser, the terminal socket sends `preview-browser`, and the session's
-  devices switch the preview to Browser mode to show it.
+The `browser_*` MCP tools control Chromium inside the server's proot environment. The browser has
+no user-facing window. `browser_screenshot` appends a JPEG to chat history; tapping the image opens
+it fullscreen. `browser_fill_secret` asks for a password in a private modal and sends it to the
+waiting browser action without adding it to chat history or disk.

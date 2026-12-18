@@ -82,11 +82,31 @@ describe('chat blocks', () => {
     expect(blocks[2]).toMatchObject({ error: 'bad key', durationMs: 1200 });
   });
 
+  it('keeps sender identity and send time on messages relayed by another chat', () => {
+    const blocks = fold([
+      {
+        t: 'user', id: 'u-agent', text: 'check this', attachments: [],
+        at: '2026-12-16T10:15:00.000Z',
+        origin: { sessionId: 'source-chat', name: 'Orchestrator', calledAt: '2026-12-16T10:14:59.000Z' },
+      },
+    ]);
+    expect(blocks[0]).toMatchObject({
+      kind: 'user', at: '2026-12-16T10:15:00.000Z',
+      origin: { sessionId: 'source-chat', name: 'Orchestrator', calledAt: '2026-12-16T10:14:59.000Z' },
+    });
+  });
+
+  it('keeps the timestamp on finished assistant messages', () => {
+    expect(fold([
+      { t: 'text', id: 'a1', text: 'done', at: '2026-12-16T10:15:00.000Z' },
+    ])).toMatchObject([{ kind: 'text', at: '2026-12-16T10:15:00.000Z' }]);
+  });
+
   it('draws generated images as rows of their own', () => {
     expect(
       fold([{ t: 'image', id: 'i1', mediaType: 'image/png', data: 'YWJj', name: 'duck.png' }]),
     ).toEqual([
-      { kind: 'image', id: 'i1', mediaType: 'image/png', data: 'YWJj', name: 'duck.png' },
+      { kind: 'image', id: 'i1', sourceId: 'i1', mediaType: 'image/png', data: 'YWJj', name: 'duck.png' },
     ]);
   });
 

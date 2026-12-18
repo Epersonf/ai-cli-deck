@@ -21,7 +21,9 @@ function apply(locale: LocaleCode): void {
 /** Inside the Android app, tell it the language so its own screens match this one. */
 function tellApk(locale: LocaleCode): void {
   try {
-    (window as { DeckAndroid?: { setLocale?(code: string): void } }).DeckAndroid?.setLocale?.(locale);
+    (window as { DeckAndroid?: { setLocale?(code: string): void } }).DeckAndroid?.setLocale?.(
+      locale,
+    );
   } catch {
     // not in the app
   }

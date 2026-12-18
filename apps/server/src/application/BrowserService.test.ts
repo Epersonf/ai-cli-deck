@@ -19,14 +19,13 @@ describe('toHttpUrl', () => {
 });
 
 describe('BrowserService', () => {
-  it('refuses to work until Chromium is installed, then installs once', async () => {
+  it('installs Chromium on the first navigation', async () => {
     const engine = new FakeBrowserEngine();
     engine.installed = false;
     const browser = new BrowserService(engine);
-    await expect(browser.navigate('s1', '3000')).rejects.toThrow(/not installed/);
-    expect(browser.install().installing).toBe(true);
-    await Promise.resolve();
-    await Promise.resolve();
+    await expect(browser.navigate('s1', '3000')).resolves.toMatchObject({
+      url: 'http://localhost:3000/',
+    });
     expect(browser.status().installed).toBe(true);
   });
 
@@ -48,8 +47,6 @@ describe('BrowserService', () => {
     expect(await browser.navigate('s1', '3000')).toEqual({
       url: 'http://localhost:3000/',
       title: 'Fake page',
-      width: 1000,
-      height: 720,
     });
     await browser.input('s1', { kind: 'click', x: 10, y: 20 });
     await browser.click('s1', 'text=Go');
@@ -73,18 +70,5 @@ describe('BrowserService', () => {
     page.clickTarget = () => Promise.reject(new Error('Timeout 8000ms exceeded.\nCall log: ...'));
     engine.newPage = () => Promise.resolve(page);
     await expect(browser.click('s1', '#missing')).rejects.toThrow('Timeout 8000ms exceeded.');
-  });
-});
-
-describe('BrowserService live view', () => {
-  it('opens on the preview address, streams frames and fits the page to the device', async () => {
-    const engine = new FakeBrowserEngine();
-    const browser = new BrowserService(engine, () => 'http://localhost:5173/');
-    const frames: string[] = [];
-    const stop = await browser.watch('s1', (jpeg) => frames.push(jpeg.toString()));
-    expect(frames).toEqual(['frame']);
-    await browser.resize('s1', 390, 700);
-    await stop();
-    expect(engine.log).toEqual(['goto http://localhost:5173/', 'resize 390x700', 'stop']);
   });
 });
