@@ -1,6 +1,7 @@
 import { ExecBodySchema, TerminalInputBodySchema, type ScreenText } from '@deck/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { ChatMessageOriginSchema } from '@deck/shared';
 import type { Container } from '../../container.js';
 import { parseWith } from '../errors.js';
 
@@ -19,9 +20,19 @@ export function machineRoutes(app: FastifyInstance, c: Container): void {
   // A message to the session's agent (`enter` is accepted for older callers and ignored).
   app.post('/api/sessions/:id/input', async (request, reply) => {
     const id = idOf(request.params);
-    const { text } = parseWith(TerminalInputBodySchema, request.body);
+    const { text, origin } = parseWith(
+      TerminalInputBodySchema.extend({ origin: ChatMessageOriginSchema.optional() }),
+      request.body,
+    );
     if (!c.sessions.get(id)) return reply.code(404).send({ error: 'Session not found' });
-    if (text.trim()) await c.sessions.send(id, text);
+    if (text.trim()) {
+      if (origin)
+        await c.sessions.sendFromAgent(id, text, {
+          ...origin,
+          calledAt: origin.calledAt ?? new Date().toISOString(),
+        });
+      else await c.sessions.send(id, text);
+    }
     return reply.code(204).send();
   });
 
