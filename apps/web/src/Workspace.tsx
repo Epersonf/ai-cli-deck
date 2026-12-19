@@ -1,8 +1,6 @@
 import type { Session } from '@deck/shared';
 import { useRef, type CSSProperties } from 'react';
-import { PaneTabs } from './PaneTabs';
 import { ChatPane } from './features/chat/ChatPane';
-import { ChangesPanel } from './features/changes/ChangesPanel';
 import { FilesPanel } from './features/files/FilesPanel';
 import { useLayout } from './features/layout/layoutStore';
 import { Splitter } from './features/layout/Splitter';
@@ -61,12 +59,7 @@ export function Workspace({ sessions, activeId, wide, hasProfile, onNew, onProfi
       <div className="col-right">
         {split && (
           <div className="right-header">
-            <PaneTabs
-              views={['files', 'changes']}
-              active={layout.rightView}
-              className="right-tabs"
-              onSelect={(v) => patch({ rightView: v === 'chat' ? 'files' : v })}
-            />
+            <span className="right-title">{t('nav.files')}</span>
             <button
               type="button"
               className="tool"
@@ -80,9 +73,6 @@ export function Workspace({ sessions, activeId, wide, hasProfile, onNew, onProfi
         )}
         {visibleChats.map((s) => (
           <FilesPanel key={`f${s.id}`} sessionId={s.id} visible={showing(s.id, 'files')} />
-        ))}
-        {visibleChats.map((s) => (
-          <ChangesPanel key={`c${s.id}`} sessionId={s.id} visible={showing(s.id, 'changes')} />
         ))}
       </div>
       {children.map((child) => (

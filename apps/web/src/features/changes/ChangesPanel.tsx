@@ -33,7 +33,7 @@ export function ChangesPanel({ sessionId, visible }: Props) {
     void git.commit(message, chosen).then((ok) => ok && (setMessage(''), setSkipped(new Set())));
 
   return (
-    <section className={`pane changes-pane${visible ? '' : ' hidden'}`}>
+    <section className={`changes-pane${visible ? '' : ' hidden'}`}>
       <header className="changes-head">
         <span className="changes-repo">
           {review?.isRepo ? `${review.repo ?? ''} · ${review.branch ?? t('changes.detached')}` : ''}

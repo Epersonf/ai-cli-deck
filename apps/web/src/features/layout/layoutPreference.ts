@@ -9,7 +9,7 @@ export const clampRatio = (ratio: number): number =>
 
 const LayoutSchema = z.object({
   showRight: z.boolean().catch(true),
-  rightView: z.enum(['files', 'changes']).catch('files'),
+  rightView: z.literal('files').catch('files'),
   ratio: z.number().catch(DEFAULT_RATIO).transform(clampRatio),
 });
 

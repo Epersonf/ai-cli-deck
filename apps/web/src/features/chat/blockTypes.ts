@@ -12,10 +12,29 @@ export interface MessageOrigin {
 
 /** What the chat draws: the conversation's events folded into rows. */
 export type Block =
-  | { kind: 'user'; id: string; text: string; attachments: Attachment[]; at?: string; origin?: MessageOrigin }
+  | {
+      kind: 'user';
+      id: string;
+      text: string;
+      attachments: Attachment[];
+      pending?: boolean;
+      failed?: boolean;
+      retryMessage?: import('@deck/shared').ClientMessage;
+      optimistic?: boolean;
+      at?: string;
+      origin?: MessageOrigin;
+    }
   | { kind: 'text'; id: string; text: string; streaming: boolean; at?: string }
   | { kind: 'thinking'; id: string; text: string; streaming: boolean }
-  | { kind: 'image'; id: string; sourceId: string; mediaType: string; data: string; name: string; at?: string }
+  | {
+      kind: 'image';
+      id: string;
+      sourceId: string;
+      mediaType: string;
+      data: string;
+      name: string;
+      at?: string;
+    }
   | {
       kind: 'tool';
       id: string;

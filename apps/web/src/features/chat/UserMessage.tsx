@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useT } from '../../shared/i18n/store';
 import { PencilIcon } from '../../shared/ui/Icons';
 import type { Attachment } from './blocks';
-import { sendChat } from './connection';
+import { retryPending, sendChat } from './connection';
+import type { ClientMessage } from '@deck/shared';
 import { FileIcon } from '../../shared/ui/ShapeIcons';
 import type { MessageOrigin } from './blockTypes';
 import { messageTime } from './messageTime';
@@ -20,10 +21,24 @@ interface Props {
   origin?: MessageOrigin;
   /** An answer is being written: editing waits (the person can stop it first). */
   busy: boolean;
+  pending?: boolean;
+  failed?: boolean;
+  retryMessage?: ClientMessage;
 }
 
 /** The person's message: a plate with a pencil that opens an editor (the chat goes back to this point). */
-export function UserMessage({ sessionId, id, text, attachments, at, origin, busy }: Props) {
+export function UserMessage({
+  sessionId,
+  id,
+  text,
+  attachments,
+  at,
+  origin,
+  busy,
+  pending = false,
+  failed = false,
+  retryMessage,
+}: Props) {
   const t = useT();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(text);
@@ -81,7 +96,7 @@ export function UserMessage({ sessionId, id, text, attachments, at, origin, busy
     );
   }
   return (
-    <div className="msg user">
+    <div className={`msg user${pending ? ' pending' : ''}`}>
       <div className="bubble">
         {attachments.length > 0 && (
           <div className="chips">
@@ -95,6 +110,15 @@ export function UserMessage({ sessionId, id, text, attachments, at, origin, busy
         )}
         <p className="user-text">{text}</p>
         <div className="message-meta">
+          {pending && <span className="hint">{t('chat.sending')}</span>}
+          {failed && retryMessage && id.startsWith('pending-') && (
+            <button
+              type="button"
+              onClick={() => retryPending(sessionId, Number(id.slice(8)), retryMessage)}
+            >
+              {t('chat.retrySend')}
+            </button>
+          )}
           {origin && (
             <>
               <span>{t('chat.message.relayed')}</span>

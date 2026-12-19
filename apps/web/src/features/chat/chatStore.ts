@@ -53,6 +53,16 @@ interface ChatsState {
   /** The page asked for: its rows go above the ones shown. */
   older(id: string, events: ChatEvent[], start: number): void;
   event(id: string, event: ChatEvent): void;
+  optimisticSend(
+    id: string,
+    seq: number,
+    text: string,
+    attachments: { mediaType: string; name: string | null }[],
+    retryMessage: import('@deck/shared').ClientMessage,
+  ): void;
+  acknowledge(id: string, seq: number): void;
+  failSend(id: string, seq: number): void;
+  retrySend(id: string, oldSeq: number, newSeq: number): void;
   delta(id: string, delta: PartialText): void;
   setBusy(id: string, busy: boolean): void;
   setConfig(id: string, config: ChatConfig): void;
@@ -103,18 +113,72 @@ export const useChats = create<ChatsState>()((set, get) => {
               loadingOlder: false,
             },
       ),
+    optimisticSend: (id, seq, text, attachments, retryMessage) =>
+      patch(id, (chat) => ({
+        blocks: [
+          ...chat.blocks,
+          {
+            kind: 'user',
+            id: `pending-${seq}`,
+            text,
+            attachments,
+            pending: true,
+            retryMessage,
+            optimistic: true,
+          },
+        ],
+      })),
+    acknowledge: (id, seq) =>
+      patch(id, (chat) => ({
+        blocks: chat.blocks.map((block) =>
+          block.kind === 'user' && block.id === `pending-${seq}`
+            ? { ...block, pending: false }
+            : block,
+        ),
+      })),
+    failSend: (id, seq) =>
+      patch(id, (chat) => ({
+        blocks: chat.blocks.map((block) =>
+          block.kind === 'user' && block.id === `pending-${seq}`
+            ? { ...block, pending: false, failed: true }
+            : block,
+        ),
+      })),
+    retrySend: (id, oldSeq, newSeq) =>
+      patch(id, (chat) => ({
+        blocks: chat.blocks.map((block) =>
+          block.kind === 'user' && block.id === `pending-${oldSeq}`
+            ? { ...block, id: `pending-${newSeq}`, pending: true, failed: false }
+            : block,
+        ),
+      })),
     event: (id, event) => {
       if (event.t === 'tool-result' || event.t === 'turn-end') filesMayHaveChanged(id);
-      patch(id, (chat) => ({
-        blocks: applyEvent(chat.blocks, event),
-        ...(event.t === 'task' ? { tasks: upsertTask(chat.tasks, event) } : {}),
-        // A turn that starts or ends moves the busy light even if the `busy` message is late.
-        ...(event.t === 'turn-start'
-          ? { busy: true }
-          : event.t === 'turn-end'
-            ? { busy: false }
-            : {}),
-      }));
+      patch(id, (chat) => {
+        const pendingIndex =
+          event.t === 'user'
+            ? chat.blocks.findIndex(
+                (block) => block.kind === 'user' && block.optimistic && block.text === event.text,
+              )
+            : -1;
+        return {
+          blocks:
+            pendingIndex >= 0
+              ? chat.blocks.map((block, index) =>
+                  index === pendingIndex
+                    ? { ...applyEvent([], event)[0]!, optimistic: false, pending: false }
+                    : block,
+                )
+              : applyEvent(chat.blocks, event),
+          ...(event.t === 'task' ? { tasks: upsertTask(chat.tasks, event) } : {}),
+          // A turn that starts or ends moves the busy light even if the `busy` message is late.
+          ...(event.t === 'turn-start'
+            ? { busy: true }
+            : event.t === 'turn-end'
+              ? { busy: false }
+              : {}),
+        };
+      });
     },
     delta: (id, delta) => patch(id, (chat) => ({ blocks: applyDelta(chat.blocks, delta) })),
     setBusy: (id, busy) => patch(id, () => ({ busy })),

@@ -22,6 +22,10 @@
 .app.wide .files-pane {
   grid-template-columns: minmax(180px, 38%) minmax(0, 1fr);
 }
+.files-pane > .changes-pane {
+  grid-column: 1 / -1;
+  max-height: 36vh;
+}
 .files-pane.has-selection .file-tree {
   display: none;
 }
@@ -100,13 +104,20 @@
   font-size: 13px;
 }
 .git-code {
-  margin-left: auto;
+  margin-left: 0;
   flex: 0 0 auto;
   padding-left: 6px;
   color: var(--amber);
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 700;
+}
+.file-size {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
 }
 /* Git state: yellow modified (and folders holding changes), green new, red deleted. */
 .tree-row.git-modified .tree-name,

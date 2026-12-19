@@ -41,6 +41,9 @@ export const MessageRow = memo(function MessageRow({
           at={block.at ?? ''}
           {...(block.origin ? { origin: block.origin } : {})}
           busy={busy}
+          pending={block.pending}
+          failed={block.failed}
+          retryMessage={block.retryMessage}
         />
       );
     case 'text':
@@ -48,7 +51,9 @@ export const MessageRow = memo(function MessageRow({
         <div className={`msg assistant${block.streaming ? ' streaming' : ''}`}>
           <Markdown text={block.text} />
           {block.at && messageTime(block.at) && (
-            <time className="message-time" dateTime={block.at}>{messageTime(block.at)}</time>
+            <time className="message-time" dateTime={block.at}>
+              {messageTime(block.at)}
+            </time>
           )}
         </div>
       );
@@ -62,9 +67,17 @@ export const MessageRow = memo(function MessageRow({
     case 'image':
       return (
         <div className="msg assistant image-message">
-          <ImageCard sessionId={sessionId} imageId={block.sourceId} mediaType={block.mediaType} data={block.data} name={block.name} />
+          <ImageCard
+            sessionId={sessionId}
+            imageId={block.sourceId}
+            mediaType={block.mediaType}
+            data={block.data}
+            name={block.name}
+          />
           {block.at && messageTime(block.at) && (
-            <time className="message-time" dateTime={block.at}>{messageTime(block.at)}</time>
+            <time className="message-time" dateTime={block.at}>
+              {messageTime(block.at)}
+            </time>
           )}
         </div>
       );

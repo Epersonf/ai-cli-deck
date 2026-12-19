@@ -94,13 +94,22 @@ export const Composer = memo(function Composer({ sessionId, busy, visible }: Pro
       askNotifyPermission();
       // While an answer is being written the server holds the message in the chat's queue.
       const body = withShellOutput(sessionId, text.trim());
-      sendChat(sessionId, {
+      const outgoing = {
         type: 'send',
         text: body,
         images: files.items,
         queue: true,
         steer: choice === 'steer' || (choice === undefined && nativeSteering),
-      });
+      } as const;
+      const seq = sendChat(sessionId, outgoing);
+      if (seq !== undefined)
+        useChats.getState().optimisticSend(
+          sessionId,
+          seq,
+          body,
+          files.items.map(({ mediaType, name }) => ({ mediaType, name })),
+          outgoing,
+        );
       shortcuts.sentNow();
       setText('');
       files.clear();

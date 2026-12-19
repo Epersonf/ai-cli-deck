@@ -3,6 +3,7 @@ import { useT } from '../../shared/i18n/store';
 import { useSessions } from '../sessions/sessionsStore';
 import { FileTree } from './FileTree';
 import { FileViewer } from './FileViewer';
+import { ChangesPanel } from '../changes/ChangesPanel';
 
 interface Props {
   sessionId: string;
@@ -85,6 +86,7 @@ export function FilesPanel({ sessionId, visible }: Props) {
       ) : (
         <p className="empty viewer-placeholder">{t('files.pick')}</p>
       )}
+      <ChangesPanel sessionId={sessionId} visible={visible} />
     </section>
   );
 }

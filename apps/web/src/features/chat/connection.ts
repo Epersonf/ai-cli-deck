@@ -6,6 +6,7 @@ import { useChats } from './chatStore';
 import { useQueue } from './queueStore';
 
 const sockets = new Map<string, ChatSocket>();
+const sendTimers = new Map<string, number>();
 
 /** Routes one server message of a session's socket to the store that shows it. */
 export function dispatchMessage(sessionId: string, message: ServerMessage): void {
@@ -44,8 +45,12 @@ export function dispatchMessage(sessionId: string, message: ServerMessage): void
     case 'approval-request':
       useApprovals.getState().receive(message.request);
       break;
-    case 'pong':
     case 'ack':
+      window.clearTimeout(sendTimers.get(`${sessionId}:${message.seq}`));
+      sendTimers.delete(`${sessionId}:${message.seq}`);
+      chats.acknowledge(sessionId, message.seq);
+      break;
+    case 'pong':
       break;
   }
 }
@@ -71,6 +76,19 @@ export function loadOlder(sessionId: string): void {
   if (before !== null) sendChat(sessionId, { type: 'older', before });
 }
 
-export function sendChat(sessionId: string, message: ClientMessage): void {
-  sockets.get(sessionId)?.send(message);
+export function sendChat(sessionId: string, message: ClientMessage): number | undefined {
+  const seq = sockets.get(sessionId)?.send(message);
+  if (message.type === 'send' && seq !== undefined) {
+    const key = `${sessionId}:${seq}`;
+    sendTimers.set(
+      key,
+      window.setTimeout(() => useChats.getState().failSend(sessionId, seq), 12_000),
+    );
+  }
+  return seq;
+}
+
+export function retryPending(sessionId: string, seq: number, message: ClientMessage): void {
+  const next = sendChat(sessionId, message);
+  if (next !== undefined) useChats.getState().retrySend(sessionId, seq, next);
 }

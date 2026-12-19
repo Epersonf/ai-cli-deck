@@ -4,6 +4,8 @@ import { api, downloadUrl, rawUrl } from '../../shared/api/endpoints';
 import { useT } from '../../shared/i18n/store';
 import { mentionInChat } from './mention';
 import { DownloadIcon, ExternalIcon } from '../../shared/ui/GlyphIcons';
+import { useState } from 'react';
+import { DiffView } from '../changes/DiffView';
 
 interface Props {
   sessionId: string;
@@ -47,6 +49,7 @@ function TextBody({ sessionId, path, raw }: { sessionId: string; path: string; r
 /** Shows text, images, audio, video and PDFs from the session folder. */
 export function FileViewer({ sessionId, path, onClose }: Props) {
   const t = useT();
+  const [showDiff, setShowDiff] = useState(false);
   const kind = mediaKindOf(path);
   const raw = rawUrl(sessionId, path);
   return (
@@ -56,6 +59,9 @@ export function FileViewer({ sessionId, path, onClose }: Props) {
           ← {t('common.back')}
         </button>
         <span className="viewer-title">{path}</span>
+        <button type="button" onClick={() => setShowDiff((open) => !open)}>
+          {t('files.viewDiff')}
+        </button>
         <a className="btn" href={raw} target="_blank" rel="noopener noreferrer">
           {t('common.open')} <ExternalIcon size={14} />
         </a>
@@ -66,6 +72,7 @@ export function FileViewer({ sessionId, path, onClose }: Props) {
           <DownloadIcon size={16} /> {t('files.download')}
         </a>
       </div>
+      {showDiff && <DiffView sessionId={sessionId} path={path} version={0} />}
       <div className="viewer-body">
         {kind === 'image' && <img src={raw} alt={path} />}
         {kind === 'audio' && <audio src={raw} controls preload="metadata" />}

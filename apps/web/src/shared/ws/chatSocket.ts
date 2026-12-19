@@ -11,7 +11,7 @@ export interface SocketHandlers {
 }
 
 export interface ChatSocket {
-  send(message: ClientMessage): void;
+  send(message: ClientMessage): number | undefined;
   close(): void;
 }
 
@@ -44,9 +44,14 @@ export function openChatSocket(sessionId: string, handlers: SocketHandlers): Cha
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
   };
   /** A `send` waits in the outbox until the server confirms it; every other message is fire and forget. */
-  const send = (message: ClientMessage): void => {
-    if (message.type !== 'send') return raw(message);
-    raw({ ...message, cid, seq: outbox.add(JSON.stringify(message)) });
+  const send = (message: ClientMessage): number | undefined => {
+    if (message.type !== 'send') {
+      raw(message);
+      return undefined;
+    }
+    const seq = outbox.add(JSON.stringify(message));
+    raw({ ...message, cid, seq });
+    return seq;
   };
 
   const connect = (): void => {

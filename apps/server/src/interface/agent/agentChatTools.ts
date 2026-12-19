@@ -14,6 +14,7 @@ const MAX_CHILDREN = 10;
 const MAX_TITLE = 60;
 const SETTINGS = [CHAT_META.model, CHAT_META.mode, CHAT_META.effort, CHAT_META.autoCompact];
 type Sessions = Container['sessions'];
+type Providers = Container['providers'];
 type Message = {
   position: number;
   role: 'user' | 'assistant';
@@ -22,39 +23,69 @@ type Message = {
   origin?: ChatMessageOrigin;
 };
 
-/** Lets one agent create, message, list, and page through chats in its own profile. */
-export function agentChatTools(sessions: Sessions, verify: () => Session) {
-  const target = (id: string): Session => {
+/** Lets one agent create, message, list, and page through chats across profiles. */
+export function agentChatTools(sessions: Sessions, providers: Providers, verify: () => Session) {
+  const profile = (id: string) => {
+    const found = providers.get(id);
+    if (!found) throw notFound(`Profile ${id}`);
+    return found;
+  };
+  const target = (id: string, includeArchived = false): Session => {
     const found = sessions.get(id);
-    if (!found || found.provider !== verify().provider) throw notFound(`Chat ${id}`);
-    if (found.archivedAt) throw invalid(`Chat ${id} is archived`);
+    if (!found || !providers.get(found.provider)) throw notFound(`Chat ${id}`);
+    if (found.archivedAt && !includeArchived) throw invalid(`Chat ${id} is archived`);
     return found;
   };
   const sourceName = (source: Session): string => source.name ?? source.provider;
-  const relay = (id: string, text: string, source = verify()) => sessions.sendFromAgent(id, text, {
-    sessionId: source.id, name: sourceName(source), calledAt: new Date().toISOString(),
-  });
+  const relay = (id: string, text: string, source = verify()) =>
+    sessions.sendFromAgent(id, text, {
+      sessionId: source.id,
+      name: sourceName(source),
+      calledAt: new Date().toISOString(),
+    });
 
   return {
-    createChat: async (instructions: string, title?: string, cwd?: string) => {
+    listProfiles: () => providers.list().map(({ id, label }) => ({ id, label })),
+    profileUsage: (profileId = verify().provider, refresh = false) => {
+      profile(profileId);
+      return sessions.profileUsage(profileId, refresh);
+    },
+    createChat: async (instructions: string, title?: string, cwd?: string, profileId?: string) => {
       const source = verify();
+      const targetProfile = profile(profileId ?? source.provider);
+      const sameProfile = targetProfile.id === source.provider;
       const depth = Number(source.meta[DEPTH] ?? 0);
       if (depth >= MAX_DEPTH) throw invalid(`Chats can be nested only ${MAX_DEPTH} levels deep`);
       const root = source.meta[ROOT] ?? source.id;
       const children = sessions.list().filter((chat) => chat.meta[ROOT] === root);
-      if (children.length >= MAX_CHILDREN) throw invalid(`An orchestrator can create at most ${MAX_CHILDREN} chats`);
-      const meta = Object.fromEntries(SETTINGS.flatMap((key) => source.meta[key] ? [[key, source.meta[key]]] : []));
+      if (children.length >= MAX_CHILDREN)
+        throw invalid(`An orchestrator can create at most ${MAX_CHILDREN} chats`);
+      const meta = Object.fromEntries(
+        SETTINGS.flatMap((key) =>
+          sameProfile && source.meta[key] ? [[key, source.meta[key]]] : [],
+        ),
+      );
       const body: CreateSessionBody = {
-        provider: source.provider, cwd: cwd ?? source.cwd, useWorktree: false,
-        chatId: null, parentId: source.id,
+        provider: targetProfile.id,
+        cwd: cwd ?? source.cwd,
+        useWorktree: false,
+        chatId: null,
+        parentId: sameProfile ? source.id : null,
       };
       const created = await sessions.create(body, {
         meta: { ...meta, [DEPTH]: String(depth + 1), [ROOT]: root },
+        ...(!sameProfile ? { treeParentId: source.id } : {}),
       });
       const cleanTitle = title?.replace(/\s+/g, ' ').trim().slice(0, MAX_TITLE);
       if (cleanTitle) await sessions.rename(created.id, cleanTitle);
       await relay(created.id, instructions, source);
-      return { id: created.id, title: cleanTitle || created.name || 'New chat', cwd: created.cwd };
+      return {
+        id: created.id,
+        title: cleanTitle || created.name || 'New chat',
+        cwd: created.cwd,
+        profileId: targetProfile.id,
+        profile: targetProfile.label,
+      };
     },
     sendToChat: async (id: string, text: string) => {
       const source = verify();
@@ -63,36 +94,68 @@ export function agentChatTools(sessions: Sessions, verify: () => Session) {
       await relay(id, text, source);
       return { sent: true, id };
     },
-    listChats: (offset = 0, limit = 20) => {
+    listChats: (offset = 0, limit = 20, profileId?: string, includeArchived = false) => {
       const source = verify();
-      const all = sessions.list().filter((chat) =>
-        chat.id !== source.id && chat.provider === source.provider && chat.archivedAt === null,
-      );
-      const chats = all.slice(offset, offset + limit).map(({ id, name, cwd, status, parentId }) => ({
-        id, title: name ?? 'New chat', cwd, status, parentId,
-      }));
-      return { chats, total: all.length, nextOffset: offset + chats.length < all.length ? offset + chats.length : null };
+      if (profileId) profile(profileId);
+      const all = sessions
+        .list()
+        .filter(
+          (chat) =>
+            chat.id !== source.id &&
+            (!profileId || chat.provider === profileId) &&
+            (includeArchived || chat.archivedAt === null),
+        );
+      const chats = all
+        .slice(offset, offset + limit)
+        .map(({ id, name, cwd, status, parentId, provider }) => ({
+          id,
+          title: name ?? 'New chat',
+          cwd,
+          status,
+          parentId,
+          profileId: provider,
+          profile: profile(provider).label,
+        }));
+      return {
+        chats,
+        total: all.length,
+        nextOffset: offset + chats.length < all.length ? offset + chats.length : null,
+      };
     },
     readChat: async (id: string, before?: number, limit = 5, maxChars = 1500) => {
-      target(id);
+      const chat = target(id, true);
       const take = Math.min(Math.max(Math.trunc(limit), 1), 20);
       const chars = Math.min(Math.max(Math.trunc(maxChars), 100), 6000);
       const messages: Message[] = [];
-      let page = before === undefined ? await sessions.snapshot(id, true) : await sessions.older(id, before);
+      let page =
+        before === undefined ? await sessions.snapshot(id, true) : await sessions.older(id, before);
       let cursor = before;
       while (messages.length < take) {
-        const found = page.events.flatMap((event, index): Message[] => {
-          const position = page.start + index;
-          if (event.t === 'user') return [{
-            position, role: 'user', text: event.text, at: event.at,
-            ...(event.origin ? { origin: event.origin } : {}),
-          }];
-          if (event.t === 'text') return [{
-            position, role: 'assistant', text: event.text,
-            ...(event.at ? { at: event.at } : {}),
-          }];
-          return [];
-        }).filter((message) => cursor === undefined || message.position < cursor);
+        const found = page.events
+          .flatMap((event, index): Message[] => {
+            const position = page.start + index;
+            if (event.t === 'user')
+              return [
+                {
+                  position,
+                  role: 'user',
+                  text: event.text,
+                  at: event.at,
+                  ...(event.origin ? { origin: event.origin } : {}),
+                },
+              ];
+            if (event.t === 'text')
+              return [
+                {
+                  position,
+                  role: 'assistant',
+                  text: event.text,
+                  ...(event.at ? { at: event.at } : {}),
+                },
+              ];
+            return [];
+          })
+          .filter((message) => cursor === undefined || message.position < cursor);
         messages.unshift(...found);
         if (messages.length >= take || page.start === 0) break;
         cursor = page.start;
@@ -101,10 +164,20 @@ export function agentChatTools(sessions: Sessions, verify: () => Session) {
       const selected = messages.slice(-take);
       const result = selected.map((message) => ({
         ...message,
-        text: message.text.length > chars ? `${message.text.slice(0, chars)}… [truncated]` : message.text,
+        text:
+          message.text.length > chars
+            ? `${message.text.slice(0, chars)}… [truncated]`
+            : message.text,
       }));
       const next = selected[0]?.position ?? 0;
-      return { id, messages: result, before: next, hasEarlier: page.start > 0 };
+      return {
+        id,
+        profileId: chat.provider,
+        profile: profile(chat.provider).label,
+        messages: result,
+        before: next,
+        hasEarlier: page.start > 0,
+      };
     },
   };
 }

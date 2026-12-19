@@ -148,7 +148,7 @@ export function App() {
       </div>
       {!wide && sessions.length > 0 && (
         <PaneTabs
-          views={['chat', 'files', 'changes']}
+          views={['chat', 'files']}
           active={view}
           className="bottom-nav"
           onSelect={setView}

@@ -211,3 +211,6 @@
   margin-left: 4px;
   padding: 0 6px;
 }
+.msg.user.pending {
+  opacity: 0.55;
+}
