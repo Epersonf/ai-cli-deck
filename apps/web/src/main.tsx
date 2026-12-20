@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { initToken } from './shared/api/token';
 import { trackViewport } from './shared/ui/trackViewport';
+import { AppErrorBoundary } from './shared/ui/AppErrorBoundary';
 import './styles/base.css';
 import './styles/controls.css';
 import './styles/layout.css';
@@ -35,6 +36,8 @@ const root = document.getElementById('root');
 if (root)
   createRoot(root).render(
     <StrictMode>
-      <App />
+      <AppErrorBoundary>
+        <App />
+      </AppErrorBoundary>
     </StrictMode>,
   );

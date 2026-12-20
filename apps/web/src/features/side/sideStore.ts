@@ -1,5 +1,6 @@
 import type { Session } from '@deck/shared';
 import { create } from 'zustand';
+import { useShallow } from 'zustand/react/shallow';
 import { api } from '../../shared/api/endpoints';
 import { useSessions } from '../sessions/sessionsStore';
 
@@ -17,6 +18,10 @@ export const sideChatsOf = (sessions: readonly Session[], parentId: string): Ses
   sessions
     .filter((s) => s.parentId === parentId)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+
+/** Caches derived side-chat arrays for Zustand's external-store snapshot contract. */
+export const sideChatsSelector = (parentId: string) =>
+  useShallow((state: { sessions: readonly Session[] }) => sideChatsOf(state.sessions, parentId));
 
 export const useSide = create<SideState>()((set) => ({
   open: {},

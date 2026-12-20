@@ -10,7 +10,7 @@ import { useFork } from '../sessions/forkStore';
 import { useSessions } from '../sessions/sessionsStore';
 import { useMemory } from '../memory/memoryStore';
 import { useSignIn } from '../signin/signInStore';
-import { sideChatsOf, useSide } from '../side/sideStore';
+import { sideChatsOf, sideChatsSelector, useSide } from '../side/sideStore';
 import { copyText } from '../settings/templateFile';
 import { toast } from '../../shared/ui/toast';
 import { ChatTasks } from './ChatTasks';
@@ -35,7 +35,7 @@ export const ChatHeader = memo(function ChatHeader({ session, online, tasks, usa
   const t = useT();
   const ask = useConfirm((x) => x.ask);
   const sideCount = useSessions((s) => sideChatsOf(s.sessions, session.id).length);
-  const sideChats = useSessions((s) => sideChatsOf(s.sessions, session.id));
+  const sideChats = useSessions(sideChatsSelector(session.id));
   const providers = useProfiles((s) => s.providers);
   const isMain = session.parentId === null;
   const marked = session.meta[CHAT_META.webhook] === 'true';
