@@ -22,6 +22,7 @@ export function FilesPanel({ sessionId, visible }: Props) {
   const cwd = useSessions((s) => s.sessions.find((x) => x.id === sessionId)?.cwd ?? '');
   const [tabs, setTabs] = useState<Explorer[]>([{ id: 1, dir: '', selected: null }]);
   const [activeId, setActiveId] = useState(1);
+  const [gitOpen, setGitOpen] = useState(false);
   const active = tabs.find((x) => x.id === activeId) ?? tabs[0];
   if (!active) return null;
 
@@ -40,7 +41,7 @@ export function FilesPanel({ sessionId, visible }: Props) {
 
   return (
     <section
-      className={`pane files-pane${visible ? '' : ' hidden'}${active.selected ? ' has-selection' : ''}`}
+      className={`pane files-pane${visible ? '' : ' hidden'}${active.selected ? ' has-selection' : ''}${gitOpen ? ' git-open' : ''}`}
     >
       <div className="explorer-tabs">
         {tabs.map((tab, index) => (
@@ -68,25 +69,31 @@ export function FilesPanel({ sessionId, visible }: Props) {
           +
         </button>
       </div>
-      <FileTree
-        key={active.id}
-        sessionId={sessionId}
-        cwd={cwd}
-        dir={active.dir}
-        selected={active.selected}
-        onDir={(dir) => patch({ dir })}
-        onOpen={(selected) => patch({ selected })}
-      />
-      {active.selected !== null ? (
-        <FileViewer
-          sessionId={sessionId}
-          path={active.selected}
-          onClose={() => patch({ selected: null })}
-        />
+      {gitOpen ? (
+        <ChangesPanel sessionId={sessionId} visible={visible} onClose={() => setGitOpen(false)} />
       ) : (
-        <p className="empty viewer-placeholder">{t('files.pick')}</p>
+        <>
+          <FileTree
+            key={active.id}
+            sessionId={sessionId}
+            cwd={cwd}
+            dir={active.dir}
+            selected={active.selected}
+            onDir={(dir) => patch({ dir })}
+            onOpen={(selected) => patch({ selected })}
+            onGit={() => setGitOpen(true)}
+          />
+          {active.selected !== null ? (
+            <FileViewer
+              sessionId={sessionId}
+              path={active.selected}
+              onClose={() => patch({ selected: null })}
+            />
+          ) : (
+            <p className="empty viewer-placeholder">{t('files.pick')}</p>
+          )}
+        </>
       )}
-      <ChangesPanel sessionId={sessionId} visible={visible} />
     </section>
   );
 }

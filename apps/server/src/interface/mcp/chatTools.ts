@@ -35,6 +35,27 @@ export function registerChatTools(server: McpServer, tools: AgentTools, compact:
     ({ id, text }) => runAsync(() => tools.sendToChat(id, text)),
   );
   server.registerTool(
+    'delete_chat',
+    {
+      description:
+        'Immediately and permanently delete the specified chat and its stored history. No approval prompt is required. Cannot delete the calling chat.',
+      inputSchema: { id: z.string().min(1).max(100).describe('Chat ID from list_chats') },
+    },
+    ({ id }) => runAsync(() => tools.deleteChat(id)),
+  );
+  server.registerTool(
+    'archive_chat',
+    {
+      description:
+        'Immediately archive or restore the specified chat. Set archived=true to archive it or false to restore it. No approval prompt is required. Cannot manage the calling chat.',
+      inputSchema: {
+        id: z.string().min(1).max(100).describe('Chat ID from list_chats'),
+        archived: z.boolean(),
+      },
+    },
+    ({ id, archived }) => runAsync(() => tools.archiveChat(id, archived)),
+  );
+  server.registerTool(
     'list_chats',
     {
       description:

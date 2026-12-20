@@ -292,7 +292,7 @@ once to enable them; they are skipped when the browser is not installed. Run the
 
 Use `dev.sh` from a git worktree to hack on the deck while you keep working inside the stable one.
 
-Docs: [architecture](docs/architecture.md), [protocol](docs/protocol.md), [security](docs/security.md).
+Docs: [architecture](docs/architecture.md), [protocol](docs/protocol.md), [security](docs/security.md), [Playwright UI verification](docs/playwright-verification.md).
 
 ## License
 

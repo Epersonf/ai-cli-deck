@@ -10,7 +10,9 @@ describe('agent chat tools', () => {
     expect(session).toMatchObject({ name: 'Build review', provider: a.provider, parentId: a.id });
     const events = await h.sessions.snapshotEvents(created.id);
     expect(events[0]).toMatchObject({
-      t: 'user', text: 'Inspect the build', origin: { sessionId: a.id, name: a.provider },
+      t: 'user',
+      text: 'Inspect the build',
+      origin: { sessionId: a.id, name: a.provider },
     });
   });
 
@@ -19,9 +21,28 @@ describe('agent chat tools', () => {
     await tools.sendToChat(b.id, 'Run the focused tests');
     const [message] = await h.sessions.snapshotEvents(b.id);
     expect(message).toMatchObject({
-      t: 'user', text: 'Run the focused tests',
+      t: 'user',
+      text: 'Run the focused tests',
       origin: { sessionId: a.id, name: a.provider, calledAt: expect.any(String) },
     });
+  });
+
+  it('archives and restores a target chat, and deletes it on request', async () => {
+    const { tools, h, b } = await setupAgents();
+    const archived = await tools.archiveChat(b.id, true);
+    expect(archived.archived).toBe(true);
+    expect(h.sessions.get(b.id)?.archivedAt).not.toBeNull();
+    expect(tools.listChats().chats.map((chat) => chat.id)).not.toContain(b.id);
+    expect((await tools.archiveChat(b.id, false)).archived).toBe(false);
+    expect(h.sessions.get(b.id)?.archivedAt).toBeNull();
+    expect(await tools.deleteChat(b.id)).toEqual({ id: b.id, deleted: true });
+    expect(h.sessions.get(b.id)).toBeUndefined();
+  });
+
+  it('does not let a chat archive or delete itself', async () => {
+    const { tools, a } = await setupAgents();
+    await expect(tools.archiveChat(a.id, true)).rejects.toThrow('cannot manage itself');
+    await expect(tools.deleteChat(a.id)).rejects.toThrow('cannot manage itself');
   });
 
   it('lists same-profile chats and reads a bounded page with a stable cursor', async () => {
@@ -40,19 +61,22 @@ describe('agent chat tools', () => {
     expect(previous.hasEarlier).toBe(false);
   });
 
-  it('rejects self-messaging and cross-profile reads', async () => {
+  it('rejects self-messaging and reads chats across available profiles', async () => {
     const { tools, h, a } = await setupAgents();
-    const other = await h.sessions.create({ ...{ provider: 'codex', cwd: '/work', useWorktree: false, chatId: null } });
+    const other = await h.sessions.create({
+      ...{ provider: 'codex', cwd: '/work', useWorktree: false, chatId: null },
+    });
     await expect(tools.sendToChat(a.id, 'loop')).rejects.toThrow('cannot message itself');
-    await expect(tools.readChat(other.id)).rejects.toThrow('not found');
+    await expect(tools.readChat(other.id)).resolves.toMatchObject({ profile: 'Codex' });
   });
 
   it('caps nesting and protects its internal limit metadata', async () => {
     const { tools, deps } = await setupAgents();
     const child = await tools.createChat('first level');
     const second = await createAgentTools(deps, child.id).createChat('second level');
-    await expect(createAgentTools(deps, second.id).createChat('third level'))
-      .rejects.toThrow('2 levels deep');
+    await expect(createAgentTools(deps, second.id).createChat('third level')).rejects.toThrow(
+      '2 levels deep',
+    );
     await expect(tools.meta('agentChatDepth', '0')).rejects.toThrow('reserved');
   });
 });

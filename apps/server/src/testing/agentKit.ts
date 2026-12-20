@@ -28,6 +28,7 @@ export async function setupAgents() {
   const c = await h.sessions.create(agentBody('/other', false));
   const deps = {
     sessions: h.sessions,
+    providers: h.providers,
     phone: null,
     tasks: h.tasks,
     approvals,

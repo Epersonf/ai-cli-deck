@@ -5,6 +5,7 @@ import type { Container } from '../container.js';
 export interface AgentDeps extends Pick<
   Container,
   | 'sessions'
+  | 'providers'
   | 'phone'
   | 'tasks'
   | 'approvals'

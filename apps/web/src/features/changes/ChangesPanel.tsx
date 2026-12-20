@@ -7,10 +7,11 @@ import { RefreshIcon } from '../../shared/ui/Icons';
 interface Props {
   sessionId: string;
   visible: boolean;
+  onClose(): void;
 }
 
 /** What the agent changed in the session's repository: every file's diff, then discard, commit and push. */
-export function ChangesPanel({ sessionId, visible }: Props) {
+export function ChangesPanel({ sessionId, visible, onClose }: Props) {
   const t = useT();
   const git = useReview(sessionId, visible);
   /** Files left out of the next commit; everything else is in. */
@@ -35,6 +36,9 @@ export function ChangesPanel({ sessionId, visible }: Props) {
   return (
     <section className={`changes-pane${visible ? '' : ' hidden'}`}>
       <header className="changes-head">
+        <button type="button" className="tool-btn" onClick={onClose}>
+          {t('nav.files')}
+        </button>
         <span className="changes-repo">
           {review?.isRepo ? `${review.repo ?? ''} · ${review.branch ?? t('changes.detached')}` : ''}
         </span>

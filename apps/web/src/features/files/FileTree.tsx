@@ -20,10 +20,11 @@ interface Props {
   selected: string | null;
   onDir(path: string): void;
   onOpen(path: string): void;
+  onGit(): void;
 }
 
 /** One explorer: address bar with back, tools, and the current folder's entries. */
-export function FileTree({ sessionId, cwd, dir, selected, onDir, onOpen }: Props) {
+export function FileTree({ sessionId, cwd, dir, selected, onDir, onOpen, onGit }: Props) {
   const [prefs, setPrefs] = useState<ExplorerPrefs>(loadPrefs);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
@@ -33,6 +34,7 @@ export function FileTree({ sessionId, cwd, dir, selected, onDir, onOpen }: Props
   const reloadKey = manualKey + useFilesTick((s) => s.byId[sessionId] ?? 0);
   const pinnedFrom = usePins((s) => s.from[sessionId] ?? null);
   const [changes, setChanges] = useState<Record<string, string>>({});
+  const [isRepo, setIsRepo] = useState(false);
   const [dragging, setDragging] = useState(false);
   const { upload, note, busy } = useUpload({
     sessionId,
@@ -43,8 +45,11 @@ export function FileTree({ sessionId, cwd, dir, selected, onDir, onOpen }: Props
   useEffect(() => {
     api
       .git(sessionId)
-      .then((git) => setChanges(Object.fromEntries(git.changes.map((c) => [c.path, c.code]))))
-      .catch(() => setChanges({}));
+      .then((git) => {
+        setIsRepo(git.isRepo);
+        setChanges(Object.fromEntries(git.changes.map((c) => [c.path, c.code])));
+      })
+      .catch(() => (setIsRepo(false), setChanges({})));
   }, [sessionId, reloadKey]);
 
   return (
@@ -83,6 +88,8 @@ export function FileTree({ sessionId, cwd, dir, selected, onDir, onOpen }: Props
         onTransfer={() => setTransferOpen(true)}
         onOptions={() => setOptionsOpen(true)}
         onDelete={() => setDeleteOpen(true)}
+        isRepo={isRepo}
+        onGit={onGit}
       />
       {transferOpen && (
         <TransferDialog

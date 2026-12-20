@@ -1,6 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { run } from './mcpResult.js';
+import { runAsync } from './mcpResult.js';
 
 /** Read-only: returns the full instructions of an enabled skill listed in the briefing (the skill diet). */
 export function registerSkillTool(server: McpServer, load: (name: string) => unknown): void {
@@ -12,6 +12,6 @@ export function registerSkillTool(server: McpServer, load: (name: string) => unk
       inputSchema: { name: z.string().min(1).describe('Skill name, exactly as listed') },
       annotations: { readOnlyHint: true },
     },
-    ({ name }) => run(() => load(name)),
+    ({ name }) => runAsync(() => Promise.resolve(load(name))),
   );
 }

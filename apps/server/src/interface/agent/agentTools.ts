@@ -33,7 +33,7 @@ export function createAgentTools(deps: AgentDeps, sessionId: string) {
     memory: agentMemory(deps.memoryAccess, sessionId),
     ...agentSkillTools(deps.agentTools, self),
     ...agentPluginTools(deps.luaPlugins, self),
-    ...agentChatTools(deps.sessions, self),
+    ...agentChatTools(deps.sessions, deps.providers, self),
     ...agentMetaTools(deps, sessionId, self),
     ...agentSecretTools(deps, sessionId),
 

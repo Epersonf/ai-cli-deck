@@ -688,6 +688,11 @@ export const es: Messages = {
   'switcher.selectedCount': 'Seleccionados: {count}',
   'switcher.clearSelection': 'Quitar selección',
   'switcher.archiveSelected': 'Archivar seleccionados',
+  'switcher.deleteSelected': 'Eliminar seleccionados',
+  'switcher.deleteSelectedTitle': '¿Eliminar los chats seleccionados?',
+  'switcher.deleteSelectedBody':
+    '¿Eliminar permanentemente {count} chats seleccionados y su historial?',
+  'switcher.deleteSelectedAction': 'Eliminar',
   'switcher.selectRangeTitle': '¿Seleccionar también los chats intermedios?',
   'switcher.selectRangeBody': 'Hay {count} chats entre estos dos. ¿Quieres seleccionarlos también?',
   'switcher.selectRangeAction': 'Seleccionar todo el intervalo',
@@ -710,7 +715,8 @@ export const es: Messages = {
   'webhook.secretKept': 'A secret is saved. Leave blank to keep it.',
   'webhook.onlyMarked': 'Only chats I mark',
   'webhook.allowLocal': 'Allow local addresses',
-  'webhook.allowLocalHint': 'Allows addresses on this machine or your private network. Off by default.',
+  'webhook.allowLocalHint':
+    'Allows addresses on this machine or your private network. Off by default.',
   'webhook.save': 'Save',
   'webhook.saved': 'Saved.',
   'webhook.test': 'Send test',

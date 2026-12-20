@@ -94,6 +94,20 @@ export function agentChatTools(sessions: Sessions, providers: Providers, verify:
       await relay(id, text, source);
       return { sent: true, id };
     },
+    deleteChat: async (id: string) => {
+      const source = verify();
+      target(id, true);
+      if (id === source.id) throw invalid('A chat cannot manage itself');
+      await sessions.remove(id);
+      return { id, deleted: true };
+    },
+    archiveChat: async (id: string, archived: boolean) => {
+      const source = verify();
+      target(id, true);
+      if (id === source.id) throw invalid('A chat cannot manage itself');
+      const updated = await sessions.archive(id, archived);
+      return { id, archived: updated.archivedAt !== null, archivedAt: updated.archivedAt };
+    },
     listChats: (offset = 0, limit = 20, profileId?: string, includeArchived = false) => {
       const source = verify();
       if (profileId) profile(profileId);

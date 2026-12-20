@@ -124,6 +124,16 @@ describe('App smoke', () => {
     expect($('.drawer')?.textContent).toContain('Nothing found.');
   });
 
+  it('opens archived chats from the sidebar while a profile is open', async () => {
+    await mount();
+    click($('button[aria-label="All chats"]'));
+    openProfile('Work');
+    const archived = $('.drawer-archived-button');
+    expect(archived).not.toBeNull();
+    click(archived);
+    expect($('.archived-heading')?.textContent).toContain('Archived');
+  });
+
   it('searches the terminals of one profile by name', async () => {
     await mount();
     click($('button[aria-label="All chats"]'));

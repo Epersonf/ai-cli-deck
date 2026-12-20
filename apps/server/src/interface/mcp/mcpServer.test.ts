@@ -33,6 +33,7 @@ async function connect(graphify = false) {
   const tools = createAgentTools(
     {
       sessions: h.sessions,
+      providers: h.providers,
       phone: null,
       tasks: h.tasks,
       approvals,
@@ -73,6 +74,7 @@ describe('MCP server', () => {
     const client = await connect();
     const names = (await client.listTools()).tools.map((t) => t.name).sort();
     expect(names).toEqual([
+      'archive_chat',
       'browser_click',
       'browser_fill',
       'browser_navigate',
@@ -82,8 +84,10 @@ describe('MCP server', () => {
       'browser_snapshot',
       'browser_type',
       'create_chat',
+      'delete_chat',
       'get_request_status',
       'list_chats',
+      'list_profiles',
       'list_sessions',
       'mcp_servers',
       'memory',
@@ -92,6 +96,7 @@ describe('MCP server', () => {
       'plugin_install',
       'plugin_list',
       'plugin_remove',
+      'profile_usage',
       'propose_folder',
       'propose_worktree',
       'read_chat',
@@ -103,16 +108,48 @@ describe('MCP server', () => {
     ]);
   });
 
-  it('offers enable_graphify only to agents that ask the user first', async () => {
-    const names = async (graphify: boolean) =>
-      (await (await connect(graphify)).listTools()).tools.map((t) => t.name);
-    expect(await names(false)).not.toContain('enable_graphify');
-    expect(await names(true)).toContain('enable_graphify');
+  it('archives, restores, and deletes chats without an approval step', async () => {
+    const client = await connect();
+    const created = JSON.parse(
+      textOf(
+        await client.callTool({ name: 'create_chat', arguments: { instructions: 'Review this' } }),
+      ),
+    ) as { id: string };
+    const archived = JSON.parse(
+      textOf(
+        await client.callTool({
+          name: 'archive_chat',
+          arguments: { id: created.id, archived: true },
+        }),
+      ),
+    ) as { archived: boolean };
+    expect(archived.archived).toBe(true);
+    const restored = JSON.parse(
+      textOf(
+        await client.callTool({
+          name: 'archive_chat',
+          arguments: { id: created.id, archived: false },
+        }),
+      ),
+    ) as { archived: boolean };
+    expect(restored.archived).toBe(false);
+    expect(
+      JSON.parse(
+        textOf(await client.callTool({ name: 'delete_chat', arguments: { id: created.id } })),
+      ),
+    ).toMatchObject({ id: created.id, deleted: true });
   });
 
-  it('enable_graphify switches Graphify on and says when it applies', async () => {
+  it('offers load_skill only when a skill loader is available', async () => {
+    const names = async (graphify: boolean) =>
+      (await (await connect(graphify)).listTools()).tools.map((t) => t.name);
+    expect(await names(false)).not.toContain('load_skill');
+    expect(await names(true)).toContain('load_skill');
+  });
+
+  it('load_skill returns the requested skill contents', async () => {
     const client = await connect(true);
-    const reply = await client.callTool({ name: 'enable_graphify', arguments: {} });
+    const reply = await client.callTool({ name: 'load_skill', arguments: { name: 'graphify' } });
     expect(textOf(reply)).toContain('next message');
   });
 

@@ -63,6 +63,15 @@ export function SessionSwitcher({ wide, onNew, onProfile, onClose }: Props) {
       <aside className="drawer" onClick={(event) => event.stopPropagation()}>
         <ModalTitle title={t('switcher.profiles')} onClose={close} />
         <SessionSelectionToolbar />
+        {!showArchived && open && (
+          <button
+            type="button"
+            className="drawer-archived-button"
+            onClick={() => (clearSelection(), setOpenId(null), setShowArchived(true))}
+          >
+            {t('switcher.archived')}
+          </button>
+        )}
         {showArchived ? (
           <>
             <div className="archived-heading">
