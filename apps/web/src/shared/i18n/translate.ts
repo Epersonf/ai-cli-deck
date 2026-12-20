@@ -6,7 +6,7 @@ export type Catalog = Readonly<Record<LocaleCode, Messages>>;
 
 /** Fills `{name}` placeholders; unknown placeholders are left visible rather than hidden. */
 export function interpolate(template: string, params: Params | undefined): string {
-  if (!params) return template;
+  if (!params || typeof template !== 'string') return template;
   return template.replace(/\{(\w+)\}/g, (whole, name: string) => String(params[name] ?? whole));
 }
 
