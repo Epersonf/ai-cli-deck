@@ -69,6 +69,8 @@ describe('integrations dialog', () => {
         secrets: [],
       })).concat([
         { kind: 'mcp' as never, name: 'private', source: 'provider', scope: 'claude', state: 'unknown', detail: null, secrets: [] } as never,
+      ]).concat([
+        { kind: 'mcp' as never, name: '   ', source: 'provider', scope: 'claude', state: 'ready', detail: null, secrets: [] } as never,
       ]),
     );
     const host = document.createElement('div');
@@ -77,6 +79,19 @@ describe('integrations dialog', () => {
     expect(host.textContent).toContain('private');
     for (const name of ['prompt-addon', 'workflow-extra'])
       expect(host.textContent).not.toContain(name);
+    await act(async () => root.unmount());
+  });
+
+  it('shows a neutral empty state when no real integration exists', async () => {
+    vi.mocked(api.integrations).mockResolvedValue([
+      { kind: 'skill', name: 'prompt-addon', source: 'deck', scope: 'claude', state: 'ready', detail: null, secrets: [] },
+      { kind: 'mcp', name: '  ', source: 'provider', scope: 'claude', state: 'ready', detail: null, secrets: [] },
+    ] as never);
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    await act(async () => root.render(<IntegrationsDialog onClose={() => undefined} />));
+    expect(host.textContent).toContain('No real integrations are currently available.');
+    expect(host.textContent).not.toMatch(/skills|skill available/i);
     await act(async () => root.unmount());
   });
 

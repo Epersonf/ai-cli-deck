@@ -19,7 +19,9 @@ export function IntegrationsDialog({ onClose }: { onClose(): void }) {
       return;
     }
     Promise.all(providers.map((provider) => api.integrations(provider.id)))
-      .then((groups) => setItems(groups.flat().filter((item) => item.kind === 'mcp')))
+      .then((groups) =>
+        setItems(groups.flat().filter((item) => item.kind === 'mcp' && item.name.trim().length > 0)),
+      )
       .catch((reason: unknown) => {
         setError(reason instanceof Error ? reason.message : String(reason));
       });
@@ -44,7 +46,9 @@ export function IntegrationsDialog({ onClose }: { onClose(): void }) {
             )}
           </div>
         ))}
-        {items.length === 0 && !error && <p className="hint">{t('integrations.empty')}</p>}
+        {items.length === 0 && !error && (
+          <p className="hint">No real integrations are currently available.</p>
+        )}
         {error && <p className="hint error">{error}</p>}
       </div>
     </div>
