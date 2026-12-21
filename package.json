@@ -11,6 +11,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
+    "test:startup": "vitest run --maxWorkers=1 apps/server/src/interface/http/createApp.startup.test.ts",
+    "hooks:install": "git config core.hooksPath .githooks",
     "ci": "npm run typecheck && npm run lint && npm run test",
     "test:overflow": "npm run test:overflow -w @deck/web",
     "dev:server": "npm run dev -w @deck/server",

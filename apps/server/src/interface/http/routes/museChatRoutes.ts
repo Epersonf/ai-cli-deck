@@ -23,7 +23,6 @@ const DecisionBody = z.object({
 
 /** Muse chat operations; every action delegates to the deck's existing session services. */
 export function museChatRoutes(app: FastifyInstance, c: Container): void {
-  app.get('/api/chats', () => c.sessions.list());
   app.post('/api/chats', async (request, reply) => {
     const body = parseWith(CreateBody, request.body);
     const providerId = body.profile ?? body.agent;

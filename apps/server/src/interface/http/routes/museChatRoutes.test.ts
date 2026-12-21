@@ -1,13 +1,14 @@
 import Fastify from 'fastify';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Container } from '../../container.js';
+import { chatRoutes } from './chats.js';
 import { registerErrorHandler } from '../errors.js';
 import { museChatRoutes } from './museChatRoutes.js';
 
 const apps: ReturnType<typeof Fastify>[] = [];
 
 async function app() {
-  const session = { id: 'chat-1', provider: 'claude', cwd: '/work', status: 'idle', lastMessageAt: null };
+  const session = { id: 'chat-1', provider: 'claude', cwd: '/work', status: 'idle', lastMessageAt: null, archivedAt: null };
   const sessions = {
     list: vi.fn(() => [session]),
     create: vi.fn(async () => session),
@@ -21,11 +22,14 @@ async function app() {
   const server = Fastify();
   apps.push(server);
   registerErrorHandler(server);
-  museChatRoutes(server, {
+  const container = {
     sessions,
-    providers: { get: () => ({ id: 'claude', agent: 'claude' }) },
+    chats: { titles: vi.fn(() => ({})), list: vi.fn(() => []) },
+    providers: { get: () => ({ id: 'claude', agent: 'claude', label: 'Claude' }) },
     resolveCwd: (path: string) => path,
-  } as unknown as Container);
+  } as unknown as Container;
+  chatRoutes(server, container);
+  museChatRoutes(server, container);
   await server.ready();
   return { server, sessions };
 }
@@ -37,7 +41,10 @@ afterEach(async () => {
 describe('Muse chat API', () => {
   it('lists chats through the generic chat endpoint', async () => {
     const { server, sessions } = await app();
-    expect((await server.inject('/api/chats')).json()).toEqual([{ id: 'chat-1', provider: 'claude', cwd: '/work', status: 'idle', lastMessageAt: null }]);
+    expect((await server.inject('/api/chats')).json()).toMatchObject({
+      chats: [{ id: 'chat-1', title: 'New chat', profile: 'Claude', profileId: 'claude', agent: 'claude', cwd: '/work' }],
+      total: 1,
+    });
     expect(sessions.list).toHaveBeenCalledOnce();
   });
 
