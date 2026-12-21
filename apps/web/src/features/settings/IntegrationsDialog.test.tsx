@@ -41,6 +41,7 @@ describe('integrations dialog', () => {
     await act(async () => root.render(<IntegrationsDialog onClose={() => undefined} />));
     expect(api.integrations).toHaveBeenCalledWith('claude');
     expect(host.textContent).toContain('private');
+    expect(host.querySelector('[data-testid="ai-client-connection"]')).not.toBeNull();
     expect(host.textContent).toContain('Authorization');
     expect(host.textContent).not.toContain('secret-value');
     await act(async () => root.unmount());
@@ -58,7 +59,7 @@ describe('integrations dialog', () => {
 
   it('lists only real integrations, never skills', async () => {
     vi.mocked(api.integrations).mockResolvedValue(
-      ['caveman', 'grill-me', 'browser-harness', 'other-skill'].map((name) => ({
+      ['prompt-addon', 'workflow-extra'].map((name) => ({
         kind: 'skill' as const,
         name,
         source: 'deck' as const,
@@ -74,8 +75,9 @@ describe('integrations dialog', () => {
     const root = createRoot(host);
     await act(async () => root.render(<IntegrationsDialog onClose={() => undefined} />));
     expect(host.textContent).toContain('private');
-    for (const name of ['caveman', 'grill-me', 'browser-harness', 'other-skill'])
+    for (const name of ['prompt-addon', 'workflow-extra'])
       expect(host.textContent).not.toContain(name);
     await act(async () => root.unmount());
   });
+
 });
