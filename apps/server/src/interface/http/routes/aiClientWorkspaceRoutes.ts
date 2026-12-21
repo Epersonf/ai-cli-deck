@@ -12,7 +12,7 @@ const TreeQuery = z.object({
 const FileQuery = z.object({ path: z.string().min(1).max(4000) });
 
 /** Read-only workspace and Git aliases scoped to one chat's working directory. */
-export function museWorkspaceRoutes(app: FastifyInstance, c: Container): void {
+export function aiClientWorkspaceRoutes(app: FastifyInstance, c: Container): void {
   app.get('/api/chats/:id/tree', async (request) => {
     const { id } = parseWith(IdParams, request.params);
     const query = parseWith(TreeQuery, request.query);

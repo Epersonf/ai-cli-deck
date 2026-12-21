@@ -30,7 +30,7 @@ describe('AI client settings', () => {
     await act(async () => root.render(<AIClientConnection />));
     expect(host.querySelector('input')).toBeNull();
     expect(host.textContent).toContain('https://deck.example.ts.net');
-    expect(host.textContent).not.toMatch(/muse/i);
+    expect(host.textContent).not.toMatch(/legacy product brand/i);
     await act(async () => host.querySelector<HTMLButtonElement>('[data-action="prompt-client"]')?.click());
     expect(copied).toContain('x-deck-token');
     expect(copied).toContain('any short author name');

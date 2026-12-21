@@ -1,7 +1,7 @@
 import Fastify from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Container } from '../../container.js';
-import { museTokenRoutes } from './museTokens.js';
+import { aiClientTokenRoutes } from './aiClientTokens.js';
 
 const apps: ReturnType<typeof Fastify>[] = [];
 
@@ -9,7 +9,7 @@ async function app() {
   let enabled = false;
   const server = Fastify();
   apps.push(server);
-  museTokenRoutes(server, {
+  aiClientTokenRoutes(server, {
     tailnet: {
       read: async () => enabled
         ? { state: 'ready', url: 'https://deck.tailnet.ts.net', loginUrl: null }
@@ -26,7 +26,7 @@ afterEach(async () => {
   await Promise.all(apps.splice(0).map((server) => server.close()));
 });
 
-describe('Muse token routes', () => {
+describe('AI client token routes', () => {
   it('discovers the private URL and toggles the tailnet link', async () => {
     const server = await app();
     expect((await server.inject('/api/integrations/ai-client')).json()).toEqual({

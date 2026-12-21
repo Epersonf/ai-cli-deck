@@ -1,5 +1,5 @@
-/** Fixed-window request limit keyed by the dedicated Muse token hash. */
-export class MuseRateLimiter {
+/** Fixed-window request limit keyed by the dedicated AI client token hash. */
+export class ClientRateLimiter {
   private readonly windows = new Map<string, { startedAt: number; count: number }>();
 
   constructor(private readonly maxRequests = 120, private readonly windowMs = 60_000) {}

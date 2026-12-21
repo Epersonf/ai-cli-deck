@@ -40,7 +40,7 @@ export function runExternalShell(command: string, options: ExternalShellOptions)
   const timer = setTimeout(() => { timedOut = true; if (child.pid !== undefined) killTree(child.pid); }, options.timeoutSec * 1000);
   const base = { stdout: '', stderr: '', output: '', truncated: false, timedOut: false, shell: options.shell, platform: process.platform, cwd: options.cwd };
   return new Promise((resolve) => {
-    child.on('error', (error) => { clearTimeout(timer); resolve({ ...base, stderr: error.message, output: error.message, truncated, timedOut }); });
+    child.on('error', (error) => { clearTimeout(timer); resolve({ ...base, exitCode: null, stderr: error.message, output: error.message, truncated, timedOut }); });
     child.on('close', (code) => {
       clearTimeout(timer);
       resolve({ ...base, exitCode: timedOut ? null : code, stdout, stderr, output: `${stdout}${stderr}`, truncated, timedOut });

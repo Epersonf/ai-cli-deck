@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { MuseTokenService } from './MuseTokenService.js';
+import { ExternalClientTokenService } from './ExternalClientTokenService.js';
 
-describe('Muse token service', () => {
+describe('AI client token service', () => {
   it('persists only a hash and revokes it immediately', async () => {
     let stored: string | null = null;
-    const service = new MuseTokenService({
+    const service = new ExternalClientTokenService({
       load: async () => stored,
       save: async (hash) => { stored = hash; },
       delete: async () => { stored = null; },

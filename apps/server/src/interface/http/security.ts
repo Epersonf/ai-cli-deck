@@ -9,8 +9,8 @@ import {
 } from '@deck/shared';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { isLoopbackHost } from '../../infrastructure/config/bind.js';
-import { MuseRateLimiter } from '../../application/MuseRateLimiter.js';
-import { isMuseRequest, markMuseRequest } from './museRequest.js';
+import { ClientRateLimiter } from '../../application/ClientRateLimiter.js';
+import { isClientRequest, markClientRequest } from './clientRequest.js';
 import type { SecurityOptions } from '../container.js';
 import {
   isAllowedHost,
@@ -46,7 +46,7 @@ function readToken(request: FastifyRequest): string | undefined {
   return typeof fromQuery === 'string' ? fromQuery : undefined;
 }
 
-function museScope(method: string, url: string): boolean {
+function aiClientScope(method: string, url: string): boolean {
   const path = url.split('?')[0] ?? url;
   return (
     (method === 'GET' && ['/api/chats', '/api/chats/titles', '/api/sessions', '/api/providers', '/api/files'].includes(path)) ||
@@ -76,7 +76,7 @@ function allowedHosts(options: SecurityOptions): readonly string[] {
 }
 
 export function registerSecurity(app: FastifyInstance, options: SecurityOptions): void {
-  const clientLimiter = new MuseRateLimiter();
+  const clientLimiter = new ClientRateLimiter();
   const loopbackBind = isLoopbackHost(options.bindHost);
   app.addHook('onRequest', async (request, reply) => {
     const url = request.url;
@@ -92,10 +92,10 @@ export function registerSecurity(app: FastifyInstance, options: SecurityOptions)
         !isAllowedHost(host, loopbackBind, hosts) ||
         !isAllowedOrigin(origin, host, options.allowedOrigins)
       ) return reply.code(403).send({ error: 'Origin or host not allowed' });
-      if (!museScope(request.method, url)) return reply.code(403).send({ error: 'Request not allowed' });
+      if (!aiClientScope(request.method, url)) return reply.code(403).send({ error: 'Request not allowed' });
       const key = createHash('sha256').update(String(deckToken)).digest('hex');
       if (!clientLimiter.consume(key)) return reply.code(429).send({ error: 'Rate limit exceeded' });
-      markMuseRequest(request);
+      markClientRequest(request);
       return;
     }
     // A proxied site's own paths (its /api, say) are the site's; the proxy route lets only this machine in.
@@ -120,7 +120,7 @@ export function registerSecurity(app: FastifyInstance, options: SecurityOptions)
     }
   });
   app.addHook('onResponse', async (request, reply) => {
-    if (!isMuseRequest(request)) return;
+    if (!isClientRequest(request)) return;
     request.log.info({
       integration: 'ai-client', method: request.method, route: request.url.split('?')[0], chatId: chatId(request.url),
       statusCode: reply.statusCode,

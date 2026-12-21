@@ -1,16 +1,16 @@
 import { createHash, randomBytes } from 'node:crypto';
 
-export interface MuseTokenStore {
+export interface ExternalClientTokenStore {
   load(): Promise<string | null>;
   save(hash: string): Promise<void>;
   delete(): Promise<void>;
 }
 
-/** Rotates and revokes the dedicated Muse bearer token; only its digest is persisted. */
-export class MuseTokenService {
+/** Rotates and revokes the dedicated AI client bearer token; only its digest is persisted. */
+export class ExternalClientTokenService {
   private tokenHash: string | null = null;
 
-  constructor(private readonly store: MuseTokenStore) {}
+  constructor(private readonly store: ExternalClientTokenStore) {}
 
   get hash(): string | null {
     return this.tokenHash;

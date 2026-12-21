@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { Container } from '../../container.js';
 
 /** Lets the signed-in person configure access for a generic AI client. */
-export function museTokenRoutes(app: FastifyInstance, c: Container): void {
+export function aiClientTokenRoutes(app: FastifyInstance, c: Container): void {
   app.get('/api/integrations/ai-client', async () => {
     const link = await c.tailnet.read();
     return { enabled: link.state !== 'disabled' && link.state !== 'unavailable', ...link };

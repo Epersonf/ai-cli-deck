@@ -8,8 +8,8 @@ const EventsQuery = z.object({
   limit: z.coerce.number().int().min(1).max(500).default(100),
 });
 
-/** Returns a bounded event page with status so Muse can poll without replaying the full chat. */
-export async function museChatState(c: Container, id: string, rawQuery: unknown) {
+/** Returns a bounded event page with status so AI client can poll without replaying the full chat. */
+export async function aiClientChatState(c: Container, id: string, rawQuery: unknown) {
   const session = c.sessions.get(id);
   if (!session) throw notFound(`Chat ${id}`);
   const { after, limit } = parseWith(EventsQuery, rawQuery);

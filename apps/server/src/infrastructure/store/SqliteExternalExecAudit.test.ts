@@ -11,9 +11,9 @@ describe('SQLite external execution audit', () => {
   it('keeps entries after reopening the database', async () => {
     directory = await mkdtemp(join(tmpdir(), 'deck-audit-'));
     const path = join(directory, 'audit.sqlite');
-    const audit = new SqliteExternalExecAudit(path);
+    const audit = await SqliteExternalExecAudit.open(path);
     const entry = { id: 'one', command: 'pwd', cwd: directory, startedAt: '2026-12-21T00:00:00.000Z', durationMs: 12, exitCode: 0, timedOut: false };
     await audit.append(entry);
-    expect(await new SqliteExternalExecAudit(path).list()).toEqual([entry]);
+    expect(await (await SqliteExternalExecAudit.open(path)).list()).toEqual([entry]);
   });
 });

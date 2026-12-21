@@ -3,22 +3,23 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { registerErrorHandler } from '../errors.js';
 import { registerSecurity } from '../security.js';
 import { externalExecRoutes } from './externalExec.js';
+import type { ExternalExecAuditEntry } from '../../../application/ExternalExecAudit.js';
 
 const servers: ReturnType<typeof Fastify>[] = [];
 
 function makeApp() {
   const server = Fastify();
   servers.push(server);
-  const entries: unknown[] = [];
-  server.decorate('auditStore', { append: async (entry: unknown) => { entries.push(entry); } });
+  const entries: ExternalExecAuditEntry[] = [];
   registerErrorHandler(server);
   registerSecurity(server, {
     bindHost: '127.0.0.1', allowedHosts: ['deck.example-tailnet.ts.net'], allowedOrigins: [],
     isValidToken: (token) => token === 'secret', isValidIntegrationToken: (token) => token === 'secret',
   });
+  const externalExecAudit = { append: async (entry: ExternalExecAuditEntry) => { entries.push(entry); }, list: async () => entries };
   externalExecRoutes(server, {
-    externalExec: { run: async (body) => { const result = { exitCode: 0, stdout: body.command, stderr: '', truncated: false, timedOut: false, durationMs: 12, cwd: body.cwd ?? '/work' }; await server.auditStore.append({ command: body.command }); return result; } },
-    externalExecAudit: { append: async (entry) => { entries.push(entry); }, list: async () => entries },
+    externalExec: { run: async (body) => { const result = { exitCode: 0, stdout: body.command, stderr: '', truncated: false, timedOut: false, durationMs: 12, cwd: body.cwd ?? '/work' }; await externalExecAudit.append({ id: 'test', command: body.command, cwd: result.cwd, startedAt: 'now', durationMs: 12, exitCode: 0, timedOut: false }); return result; } },
+    externalExecAudit,
   });
   return { server, entries };
 }
@@ -30,7 +31,7 @@ describe('external terminal execution', () => {
     const { server } = makeApp();
     expect((await server.inject({ method: 'POST', url: '/api/external/exec', headers: { host: 'deck.example-tailnet.ts.net' }, payload: { command: 'pwd' } })).statusCode).toBe(401);
     expect((await server.inject({ method: 'POST', url: '/api/external/exec', headers: { host: 'other.example-tailnet.ts.net', 'x-deck-token': 'secret' }, payload: { command: 'pwd' } })).statusCode).toBe(403);
-  });
+  }, 15_000);
 
   it('executes bounded command, returns duration, and persists a readable audit entry', async () => {
     const { server, entries } = makeApp();

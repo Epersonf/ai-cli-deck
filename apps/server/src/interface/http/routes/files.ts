@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { readPath, writePath } from '../../../infrastructure/machine/fileTransfer.js';
 import type { Container } from '../../container.js';
-import { isMuseRequest } from '../museRequest.js';
+import { isClientRequest } from '../clientRequest.js';
 import { parseWith } from '../errors.js';
 
 const ReadQuery = z.object({ path: z.string().min(1).max(4000) });
@@ -19,7 +19,7 @@ const WriteQuery = ReadQuery.extend({
  */
 export function fileRoutes(app: FastifyInstance, c: Container): void {
   app.get('/api/files', async (request, reply) => {
-    if (isMuseRequest(request)) {
+    if (isClientRequest(request)) {
       const { sessionId, path } = parseWith(z.object({ sessionId: z.string().min(1), path: z.string().min(1).max(4000) }), request.query);
       return c.workspace.read(sessionId, path);
     }

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Container } from '../../container.js';
 import { chatRoutes } from './chats.js';
 import { registerErrorHandler } from '../errors.js';
-import { museChatRoutes } from './museChatRoutes.js';
+import { aiClientChatRoutes } from './aiClientChatRoutes.js';
 
 const apps: ReturnType<typeof Fastify>[] = [];
 
@@ -29,7 +29,7 @@ async function app() {
     resolveCwd: (path: string) => path,
   } as unknown as Container;
   chatRoutes(server, container);
-  museChatRoutes(server, container);
+  aiClientChatRoutes(server, container);
   await server.ready();
   return { server, sessions };
 }
@@ -38,7 +38,7 @@ afterEach(async () => {
   await Promise.all(apps.splice(0).map((server) => server.close()));
 });
 
-describe('Muse chat API', () => {
+describe('AI client chat API', () => {
   it('lists chats through the generic chat endpoint', async () => {
     const { server, sessions } = await app();
     expect((await server.inject('/api/chats')).json()).toMatchObject({

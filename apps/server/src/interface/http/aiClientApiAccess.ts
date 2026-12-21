@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { isLoopbackAddress } from '../http/guards.js';
 
 /** Accepts localhost requests with a dedicated SHA-256 bearer token. */
-export function museApiAuthorized(
+export function aiClientAuthorized(
   authorization: string | undefined,
   expectedHash: string | undefined,
   address: string,

@@ -2,7 +2,7 @@ import { CHAT_META } from '@deck/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { invalid, notFound } from '../../../domain/errors.js';
-import { museChatState } from './museChatState.js';
+import { aiClientChatState } from './aiClientChatState.js';
 import type { Container } from '../../container.js';
 import { parseWith } from '../errors.js';
 
@@ -21,8 +21,8 @@ const DecisionBody = z.object({
   answers: z.record(z.string(), z.string()).optional(),
 });
 
-/** Muse chat operations; every action delegates to the deck's existing session services. */
-export function museChatRoutes(app: FastifyInstance, c: Container): void {
+/** AI client chat operations; every action delegates to the deck's existing session services. */
+export function aiClientChatRoutes(app: FastifyInstance, c: Container): void {
   app.post('/api/chats', async (request, reply) => {
     const body = parseWith(CreateBody, request.body);
     const providerId = body.profile ?? body.agent;
@@ -41,8 +41,8 @@ export function museChatRoutes(app: FastifyInstance, c: Container): void {
     return reply.code(201).send({ id: session.id, profile: providerId, agent: provider.agent, model: body.model ?? null, cwd: session.cwd, status: session.status });
   });
 
-  app.get('/api/chats/:id', (request) => museChatState(c, parseWith(IdParams, request.params).id, request.query));
-  app.get('/api/chats/:id/events', (request) => museChatState(c, parseWith(IdParams, request.params).id, request.query));
+  app.get('/api/chats/:id', (request) => aiClientChatState(c, parseWith(IdParams, request.params).id, request.query));
+  app.get('/api/chats/:id/events', (request) => aiClientChatState(c, parseWith(IdParams, request.params).id, request.query));
 
   app.post('/api/chats/:id/messages', async (request, reply) => {
     const { id } = parseWith(IdParams, request.params);
