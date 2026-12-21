@@ -55,7 +55,11 @@ func (m *manager) check() {
 			go m.restart(node)
 		}
 	case state == "ready":
-		listenerReady := m.listenerProbe()
+		listenerProbe := m.listenerProbe
+		if listenerProbe == nil {
+			listenerProbe = m.probeListener
+		}
+		listenerReady := listenerProbe()
 		if !listenerReady {
 			restart := m.recordHealthFailure("tailnet listener is stopped")
 			m.logCause("tailnet listener is stopped")
@@ -64,7 +68,11 @@ func (m *manager) check() {
 			}
 			return
 		}
-		if err := m.proxyProbe(); err != nil {
+		proxyProbe := m.proxyProbe
+		if proxyProbe == nil {
+			proxyProbe = m.proxyReady
+		}
+		if err := proxyProbe(); err != nil {
 			cause := "Deck proxy is unreachable: " + err.Error()
 			restart := m.recordHealthFailure(cause)
 			m.logCause(cause)
@@ -123,15 +131,27 @@ func (m *manager) restart(node *tsnet.Server) {
 	if stop != nil {
 		close(stop)
 	}
-	_ = node.Close()
+	closeNode := m.closeNode
+	if closeNode == nil {
+		closeNode = func(node *tsnet.Server) { _ = node.Close() }
+	}
+	closeNode(node)
 	m.mu.Lock()
 	m.restarts++
 	delay := restartDelay(m.restarts)
 	m.mu.Unlock()
-	time.Sleep(delay)
+	wait := m.restartWait
+	if wait == nil {
+		wait = time.Sleep
+	}
+	wait(delay)
 	m.mu.Lock()
 	if m.node == nil && m.generation == generation && m.wanted() {
-		m.launch()
+		launch := m.launchNode
+		if launch == nil {
+			launch = m.launch
+		}
+		launch()
 	}
 	m.restarting = false
 	m.mu.Unlock()

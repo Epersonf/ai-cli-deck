@@ -114,13 +114,28 @@ func TestWatchRestartsAfterHelperNodeIsLost(t *testing.T) {
 		t.Fatal(err)
 	}
 	dead := &tsnet.Server{}
+	launched := false
+	m.closeNode = func(node *tsnet.Server) {
+		if node != dead {
+			t.Error("restart closed unexpected node")
+		}
+	}
+	m.restartWait = func(delay time.Duration) {
+		if delay != 2*time.Second {
+			t.Errorf("restart delay = %s, want 2s", delay)
+		}
+	}
+	m.launchNode = func() {
+		launched = true
+		m.node = &tsnet.Server{}
+	}
 	m.mu.Lock()
 	m.node = dead
 	m.stop = make(chan struct{})
 	m.mu.Unlock()
 	m.restart(dead)
 	m.mu.Lock()
-	if m.node == nil || m.node == dead {
+	if m.node == nil || m.node == dead || !launched {
 		m.mu.Unlock()
 		t.Fatal("restart did not replace the lost node")
 	}
@@ -128,7 +143,6 @@ func TestWatchRestartsAfterHelperNodeIsLost(t *testing.T) {
 	if !m.wanted() {
 		t.Fatal("enabled identity did not survive node restart")
 	}
-	m.stopNode()
 }
 
 func TestRestartDelayIsCapped(t *testing.T) {
@@ -162,7 +176,6 @@ func TestListenerProbeDetectsClosedListener(t *testing.T) {
 	m := newManager(t.TempDir(), "")
 	m.setListener(true)
 	m.setListenerAddress(listener.Addr().String())
-	m.listenerProbe = m.probeListener
 	if !m.probeListener() {
 		t.Fatal("live listener failed health probe")
 	}
@@ -171,6 +184,13 @@ func TestListenerProbeDetectsClosedListener(t *testing.T) {
 	}
 	if m.probeListener() {
 		t.Fatal("closed listener passed health probe")
+	}
+}
+
+func TestNewManagerSetsHealthProbes(t *testing.T) {
+	m := newManager(t.TempDir(), "http://127.0.0.1:1")
+	if m.listenerProbe == nil || m.proxyProbe == nil {
+		t.Fatal("manager health probes must be initialized")
 	}
 }
 

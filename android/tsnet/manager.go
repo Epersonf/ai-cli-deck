@@ -31,4 +31,7 @@ type manager struct {
 	listenerAddr string
 	listenerProbe func() bool
 	proxyProbe    func() error
+	closeNode     func(*tsnet.Server)
+	launchNode    func()
+	restartWait   func(time.Duration)
 }
