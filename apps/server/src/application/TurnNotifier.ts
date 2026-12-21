@@ -46,9 +46,9 @@ export class TurnNotifier {
   }
 
   private tell(sessionId: string, reason: 'done' | 'error' | 'permission', text: string): void {
-    if (this.deps.isViewed?.(sessionId)) return;
+    const viewed = this.deps.isViewed?.(sessionId) ?? false;
     const title = this.deps.label(sessionId);
-    this.deps.bus.publish({ kind: 'notify', sessionId, title, text, reason });
+    if (!viewed) this.deps.bus.publish({ kind: 'notify', sessionId, title, text, reason });
     const signal: ChatSignal = reason === 'done' ? 'turn-end' : reason === 'error' ? 'error' : 'approval';
     const note = chatSignalNotification({
       signal,

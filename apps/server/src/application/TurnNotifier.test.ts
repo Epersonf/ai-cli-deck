@@ -80,12 +80,16 @@ describe('telling the person an answer is done', () => {
 });
 
 describe('a chat the person is looking at', () => {
-  it('is not announced, on any device or the phone', async () => {
+  it('sends every turn event to the phone while keeping device notifications quiet', async () => {
     const { h, phone, notes } = setup(() => true);
     const { id } = await h.sessions.create(agentBody());
     await h.sessions.send(id, 'go');
     h.agent.last.reply('All done.');
     expect(notes()).toEqual([]);
-    expect(phone).toEqual([]);
+    expect(phone).toHaveLength(1);
+    expect((phone[0]?.[2] as { title: string; text: string; key: string })).toMatchObject({
+      title: 'deck:turn-end',
+      text: `chat=${id} status=idle titulo=${id}\nAll done.`,
+    });
   });
 });
