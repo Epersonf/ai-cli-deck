@@ -127,7 +127,6 @@ func TestWatchRestartsAfterHelperNodeIsLost(t *testing.T) {
 	}
 	m.launchNode = func() {
 		launched = true
-		m.node = &tsnet.Server{}
 	}
 	m.mu.Lock()
 	m.node = dead
@@ -135,9 +134,9 @@ func TestWatchRestartsAfterHelperNodeIsLost(t *testing.T) {
 	m.mu.Unlock()
 	m.restart(dead)
 	m.mu.Lock()
-	if m.node == nil || m.node == dead || !launched {
+	if m.node != nil || !launched || m.restarting {
 		m.mu.Unlock()
-		t.Fatal("restart did not replace the lost node")
+		t.Fatal("restart did not invoke the injected launcher cleanly")
 	}
 	m.mu.Unlock()
 	if !m.wanted() {
