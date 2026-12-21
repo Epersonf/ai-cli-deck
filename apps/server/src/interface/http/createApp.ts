@@ -44,6 +44,7 @@ import { agentToolsRoutes } from './routes/agentTools.js';
 import { webhookRoutes } from './routes/webhook.js';
 import { mcpServerRoutes } from './routes/mcpServers.js';
 import { desktopUpdateRoutes } from './routes/desktopUpdate.js';
+import { externalExecRoutes } from './routes/externalExec.js';
 
 async function serveStatic(app: FastifyInstance, dir: string): Promise<void> {
   await app.register(fastifyStatic, { root: dir, wildcard: false });
@@ -101,6 +102,7 @@ export async function createApp(c: Container): Promise<FastifyInstance> {
   secretRequestRoutes(app, c);
   networkRoutes(app, c);
   machineRoutes(app, c);
+  externalExecRoutes(app, c);
   fileRoutes(app, c);
   profileBundleRoutes(app, c);
   await peerProxyRoutes(app, c);

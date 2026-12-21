@@ -26,6 +26,9 @@ import { createTaskService } from './infrastructure/tasks/taskWiring.js';
 import { stringEnv } from './infrastructure/config/stringEnv.js';
 import { phoneFromEnv } from './infrastructure/phone/HttpPhoneBridge.js';
 import { FileChatLog } from './infrastructure/store/FileChatLog.js';
+import { SqliteExternalExecAudit } from './infrastructure/store/SqliteExternalExecAudit.js';
+import { ExternalCommandRunner } from './application/ExternalCommandRunner.js';
+import { defaultShell } from './infrastructure/config/platform.js';
 import { createSignIn } from './infrastructure/signin/signInWiring.js';
 import { createVoice } from './infrastructure/voice/voiceWiring.js';
 import { createAgentPort } from './infrastructure/agents/agentPort.js';
@@ -123,7 +126,11 @@ export async function startServer(): Promise<FastifyInstance> {
   });
   startWakeSignal(bus, tasks);
   const webhook = await createWebhook({ stateDir: paths.stateDir, bus, sessions });
+  const externalExecAudit = new SqliteExternalExecAudit(join(paths.stateDir, 'external-exec-audit.sqlite'));
+  const externalExec = new ExternalCommandRunner(externalExecAudit, config.defaultCwd ?? homedir(), defaultShell(process.env, process.platform));
   const app = await createApp({
+    externalExec,
+    externalExecAudit,
     tailnet,
     sessions,
     webhook,

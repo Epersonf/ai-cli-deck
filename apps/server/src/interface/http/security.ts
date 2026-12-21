@@ -57,7 +57,9 @@ function museScope(method: string, url: string): boolean {
     (/^DELETE \/api\/chats\/[A-Za-z0-9._-]+$/.test(`${method} ${path}`)) ||
     (/^PATCH \/api\/chats\/[A-Za-z0-9._-]+\/archive$/.test(`${method} ${path}`)) ||
     (method === 'GET' && path === '/api/approvals') ||
-    (/^POST \/api\/approvals\/[A-Za-z0-9._-]+\/decision$/.test(`${method} ${path}`))
+    (/^POST \/api\/approvals\/[A-Za-z0-9._-]+\/decision$/.test(`${method} ${path}`)) ||
+    (method === 'POST' && path === '/api/external/exec') ||
+    (method === 'GET' && path === '/api/external/exec/audit')
   );
 }
 

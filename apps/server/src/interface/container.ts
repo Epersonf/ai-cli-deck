@@ -46,6 +46,8 @@ import type { SecretBroker } from '../application/SecretBroker.js';
 import type { SecretEnvWriter } from '../infrastructure/machine/SecretEnvWriter.js';
 import type { StorageInspector } from '../infrastructure/fs/StorageInspector.js';
 import type { TailscaleStatus } from '../infrastructure/network/TailscaleStatus.js';
+import type { ExternalCommandRunner } from '../application/ExternalCommandRunner.js';
+import type { ExternalExecAudit } from '../application/ExternalExecAudit.js';
 
 export interface SecurityOptions {
   bindHost: string;
@@ -59,6 +61,8 @@ export interface SecurityOptions {
 /** Everything the transport layer needs, wired once in the composition root. */
 export interface Container {
   tailnet: TailscaleStatus;
+  externalExec: ExternalCommandRunner;
+  externalExecAudit: ExternalExecAudit;
   sessions: SessionManager;
   chats: ChatService;
   chatActions: ChatActions;
