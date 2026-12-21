@@ -36,6 +36,7 @@ describe('AI client API security', () => {
     const allowed = await app(['phone.example-tailnet.ts.net']);
     const scopedHeaders = { 'x-deck-token': 'deck-token', host: 'phone.example-tailnet.ts.net' };
     expect((await allowed.inject({ url: '/api/chats', headers: scopedHeaders })).statusCode).toBe(200);
+    expect((await allowed.inject({ url: '/api/chats', headers: { ...scopedHeaders, origin: 'https://phone.example-tailnet.ts.net' } })).statusCode).toBe(200);
     expect((await allowed.inject({ url: '/api/chats/titles', headers: scopedHeaders })).statusCode).toBe(200);
     expect((await allowed.inject({ url: '/api/sessions', headers: scopedHeaders })).statusCode).toBe(200);
     expect((await allowed.inject({ method: 'POST', url: '/api/chats/open', headers: scopedHeaders })).statusCode).toBe(403);

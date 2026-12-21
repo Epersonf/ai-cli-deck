@@ -90,7 +90,7 @@ export function registerSecurity(app: FastifyInstance, options: SecurityOptions)
       const { host, origin } = request.headers;
       if (
         !isAllowedHost(host, loopbackBind, hosts) ||
-        !isAllowedOrigin(origin, host, options.allowedOrigins)
+        !(origin === undefined || isAllowedOrigin(origin, host, options.allowedOrigins))
       ) return reply.code(403).send({ error: 'Origin or host not allowed' });
       if (!aiClientScope(request.method, url)) return reply.code(403).send({ error: 'Request not allowed' });
       const key = createHash('sha256').update(String(deckToken)).digest('hex');

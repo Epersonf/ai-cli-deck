@@ -61,11 +61,7 @@ func (m *manager) check() {
 		}
 		listenerReady := listenerProbe()
 		if !listenerReady {
-			restart := m.recordHealthFailure("tailnet listener is stopped")
-			m.logCause("tailnet listener is stopped")
-			if restart {
-				go m.restart(node)
-			}
+			m.recordHealthObservation("tailnet listener probe failed; node kept running")
 			return
 		}
 		proxyProbe := m.proxyProbe
@@ -73,18 +69,19 @@ func (m *manager) check() {
 			proxyProbe = m.proxyReady
 		}
 		if err := proxyProbe(); err != nil {
-			cause := "Deck proxy is unreachable: " + err.Error()
-			restart := m.recordHealthFailure(cause)
-			m.logCause(cause)
-			if restart {
-				go m.restart(node)
-			}
+			m.recordHealthObservation("Deck proxy probe failed; node kept running: " + err.Error())
 		} else {
 			m.clearOffline()
 		}
 	default:
 		m.clearOffline()
 	}
+}
+
+func (m *manager) recordHealthObservation(cause string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.cause = cause
 }
 
 func (m *manager) recordHealthFailure(cause string) bool {

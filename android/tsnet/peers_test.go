@@ -193,17 +193,19 @@ func TestNewManagerSetsHealthProbes(t *testing.T) {
 	}
 }
 
-func TestProxyOutageTimerSurvivesRepeatedFailures(t *testing.T) {
+func TestProxyOutageDoesNotRestartHealthyTailnetNode(t *testing.T) {
 	m := newManager(t.TempDir(), "")
 	m.mu.Lock()
 	m.offlineSince = time.Now().Add(-offlineLimit - time.Second)
 	first := m.offlineSince
 	m.mu.Unlock()
-	if !m.recordHealthFailure("Deck proxy is unreachable: refused") {
-		t.Fatal("expired proxy outage did not request recovery")
+	m.recordHealthObservation("Deck proxy probe failed; node kept running: refused")
+	if m.offlineSince.IsZero() {
+		t.Fatal("proxy probe failure started outage timer")
 	}
-	if !m.recordHealthFailure("Deck proxy is unreachable: timeout") {
-		t.Fatal("repeated proxy failure reset recovery timer")
+	m.recordHealthObservation("Deck proxy probe failed; node kept running: timeout")
+	if m.offlineSince.IsZero() {
+		t.Fatal("repeated proxy failure started outage timer")
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
