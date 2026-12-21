@@ -2,8 +2,9 @@ package main
 
 import (
 	"context"
-	"tailscale.com/tsnet"
 	"time"
+
+	"tailscale.com/tsnet"
 )
 
 const (
@@ -54,47 +55,45 @@ func (m *manager) check() {
 			go m.restart(node)
 		}
 	case state == "ready":
-		m.mu.Lock()
-		listenerReady := m.listener
-		m.mu.Unlock()
+		listenerReady := m.listenerProbe()
 		if !listenerReady {
-			m.setStatusCause("error", "tailnet listener is stopped")
-			go m.restart(node)
+			restart := m.recordHealthFailure("tailnet listener is stopped")
+			m.logCause("tailnet listener is stopped")
+			if restart {
+				go m.restart(node)
+			}
 			return
 		}
-		if err := m.proxyReady(); err != nil {
-			m.mu.Lock()
-			if m.offlineSince.IsZero() {
-				m.offlineSince = time.Now()
-			}
-			long := time.Since(m.offlineSince) > offlineLimit
-			m.mu.Unlock()
-			m.setCause("Deck proxy is unreachable: " + err.Error())
-			m.logCause("Deck proxy is unreachable: " + err.Error())
-			if long {
+		if err := m.proxyProbe(); err != nil {
+			cause := "Deck proxy is unreachable: " + err.Error()
+			restart := m.recordHealthFailure(cause)
+			m.logCause(cause)
+			if restart {
 				go m.restart(node)
 			}
 		} else {
-			m.mu.Lock()
-			m.offlineSince = time.Time{}
-			m.cause = ""
-			m.mu.Unlock()
+			m.clearOffline()
 		}
 	default:
-		m.mu.Lock()
-		m.offlineSince = time.Time{}
-		m.mu.Unlock()
+		m.clearOffline()
 	}
 }
 
-func (m *manager) healthCause(listenerReady bool, proxyReady bool) string {
-	if !listenerReady {
-		return "tailnet listener is stopped"
+func (m *manager) recordHealthFailure(cause string) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.cause = cause
+	if m.offlineSince.IsZero() {
+		m.offlineSince = time.Now()
 	}
-	if !proxyReady {
-		return "Deck proxy is unreachable"
-	}
-	return ""
+	return time.Since(m.offlineSince) > offlineLimit
+}
+
+func (m *manager) clearOffline() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.offlineSince = time.Time{}
+	m.cause = ""
 }
 
 // online says whether the node is connected to the tailnet right now.

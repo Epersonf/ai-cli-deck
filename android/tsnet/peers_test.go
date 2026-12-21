@@ -7,6 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 	"time"
+
+	"tailscale.com/tsnet"
 )
 
 func TestGuardNeedsTheSecret(t *testing.T) {
@@ -111,28 +113,22 @@ func TestWatchRestartsAfterHelperNodeIsLost(t *testing.T) {
 	if err := m.rememberEnabled(true); err != nil {
 		t.Fatal(err)
 	}
+	dead := &tsnet.Server{}
+	m.mu.Lock()
+	m.node = dead
+	m.stop = make(chan struct{})
+	m.mu.Unlock()
+	m.restart(dead)
+	m.mu.Lock()
+	if m.node == nil || m.node == dead {
+		m.mu.Unlock()
+		t.Fatal("restart did not replace the lost node")
+	}
+	m.mu.Unlock()
 	if !m.wanted() {
-		t.Fatal("enabled identity was lost before helper recovery")
+		t.Fatal("enabled identity did not survive node restart")
 	}
-	if got := restartDelay(1); got != 2*time.Second {
-		t.Fatalf("first recovery delay = %s", got)
-	}
-	if got := restartDelay(10); got != 32*time.Second {
-		t.Fatalf("capped recovery delay = %s", got)
-	}
-}
-
-func TestHealthCauseTracksListenerAndProxy(t *testing.T) {
-	m := newManager(t.TempDir(), "http://127.0.0.1:1")
-	if got := m.healthCause(false, true); got != "tailnet listener is stopped" {
-		t.Fatalf("listener cause = %q", got)
-	}
-	if got := m.healthCause(true, false); got != "Deck proxy is unreachable" {
-		t.Fatalf("proxy cause = %q", got)
-	}
-	if got := m.healthCause(true, true); got != "" {
-		t.Fatalf("healthy cause = %q", got)
-	}
+	m.stopNode()
 }
 
 func TestRestartDelayIsCapped(t *testing.T) {
@@ -155,5 +151,44 @@ func TestStopInvalidatesPendingRestart(t *testing.T) {
 	defer m.mu.Unlock()
 	if m.generation != 9 || m.restarting {
 		t.Fatalf("stop state generation=%d restarting=%v", m.generation, m.restarting)
+	}
+}
+
+func TestListenerProbeDetectsClosedListener(t *testing.T) {
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := newManager(t.TempDir(), "")
+	m.setListener(true)
+	m.setListenerAddress(listener.Addr().String())
+	m.listenerProbe = m.probeListener
+	if !m.probeListener() {
+		t.Fatal("live listener failed health probe")
+	}
+	if err := listener.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if m.probeListener() {
+		t.Fatal("closed listener passed health probe")
+	}
+}
+
+func TestProxyOutageTimerSurvivesRepeatedFailures(t *testing.T) {
+	m := newManager(t.TempDir(), "")
+	m.mu.Lock()
+	m.offlineSince = time.Now().Add(-offlineLimit - time.Second)
+	first := m.offlineSince
+	m.mu.Unlock()
+	if !m.recordHealthFailure("Deck proxy is unreachable: refused") {
+		t.Fatal("expired proxy outage did not request recovery")
+	}
+	if !m.recordHealthFailure("Deck proxy is unreachable: timeout") {
+		t.Fatal("repeated proxy failure reset recovery timer")
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if !m.offlineSince.Equal(first) {
+		t.Fatal("repeated proxy failures reset outage start")
 	}
 }

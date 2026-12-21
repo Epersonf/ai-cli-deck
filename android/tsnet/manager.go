@@ -3,6 +3,7 @@ package main
 import (
 	"sync"
 	"time"
+
 	"tailscale.com/tsnet"
 )
 
@@ -27,4 +28,7 @@ type manager struct {
 	offlineSince time.Time
 	restarts     int
 	listener     bool
+	listenerAddr string
+	listenerProbe func() bool
+	proxyProbe    func() error
 }

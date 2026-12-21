@@ -4,8 +4,9 @@ import (
 	"context"
 	"net/http"
 	"strings"
-	"tailscale.com/tsnet"
 	"time"
+
+	"tailscale.com/tsnet"
 )
 
 func (m *manager) run(node *tsnet.Server, stop <-chan struct{}) {
@@ -62,6 +63,7 @@ func (m *manager) run(node *tsnet.Server, stop <-chan struct{}) {
 			continue
 		}
 		m.setListener(true)
+		m.setListenerAddress(listener.Addr().String())
 		m.setReady("https://"+host)
 		if err := http.Serve(listener, m.proxy()); err != nil {
 			select {

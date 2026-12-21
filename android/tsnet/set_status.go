@@ -27,6 +27,12 @@ func (m *manager) setListener(ready bool) {
 	m.listener = ready
 }
 
+func (m *manager) setListenerAddress(address string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.listenerAddr = address
+}
+
 func (m *manager) setCause(cause string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()

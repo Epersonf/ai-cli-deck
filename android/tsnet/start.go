@@ -34,6 +34,7 @@ func (m *manager) launch() {
 	m.cause = ""
 	m.host = ""
 	m.listener = false
+	m.listenerAddr = ""
 	m.stop = make(chan struct{})
 	m.node = &tsnet.Server{Dir: m.stateDir, Hostname: "deck", UserLogf: m.captureLoginURL}
 	go m.run(m.node, m.stop)
