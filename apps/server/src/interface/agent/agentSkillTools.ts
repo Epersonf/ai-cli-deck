@@ -16,6 +16,7 @@ export interface AgentDeps extends Pick<
   | 'memoryAccess'
   | 'mcpServers'
   | 'luaPlugins'
+  | 'storage'
 > {
   agentTools?: Container['agentTools'];
 }

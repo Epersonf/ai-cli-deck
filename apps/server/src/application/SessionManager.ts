@@ -47,6 +47,21 @@ export class SessionManager extends SessionChats {
   readonly refreshLimits = (id: string): Promise<void> =>
     this.probe.refresh(this.reg.require(id).session.provider);
 
+  /** Reads one profile's cached account usage and chat-level usage, optionally refreshing it. */
+  readonly profileUsage = async (profileId: string, refresh = false) => {
+    const provider = this.deps.providers.get(profileId);
+    if (!provider) throw new Error(`Profile ${profileId} was not found`);
+    if (refresh) await this.probe.refresh(profileId);
+    const chats = this.reg.list().filter((session) => session.provider === profileId);
+    return {
+      profileId,
+      profile: provider.label,
+      limits: this.deps.limits.get(profileId),
+      credits: this.deps.limits.credits(profileId),
+      chats: chats.map(({ id, name, status }) => ({ id, title: name ?? 'New chat', status, usage: this.usage(id) })),
+    };
+  };
+
   readonly list = (): Session[] => this.reg.list();
   readonly get = (id: string): Session | undefined => this.reg.get(id);
 
@@ -107,10 +122,10 @@ export class SessionManager extends SessionChats {
     for (const kid of this.reg.list().filter((s) => s.treeParentId === id))
       this.reg.update(kid.id, { treeParentId: null });
     runtime.chat.close();
+    await this.deps.log.remove(id);
     this.deps.launcher.forget(id);
     this.deps.usageHistoryStore?.remove(id);
     this.deps.queueStore?.remove(id);
-    await this.deps.log.remove(id).catch(() => undefined);
     this.deps.ports.release(runtime.session.port);
     this.reg.runtimes.delete(id);
     this.deps.bus.publish({ kind: 'removed', sessionId: id });

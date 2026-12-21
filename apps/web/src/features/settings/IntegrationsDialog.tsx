@@ -4,6 +4,7 @@ import { api } from '../../shared/api/endpoints';
 import { useT } from '../../shared/i18n/store';
 import { ModalTitle } from '../../shared/ui/ModalTitle';
 import { useProfiles } from '../sessions/profilesStore';
+import { MuseConnection } from './MuseConnection';
 
 /** Shows configured MCP servers and Deck skills without exposing secret values. */
 export function IntegrationsDialog({ onClose }: { onClose(): void }) {
@@ -41,6 +42,7 @@ export function IntegrationsDialog({ onClose }: { onClose(): void }) {
             ))}
           </select>
         )}
+        <MuseConnection />
         {items.map((item) => (
           <div className="setting" key={`${item.kind}:${item.name}`}>
             <strong>{item.name}</strong>{' '}

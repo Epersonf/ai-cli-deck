@@ -28,8 +28,14 @@ export function isAllowedOrigin(
 }
 
 /** On a loopback bind, only loopback Host headers are served (blocks DNS rebinding). */
-export function isAllowedHost(hostHeader: string | undefined, bindIsLoopback: boolean): boolean {
-  return !bindIsLoopback || isLoopbackHostname(hostnameOf(hostHeader));
+export function isAllowedHost(
+  hostHeader: string | undefined,
+  bindIsLoopback: boolean,
+  allowedHosts: readonly string[] = [],
+): boolean {
+  if (!bindIsLoopback) return true;
+  const host = hostnameOf(hostHeader).toLowerCase();
+  return isLoopbackHostname(host) || allowedHosts.includes(host);
 }
 
 const FORWARDED = ['x-forwarded-for', 'forwarded', 'x-real-ip', 'cf-connecting-ip'];

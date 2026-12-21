@@ -1,5 +1,6 @@
 import { call, type Env } from './client.js';
 import type { Command } from './parse.js';
+import { formatPhoneStorageAccess } from './phoneStorageHelp.js';
 
 const show = (value: unknown): string => JSON.stringify(value, null, 2);
 
@@ -53,6 +54,7 @@ function phoneHelp(reply: unknown): string {
   const { always = [], enabled = [] } = reply as {
     always?: string[];
     enabled?: Array<{ id: string; risk: string; usage: string }>;
+    storage?: Parameters<typeof formatPhoneStorageAccess>[0];
   };
   const lines = [
     'clideck phone <command>. Always available:',
@@ -61,6 +63,7 @@ function phoneHelp(reply: unknown): string {
     'Enabled by the user:',
   ];
   for (const cap of enabled) lines.push(`  [${cap.risk}] ${cap.usage}`);
+  if (storage) lines.push(`  ${formatPhoneStorageAccess(storage)}`);
   if (enabled.length === 0)
     lines.push('  (nothing else: the user can tick more in the Android app settings)');
   lines.push(

@@ -719,4 +719,17 @@ export const ja: Messages = {
   'files.viewDiff': 'Diff',
   'chat.sending': 'Sending…',
   'chat.retrySend': 'Retry send',
+  'integrations.muse.title': 'AI リモートアクセス',
+  'integrations.muse.enabled': 'Muse API トークンは有効です。',
+  'integrations.muse.disabled': 'Muse API トークンは未設定です。',
+  'integrations.muse.url': 'Tailnet HTTPS URL',
+  'integrations.muse.rotate': 'Muse トークンを作成または更新',
+  'integrations.muse.revoke': 'Muse アクセスを取り消す',
+  'integrations.muse.promptClient': '連携プロンプトをコピー',
+  'integrations.muse.promptClaude': 'Claude Duet 設定プロンプトをコピー',
+  'integrations.muse.tokenOnce': 'このトークンをクライアントの資格情報保管庫にコピーしてください。Deck はハッシュのみ保存します。',
+  'integrations.muse.copyToken': 'トークンをコピー',
+  'integrations.muse.clipboardError': 'クリップボードを利用できません。',
+  'integrations.muse.httpsRequired': '先に MagicDNS HTTPS URL を入力してください。',
+
 };

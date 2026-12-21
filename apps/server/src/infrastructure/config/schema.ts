@@ -8,6 +8,7 @@ export const AppConfigSchema = z.object({
     .object({ min: z.number().int(), max: z.number().int() })
     .default({ ...DEFAULT_PORT_RANGE }),
   allowedOrigins: z.array(z.string()).default([]),
+  allowedHosts: z.array(z.string().trim().toLowerCase().min(1)).default([]),
   defaultCwd: z.string().nullable().default(null),
   password: z.string().min(4).nullable().default(null),
   /** Port other decks pair and link on, while this deck shares itself (Settings > Devices). */

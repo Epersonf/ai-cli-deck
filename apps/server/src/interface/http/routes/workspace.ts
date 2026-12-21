@@ -52,6 +52,12 @@ export function workspaceRoutes(app: FastifyInstance, c: Container): void {
     return c.workspace.read(id, path);
   });
 
+  app.get('/api/sessions/:id/size', (request) => {
+    const { id } = parseWith(IdParams, request.params);
+    const { path } = parseWith(FileQuery, request.query);
+    return c.workspace.size(id, path).then((size) => ({ size }));
+  });
+
   app.delete('/api/sessions/:id/file', async (request, reply) => {
     const { id } = parseWith(IdParams, request.params);
     const { path } = parseWith(FileQuery, request.query);

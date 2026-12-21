@@ -690,4 +690,17 @@ export const zh: Messages = {
   'files.viewDiff': 'Diff',
   'chat.sending': 'Sending…',
   'chat.retrySend': 'Retry send',
+  'integrations.muse.title': 'AI 远程访问',
+  'integrations.muse.enabled': 'Muse API 令牌已启用。',
+  'integrations.muse.disabled': 'Muse API 令牌尚未设置。',
+  'integrations.muse.url': 'Tailnet HTTPS URL',
+  'integrations.muse.rotate': '创建或轮换 Muse 令牌',
+  'integrations.muse.revoke': '撤销 Muse 访问权限',
+  'integrations.muse.promptClient': '复制集成提示词',
+  'integrations.muse.promptClaude': '复制 Claude Duet 集成提示',
+  'integrations.muse.tokenOnce': '将此令牌复制到客户端凭据库。Deck 仅保存哈希。',
+  'integrations.muse.copyToken': '复制令牌',
+  'integrations.muse.clipboardError': '剪贴板不可用。',
+  'integrations.muse.httpsRequired': '请先输入 MagicDNS HTTPS URL。',
+
 };

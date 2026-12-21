@@ -53,6 +53,9 @@ export const api = {
   setAgentTools: (settings: z.infer<typeof AgentToolsSettingsSchema>) =>
     request(AgentToolsStatusSchema, 'PUT', '/api/agent-tools', settings),
   providers: () => request(z.array(ProviderInfoSchema), 'GET', '/api/providers'),
+  museStatus: () => request(z.object({ enabled: z.boolean() }), 'GET', '/api/integrations/muse'),
+  museRotateToken: () => request(z.object({ token: z.string() }), 'POST', '/api/integrations/muse/token', {}),
+  museRevokeToken: () => request(z.object({ revoked: z.literal(true) }), 'DELETE', '/api/integrations/muse/token'),
   integrations: (profile: string) =>
     request(ActiveIntegrationListSchema, 'GET', `/api/profiles/${enc(profile)}/integrations`),
   sessions: () => request(z.array(SessionSchema), 'GET', '/api/sessions'),
@@ -114,6 +117,12 @@ export const api = {
     request(FindResponseSchema, 'GET', `${session(id)}/find?q=${enc(query)}`),
   file: (id: string, path: string) =>
     request(FileContentSchema, 'GET', `${session(id)}/file?path=${enc(path)}`),
+  entrySize: (id: string, path: string) =>
+    request(
+      z.object({ size: z.number().nonnegative() }),
+      'GET',
+      `${session(id)}/size?path=${enc(path)}`,
+    ),
   deleteEntry: (id: string, path: string) =>
     request(z.void(), 'DELETE', `${session(id)}/file?path=${enc(path)}`),
   git: (id: string) => request(GitStatusSchema, 'GET', `${session(id)}/git`),

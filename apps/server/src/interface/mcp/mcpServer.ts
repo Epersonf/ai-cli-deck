@@ -26,7 +26,7 @@ export function buildMcpServer(
     'list_sessions',
     {
       description:
-        'List the other sessions of your profile (folder, status). Paginated; continue with nextOffset.',
+        'List sessions across profiles (folder, status, profile ID and label). Credentials are never included. Paginated; continue with nextOffset.',
       inputSchema: {
         offset: z.number().int().nonnegative().optional(),
         limit: z.number().int().min(1).max(100).optional(),
@@ -91,6 +91,20 @@ export function buildMcpServer(
   registerMemoryTool(server, tools);
   registerLuaPluginTools(server, tools);
   registerChatTools(server, tools, compact);
+  const storageUsage = tools.storageUsage;
+  if (storageUsage)
+    server.registerTool(
+      'storage_usage',
+      {
+        description:
+          'Read-only disk usage inventory inside the configured Deck storage root (Android uses the PRoot rootfs with mounted app tmp/config; desktop defaults to the current user home). Lists immediate children sorted largest first; directory sizes are recursive. Symlinks and other filesystems are skipped. Bounded to 20,000 entries or 15 seconds; complete=false means reported directory sizes are partial. Call again on a large child path to inspect it. Does not delete anything.',
+        inputSchema: {
+          path: z.string().max(4096).optional().describe('Absolute folder path, default /'),
+          limit: z.number().int().min(1).max(200).optional(),
+        },
+      },
+      ({ path, limit }) => runAsync(() => storageUsage(path ?? '/', limit ?? 100)),
+    );
   if (loadSkill) registerSkillTool(server, loadSkill);
   if (devices) registerDeviceTool(server, devices.tools, devices.cwd);
   return server;

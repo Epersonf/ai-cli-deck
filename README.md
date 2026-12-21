@@ -297,3 +297,7 @@ Docs: [architecture](docs/architecture.md), [protocol](docs/protocol.md), [secur
 ## License
 
 [MIT](LICENSE)
+
+## AI client integrations
+
+- [Muse and chat client integration](docs/muse-mcp-integration.md)

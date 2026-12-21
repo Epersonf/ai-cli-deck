@@ -50,7 +50,8 @@ SHA-1, 30 s steps; the previous, current and next step are accepted, compared in
 ## Request checks
 
 - `Origin` must match `Host` (or be listed in `allowedOrigins`) for `/api` and `/ws`.
-- On a loopback bind, only loopback `Host` headers are served (blocks DNS rebinding).
+- On a loopback bind, only loopback `Host` headers are served, except exact hostnames listed in
+  `allowedHosts` (blocks DNS rebinding while supporting a private Tailscale Serve hostname).
 - `/mcp` and `/agent` accept loopback peers only, whatever the bind address.
 
 ## Paired decks

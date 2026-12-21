@@ -727,4 +727,17 @@ export const es: Messages = {
   'files.viewDiff': 'Diff',
   'chat.sending': 'Sending…',
   'chat.retrySend': 'Retry send',
+  'integrations.muse.title': 'Acceso remoto de IA',
+  'integrations.muse.enabled': 'Token API de Muse activo.',
+  'integrations.muse.disabled': 'Token API de Muse sin configurar.',
+  'integrations.muse.url': 'URL HTTPS de la tailnet',
+  'integrations.muse.rotate': 'Crear o renovar token de Muse',
+  'integrations.muse.revoke': 'Revocar acceso de Muse',
+  'integrations.muse.promptClient': 'Copiar prompt de integración',
+  'integrations.muse.promptClaude': 'Copiar prompt de integración de Claude Duet',
+  'integrations.muse.tokenOnce': 'Copia este token al almacén del cliente. Deck solo guarda su hash.',
+  'integrations.muse.copyToken': 'Copiar token',
+  'integrations.muse.clipboardError': 'El portapapeles no está disponible.',
+  'integrations.muse.httpsRequired': 'Primero indica la URL HTTPS de MagicDNS.',
+
 };

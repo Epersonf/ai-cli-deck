@@ -4,7 +4,6 @@ import { api, downloadUrl, rawUrl } from '../../shared/api/endpoints';
 import { useT } from '../../shared/i18n/store';
 import { mentionInChat } from './mention';
 import { DownloadIcon, ExternalIcon } from '../../shared/ui/GlyphIcons';
-import { useState } from 'react';
 import { DiffView } from '../changes/DiffView';
 
 interface Props {

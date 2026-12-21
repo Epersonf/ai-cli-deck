@@ -731,4 +731,17 @@ export const fr: Messages = {
   'files.viewDiff': 'Diff',
   'chat.sending': 'Sending…',
   'chat.retrySend': 'Retry send',
+  'integrations.muse.title': 'Accès distant par IA',
+  'integrations.muse.enabled': 'Jeton API Muse actif.',
+  'integrations.muse.disabled': 'Jeton API Muse non configuré.',
+  'integrations.muse.url': 'URL HTTPS du tailnet',
+  'integrations.muse.rotate': 'Créer ou renouveler le jeton Muse',
+  'integrations.muse.revoke': 'Révoquer l’accès Muse',
+  'integrations.muse.promptClient': 'Copier le prompt d’intégration',
+  'integrations.muse.promptClaude': 'Copier le prompt Claude Duet',
+  'integrations.muse.tokenOnce': 'Copiez ce jeton dans le coffre du client. Deck ne conserve que son hash.',
+  'integrations.muse.copyToken': 'Copier le jeton',
+  'integrations.muse.clipboardError': 'Le presse-papiers est indisponible.',
+  'integrations.muse.httpsRequired': 'Saisissez d’abord l’URL HTTPS MagicDNS.',
+
 };

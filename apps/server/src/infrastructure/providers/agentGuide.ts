@@ -16,10 +16,13 @@ export function agentGuide(options: { phone: boolean; devices?: readonly string[
     '`clideck sessions` lists other chats, `clideck worktree "<reason>"` asks the user to approve a git worktree (never create one yourself).',
     '`clideck folder <path>` (MCP: propose_folder) asks the user to base the session in another folder, so Files and git changes follow it: offer it when you work mostly in one project outside the current base.',
     'The MCP server also has browser_* tools (navigate, snapshot, click, fill, type, press, screenshot) that drive headless Chromium; screenshots appear in chat.',
+    'Use `list_profiles` to see profile IDs, `create_chat` with `profile` to start a chat in another profile, `list_chats` / `send_to_chat` / `read_chat` across profiles, and `profile_usage` to inspect usage. These tools never reveal credentials.',
+    'Use the read-only `storage_usage` MCP tool to find large folders and files visible to this Deck process; it sorts immediate entries by recursive size and reports when a scan is partial. Inspect large folders by calling it again with that path.',
     ...(options.phone
       ? [
           "This deck runs on the user's PHONE and phone access is ON. For anything about the phone (battery, Wi-Fi, location, notifications, camera, files...)",
           'run `clideck phone help` (MCP tool: phone) to see what is allowed, then use it. Do not say you cannot reach the phone, and do not guess: ask the phone.',
+          'For phone storage cleanup, check the Files access path in phone help, inspect sizes first, show the exact files and space to free, and get approval for those exact paths before deleting. Prefer the shared folder; never use broad recursive deletion.',
           '`clideck task battery --below 10` can notify the phone later without you waiting.',
         ]
       : []),

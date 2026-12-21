@@ -46,6 +46,10 @@ export class WorkspaceService {
     return this.deps.files.read(this.root(sessionId), relative, MAX_FILE_BYTES);
   }
 
+  size(sessionId: string, relative: string): Promise<number> {
+    return this.deps.files.size(this.root(sessionId), relative);
+  }
+
   /** Project files matching what the person typed after `@`. */
   find(sessionId: string, query: string, limit = 20): Promise<string[]> {
     return this.deps.files.find(this.root(sessionId), query, limit);
@@ -76,7 +80,8 @@ export class WorkspaceService {
 
   private async recoverRoot(sessionId: string): Promise<string> {
     const root = this.root(sessionId);
-    if (!this.deps.system || !this.deps.setCwd || (await this.deps.system.isDirectory(root))) return root;
+    if (!this.deps.system || !this.deps.setCwd || (await this.deps.system.isDirectory(root)))
+      return root;
 
     const recovered = await recoverDirectory(root, this.deps.system);
     await this.deps.setCwd(sessionId, recovered);

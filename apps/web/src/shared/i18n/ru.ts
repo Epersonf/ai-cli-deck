@@ -716,4 +716,17 @@ export const ru: Messages = {
   'files.viewDiff': 'Diff',
   'chat.sending': 'Sending…',
   'chat.retrySend': 'Retry send',
+  'integrations.muse.title': 'Удалённый доступ ИИ',
+  'integrations.muse.enabled': 'Токен API Muse активен.',
+  'integrations.muse.disabled': 'Токен API Muse не настроен.',
+  'integrations.muse.url': 'HTTPS URL tailnet',
+  'integrations.muse.rotate': 'Создать или обновить токен Muse',
+  'integrations.muse.revoke': 'Отозвать доступ Muse',
+  'integrations.muse.promptClient': 'Скопировать промпт интеграции',
+  'integrations.muse.promptClaude': 'Скопировать инструкцию для Claude Duet',
+  'integrations.muse.tokenOnce': 'Скопируйте токен в хранилище клиента. Deck сохраняет только хеш.',
+  'integrations.muse.copyToken': 'Скопировать токен',
+  'integrations.muse.clipboardError': 'Буфер обмена недоступен.',
+  'integrations.muse.httpsRequired': 'Сначала укажите HTTPS URL MagicDNS.',
+
 };

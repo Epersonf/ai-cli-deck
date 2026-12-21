@@ -101,6 +101,7 @@ describe('MCP server', () => {
       'propose_worktree',
       'read_chat',
       'request_secret',
+      'search_chats',
       'send_to_chat',
       'session_meta',
       'session_title',

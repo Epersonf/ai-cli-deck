@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { z } from 'zod';
 import { DeckError, invalid } from '../../domain/errors.js';
+import { isMuseRequest } from './museRequest.js';
 
 export function parseWith<T>(schema: z.ZodType<T>, data: unknown): T {
   const result = schema.safeParse(data);
@@ -13,6 +14,11 @@ export function parseWith<T>(schema: z.ZodType<T>, data: unknown): T {
 
 export function registerErrorHandler(app: FastifyInstance): void {
   app.setErrorHandler((error, request, reply) => {
+    if (isMuseRequest(request)) {
+      const status = error instanceof DeckError ? error.httpStatus : ((error as { statusCode?: number }).statusCode ?? 500);
+      if (status >= 500) request.log.error({ err: error }, 'Muse API failure');
+      return reply.code(status).send({ error: 'Request failed' });
+    }
     if (error instanceof DeckError) {
       return reply.code(error.httpStatus).send({ error: error.message });
     }

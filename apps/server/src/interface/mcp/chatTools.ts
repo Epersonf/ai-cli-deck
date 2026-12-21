@@ -56,6 +56,21 @@ export function registerChatTools(server: McpServer, tools: AgentTools, compact:
     ({ id, archived }) => runAsync(() => tools.archiveChat(id, archived)),
   );
   server.registerTool(
+    'search_chats',
+    {
+      description:
+        'Search chat titles, folders, and profiles across the deck. Set profile to limit the search.',
+      inputSchema: {
+        query: z.string().min(1).max(200),
+        limit: z.number().int().min(1).max(100).optional(),
+        profile: z.string().min(1).max(100).optional(),
+        includeArchived: z.boolean().optional(),
+      },
+    },
+    ({ query, limit, profile, includeArchived }) =>
+      run(() => tools.searchChats(query, limit ?? 30, profile, includeArchived ?? false)),
+  );
+  server.registerTool(
     'list_chats',
     {
       description:

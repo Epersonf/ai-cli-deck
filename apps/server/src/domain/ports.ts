@@ -75,6 +75,7 @@ export type RawFileEntry = Omit<FileEntry, 'ignored'>;
 
 export interface FilesPort {
   list(root: string, relative: string): Promise<RawFileEntry[]>;
+  size(root: string, relative: string): Promise<number>;
   read(root: string, relative: string, maxBytes: number): Promise<FileContent>;
   resolveFile(root: string, relative: string): Promise<{ path: string; size: number }>;
   /** Files of the folder (and below) that match what was typed, best first; for `@` mentions. */

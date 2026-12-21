@@ -10,10 +10,11 @@ export function registerMcpTools(server: McpServer, tools: AgentTools): void {
     'mcp_servers',
     {
       description:
-        "Custom MCP servers of this profile (the user adds them in the deck). action: list, or reload (loads the current servers into THIS chat without a new chat; their tools appear through tool search). Call reload when the user says they added or changed an MCP server.",
+        'Custom MCP servers of this profile (the user adds them in the deck). action: list, or reload (loads the current servers into THIS chat without a new chat; their tools appear through tool search). Call reload when the user says they added or changed an MCP server.',
       inputSchema: { action: z.enum(['list', 'reload']) },
     },
-    ({ action }) => runAsync(async () => (action === 'reload' ? tools.mcpReload() : tools.mcpList())),
+    ({ action }) =>
+      runAsync(async () => (action === 'reload' ? tools.mcpReload() : tools.mcpList())),
   );
 }
 
@@ -28,7 +29,7 @@ export function registerPhoneAndTaskTools(
       'phone',
       {
         description:
-          'The phone the deck runs on (enabled by the user). Start with action help to see what is allowed. Others: battery, device, notify (text, title?), wifi_status/scan/connect/on/off, and call (path like /sms/send, /location or /camera/photo, args {name: value}) for any capability that help lists. Risky actions wait for the person to tap Allow on the phone.',
+          'The phone the deck runs on (enabled by the user). Start with action help to see permissions and phone Files path. For cleanup, inspect sizes, show exact paths and bytes first, and wait for explicit approval before deleting. Others: battery, device, notify (text, title?), wifi_status/scan/connect/on/off, and call (path like /sms/send, /location or /camera/photo, args {name: value}) for any capability that help lists. Risky actions wait for the person to tap Allow on the phone.',
         inputSchema: {
           action: z.enum([
             'battery',

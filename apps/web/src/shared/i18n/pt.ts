@@ -727,4 +727,17 @@ export const pt: Messages = {
   'webhook.testFail': 'Teste falhou: {error}',
   'webhook.mark': 'Avisar o webhook neste chat',
   'webhook.unmark': 'Parar de avisar o webhook neste chat',
+  'integrations.muse.title': 'Acesso remoto de IA',
+  'integrations.muse.enabled': 'Token da API do Muse ativo.',
+  'integrations.muse.disabled': 'Token da API do Muse não configurado.',
+  'integrations.muse.url': 'URL HTTPS da tailnet',
+  'integrations.muse.rotate': 'Criar ou trocar token do Muse',
+  'integrations.muse.revoke': 'Revogar acesso do Muse',
+  'integrations.muse.promptClient': 'Copiar prompt de integração',
+  'integrations.muse.promptClaude': 'Copiar prompt de integração do Claude Duet',
+  'integrations.muse.tokenOnce': 'Copie este token para o cofre do cliente. O deck guarda só o hash.',
+  'integrations.muse.copyToken': 'Copiar token',
+  'integrations.muse.clipboardError': 'A área de transferência não está disponível.',
+  'integrations.muse.httpsRequired': 'Informe primeiro a URL HTTPS do MagicDNS.',
+
 };

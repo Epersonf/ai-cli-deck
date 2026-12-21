@@ -45,10 +45,17 @@ import { LuaScriptSandbox } from './infrastructure/plugins/LuaScriptSandbox.js';
 import { FileLuaPluginStore } from './infrastructure/plugins/FileLuaPluginStore.js';
 import { SecretBroker } from './application/SecretBroker.js';
 import { SecretEnvWriter } from './infrastructure/machine/SecretEnvWriter.js';
+import { StorageInspector } from './infrastructure/fs/StorageInspector.js';
+import { TemporaryFileCleaner } from './infrastructure/fs/TemporaryFileCleaner.js';
+import { MuseTokenService } from './application/MuseTokenService.js';
+import { FileMuseTokenStore } from './infrastructure/store/FileMuseTokenStore.js';
 export async function startServer(): Promise<FastifyInstance> {
+  new TemporaryFileCleaner().start();
   const phone = phoneFromEnv(process.env); // before sessions copy the environment
   const { config, paths } = await loadConfig(process.env);
   const auth = await createAuth(paths.configDir, config.host, config.password);
+  const museTokens = new MuseTokenService(new FileMuseTokenStore(paths.configDir));
+  await museTokens.restore();
   assertSecureBind(config.host, auth.required);
   const here = dirname(fileURLToPath(import.meta.url));
   const appRoot = process.env['DECK_APP_ROOT'] ?? resolve(here, '..', '..', '..');
@@ -118,6 +125,7 @@ export async function startServer(): Promise<FastifyInstance> {
   startWakeSignal(bus, tasks);
   const webhook = await createWebhook({ stateDir: paths.stateDir, bus, sessions });
   const app = await createApp({
+    museTokens,
     sessions,
     webhook,
     phone,
@@ -133,6 +141,7 @@ export async function startServer(): Promise<FastifyInstance> {
       providers,
     }),
     ...workspaceServices({ sessions, setCwd: sessions.setCwd, git, system }),
+    storage: new StorageInspector(),
     secretBroker: new SecretBroker(bus, () => system.newId()),
     secretEnv: new SecretEnvWriter(),
     providers,
@@ -155,6 +164,8 @@ export async function startServer(): Promise<FastifyInstance> {
     otp: createOtp(auth),
     security: {
       bindHost: config.host,
+      museApiTokenHash: () => museTokens.hash,
+      allowedHosts: config.allowedHosts,
       allowedOrigins: config.allowedOrigins,
       isValidToken: (token, local) => auth.isValidToken(token, local) || isPeerToken(token),
     },

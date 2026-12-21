@@ -5,6 +5,7 @@ import type { FileContent } from '@deck/shared';
 import { forbidden, invalid, notFound } from '../../domain/errors.js';
 import type { FilesPort, RawFileEntry } from '../../domain/ports.js';
 import { FileFinder } from './fileSearch.js';
+import { FolderSizer } from './FolderSizer.js';
 import { resolveBrowse } from './pathGuard.js';
 
 const BINARY_SNIFF_BYTES = 8000;
@@ -21,6 +22,11 @@ async function kindOf(root: string, relative: string, isDir: boolean, isLink: bo
 
 export class FileReader implements FilesPort {
   private readonly finder = new FileFinder();
+  private readonly sizer = new FolderSizer();
+
+  size(root: string, relative: string): Promise<number> {
+    return this.sizer.size(root, relative);
+  }
 
   find(root: string, query: string, limit: number): Promise<string[]> {
     return this.finder.find(root, query, limit);

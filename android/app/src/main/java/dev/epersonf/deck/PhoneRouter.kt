@@ -102,7 +102,14 @@ class PhoneRouter(ctx: Context, private val env: Env) {
     private fun capabilities(): JSONObject {
         val list = JSONArray()
         for (cap in PhoneCaps.all.filter { env.cap(it.id) }) list.put(JSONObject().put("id", cap.id).put("risk", cap.risk.name.lowercase()).put("usage", cap.usage))
-        return JSONObject().put("always", JSONArray(listOf("battery", "device", "notify --text T [--title T]"))).put("enabled", list)
+        val filePath = when (env.phoneFiles) {
+            "shared" -> "/root/phone"
+            "all" -> "/sdcard"
+            else -> null
+        }
+        val storage = JSONObject().put("mode", env.phoneFiles).put("path", filePath ?: JSONObject.NULL)
+        return JSONObject().put("always", JSONArray(listOf("battery", "device", "notify --text T [--title T]")))
+            .put("enabled", list).put("storage", storage)
     }
 
     /** The button text in the phone's language for the usual answers, else what the deck sent. */

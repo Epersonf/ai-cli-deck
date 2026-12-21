@@ -19,6 +19,7 @@ describe('agent briefing', () => {
     const on = agentGuide({ phone: true });
     expect(on).toContain('clideck phone help');
     expect(on).toMatch(/Do not say you cannot reach the phone/);
+    expect(on).toContain('get approval for those exact paths before deleting');
   });
 
   it('tells agents about paired devices only when there are some', () => {

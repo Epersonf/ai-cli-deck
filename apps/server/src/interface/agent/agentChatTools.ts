@@ -24,7 +24,12 @@ type Message = {
 };
 
 /** Lets one agent create, message, list, and page through chats across profiles. */
-export function agentChatTools(sessions: Sessions, providers: Providers, verify: () => Session) {
+export function agentChatTools(
+  sessions: Sessions,
+  providers: Providers,
+  verify: () => Session,
+  originName?: string,
+) {
   const profile = (id: string) => {
     const found = providers.get(id);
     if (!found) throw notFound(`Profile ${id}`);
@@ -36,7 +41,16 @@ export function agentChatTools(sessions: Sessions, providers: Providers, verify:
     if (found.archivedAt && !includeArchived) throw invalid(`Chat ${id} is archived`);
     return found;
   };
-  const sourceName = (source: Session): string => source.name ?? source.provider;
+  const sourceName = (source: Session): string => originName ?? source.name ?? source.provider;
+  const view = (chat: Session) => ({
+    id: chat.id,
+    title: chat.name ?? 'New chat',
+    cwd: chat.cwd,
+    status: chat.status,
+    parentId: chat.parentId,
+    profileId: chat.provider,
+    profile: profile(chat.provider).label,
+  });
   const relay = (id: string, text: string, source = verify()) =>
     sessions.sendFromAgent(id, text, {
       sessionId: source.id,
@@ -108,6 +122,19 @@ export function agentChatTools(sessions: Sessions, providers: Providers, verify:
       const updated = await sessions.archive(id, archived);
       return { id, archived: updated.archivedAt !== null, archivedAt: updated.archivedAt };
     },
+    searchChats: (query: string, limit = 30, profileId?: string, includeArchived = false) => {
+      const source = verify();
+      if (profileId) profile(profileId);
+      const terms = query.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+      const matches = sessions.list()
+        .filter((chat) => chat.id !== source.id && (!profileId || chat.provider === profileId) && (includeArchived || chat.archivedAt === null))
+        .map(view)
+        .filter((chat) => {
+          const haystack = `${chat.title} ${chat.cwd} ${chat.profile} ${chat.profileId}`.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+          return terms.length > 0 && terms.every((term) => haystack.includes(term));
+        });
+      return { query, chats: matches.slice(0, limit), total: matches.length };
+    },
     listChats: (offset = 0, limit = 20, profileId?: string, includeArchived = false) => {
       const source = verify();
       if (profileId) profile(profileId);
@@ -121,15 +148,7 @@ export function agentChatTools(sessions: Sessions, providers: Providers, verify:
         );
       const chats = all
         .slice(offset, offset + limit)
-        .map(({ id, name, cwd, status, parentId, provider }) => ({
-          id,
-          title: name ?? 'New chat',
-          cwd,
-          status,
-          parentId,
-          profileId: provider,
-          profile: profile(provider).label,
-        }));
+        .map(view);
       return {
         chats,
         total: all.length,

@@ -7,6 +7,7 @@ import { FileActionDialog } from './FileActionDialog';
 import { EntryIcon } from './fileIcon';
 import { changedFolders, labelOf, toneOf } from './gitMarks';
 import { DotIcon } from '../../shared/ui/ShapeIcons';
+import { formatFileSize } from './formatFileSize';
 
 interface Props {
   sessionId: string;
@@ -27,6 +28,7 @@ export function FileList(props: Props) {
   const [entries, setEntries] = useState<FileEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [asking, setAsking] = useState<string | null>(null);
+  const [sizes, setSizes] = useState<Record<string, number>>({});
 
   useEffect(() => {
     let cancelled = false;
@@ -40,6 +42,30 @@ export function FileList(props: Props) {
     };
   }, [sessionId, dir, prefs.hidden, prefs.ignored, reloadKey]);
 
+  useEffect(() => {
+    if (entries === null) return;
+    let cancelled = false;
+    let next = 0;
+    setSizes({});
+    const measure = async (): Promise<void> => {
+      while (!cancelled) {
+        const entry = entries[next];
+        next += 1;
+        if (!entry) return;
+        try {
+          const result = await api.entrySize(sessionId, entry.path);
+          if (!cancelled) setSizes((current) => ({ ...current, [entry.path]: result.size }));
+        } catch {
+          // A changing workspace can remove a row while its size is being read.
+        }
+      }
+    };
+    void Promise.all(Array.from({ length: Math.min(3, entries.length) }, measure));
+    return () => {
+      cancelled = true;
+    };
+  }, [entries, sessionId]);
+
   const dirty = useMemo(() => changedFolders(Object.keys(changes)), [changes]);
 
   if (error !== null) return <p className="notice error">{error}</p>;
@@ -47,6 +73,7 @@ export function FileList(props: Props) {
   return (
     <ul className="tree">
       {entries.map((entry) => {
+        const size = sizes[entry.path];
         const code = changes[entry.path.replace(/\/$/, '')];
         const tone =
           code !== undefined
@@ -67,6 +94,9 @@ export function FileList(props: Props) {
               <EntryIcon name={entry.name} kind={entry.kind} />
               <span className="tree-name">
                 {displayName(entry.name, entry.kind, prefs.extensions)}
+              </span>
+              <span className="file-size" aria-label={t('files.size')}>
+                {size === undefined ? '…' : formatFileSize(size)}
               </span>
               {code !== undefined && <span className="git-code">{labelOf(code)}</span>}
               {code === undefined && tone !== null && (

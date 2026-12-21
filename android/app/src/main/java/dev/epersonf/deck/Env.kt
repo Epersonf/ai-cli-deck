@@ -61,6 +61,7 @@ class Env(ctx: Context) {
             "DECK_HOST" to LOOPBACK,
             "DECK_NAME" to deviceName,
             "DECK_CONFIG_DIR" to "/root/.config/ai-cli-deck",
+            "DECK_STORAGE_ROOT" to "/",
         )
         if (verbose) { extra["DECK_VERBOSE"] = "1"; extra["DECK_LOG_LEVEL"] = "debug" }
         if (phone != null) { extra["DECK_PHONE_URL"] = phone.url; extra["DECK_PHONE_TOKEN"] = phone.token }

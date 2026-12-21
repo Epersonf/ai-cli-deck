@@ -44,9 +44,13 @@ import type { DesktopUpdateService } from '../application/DesktopUpdateService.j
 import type { LuaPlugins } from '../application/LuaPlugins.js';
 import type { SecretBroker } from '../application/SecretBroker.js';
 import type { SecretEnvWriter } from '../infrastructure/machine/SecretEnvWriter.js';
+import type { StorageInspector } from '../infrastructure/fs/StorageInspector.js';
+import type { MuseTokenService } from '../application/MuseTokenService.js';
 
 export interface SecurityOptions {
   bindHost: string;
+  museApiTokenHash?: () => string | null;
+  allowedHosts?: readonly string[];
   /** `loopbackClient`: the request comes from this machine itself (exempt from login in OTP mode). */
   isValidToken(provided: string | undefined, loopbackClient: boolean): boolean;
   allowedOrigins: readonly string[];
@@ -54,6 +58,7 @@ export interface SecurityOptions {
 
 /** Everything the transport layer needs, wired once in the composition root. */
 export interface Container {
+  museTokens: MuseTokenService;
   sessions: SessionManager;
   chats: ChatService;
   chatActions: ChatActions;
@@ -78,6 +83,8 @@ export interface Container {
   viewers?: ChatViewers;
   /** The browser tabs of each session, one list for every device. */
   workspace: WorkspaceService;
+  /** Read-only size inventory of filesystem paths visible to this server process. */
+  storage?: StorageInspector;
   gitReview: GitReviewService;
   browser: BrowserService;
   secretBroker: SecretBroker;

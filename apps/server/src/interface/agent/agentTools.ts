@@ -15,7 +15,8 @@ const ASK_MS = 45_000;
  * Everything an agent may do, scoped to ONE session. Shared by MCP tools and the `clideck`
  * command so both behave identically. Sensitive values go only through explicit destination tools.
  */
-export function createAgentTools(deps: AgentDeps, sessionId: string) {
+export function createAgentTools(deps: AgentDeps, sessionId: string, originName?: string) {
+  const storage = deps.storage;
   const self = () => {
     const session = deps.sessions.get(sessionId);
     if (!session) throw notFound(`Session ${sessionId}`);
@@ -33,27 +34,28 @@ export function createAgentTools(deps: AgentDeps, sessionId: string) {
     memory: agentMemory(deps.memoryAccess, sessionId),
     ...agentSkillTools(deps.agentTools, self),
     ...agentPluginTools(deps.luaPlugins, self),
-    ...agentChatTools(deps.sessions, deps.providers, self),
+    ...agentChatTools(deps.sessions, deps.providers, self, originName),
     ...agentMetaTools(deps, sessionId, self),
     ...agentSecretTools(deps, sessionId),
+
+    /** Read-only inventory, rooted at the process-visible filesystem root (never Android host paths). */
+    storageUsage: storage ? (path = '/', limit = 100) => storage.list(path, limit) : undefined,
 
     whoami: () => {
       const { id, provider, cwd, port, worktree, status } = self();
       return { id, provider, cwd, port, worktree, status };
     },
 
-    /**
-     * Only terminals of the SAME profile: a profile is a separate world (its own CLI login, key and
-     * endpoint), so an agent in one must not even see the sessions of another.
-     */
+    /** Lists sessions across profiles without exposing their credentials or environment. */
     listSessions: () => {
       const me = self();
       return deps.sessions
         .list()
-        .filter((s) => s.id !== me.id && s.provider === me.provider)
+        .filter((s) => s.id !== me.id && deps.providers.get(s.provider) !== undefined)
         .map((s) => ({
           id: s.id,
           provider: s.provider,
+          profile: deps.providers.get(s.provider)?.label ?? s.provider,
           cwd: s.cwd,
           status: s.status,
           sameFolderAsYou: s.cwd === me.cwd,

@@ -6,6 +6,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 APP="$ROOT/android/app/src/main"
 JNI="$APP/jniLibs/arm64-v8a"
 WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$JNI" "$APP/assets"
 test -x "$ROOT/apps/server/vendor/rtk/linux-arm64/rtk" || {
   echo "Missing bundled RTK; run scripts/build-rtk-bundle.sh first." >&2
@@ -16,7 +17,7 @@ REPO=https://packages.termux.dev/apt/termux-main
 curl -fsSL "$REPO/dists/stable/main/binary-aarch64/Packages" -o "$WORK/Packages"
 fetch_deb() { # name -> extracted into $WORK/<name>
   local f
-  f=$(awk -v n="$1" 'BEGIN{RS="";FS="\n"} $1=="Package: " n {for(i=1;i<=NF;i++) if($i ~ /^Filename: /){sub("Filename: ","",$i); print $i}}' "$WORK/Packages")
+  f=$(awk -v n="$1" 'BEGIN{RS="";FS="\n"} $1=="Package: " n {for(i=1;i<=NF;i++) if($i ~ /^Filename: /){sub("Filename: ","",$i); print $i; exit}}' "$WORK/Packages")
   [ -n "$f" ] || { echo "package $1 not found" >&2; exit 1; }
   curl -fsSL "$REPO/$f" -o "$WORK/$1.deb"
   mkdir -p "$WORK/$1" && (cd "$WORK/$1" && ar x "../$1.deb" && tar -xf data.tar.*)

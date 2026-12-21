@@ -13,6 +13,7 @@ function setup(ignoredByGit: string[]) {
         entry('.git', 'dir'),
         entry('a.ts'),
       ]),
+    size: () => Promise.resolve(321),
     read: () => Promise.reject(new Error('unused')),
     resolveFile: () => Promise.reject(new Error('unused')),
     find: () => Promise.resolve(['a.ts']),
@@ -51,5 +52,11 @@ describe('WorkspaceService.tree', () => {
 describe('WorkspaceService.find', () => {
   it('asks the files port inside the session folder', async () => {
     expect(await setup([]).find('s1', 'a')).toEqual(['a.ts']);
+  });
+});
+
+describe('WorkspaceService.size', () => {
+  it('measures paths inside the session folder', async () => {
+    expect(await setup([]).size('s1', 'src')).toBe(321);
   });
 });

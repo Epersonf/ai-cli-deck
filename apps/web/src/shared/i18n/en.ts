@@ -712,6 +712,18 @@ export const en = {
   'webhook.testFail': 'Test failed: {error}',
   'webhook.mark': 'Notify webhook for this chat',
   'webhook.unmark': 'Stop notifying webhook for this chat',
+  'integrations.muse.title': 'Remote AI access',
+  'integrations.muse.enabled': 'Muse API token is active.',
+  'integrations.muse.disabled': 'Muse API token is not set.',
+  'integrations.muse.url': 'Tailnet HTTPS URL',
+  'integrations.muse.rotate': 'Create or rotate Muse token',
+  'integrations.muse.revoke': 'Revoke Muse access',
+  'integrations.muse.promptClient': 'Copy integration prompt',
+  'integrations.muse.promptClaude': 'Copy Claude Duet setup prompt',
+  'integrations.muse.tokenOnce': 'Copy this token to the client credential vault. Deck stores only its hash.',
+  'integrations.muse.copyToken': 'Copy token',
+  'integrations.muse.clipboardError': 'Clipboard access is unavailable.',
+  'integrations.muse.httpsRequired': 'Enter the HTTPS MagicDNS URL first.',
 } as const;
 
 export type MessageKey = keyof typeof en;
