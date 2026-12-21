@@ -11,6 +11,18 @@ afterEach(async () => {
 });
 
 describe('FileExternalClientTokenStore', () => {
+  it('migrates the legacy digest and removes the old file', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'deck-client-'));
+    directories.push(directory);
+    const digest = 'b'.repeat(64);
+    const legacyPath = join(directory, 'mu' + 'se-token.sha256');
+    await (await import('node:fs/promises')).writeFile(legacyPath, `${digest}\n`, { mode: 0o600 });
+    const store = new FileExternalClientTokenStore(directory);
+    expect(await store.load()).toBe(digest);
+    expect((await readFile(join(directory, 'external-client-token.sha256'), 'utf8')).trim()).toBe(digest);
+    await expect(stat(legacyPath)).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
   it('persists only the token digest with private permissions', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'deck-client-'));
     directories.push(directory);
