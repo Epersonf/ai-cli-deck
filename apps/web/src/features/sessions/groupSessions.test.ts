@@ -38,6 +38,19 @@ describe('groupSessions', () => {
     expect(groups.map((g) => g.id)).toEqual(['work', 'empty', 'codex']);
   });
 
+  it('shows one canonical Codex row and keeps chats from both stored provider ids', () => {
+    const providers = [
+      { ...info('codex', false), label: 'Codex', agent: 'codex' as const },
+      { ...info('codex-2', true), label: 'Codex', agent: 'codex' as const },
+    ];
+    const sessions = [makeSession('built-in', '/w', 'codex'), makeSession('profile', '/w', 'codex-2')];
+    const groups = groupSessions(providers, sessions);
+    expect(groups).toHaveLength(1);
+    expect(groups[0]?.id).toBe('codex');
+    expect(groups[0]?.sessions.map((session) => session.id)).toEqual(['built-in', 'profile']);
+    expect(sessions.map((session) => session.provider)).toEqual(['codex', 'codex-2']);
+  });
+
   it('keeps chats whose profile no longer exists', () => {
     const groups = groupSessions(providers, [makeSession('a', '/w', 'gone')]);
     expect(groups.at(-1)).toMatchObject({ id: 'gone', label: 'gone', profile: false });
