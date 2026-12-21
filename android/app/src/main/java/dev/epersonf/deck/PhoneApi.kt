@@ -42,7 +42,7 @@ class PhoneApi(private val ctx: Context) {
         .put("sdk", Build.VERSION.SDK_INT)
 
     /** Returns null when shown, or the reason it could not be. */
-    fun notify(title: String, text: String, actions: List<NotifyAction> = emptyList(), chat: String? = null, replyUrl: String? = null): String? {
+    fun notify(title: String, text: String, actions: List<NotifyAction> = emptyList(), chat: String? = null, replyUrl: String? = null, key: String? = null): String? {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (!nm.areNotificationsEnabled()) return "Notifications are off for this app in Android settings"
         if (Build.VERSION.SDK_INT >= 26) {
@@ -51,7 +51,8 @@ class PhoneApi(private val ctx: Context) {
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, "phone") else @Suppress("DEPRECATION") Notification.Builder(ctx)
         // One notification per chat, like a messenger: a new one replaces the last and counts the unread ones.
         val id = if (chat == null) nextId++ else 1
-        val tag = chat?.let { chatTag(it) }
+        // A keyed notification (a chat event someone reads) never replaces another; unkeyed ones replace the chat's last.
+        val tag = chat?.let { if (key != null) "${chatTag(it)}:$key" else chatTag(it) }
         val unread = if (chat == null) 0 else counts.merge(chat, 1, Int::plus) ?: 1
         val open = Intent(ctx, DeckActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         chat?.let { open.putExtra("chat", it) }
@@ -89,7 +90,9 @@ class PhoneApi(private val ctx: Context) {
         /** The person is in this chat: its notification and unread count are gone. */
         fun clearChat(ctx: Context, chat: String) {
             counts.remove(chat)
-            (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(chatTag(chat), 1)
+            val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            nm.cancel(chatTag(chat), 1)
+            // Keyed ones stay until the person (or the reader) dismisses them: they are the record of what happened.
         }
     }
 }

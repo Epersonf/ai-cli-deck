@@ -124,7 +124,7 @@ class PhoneRouter(ctx: Context, private val env: Env) {
         synchronized(notifyTimes) {
             while (notifyTimes.isNotEmpty() && now - notifyTimes.first() > 60_000) notifyTimes.removeFirst()
             // Agents must not be able to flood the phone with notifications.
-            if (notifyTimes.size >= 6) return fail("429 Too Many Requests", "At most 6 notifications a minute")
+            if (notifyTimes.size >= 30) return fail("429 Too Many Requests", "At most 30 notifications a minute")
             notifyTimes.addLast(now)
         }
         val text = json.optString("text")
@@ -134,7 +134,7 @@ class PhoneRouter(ctx: Context, private val env: Env) {
             val url = a.optString("url")
             if (url.isBlank()) null else NotifyAction(label(a), url)
         }
-        val problem = api.notify(json.optString("title"), text, actions, json.optString("sessionId").takeIf { it.isNotBlank() && it.length <= 64 }, json.optString("replyUrl").takeIf { it.isNotBlank() })
+        val problem = api.notify(json.optString("title"), text, actions, json.optString("sessionId").takeIf { it.isNotBlank() && it.length <= 64 }, json.optString("replyUrl").takeIf { it.isNotBlank() }, json.optString("key").takeIf { it.isNotBlank() && it.length <= 200 })
         return if (problem == null) ok(JSONObject().put("shown", true)) else fail("409 Conflict", problem)
     }
 }

@@ -26,11 +26,22 @@ describe('telling the person an answer is done', () => {
     expect(notes()).toEqual([
       { kind: 'notify', sessionId: id, title: id, text: 'All done.', reason: 'done' },
     ]);
-    expect(phone).toEqual([['POST', '/notify', { title: id, text: 'All done.', sessionId: id }]]);
+    expect(phone).toEqual([
+      [
+        'POST',
+        '/notify',
+        {
+          title: 'deck:turn-end',
+          text: `chat=${id} status=idle titulo=${id}\nAll done.`,
+          sessionId: id,
+          key: expect.stringMatching(new RegExp(`^${id}:turn-end:\\d+:1$`)),
+        },
+      ],
+    ]);
   });
 
   it('says why an answer failed (without the sign-in marker) and when approval is needed', async () => {
-    const { h, notes } = setup();
+    const { h, notes, phone } = setup();
     const { id } = await h.sessions.create(agentBody());
     await h.sessions.send(id, 'go');
     h.agent.last.sink.event({
@@ -47,6 +58,8 @@ describe('telling the person an answer is done', () => {
       costUsd: null,
       durationMs: null,
     });
+    expect(phone.map(([, , body]) => (body as { title: string; key: string }).title)).toEqual(['deck:approval', 'deck:error']);
+    expect(new Set(phone.map(([, , body]) => (body as { key: string }).key)).size).toBe(2);
     expect(notes().map((n) => [n.reason, n.text])).toEqual([
       ['permission', 'Needs approval: Bash'],
       ['error', 'Not logged in'],

@@ -25,9 +25,10 @@ describe('the Reply box on the phone notification', () => {
         'POST',
         '/notify',
         {
-          title: id,
-          text: 'All done.',
+          title: 'deck:turn-end',
+          text: `chat=${id} status=idle titulo=${id}\nAll done.`,
           sessionId: id,
+          key: expect.stringMatching(new RegExp(`^${id}:turn-end:\\d+:1$`)),
           replyUrl: `http://127.0.0.1:1/agent/reply/token-of-${id}`,
         },
       ],
