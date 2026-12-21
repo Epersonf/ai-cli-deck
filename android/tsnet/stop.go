@@ -7,6 +7,8 @@ func (m *manager) stopNode() {
 	node := m.node
 	stop := m.stop
 	m.node = nil
+	m.generation++
+	m.restarts = 0
 	m.stop = nil
 	m.url = ""
 	m.loginURL = ""

@@ -5,4 +5,5 @@ type status struct {
 	URL      *string `json:"url"`
 	LoginURL *string `json:"loginUrl"`
 	Host     *string `json:"host"`
+	Cause    *string `json:"cause"`
 }

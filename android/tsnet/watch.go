@@ -40,7 +40,7 @@ func (m *manager) check() {
 	switch {
 	case state == "error" && age > errorLimit,
 		(state == "starting" || state == "needs-approval") && !waitingLogin && age > startingLimit:
-		m.restart(node)
+		go m.restart(node)
 	case state == "ready" && !m.online(node):
 		// Give the node a moment to reconnect by itself before starting over.
 		m.mu.Lock()
@@ -50,13 +50,37 @@ func (m *manager) check() {
 		long := time.Since(m.offlineSince) > offlineLimit
 		m.mu.Unlock()
 		if long {
-			m.restart(node)
+			m.setStatusCause("error", "tailnet connection stayed offline")
+			go m.restart(node)
+		}
+	case state == "ready":
+		if err := m.proxyReady(); err != nil {
+			m.mu.Lock()
+			if m.offlineSince.IsZero() {
+				m.offlineSince = time.Now()
+			}
+			long := time.Since(m.offlineSince) > offlineLimit
+			m.mu.Unlock()
+			m.setStatusCause("error", "Deck proxy is unreachable: "+err.Error())
+			if long {
+				go m.restart(node)
+			}
 		}
 	default:
 		m.mu.Lock()
 		m.offlineSince = time.Time{}
 		m.mu.Unlock()
 	}
+}
+
+func (m *manager) healthCause(listenerReady bool, proxyReady bool) string {
+	if !listenerReady {
+		return "tailnet listener is stopped"
+	}
+	if !proxyReady {
+		return "Deck proxy is unreachable"
+	}
+	return ""
 }
 
 // online says whether the node is connected to the tailnet right now.
@@ -79,6 +103,7 @@ func (m *manager) restart(node *tsnet.Server) {
 		return
 	}
 	stop := m.stop
+	generation := m.generation
 	m.node, m.stop, m.offlineSince = nil, nil, time.Time{}
 	m.mu.Unlock()
 	if stop != nil {
@@ -86,7 +111,12 @@ func (m *manager) restart(node *tsnet.Server) {
 	}
 	_ = node.Close()
 	m.mu.Lock()
-	if m.node == nil && m.wanted() {
+	m.restarts++
+	delay := restartDelay(m.restarts)
+	m.mu.Unlock()
+	time.Sleep(delay)
+	m.mu.Lock()
+	if m.node == nil && m.generation == generation && m.wanted() {
 		m.launch()
 	}
 	m.mu.Unlock()

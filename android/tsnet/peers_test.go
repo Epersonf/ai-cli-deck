@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 )
 
 func TestGuardNeedsTheSecret(t *testing.T) {
@@ -91,5 +92,45 @@ func TestRememberEnabledSurvivesRestart(t *testing.T) {
 	}
 	if err := m.rememberEnabled(false); err != nil {
 		t.Fatal("turning off twice is fine")
+	}
+}
+
+func TestHelperFailureIsVisibleAndClearsReadiness(t *testing.T) {
+	m := newManager(t.TempDir(), "http://127.0.0.1:7842")
+	m.setHost("deck.ts.net")
+	m.setStatusCause("error", "helper listener stopped: accept failed")
+	snapshot := m.snapshot()
+	if snapshot.State != "error" || snapshot.Cause == nil || *snapshot.Cause != "helper listener stopped: accept failed" || snapshot.Host != nil {
+		t.Fatalf("failure snapshot = %+v", snapshot)
+	}
+}
+
+func TestWatchRestartsAfterHelperNodeIsLost(t *testing.T) {
+	dir := t.TempDir()
+	m := newManager(dir, "http://127.0.0.1:7842")
+	if err := m.rememberEnabled(true); err != nil {
+		t.Fatal(err)
+	}
+	if !m.wanted() {
+		t.Fatal("enabled identity was lost before helper recovery")
+	}
+	if got := restartDelay(1); got != 2*time.Second {
+		t.Fatalf("first recovery delay = %s", got)
+	}
+	if got := restartDelay(10); got != 32*time.Second {
+		t.Fatalf("capped recovery delay = %s", got)
+	}
+}
+
+func TestHealthCauseTracksListenerAndProxy(t *testing.T) {
+	m := newManager(t.TempDir(), "http://127.0.0.1:1")
+	if got := m.healthCause(false, true); got != "tailnet listener is stopped" {
+		t.Fatalf("listener cause = %q", got)
+	}
+	if got := m.healthCause(true, false); got != "Deck proxy is unreachable" {
+		t.Fatalf("proxy cause = %q", got)
+	}
+	if got := m.healthCause(true, true); got != "" {
+		t.Fatalf("healthy cause = %q", got)
 	}
 }

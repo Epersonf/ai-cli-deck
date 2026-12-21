@@ -2,12 +2,21 @@ package main
 
 import "time"
 
-func (m *manager) setStatus(state string, url string) {
+func (m *manager) setStatusCause(state string, cause string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.state != state {
 		m.since = time.Now()
 	}
 	m.state = state
-	m.url = url
+	m.url = ""
+	m.host = ""
+	m.cause = cause
+}
+
+func (m *manager) setReady(url string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.state != "ready" { m.since = time.Now() }
+	m.state, m.url, m.cause = "ready", url, ""
 }

@@ -26,6 +26,7 @@ func (m *manager) start() error {
 
 // launch starts a node; the caller holds the lock and has made sure there is none.
 func (m *manager) launch() {
+	m.generation++
 	m.since = time.Now()
 	m.state = "starting"
 	m.url = ""
