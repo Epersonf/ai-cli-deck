@@ -300,4 +300,4 @@ Docs: [architecture](docs/architecture.md), [protocol](docs/protocol.md), [secur
 
 ## AI client integrations
 
-- [Muse and chat client integration](docs/muse-mcp-integration.md)
+- [AI client and chat client integration](docs/ai-client-integration.md)

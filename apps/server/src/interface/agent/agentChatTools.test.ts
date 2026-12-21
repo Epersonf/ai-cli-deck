@@ -79,11 +79,11 @@ describe('agent chat tools', () => {
     expect(tools.searchChats('missing').chats).toEqual([]);
   });
 
-  it('records Muse as the author when its remote MCP context sends a message', async () => {
+  it('records AI client as the author when its remote MCP context sends a message', async () => {
     const { h, a, b, deps } = await setupAgents();
-    await createAgentTools(deps, a.id, 'Muse').sendToChat(b.id, 'Review this');
+    await createAgentTools(deps, a.id, 'AI client').sendToChat(b.id, 'Review this');
     const [message] = await h.sessions.snapshotEvents(b.id);
-    expect(message).toMatchObject({ origin: { sessionId: a.id, name: 'Muse' } });
+    expect(message).toMatchObject({ origin: { sessionId: a.id, name: 'AI client' } });
   });
 
   it('caps nesting and protects its internal limit metadata', async () => {

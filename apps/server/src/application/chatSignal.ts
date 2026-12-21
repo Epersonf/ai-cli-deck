@@ -1,4 +1,4 @@
-/** What happened to a chat that someone watching only its notifications (the Muse) needs to know. */
+/** What happened to a chat that someone watching only its notifications (the AI client) needs to know. */
 export type ChatSignal = 'turn-end' | 'error' | 'approval';
 
 const STATUS: Record<ChatSignal, string> = { 'turn-end': 'idle', error: 'error', approval: 'approval' };
