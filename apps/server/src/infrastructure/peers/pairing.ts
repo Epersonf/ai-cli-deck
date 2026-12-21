@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { b64, bytesOf, inbox, type Msg } from './inbox.js';
+import { addrOf, b64, bytesOf, inbox, type Msg } from './inbox.js';
 import type { SigningKey } from './keys.js';
 import { pakeAttempt, proof, sameProof } from './pake.js';
 import type { Wire } from './wire.js';
@@ -19,6 +19,8 @@ export interface PairedWith {
   key: Buffer;
   name: string;
   port: number | null;
+  /** Its tailnet address, when it announced one. */
+  addr: string | null;
 }
 
 const transcript = (askerKey: Buffer, showerKey: Buffer, askerNonce: Buffer, showerNonce: Buffer) =>
@@ -39,6 +41,7 @@ export interface Me {
   key: SigningKey;
   name: string;
   port: number | null;
+  addr?: string | null;
 }
 
 /** The deck that shows the code: waits for the asker to prove it typed it. */
@@ -50,7 +53,7 @@ export async function showPairing(
   const box = inbox(wire);
   const ask = await box.next(REPLY_MS);
   if (ask.t !== 'pair') throw new Error('Not a pairing request');
-  const asker = { key: bytesOf(ask, 'key'), name: nameOf(ask), port: portOf(ask) };
+  const asker = { key: bytesOf(ask, 'key'), name: nameOf(ask), port: portOf(ask), addr: addrOf(ask) };
   const shown = show(asker);
   shown.onCancel(() => wire.close(4403, 'Refused'));
   const nonce = randomBytes(16);
@@ -64,6 +67,7 @@ export async function showPairing(
       nonce: b64(nonce),
       share: b64(attempt.share),
       port: me.port,
+      addr: me.addr ?? null,
     }),
   );
   let guessed = false;
@@ -99,10 +103,10 @@ export async function askPairing(wire: Wire, me: Me): Promise<PairingAsk> {
   const box = inbox(wire);
   const nonce = randomBytes(16);
   const hello = { t: 'pair', v: 1, key: b64(me.key.publicKey), name: me.name, nonce: b64(nonce) };
-  wire.send(JSON.stringify({ ...hello, port: me.port }));
+  wire.send(JSON.stringify({ ...hello, port: me.port, addr: me.addr ?? null }));
   const code = await box.next(REPLY_MS);
   if (code.t !== 'code') throw new Error('The other deck does not accept pairing');
-  const shower = { key: bytesOf(code, 'key'), name: nameOf(code), port: portOf(code) };
+  const shower = { key: bytesOf(code, 'key'), name: nameOf(code), port: portOf(code), addr: addrOf(code) };
   const th = transcript(me.key.publicKey, shower.key, nonce, bytesOf(code, 'nonce'));
   let share = bytesOf(code, 'share');
   return {

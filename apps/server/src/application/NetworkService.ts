@@ -5,6 +5,8 @@ import type { NetworkHooks, NetworkNode } from '../domain/networkNode.js';
 import type { PairingRequests } from './PairingRequests.js';
 import type { PeerBook } from './PeerBook.js';
 
+const isLoopback = (ip: string): boolean => ip === '::1' || ip.startsWith('127.') || ip.startsWith('::ffff:127.');
+
 export interface NetworkServiceDeps {
   book: PeerBook;
   requests: PairingRequests;
@@ -14,6 +16,8 @@ export interface NetworkServiceDeps {
   peerPort: number;
   /** This machine's IPv4 addresses. */
   addresses(): string[];
+  /** This deck's own tailnet address, once Tailscale is up. */
+  tailnet?(): string | null;
   idOf(key: Buffer): string;
 }
 
@@ -34,15 +38,18 @@ export class NetworkService<Tunnel> {
           id: deps.idOf(peer.key),
           name: peer.name,
           key: peer.key.toString('base64'),
-          addresses: peer.port ? [`${ip}:${peer.port}`] : [],
+          addresses: [...(peer.port && !isLoopback(ip) ? [`${ip}:${peer.port}`] : []), ...(peer.addr ? [peer.addr] : [])],
         }),
       keyOf: (id) => {
         const peer = book.get(id);
         return peer ? Buffer.from(peer.key, 'base64') : null;
       },
       addresses: (id) => book.get(id)?.addresses ?? [],
-      reached: (id, address, ip, port) =>
-        void book.reached(id, address ?? (ip && port ? `${ip}:${port}` : null)),
+      reached: (id, address, ip, port, addr) => {
+        // Through the tailnet helper every caller looks like 127.0.0.1: that is not an address of the deck.
+        void book.reached(id, address ?? (ip && port && !isLoopback(ip) ? `${ip}:${port}` : null));
+        if (addr) void book.reached(id, addr);
+      },
     };
   }
 
@@ -65,6 +72,7 @@ export class NetworkService<Tunnel> {
       port: node.port,
       addresses: this.deps.addresses(),
       error: this.error,
+      tailnet: this.deps.tailnet?.() ?? null,
     };
   }
 

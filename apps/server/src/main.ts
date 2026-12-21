@@ -75,6 +75,7 @@ export async function startServer(): Promise<FastifyInstance> {
     ...paths,
     ...config,
     name: process.env['DECK_NAME'],
+    tailnet,
   });
   const kept = await memoryServices({ ...paths, providers, bus, system });
   const luaPlugins = new LuaPlugins(

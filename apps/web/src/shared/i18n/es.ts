@@ -236,6 +236,8 @@ export const es: Messages = {
   'devices.shareHint':
     'Otros decks de tu red pueden encontrar este y pedir emparejarse; los decks emparejados pueden usar sus terminales.',
   'devices.listening': 'Escuchando en {list}',
+  'devices.tailnet': 'Por Tailscale: {address} — escríbelo en un deck lejano para emparejarlo con este',
+  'devices.tailnetOff': 'Tailscale está apagado: actívalo en Ajustes › Integraciones para emparejar a distancia',
   'devices.name': 'Nombre de este deck',
   'devices.useIt': 'Abrir',
   'devices.addAddress': 'Añadir dirección',
@@ -250,7 +252,7 @@ export const es: Messages = {
   'devices.oldIdentity':
     'Hay un emparejamiento más reciente con el mismo nombre. Si este es el registro antiguo del deck, elimínalo.',
   'devices.pair': 'Emparejar',
-  'devices.byAddress': 'Dirección (host o host:puerto)',
+  'devices.byAddress': 'Dirección (host, host:puerto o nombre de Tailscale)',
   'devices.remoteHint':
     'Fuera de casa: pon ambos dispositivos en la misma VPN (Tailscale, ZeroTier…) y empareja o añade la dirección de la VPN.',
   'devices.pairTitle': 'Emparejar un dispositivo',

@@ -1,4 +1,12 @@
+import { isTailnetHost, parsePeerAddress } from '@deck/shared';
 import type { Wire } from './wire.js';
+
+/** The tailnet address (`host:port`) a deck announced for itself; anything but a tailnet host is ignored. */
+export function addrOf(msg: Msg): string | null {
+  if (typeof msg.addr !== 'string') return null;
+  const parsed = parsePeerAddress(msg.addr, 0);
+  return parsed && parsed.port > 0 && isTailnetHost(parsed.host) ? `${parsed.host.toLowerCase()}:${parsed.port}` : null;
+}
 
 export type Msg = Record<string, unknown>;
 

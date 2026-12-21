@@ -9,6 +9,7 @@ import (
 )
 
 func (m *manager) run(node *tsnet.Server, stop <-chan struct{}) {
+	peersStarted := false
 	for {
 		select {
 		case <-stop:
@@ -26,6 +27,12 @@ func (m *manager) run(node *tsnet.Server, stop <-chan struct{}) {
 			m.setStatus("needs-approval", "")
 			time.Sleep(2 * time.Second)
 			continue
+		}
+		m.setHost(host)
+		if !peersStarted {
+			// Pairing and links need no HTTPS certificate, so they work even while the secure Deck link waits for one.
+			peersStarted = true
+			go m.forwardPeers(node, stop)
 		}
 		listener, err := node.ListenTLS("tcp", ":443")
 		if err != nil {

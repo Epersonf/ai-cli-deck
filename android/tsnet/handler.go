@@ -7,5 +7,6 @@ func (m *manager) handler() http.Handler {
 	mux.HandleFunc("GET /status", m.handleStatus)
 	mux.HandleFunc("POST /start", m.handleStart)
 	mux.HandleFunc("POST /stop", m.handleStop)
+	mux.HandleFunc("GET /socks", m.handleSocks)
 	return mux
 }

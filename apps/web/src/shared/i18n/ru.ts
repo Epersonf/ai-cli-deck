@@ -234,6 +234,8 @@ export const ru: Messages = {
   'devices.shareHint':
     'Другие deck в вашей сети могут найти этот и запросить сопряжение; сопряжённые deck могут использовать его терминалы.',
   'devices.listening': 'Слушает на {list}',
+  'devices.tailnet': 'Через Tailscale: {address} — введите это на удалённом деке, чтобы связать его с этим',
+  'devices.tailnetOff': 'Tailscale выключен: включите в Настройки › Интеграции, чтобы связывать деки на расстоянии',
   'devices.name': 'Имя этого deck',
   'devices.useIt': 'Открыть',
   'devices.addAddress': 'Добавить адрес',
@@ -248,7 +250,7 @@ export const ru: Messages = {
   'devices.oldIdentity':
     'Есть более новое сопряжение с таким же именем. Если это старая идентичность deck, удалите эту запись.',
   'devices.pair': 'Сопрячь',
-  'devices.byAddress': 'Адрес (хост или хост:порт)',
+  'devices.byAddress': 'Адрес (хост, хост:порт или имя Tailscale)',
   'devices.remoteHint':
     'Вне дома: подключите оба устройства к одной VPN (Tailscale, ZeroTier…) и выполните сопряжение или добавьте адрес VPN.',
   'devices.pairTitle': 'Сопряжение устройства',

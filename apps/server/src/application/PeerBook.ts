@@ -1,10 +1,17 @@
+import { isTailnetAddress } from '@deck/shared';
 import type { NetworkState, NetworkStorePort, PeerRecord } from '../domain/network.js';
 
 /** Addresses kept per deck (the most recent ones). */
 const MAX_ADDRESSES = 5;
 
-const merge = (first: string[], rest: string[]): string[] =>
-  [...new Set([...first, ...rest])].slice(0, MAX_ADDRESSES);
+/** Most recent first; a tailnet address is kept even when local ones crowd the list, it is the one that works at a distance. */
+const merge = (first: string[], rest: string[]): string[] => {
+  const all = [...new Set([...first, ...rest])];
+  const kept = all.slice(0, MAX_ADDRESSES);
+  const remote = all.find(isTailnetAddress);
+  if (remote && !kept.some(isTailnetAddress)) kept[MAX_ADDRESSES - 1] = remote;
+  return kept;
+};
 
 /** The paired decks and the sharing setting, saved on every change. */
 export class PeerBook {

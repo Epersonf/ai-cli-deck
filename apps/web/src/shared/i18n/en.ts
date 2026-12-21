@@ -280,6 +280,8 @@ export const en = {
   'devices.shareHint':
     'Other decks on your network can find this one and ask to pair; paired decks can use its terminals.',
   'devices.listening': 'Listening on {list}',
+  'devices.tailnet': 'Over Tailscale: {address} — type this on a deck far away to pair with this one',
+  'devices.tailnetOff': 'Tailscale is off: turn it on in Settings › Integrations to pair and link with decks at a distance',
   'devices.name': 'Name of this deck',
   'devices.useIt': 'Open',
   'devices.addAddress': 'Add address',
@@ -294,7 +296,7 @@ export const en = {
   'devices.oldIdentity':
     'A newer pairing with the same name exists. If this is the old deck identity, unpair this entry.',
   'devices.pair': 'Pair',
-  'devices.byAddress': 'Address (host or host:port)',
+  'devices.byAddress': 'Address (host, host:port or a Tailscale name)',
   'devices.remoteHint':
     'Away from home: put both devices on the same VPN (Tailscale, ZeroTier…) and pair or add the VPN address.',
   'devices.pairTitle': 'Pair a device',

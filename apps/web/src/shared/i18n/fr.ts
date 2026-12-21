@@ -239,6 +239,8 @@ export const fr: Messages = {
   'devices.shareHint':
     'Les autres decks de votre réseau peuvent trouver celui-ci et demander l’appairage ; les decks appairés peuvent utiliser ses terminaux.',
   'devices.listening': 'À l’écoute sur {list}',
+  'devices.tailnet': 'Via Tailscale : {address} — saisissez-le sur un deck distant pour l’associer à celui-ci',
+  'devices.tailnetOff': 'Tailscale est désactivé : activez-le dans Réglages › Intégrations pour associer à distance',
   'devices.name': 'Nom de ce deck',
   'devices.useIt': 'Ouvrir',
   'devices.addAddress': 'Ajouter une adresse',
@@ -253,7 +255,7 @@ export const fr: Messages = {
   'devices.oldIdentity':
     'Un appairage plus récent porte le même nom. Si cette entrée correspond à l’ancienne identité du deck, supprimez-la.',
   'devices.pair': 'Appairer',
-  'devices.byAddress': 'Adresse (hôte ou hôte:port)',
+  'devices.byAddress': 'Adresse (hôte, hôte:port ou nom Tailscale)',
   'devices.remoteHint':
     'Hors de chez vous : mettez les deux appareils sur le même VPN (Tailscale, ZeroTier…) et appairez ou ajoutez l’adresse du VPN.',
   'devices.pairTitle': 'Appairer un appareil',

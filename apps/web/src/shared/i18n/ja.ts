@@ -235,6 +235,8 @@ export const ja: Messages = {
   'devices.shareHint':
     'ネットワーク上の他の deck がこれを見つけてペアリングを依頼できます。ペアリング済みの deck はターミナルを使えます。',
   'devices.listening': '待ち受け中: {list}',
+  'devices.tailnet': 'Tailscale経由: {address} — 離れたデッキでこれを入力するとペアリングできます',
+  'devices.tailnetOff': 'Tailscaleがオフです。設定 › 連携でオンにすると遠隔でペアリングできます',
   'devices.name': 'この deck の名前',
   'devices.useIt': '開く',
   'devices.addAddress': 'アドレスを追加',
@@ -249,7 +251,7 @@ export const ja: Messages = {
   'devices.oldIdentity':
     '同じ名前の新しいペアリングがあります。これが古い deck の ID なら、この項目のペアリングを解除してください。',
   'devices.pair': 'ペアリング',
-  'devices.byAddress': 'アドレス（ホスト または ホスト:ポート）',
+  'devices.byAddress': 'アドレス（ホスト、ホスト:ポート、またはTailscale名）',
   'devices.remoteHint':
     '外出先では、両方のデバイスを同じ VPN（Tailscale、ZeroTier など）に入れ、ペアリングするか VPN のアドレスを追加します。',
   'devices.pairTitle': 'デバイスをペアリング',

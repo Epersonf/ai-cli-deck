@@ -13,6 +13,7 @@ import type { Mux } from './peers/mux.js';
 import { PeerNode } from './peers/PeerNode.js';
 import { JsonNetworkStore } from './store/JsonNetworkStore.js';
 import { isLoopbackHost } from './config/bind.js';
+import type { TailscaleStatus } from './network/TailscaleStatus.js';
 import { safeEqual } from '../domain/safeEqual.js';
 
 /** Paths a paired deck may not use here: this deck's pairing, login and password, and agent endpoints. */
@@ -41,6 +42,8 @@ export interface NetworkWiringOptions {
   port: number;
   peerPort: number;
   name: string | undefined;
+  /** The embedded Tailscale node, when this deck has one. */
+  tailnet?: TailscaleStatus;
 }
 
 /** Where this deck's own server answers on this machine. */
@@ -66,12 +69,21 @@ export async function networkServices(options: NetworkWiringOptions) {
     defaultName: options.name ?? machineName(),
     peerPort: options.peerPort,
     addresses: ipv4,
+    tailnet: () => options.tailnet?.peerAddress() ?? null,
     idOf: peerIdOf,
   });
   // Requests a paired deck sends through a link reach this server on loopback, signed in with this.
   const peerToken = randomBytes(32).toString('base64url');
   const target = loopbackTarget(selfUrl(options.host, options.port), peerToken, keptLocal);
-  await network.attach(new PeerNode(me, network.hooks, target));
+  await network.attach(new PeerNode(
+      me,
+      network.hooks,
+      target,
+      undefined,
+      options.tailnet
+        ? { route: () => options.tailnet!.socks(), address: () => options.tailnet!.peerAddress() }
+        : null,
+    ));
   const pairing = new PairingFlow(network as NetworkService<unknown>, book, peerIdOf, () =>
     randomUUID(),
   );

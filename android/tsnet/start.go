@@ -18,6 +18,7 @@ func (m *manager) start() error {
 	m.state = "starting"
 	m.url = ""
 	m.loginURL = ""
+	m.host = ""
 	m.stop = make(chan struct{})
 	m.node = &tsnet.Server{Dir: m.stateDir, Hostname: "deck", UserLogf: m.captureLoginURL}
 	go m.run(m.node, m.stop)

@@ -12,6 +12,8 @@ export interface PendingAsk {
   key: Buffer;
   name: string;
   port: number | null;
+  /** Its tailnet address, when it announced one. */
+  addr: string | null;
   submit(code: string): Promise<{ left: number } | null>;
   close(): void;
 }
@@ -34,8 +36,8 @@ export interface NetworkHooks {
   name(): string;
   known(key: Buffer): boolean;
   show(asker: { name: string; key: Buffer }): ShownCode;
-  paired(peer: { key: Buffer; name: string; port: number | null }, ip: string): void;
+  paired(peer: { key: Buffer; name: string; port: number | null; addr: string | null }, ip: string): void;
   keyOf(id: string): Buffer | null;
   addresses(id: string): string[];
-  reached(id: string, address: string | null, ip: string | null, port: number | null): void;
+  reached(id: string, address: string | null, ip: string | null, port: number | null, addr?: string | null): void;
 }

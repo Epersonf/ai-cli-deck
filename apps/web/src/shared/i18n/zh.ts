@@ -226,6 +226,8 @@ export const zh: Messages = {
   'devices.share': '与我的设备共享此 deck',
   'devices.shareHint': '网络中的其他 deck 可以找到它并请求配对；已配对的 deck 可以使用它的终端。',
   'devices.listening': '正在监听 {list}',
+  'devices.tailnet': '通过 Tailscale：{address} — 在远处的 deck 上输入此地址即可与本机配对',
+  'devices.tailnetOff': 'Tailscale 已关闭：在 设置 › 集成 中开启后即可远程配对',
   'devices.name': '此 deck 的名称',
   'devices.useIt': '打开',
   'devices.addAddress': '添加地址',
@@ -239,7 +241,7 @@ export const zh: Messages = {
     '此 deck 可能已重新安装或重置，因此安全身份发生变化。请重新配对，然后移除旧的离线记录。',
   'devices.oldIdentity': '存在一个同名的较新配对。如果这是 deck 的旧身份，请取消此记录的配对。',
   'devices.pair': '配对',
-  'devices.byAddress': '地址（主机或 主机:端口）',
+  'devices.byAddress': '地址（主机、主机:端口 或 Tailscale 名称）',
   'devices.remoteHint':
     '不在家时：让两台设备加入同一个 VPN（Tailscale、ZeroTier…），然后配对或添加 VPN 地址。',
   'devices.pairTitle': '配对设备',

@@ -53,6 +53,16 @@ class Env(ctx: Context) {
         }
     }
 
+    /**
+     * Shared by the deck server and the tsnet helper (the helper's control API is on loopback, which other apps of the
+     * phone can reach): only a caller that knows it may drive the node or ask for its proxy. Made once, kept private.
+     */
+    private val tailnetSecret: String
+        get() = prefs.getString("tailnetSecret", null) ?: ByteArray(32)
+            .also { java.security.SecureRandom().nextBytes(it) }
+            .joinToString("") { "%02x".format(it) }
+            .also { prefs.edit().putString("tailnetSecret", it).apply() }
+
     /** What the deck server is told when it starts: its port and bind address, diagnostics, and the phone bridge. */
     fun serverEnv(phone: PhoneBridge?): Map<String, String> {
         val extra = mutableMapOf(
@@ -63,6 +73,8 @@ class Env(ctx: Context) {
             "DECK_STORAGE_ROOT" to "/",
             "DECK_TAILNET_STATE" to "/root/.config/ai-cli-deck/tailscale",
             "DECK_TAILNET_UPSTREAM" to "http://127.0.0.1:$port",
+            "DECK_TAILNET_PEER_UPSTREAM" to "127.0.0.1:7850",
+            "DECK_TAILNET_SECRET" to tailnetSecret,
         )
         if (verbose) { extra["DECK_VERBOSE"] = "1"; extra["DECK_LOG_LEVEL"] = "debug" }
         if (phone != null) { extra["DECK_PHONE_URL"] = phone.url; extra["DECK_PHONE_TOKEN"] = phone.token }

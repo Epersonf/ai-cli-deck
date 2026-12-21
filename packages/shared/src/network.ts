@@ -22,6 +22,8 @@ export const NetworkStatusSchema = z.object({
   addresses: z.array(z.string()),
   /** Why sharing could not start (port taken...). */
   error: z.string().nullable(),
+  /** `host:port` other decks can pair with this one at over Tailscale (null: the private link is off). */
+  tailnet: z.string().nullable().default(null),
 });
 export type NetworkStatus = z.infer<typeof NetworkStatusSchema>;
 
@@ -89,4 +91,22 @@ export function parsePeerAddress(
   const port = match[2] === undefined ? defaultPort : Number(match[2]);
   if (port < 1 || port > 65535) return null;
   return { host: match[1], port };
+}
+
+/**
+ * Where a deck reached over Tailscale lives: a MagicDNS name (`*.ts.net`) or an address of the 100.64.0.0/10 range.
+ * Only such addresses are taken from a paired deck, so it cannot point this one at an arbitrary host.
+ */
+export function isTailnetHost(host: string): boolean {
+  const name = host.trim().toLowerCase();
+  if (/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+ts\.net$/.test(name)) return true;
+  const octets = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(name)?.slice(1).map(Number);
+  if (!octets || octets.some((n) => n > 255)) return false;
+  return octets[0] === 100 && (octets[1] ?? 0) >= 64 && (octets[1] ?? 0) <= 127;
+}
+
+/** Whether `host:port` (or a bare host) is a tailnet address, i.e. one reached through Tailscale rather than the local network. */
+export function isTailnetAddress(address: string): boolean {
+  const parsed = parsePeerAddress(address, 1);
+  return parsed !== null && isTailnetHost(parsed.host);
 }

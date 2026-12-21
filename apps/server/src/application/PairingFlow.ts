@@ -56,7 +56,7 @@ export class PairingFlow {
       id,
       name: entry.ask.name,
       key: entry.ask.key.toString('base64'),
-      addresses: [entry.address],
+      addresses: [entry.address, ...(entry.ask.addr ? [entry.ask.addr] : [])],
     });
     const peer = this.network.peers().find((p) => p.id === id);
     return { peer: peer ?? null, left: null };

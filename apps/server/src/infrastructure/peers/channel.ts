@@ -11,6 +11,8 @@ export interface SecureLink {
   readonly peerKey: Buffer;
   /** The port the other deck accepts links on, when it shares itself. */
   readonly peerPort: number | null;
+  /** The tailnet address the other deck announced (`host:port`), when it has one. */
+  readonly peerAddr: string | null;
   send(head: Head, body?: Uint8Array): void;
   onFrame(listener: (head: Head, body: Buffer) => void): void;
   onClose(listener: () => void): void;
@@ -26,6 +28,7 @@ export function established(
   initiator: boolean,
   peerKey: Buffer,
   peerPort: number | null,
+  peerAddr: string | null = null,
 ): SecureLink {
   const seal = sealer(Buffer.from(keys.subarray(initiator ? 0 : 32, initiator ? 32 : 64)));
   const open = opener(Buffer.from(keys.subarray(initiator ? 32 : 0, initiator ? 64 : 32)));
@@ -44,6 +47,7 @@ export function established(
   return {
     peerKey,
     peerPort,
+    peerAddr,
     send: (head, body) => wire.send(seal(encodeFrame(head, body))),
     onFrame(next) {
       listener = next;

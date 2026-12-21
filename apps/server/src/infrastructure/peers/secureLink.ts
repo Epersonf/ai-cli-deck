@@ -1,6 +1,6 @@
 import { createHash, hkdfSync } from 'node:crypto';
 import { NOT_PAIRED, established, type SecureLink } from './channel.js';
-import { b64, bytesOf, inbox, type Msg } from './inbox.js';
+import { addrOf, b64, bytesOf, inbox, type Msg } from './inbox.js';
 import { ephemeralKey, verifySignature, type SigningKey } from './keys.js';
 import type { Wire } from './wire.js';
 
@@ -27,6 +27,7 @@ export async function initiateLink(
   me: SigningKey,
   expected: Buffer,
   myPort: number | null,
+  myAddr: string | null = null,
 ): Promise<SecureLink> {
   const box = inbox(wire);
   const eph = ephemeralKey();
@@ -37,6 +38,7 @@ export async function initiateLink(
       key: b64(me.publicKey),
       eph: b64(eph.publicKey),
       port: myPort,
+      addr: myAddr,
     }),
   );
   const welcome = await box.next(HANDSHAKE_MS);
@@ -58,6 +60,7 @@ export async function initiateLink(
     true,
     theirKey,
     portOf(welcome),
+    addrOf(welcome),
   );
 }
 
@@ -67,6 +70,7 @@ export async function acceptLink(
   me: SigningKey,
   known: (key: Buffer) => boolean,
   myPort: number | null,
+  myAddr: string | null = null,
 ): Promise<SecureLink> {
   const box = inbox(wire);
   const hello = await box.next(HANDSHAKE_MS);
@@ -86,6 +90,7 @@ export async function acceptLink(
       eph: b64(eph.publicKey),
       sig: b64(sig),
       port: myPort,
+      addr: myAddr,
     }),
   );
   const auth = await box.next(HANDSHAKE_MS);
@@ -100,5 +105,6 @@ export async function acceptLink(
     false,
     theirKey,
     portOf(hello),
+    addrOf(hello),
   );
 }

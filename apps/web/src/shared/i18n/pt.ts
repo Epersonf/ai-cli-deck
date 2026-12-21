@@ -289,6 +289,8 @@ export const pt: Messages = {
   'devices.shareHint':
     'Outros decks da sua rede podem achar este e pedir pareamento; decks pareados podem usar os terminais dele.',
   'devices.listening': 'Escutando em {list}',
+  'devices.tailnet': 'Via Tailscale: {address} — digite isto em um deck distante para parear com este',
+  'devices.tailnetOff': 'Tailscale desligado: ative em Configurações › Integrações para parear e conectar a distância',
   'devices.name': 'Nome deste deck',
   'devices.useIt': 'Abrir',
   'devices.addAddress': 'Adicionar endereço',
@@ -303,7 +305,7 @@ export const pt: Messages = {
   'devices.oldIdentity':
     'Existe um pareamento mais novo com o mesmo nome. Se este for o registro antigo do deck, despareie este aparelho.',
   'devices.pair': 'Parear',
-  'devices.byAddress': 'Endereço (host ou host:porta)',
+  'devices.byAddress': 'Endereço (host, host:porta ou nome do Tailscale)',
   'devices.remoteHint':
     'Fora de casa: coloque os dois aparelhos na mesma VPN (Tailscale, ZeroTier…) e pareie ou adicione o endereço da VPN.',
   'devices.pairTitle': 'Parear um aparelho',

@@ -6,6 +6,7 @@ import { Mux } from './mux.js';
 class FakeLink implements SecureLink {
   readonly peerKey = Buffer.alloc(32);
   readonly peerPort = null;
+  readonly peerAddr = null;
   readonly sent: Head[] = [];
   closed = false;
   private closeListeners: (() => void)[] = [];

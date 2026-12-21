@@ -236,6 +236,8 @@ export const it: Messages = {
   'devices.shareHint':
     'Altri deck della tua rete possono trovare questo e chiedere l’abbinamento; i deck abbinati possono usarne i terminali.',
   'devices.listening': 'In ascolto su {list}',
+  'devices.tailnet': 'Via Tailscale: {address} — inseriscilo su un deck lontano per associarlo a questo',
+  'devices.tailnetOff': 'Tailscale è spento: attivalo in Impostazioni › Integrazioni per associare a distanza',
   'devices.name': 'Nome di questo deck',
   'devices.useIt': 'Apri',
   'devices.addAddress': 'Aggiungi indirizzo',
@@ -250,7 +252,7 @@ export const it: Messages = {
   'devices.oldIdentity':
     'Esiste un abbinamento più recente con lo stesso nome. Se questa è la vecchia identità del deck, rimuovi questa voce.',
   'devices.pair': 'Abbina',
-  'devices.byAddress': 'Indirizzo (host o host:porta)',
+  'devices.byAddress': 'Indirizzo (host, host:porta o nome Tailscale)',
   'devices.remoteHint':
     'Fuori casa: metti entrambi i dispositivi sulla stessa VPN (Tailscale, ZeroTier…) e abbina o aggiungi l’indirizzo della VPN.',
   'devices.pairTitle': 'Abbina un dispositivo',

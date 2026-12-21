@@ -14,6 +14,10 @@ func main() {
 	// login URL never appears. This node has no VPN device or policy routing: plain sockets are what it needs.
 	netns.SetEnabled(false)
 	manager := newManager(os.Getenv("DECK_TAILNET_STATE"), os.Getenv("DECK_TAILNET_UPSTREAM"))
-	server := &http.Server{Addr: "127.0.0.1:7843", Handler: manager.handler()}
+	if peer := os.Getenv("DECK_TAILNET_PEER_UPSTREAM"); peer != "" {
+		manager.peerUpstream = peer
+	}
+	handler := guard(os.Getenv("DECK_TAILNET_SECRET"), manager.handler())
+	server := &http.Server{Addr: "127.0.0.1:7843", Handler: handler}
 	log.Fatal(server.ListenAndServe())
 }

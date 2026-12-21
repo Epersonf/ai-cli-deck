@@ -1,5 +1,5 @@
 import type { NetworkHooks } from '../../domain/networkNode.js';
-import { dial } from './dial.js';
+import { dial, type TailnetRoute } from './dial.js';
 import { answerQueries, discover, type DiscoverOptions, type Found } from './discovery.js';
 import { peerIdOf } from './identity.js';
 import type { SigningKey } from './keys.js';
@@ -28,6 +28,7 @@ export class PeerNode {
       bindHost: '0.0.0.0',
       discovery: {},
     },
+    private readonly tailnet: { route: TailnetRoute; address(): string | null } | null = null,
   ) {
     this.id = peerIdOf(me.publicKey);
     this.pool = new LinkPool({
@@ -35,11 +36,12 @@ export class PeerNode {
       myPort: () => this.port,
       serve: () => (this.listener ? this.target : null),
       keyOf: (id) => hooks.keyOf(id),
+      ...(tailnet ? { tailnet: tailnet.route, myAddr: () => tailnet.address() } : {}),
       addressesOf: async (id) => {
         const now = (await this.discover(700)).filter((d) => d.id === id).map((d) => d.address);
         return [...new Set([...now, ...hooks.addresses(id)])];
       },
-      reached: (id, address, port) => hooks.reached(id, address, null, port),
+      reached: (id, address, port, addr) => hooks.reached(id, address, null, port, addr),
     });
   }
 
@@ -51,17 +53,17 @@ export class PeerNode {
     if (this.listener) return;
     this.listener = await listenForPeers(this.net.bindHost, port, {
       pair: (wire, ip) => {
-        const me = { key: this.me, name: this.hooks.name(), port: this.port };
+        const me = { key: this.me, name: this.hooks.name(), port: this.port, addr: this.tailnet?.address() ?? null };
         showPairing(wire, me, (asker) => this.hooks.show(asker)).then(
           (peer) => this.hooks.paired(peer, ip),
           () => wire.close(4403, 'Not paired'),
         );
       },
       link: (wire, ip) => {
-        acceptLink(wire, this.me, (key) => this.hooks.known(key), this.port).then(
+        acceptLink(wire, this.me, (key) => this.hooks.known(key), this.port, this.tailnet?.address() ?? null).then(
           (link) => {
             const id = peerIdOf(link.peerKey);
-            this.hooks.reached(id, null, ip, link.peerPort);
+            this.hooks.reached(id, null, ip, link.peerPort, link.peerAddr);
             this.pool.adopt(id, link, false);
           },
           () => undefined,
@@ -100,8 +102,8 @@ export class PeerNode {
   }
 
   async ask(address: string): Promise<PairingAsk> {
-    const wire = await dial(address, '/pair');
-    return askPairing(wire, { key: this.me, name: this.hooks.name(), port: this.port });
+    const wire = await dial(address, '/pair', this.tailnet?.route);
+    return askPairing(wire, { key: this.me, name: this.hooks.name(), port: this.port, addr: this.tailnet?.address() ?? null });
   }
 
   link(id: string): Promise<Mux> {

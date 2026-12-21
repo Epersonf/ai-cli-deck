@@ -59,6 +59,11 @@ export function SharingSection() {
           })}
         </p>
       )}
+      {status.sharing && (
+        <p className="hint">
+          {status.tailnet ? t('devices.tailnet', { address: status.tailnet }) : t('devices.tailnetOff')}
+        </p>
+      )}
       {status.error !== null && <p className="notice error">{status.error}</p>}
       <label>
         {t('devices.name')}

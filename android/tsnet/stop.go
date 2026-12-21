@@ -8,6 +8,7 @@ func (m *manager) stopNode() {
 	m.stop = nil
 	m.url = ""
 	m.loginURL = ""
+	m.host = ""
 	m.state = "disabled"
 	m.mu.Unlock()
 	if stop != nil {

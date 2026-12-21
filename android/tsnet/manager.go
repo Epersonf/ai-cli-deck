@@ -10,8 +10,12 @@ type manager struct {
 	state    string
 	url      string
 	loginURL string
-	stateDir string
-	upstream string
-	node     *tsnet.Server
-	stop     chan struct{}
+	// host is the MagicDNS name once the node is up (empty before): it is how other decks reach the peer port.
+	host string
+	// peerUpstream is the local deck's peer port that tailnet connections to :7850 are handed to.
+	peerUpstream string
+	stateDir     string
+	upstream     string
+	node         *tsnet.Server
+	stop         chan struct{}
 }
