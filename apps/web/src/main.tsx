@@ -9,6 +9,7 @@ import './styles/controls.css';
 import './styles/layout.css';
 import './styles/workspace.css';
 import './styles/dialogs.css';
+import './styles/aiClient.css';
 import './styles/drawer.css';
 import './styles/explorer.css';
 import './styles/files.css';

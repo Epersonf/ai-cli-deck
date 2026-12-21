@@ -6,7 +6,10 @@ import { api } from '../../shared/api/endpoints';
 import { useProfiles } from '../sessions/profilesStore';
 import { IntegrationsDialog } from './IntegrationsDialog';
 
-vi.mock('../../shared/api/endpoints', () => ({ api: { integrations: vi.fn(), museStatus: vi.fn().mockResolvedValue({ enabled: false }) } }));
+vi.mock('../../shared/api/endpoints', () => ({ api: {
+  integrations: vi.fn(),
+  aiClientStatus: vi.fn().mockResolvedValue({ enabled: false, state: 'unavailable', url: null }),
+} }));
 
 describe('integrations dialog', () => {
   beforeEach(() => {

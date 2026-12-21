@@ -1,14 +1,11 @@
 import Fastify from 'fastify';
-import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { registerErrorHandler } from './errors.js';
 import { registerSecurity } from './security.js';
 
-const token = 'b'.repeat(64);
-const hash = createHash('sha256').update(token).digest('hex');
 const apps: ReturnType<typeof Fastify>[] = [];
 
-async function app(allowedHosts: readonly string[] = []) {
+async function app(allowedHosts: readonly string[] | (() => readonly string[]) = [], integrationToken = true, authDisabled = false) {
   const server = Fastify();
   apps.push(server);
   registerErrorHandler(server);
@@ -16,10 +13,11 @@ async function app(allowedHosts: readonly string[] = []) {
     bindHost: '127.0.0.1',
     allowedOrigins: [],
     allowedHosts,
-    museApiTokenHash: () => hash,
-    isValidToken: (provided) => provided === 'deck-token',
+    isValidToken: (provided) => authDisabled || provided === 'deck-token',
+    isValidIntegrationToken: (provided) => integrationToken && provided === 'deck-token',
   });
   server.get('/api/chats', () => ({ ok: true }));
+  server.get('/api/chats/titles', () => ({}));
   server.get('/api/sessions', () => []);
   server.post('/api/chats/open', () => ({ opened: true }));
   server.get('/api/chats/fail', () => { throw new Error('private detail'); });
@@ -31,21 +29,37 @@ afterEach(async () => {
   await Promise.all(apps.splice(0).map((server) => server.close()));
 });
 
-describe('Muse API security', () => {
-  it('accepts scoped requests, rejects other routes, and hides error details', async () => {
+describe('AI client API security', () => {
+  it('accepts scoped Deck-token requests, rejects other routes, and hides error details', async () => {
     const server = await app();
-    const headers = { authorization: `Bearer ${token}` };
-    expect((await server.inject({ url: '/api/chats', headers })).statusCode).toBe(200);
-    expect((await server.inject({ url: '/api/sessions', headers })).statusCode).toBe(200);
-    expect((await server.inject({ method: 'POST', url: '/api/chats/open', headers })).statusCode).toBe(403);
-    const failed = await server.inject({ url: '/api/chats/fail', headers });
+    const headers = { 'x-deck-token': 'deck-token', host: 'phone.example-tailnet.ts.net' };
+    const allowed = await app(['phone.example-tailnet.ts.net']);
+    const scopedHeaders = { 'x-deck-token': 'deck-token', host: 'phone.example-tailnet.ts.net' };
+    expect((await allowed.inject({ url: '/api/chats', headers: scopedHeaders })).statusCode).toBe(200);
+    expect((await allowed.inject({ url: '/api/chats/titles', headers: scopedHeaders })).statusCode).toBe(200);
+    expect((await allowed.inject({ url: '/api/sessions', headers: scopedHeaders })).statusCode).toBe(200);
+    expect((await allowed.inject({ method: 'POST', url: '/api/chats/open', headers: scopedHeaders })).statusCode).toBe(403);
+    const failed = await allowed.inject({ url: '/api/chats/fail', headers: scopedHeaders });
     expect(failed.statusCode).toBe(500);
     expect(failed.json()).toEqual({ error: 'Request failed' });
+    expect((await server.inject({ url: '/api/chats', headers })).statusCode).toBe(403);
   });
 
-  it('rejects invalid bearer tokens', async () => {
-    const server = await app();
-    expect((await server.inject({ url: '/api/chats', headers: { authorization: 'Bearer wrong' } })).statusCode).toBe(401);
+  it('rejects missing or invalid Deck tokens on MagicDNS', async () => {
+    const server = await app(['phone.example-tailnet.ts.net']);
+    const headers = { host: 'phone.example-tailnet.ts.net' };
+    expect((await server.inject({ url: '/', headers })).statusCode).toBe(401);
+    expect((await server.inject({ url: '/api/chats', headers })).statusCode).toBe(401);
+    expect((await server.inject({ url: '/api/chats', headers: { ...headers, 'x-deck-token': 'wrong' } })).statusCode).toBe(401);
+  });
+
+  it('requires an existing Deck token even when normal auth is disabled', async () => {
+    const server = await app(['phone.example-tailnet.ts.net'], false, true);
+    const response = await server.inject({
+      url: '/api/chats',
+      headers: { host: 'phone.example-tailnet.ts.net', 'x-deck-token': 'arbitrary' },
+    });
+    expect(response.statusCode).toBe(401);
   });
 
   it('allows only an explicitly configured MagicDNS host on a loopback bind', async () => {
@@ -54,6 +68,22 @@ describe('Muse API security', () => {
     expect((await server.inject({ url: '/api/chats', headers })).statusCode).toBe(200);
     expect((await server.inject({ url: '/api/chats', headers: { ...headers, host: 'other.example-tailnet.ts.net' } })).statusCode).toBe(403);
     expect((await server.inject({ method: 'POST', url: '/api/chats/open', headers })).statusCode).toBe(403);
+  });
+
+  it('reads a dynamic MagicDNS allowlist on every request', async () => {
+    let current = ['phone.example-tailnet.ts.net'];
+    const server = await app(() => current);
+    const headers = { 'x-deck-token': 'deck-token', host: current[0] };
+    expect((await server.inject({ url: '/api/chats', headers })).statusCode).toBe(200);
+    current = [];
+    expect((await server.inject({ url: '/api/chats', headers })).statusCode).toBe(403);
+  });
+
+  it('keeps agent endpoints loopback-only through a MagicDNS host', async () => {
+    const server = await app(['phone.example-tailnet.ts.net']);
+    const headers = { 'x-deck-token': 'deck-token', host: 'phone.example-tailnet.ts.net' };
+    expect((await server.inject({ url: '/mcp', headers })).statusCode).toBe(403);
+    expect((await server.inject({ url: '/agent', headers })).statusCode).toBe(403);
   });
 
   it('keeps the Deck token unrestricted on localhost', async () => {

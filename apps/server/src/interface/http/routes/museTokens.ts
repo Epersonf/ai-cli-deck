@@ -1,15 +1,24 @@
 import type { FastifyInstance } from 'fastify';
 import type { Container } from '../../container.js';
 
-/** Lets the signed-in person issue or revoke Muse's token; the token is returned only once. */
+/** Lets the signed-in person configure access for a generic AI client. */
 export function museTokenRoutes(app: FastifyInstance, c: Container): void {
-  app.get('/api/integrations/muse', () => ({ enabled: c.museTokens.hash !== null }));
-  app.post('/api/integrations/muse/token', async (_request, reply) => {
-    const token = await c.museTokens.rotate();
-    return reply.header('cache-control', 'no-store').code(201).send({ token });
+  app.get('/api/integrations/ai-client', async () => {
+    const link = await c.tailnet.read();
+    return { enabled: link.state !== 'disabled' && link.state !== 'unavailable', ...link };
   });
-  app.delete('/api/integrations/muse/token', async (_request, reply) => {
-    await c.museTokens.revoke();
-    return reply.send({ revoked: true });
+  app.post('/api/integrations/ai-client/link', async (_request, reply) => {
+    try {
+      return await c.tailnet.enable();
+    } catch {
+      return reply.code(503).send(await c.tailnet.read());
+    }
+  });
+  app.delete('/api/integrations/ai-client/link', async (_request, reply) => {
+    try {
+      return await c.tailnet.disable();
+    } catch {
+      return reply.code(503).send(await c.tailnet.read());
+    }
   });
 }

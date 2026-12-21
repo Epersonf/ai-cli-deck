@@ -12,7 +12,7 @@
     <string name="stop">Stop</string>
     <string name="battery">Exempt from battery optimization</string>
     <string name="autostart">Start automatically when the phone boots</string>
-    <string name="password_hint">Deck password (for network access)</string>
+    <string name="password_hint">Deck password</string>
     <string name="section_status">Status</string>
     <string name="section_settings">Settings</string>
     <string name="section_log">Log</string>
@@ -121,4 +121,5 @@
     <string name="cap_calls_hint">Place calls (each use needs your tap on Allow).</string>
     <string name="cap_calendar">Calendar</string>
     <string name="cap_calendar_hint">Read and add events (each use needs your tap on Allow).</string>
+    <string name="network_privacy_hint">The Deck server listens only on this phone. Enable the private Tailscale link in Deck settings for remote access.</string>
 </resources>

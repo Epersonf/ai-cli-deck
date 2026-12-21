@@ -5,6 +5,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 APP="$ROOT/android/app/src/main"
 JNI="$APP/jniLibs/arm64-v8a"
+GO_BIN="${GO_BIN:-$(command -v go || true)}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$JNI" "$APP/assets"
@@ -12,6 +13,8 @@ test -x "$ROOT/apps/server/vendor/rtk/linux-arm64/rtk" || {
   echo "Missing bundled RTK; run scripts/build-rtk-bundle.sh first." >&2
   exit 1
 }
+[ -x "$GO_BIN" ] || { echo "Go 1.27.5 is required to build the bundled tsnet helper; set GO_BIN." >&2; exit 1; }
+GO_ROOT="${GOROOT:-$("$GO_BIN" env GOROOT)}"
 
 REPO=https://packages.termux.dev/apt/termux-main
 curl -fsSL "$REPO/dists/stable/main/binary-aarch64/Packages" -o "$WORK/Packages"
@@ -30,6 +33,10 @@ cp "$(ls "$WORK"/libtalloc/$P/lib/libtalloc.so.2* | head -1)" "$JNI/libtalloc2.s
 cp "$(ls "$WORK"/libandroid-shmem/$P/lib/libandroid-shmem.so* | head -1)" "$JNI/libandroid-shmem.so"
 chmod 755 "$JNI"/*.so
 
+(cd "$ROOT/android/tsnet" && GOROOT="$GO_ROOT" GOOS=linux GOARCH=arm64 CGO_ENABLED=0 GOTOOLCHAIN=local \
+  "$GO_BIN" build -trimpath -ldflags='-s -w -checklinkname=0' -o "$APP/assets/deck-tsnet" .)
+chmod 700 "$APP/assets/deck-tsnet"
+
 # deck source: server + shared + prebuilt web, no node_modules
 tar -czf "$APP/assets/deck-src.bin" -C "$ROOT" \
   --exclude=node_modules --exclude=.git --exclude=android --exclude='*.log' \
@@ -42,4 +49,4 @@ tar -czf "$APP/assets/deck-src.bin" -C "$ROOT" \
   dependencies/graphify/LICENSE dependencies/graphify/LICENSE-MIT dependencies/graphify/NOTICE \
   dependencies/graphify/graphify
 echo "$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo dev)-$(date +%s)" > "$APP/assets/deck-version.txt"
-echo "prepared: $(ls "$JNI") ; $(du -h "$APP/assets/deck-src.bin" | cut -f1)"
+echo "prepared: $(ls "$JNI") ; $(du -h "$APP/assets/deck-src.bin" "$APP/assets/deck-tsnet" | tr '\n' ';')"

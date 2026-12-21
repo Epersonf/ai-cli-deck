@@ -16,7 +16,7 @@ export function registerErrorHandler(app: FastifyInstance): void {
   app.setErrorHandler((error, request, reply) => {
     if (isMuseRequest(request)) {
       const status = error instanceof DeckError ? error.httpStatus : ((error as { statusCode?: number }).statusCode ?? 500);
-      if (status >= 500) request.log.error({ err: error }, 'Muse API failure');
+      if (status >= 500) request.log.error({ err: error }, 'AI client API failure');
       return reply.code(status).send({ error: 'Request failed' });
     }
     if (error instanceof DeckError) {

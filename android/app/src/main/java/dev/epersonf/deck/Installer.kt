@@ -77,7 +77,7 @@ class Installer(private val ctx: Context, private val env: Env, private val log:
 
     private fun installAssets() {
         File(env.rootfs, "opt").mkdirs()
-        for (name in listOf("bootstrap.sh", "run.sh", "epoll_shim.c", "deck-src.bin")) {
+        for (name in listOf("bootstrap.sh", "run.sh", "epoll_shim.c", "deck-src.bin", "deck-tsnet")) {
             // AGP strips ".gz" from assets, so the source tarball ships as .bin and is unpacked under its real name.
             val dest = if (name == "deck-src.bin") "deck-src.tar.gz" else name
             val out = File(env.rootfs, "opt/$dest")
@@ -89,6 +89,7 @@ class Installer(private val ctx: Context, private val env: Env, private val log:
                     out.writeText(input.readBytes().decodeToString().replace("\r\n", "\n"))
                 }
             }
+            if (name == "deck-tsnet") Os.chmod(out.path, 448)
         }
         File(env.rootfs, "etc").mkdirs()
         File(env.rootfs, "etc/resolv.conf").writeText("nameserver 8.8.8.8\nnameserver 1.1.1.1\n")

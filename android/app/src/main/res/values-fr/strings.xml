@@ -11,7 +11,7 @@
     <string name="stop">Arrêter</string>
     <string name="battery">Exclure de l’optimisation de la batterie</string>
     <string name="autostart">Démarrer automatiquement au démarrage du téléphone</string>
-    <string name="password_hint">Mot de passe du deck (pour l’accès réseau)</string>
+    <string name="password_hint">Mot de passe Deck</string>
     <string name="section_status">État</string>
     <string name="section_settings">Réglages</string>
     <string name="section_log">Journal</string>
@@ -120,4 +120,5 @@
     <string name="cap_calls_hint">Passer des appels (chaque usage exige votre appui sur Autoriser).</string>
     <string name="cap_calendar">Agenda</string>
     <string name="cap_calendar_hint">Lire et ajouter des événements (chaque usage exige votre appui sur Autoriser).</string>
+    <string name="network_privacy_hint">Le serveur Deck écoute uniquement sur ce téléphone. Activez le lien privé Tailscale dans les paramètres de Deck pour l’accès distant.</string>
 </resources>

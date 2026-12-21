@@ -45,12 +45,12 @@ import type { LuaPlugins } from '../application/LuaPlugins.js';
 import type { SecretBroker } from '../application/SecretBroker.js';
 import type { SecretEnvWriter } from '../infrastructure/machine/SecretEnvWriter.js';
 import type { StorageInspector } from '../infrastructure/fs/StorageInspector.js';
-import type { MuseTokenService } from '../application/MuseTokenService.js';
+import type { TailscaleStatus } from '../infrastructure/network/TailscaleStatus.js';
 
 export interface SecurityOptions {
   bindHost: string;
-  museApiTokenHash?: () => string | null;
-  allowedHosts?: readonly string[];
+  allowedHosts?: readonly string[] | (() => readonly string[]);
+  isValidIntegrationToken?(provided: string | undefined): boolean;
   /** `loopbackClient`: the request comes from this machine itself (exempt from login in OTP mode). */
   isValidToken(provided: string | undefined, loopbackClient: boolean): boolean;
   allowedOrigins: readonly string[];
@@ -58,7 +58,7 @@ export interface SecurityOptions {
 
 /** Everything the transport layer needs, wired once in the composition root. */
 export interface Container {
-  museTokens: MuseTokenService;
+  tailnet: TailscaleStatus;
   sessions: SessionManager;
   chats: ChatService;
   chatActions: ChatActions;

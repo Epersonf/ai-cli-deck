@@ -24,10 +24,9 @@ class Env(ctx: Context) {
         ?.takeIf { it.isNotBlank() } ?: android.os.Build.MODEL
 
     val port: Int get() = prefs.getInt("port", 7842)
-    /** Bind address; migrates the old "accept LAN" switch. */
-    val host: String get() = prefs.getString("host", null)
-        ?: if (prefs.getBoolean("lan", false)) "0.0.0.0" else LOOPBACK
-    val exposed: Boolean get() = host != LOOPBACK && host != "localhost"
+    /** Android's Deck listener stays on loopback; private access goes through the optional tsnet listener. */
+    val host: String get() = LOOPBACK
+    val exposed: Boolean get() = false
     /** Extra diagnostics in the log (system info, terminal self-tests, debug-level server log). */
     val verbose: Boolean get() = prefs.getBoolean("verbose", false)
     /** "Phone access" (battery, notifications...) for the agents: off until the user turns it on and confirms. */
@@ -62,10 +61,12 @@ class Env(ctx: Context) {
             "DECK_NAME" to deviceName,
             "DECK_CONFIG_DIR" to "/root/.config/ai-cli-deck",
             "DECK_STORAGE_ROOT" to "/",
+            "DECK_TAILNET_STATE" to "/root/.config/ai-cli-deck/tailscale",
+            "DECK_TAILNET_UPSTREAM" to "http://127.0.0.1:$port",
         )
         if (verbose) { extra["DECK_VERBOSE"] = "1"; extra["DECK_LOG_LEVEL"] = "debug" }
         if (phone != null) { extra["DECK_PHONE_URL"] = phone.url; extra["DECK_PHONE_TOKEN"] = phone.token }
-        if (exposed && password.isNotEmpty()) { extra["DECK_HOST"] = host; extra["DECK_PASSWORD"] = password }
+        if (password.isNotEmpty()) extra["DECK_PASSWORD"] = password
         return extra
     }
 

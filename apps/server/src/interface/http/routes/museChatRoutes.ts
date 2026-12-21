@@ -13,7 +13,7 @@ const CreateBody = z.object({
   model: z.string().min(1).max(200).optional(),
   cwd: z.string().min(1).max(4000),
 });
-const MessageBody = z.object({ text: z.string().min(1).max(20000), author: z.string().trim().min(1).max(40).default('Muse') });
+const MessageBody = z.object({ text: z.string().min(1).max(20000), author: z.string().trim().min(1).max(40).default('AI client') });
 const DecisionBody = z.object({
   allow: z.boolean(),
   always: z.boolean().optional(),
@@ -23,6 +23,7 @@ const DecisionBody = z.object({
 
 /** Muse chat operations; every action delegates to the deck's existing session services. */
 export function museChatRoutes(app: FastifyInstance, c: Container): void {
+  app.get('/api/chats', () => c.sessions.list());
   app.post('/api/chats', async (request, reply) => {
     const body = parseWith(CreateBody, request.body);
     const providerId = body.profile ?? body.agent;
@@ -37,7 +38,7 @@ export function museChatRoutes(app: FastifyInstance, c: Container): void {
       chatId: null,
       parentId: null,
     }, body.model ? { meta: { [CHAT_META.model]: body.model } } : {});
-    request.log.info({ integration: 'muse', route: '/api/chats', chatId: session.id, outcome: 'created' }, 'Muse API call');
+    request.log.info({ integration: 'ai-client', route: '/api/chats', chatId: session.id, outcome: 'created' }, 'AI client API call');
     return reply.code(201).send({ id: session.id, profile: providerId, agent: provider.agent, model: body.model ?? null, cwd: session.cwd, status: session.status });
   });
 
@@ -47,7 +48,7 @@ export function museChatRoutes(app: FastifyInstance, c: Container): void {
   app.post('/api/chats/:id/messages', async (request, reply) => {
     const { id } = parseWith(IdParams, request.params);
     const { text, author } = parseWith(MessageBody, request.body);
-    await c.sessions.sendFromAgent(id, text, { sessionId: 'muse-integration', name: author, calledAt: new Date().toISOString() });
+    await c.sessions.sendFromAgent(id, text, { sessionId: 'ai-client-integration', name: author, calledAt: new Date().toISOString() });
     return reply.code(202).send({ accepted: true, chatId: id, author });
   });
 

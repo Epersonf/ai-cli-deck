@@ -11,7 +11,7 @@
     <string name="stop">Остановить</string>
     <string name="battery">Исключить из оптимизации батареи</string>
     <string name="autostart">Запускать автоматически при включении телефона</string>
-    <string name="password_hint">Пароль Deck (для доступа по сети)</string>
+    <string name="password_hint">Пароль Deck</string>
     <string name="section_status">Состояние</string>
     <string name="section_settings">Настройки</string>
     <string name="section_log">Журнал</string>
@@ -120,4 +120,5 @@
     <string name="cap_calls_hint">Звонить (каждое использование требует вашего нажатия «Разрешить»).</string>
     <string name="cap_calendar">Календарь</string>
     <string name="cap_calendar_hint">Читать и добавлять события (каждое использование требует вашего нажатия «Разрешить»).</string>
+    <string name="network_privacy_hint">Сервер Deck доступен только на этом телефоне. Для удалённого доступа включите частное подключение Tailscale в настройках Deck.</string>
 </resources>

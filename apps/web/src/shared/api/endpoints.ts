@@ -53,9 +53,22 @@ export const api = {
   setAgentTools: (settings: z.infer<typeof AgentToolsSettingsSchema>) =>
     request(AgentToolsStatusSchema, 'PUT', '/api/agent-tools', settings),
   providers: () => request(z.array(ProviderInfoSchema), 'GET', '/api/providers'),
-  museStatus: () => request(z.object({ enabled: z.boolean() }), 'GET', '/api/integrations/muse'),
-  museRotateToken: () => request(z.object({ token: z.string() }), 'POST', '/api/integrations/muse/token', {}),
-  museRevokeToken: () => request(z.object({ revoked: z.literal(true) }), 'DELETE', '/api/integrations/muse/token'),
+  aiClientStatus: () => request(z.object({
+    enabled: z.boolean(),
+    state: z.enum(['unavailable', 'disabled', 'starting', 'needs-approval', 'not-connected', 'serve-inactive', 'ready', 'error']),
+    url: z.string().nullable(),
+    loginUrl: z.string().nullable(),
+  }), 'GET', '/api/integrations/ai-client'),
+  enableAiClientLink: () => request(z.object({
+    state: z.enum(['unavailable', 'disabled', 'starting', 'needs-approval', 'not-connected', 'serve-inactive', 'ready', 'error']),
+    url: z.string().nullable(),
+    loginUrl: z.string().nullable(),
+  }), 'POST', '/api/integrations/ai-client/link', {}),
+  disableAiClientLink: () => request(z.object({
+    state: z.enum(['unavailable', 'disabled', 'starting', 'needs-approval', 'not-connected', 'serve-inactive', 'ready', 'error']),
+    url: z.string().nullable(),
+    loginUrl: z.string().nullable(),
+  }), 'DELETE', '/api/integrations/ai-client/link'),
   integrations: (profile: string) =>
     request(ActiveIntegrationListSchema, 'GET', `/api/profiles/${enc(profile)}/integrations`),
   sessions: () => request(z.array(SessionSchema), 'GET', '/api/sessions'),

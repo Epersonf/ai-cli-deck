@@ -17,11 +17,14 @@ The server itself is unchanged: `npm run start` on Termux, Linux, macOS or Windo
   bundled in the APK (including the source-built RTK Linux ARM64 executable), `npm install`, and
   the `epoll_shim` that fixes the libuv/proot abort.
 - `assets/run.sh` starts the server; the UI is at `http://127.0.0.1:7842` in any browser on the phone.
-- LAN access (PC or other devices) is off by default; enable it in the app and set a password.
+- The Deck server always binds to loopback on Android. Remote access uses the optional private tsnet HTTPS link.
+- The optional AI-client link starts a bundled tsnet node only when enabled. It stores node state in app-private
+  configuration, listens over MagicDNS HTTPS, and proxies to Deck's loopback server. Its proxy blocks `/mcp` and
+  `/agent`; all other remote API calls use the existing Deck token.
 
 ## Build
 
-Needs JDK 17, the Android SDK and Gradle 8.10 (no wrapper is checked in):
+Needs JDK 17, the Android SDK, Gradle 8.10, Go 1.27.5 and Rust (no Gradle wrapper is checked in):
 
 ```bash
 npm ci
@@ -29,7 +32,8 @@ git submodule update --init -- dependencies/rtk
 android/scripts/build-apk.sh
 ```
 
-The APK build compiles RTK from the submodule using Rust. On an x64 Linux build host, install the
+The APK build compiles tsnet for Linux ARM64 with Go and bundles it as an optional private-network helper.
+Set `GO_BIN` if `go` is not on `PATH`. It also compiles RTK from the submodule using Rust. On an x64 Linux build host, install the
 Rust `aarch64-unknown-linux-gnu` target and `aarch64-linux-gnu-gcc`; on an ARM64 Linux host those
 are not needed. RTK setup details are in [`docs/token-saving.md`](../docs/token-saving.md).
 

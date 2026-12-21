@@ -47,15 +47,13 @@ import { SecretBroker } from './application/SecretBroker.js';
 import { SecretEnvWriter } from './infrastructure/machine/SecretEnvWriter.js';
 import { StorageInspector } from './infrastructure/fs/StorageInspector.js';
 import { TemporaryFileCleaner } from './infrastructure/fs/TemporaryFileCleaner.js';
-import { MuseTokenService } from './application/MuseTokenService.js';
-import { FileMuseTokenStore } from './infrastructure/store/FileMuseTokenStore.js';
+import { TailscaleStatus } from './infrastructure/network/TailscaleStatus.js';
 export async function startServer(): Promise<FastifyInstance> {
   new TemporaryFileCleaner().start();
   const phone = phoneFromEnv(process.env); // before sessions copy the environment
   const { config, paths } = await loadConfig(process.env);
   const auth = await createAuth(paths.configDir, config.host, config.password);
-  const museTokens = new MuseTokenService(new FileMuseTokenStore(paths.configDir));
-  await museTokens.restore();
+  const tailnet = new TailscaleStatus(config.port);
   assertSecureBind(config.host, auth.required);
   const here = dirname(fileURLToPath(import.meta.url));
   const appRoot = process.env['DECK_APP_ROOT'] ?? resolve(here, '..', '..', '..');
@@ -125,7 +123,7 @@ export async function startServer(): Promise<FastifyInstance> {
   startWakeSignal(bus, tasks);
   const webhook = await createWebhook({ stateDir: paths.stateDir, bus, sessions });
   const app = await createApp({
-    museTokens,
+    tailnet,
     sessions,
     webhook,
     phone,
@@ -164,10 +162,10 @@ export async function startServer(): Promise<FastifyInstance> {
     otp: createOtp(auth),
     security: {
       bindHost: config.host,
-      museApiTokenHash: () => museTokens.hash,
-      allowedHosts: config.allowedHosts,
+      allowedHosts: () => tailnet.allowedHostname ? [tailnet.allowedHostname] : config.allowedHosts,
       allowedOrigins: config.allowedOrigins,
       isValidToken: (token, local) => auth.isValidToken(token, local) || isPeerToken(token),
+      isValidIntegrationToken: (token) => auth.accessToken !== null && auth.isValidToken(token, false),
     },
     staticDir: paths.staticDir ?? join(appRoot, 'apps', 'web', 'dist'),
     ...(process.platform === 'win32' &&

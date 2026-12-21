@@ -1,0 +1,26 @@
+.ai-client-connection,
+.ai-client-address,
+.ai-client-token {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ai-client-address code,
+.ai-client-token code {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.ai-client-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.ai-client-actions > button,
+.ai-client-token > button {
+  width: 100%;
+}

@@ -10,7 +10,6 @@ import {
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { isLoopbackHost } from '../../infrastructure/config/bind.js';
 import { MuseRateLimiter } from '../../application/MuseRateLimiter.js';
-import { museApiAuthorized } from './museApiAccess.js';
 import { isMuseRequest, markMuseRequest } from './museRequest.js';
 import type { SecurityOptions } from '../container.js';
 import {
@@ -50,7 +49,7 @@ function readToken(request: FastifyRequest): string | undefined {
 function museScope(method: string, url: string): boolean {
   const path = url.split('?')[0] ?? url;
   return (
-    (method === 'GET' && ['/api/chats', '/api/sessions', '/api/providers', '/api/files'].includes(path)) ||
+    (method === 'GET' && ['/api/chats', '/api/chats/titles', '/api/sessions', '/api/providers', '/api/files'].includes(path)) ||
     (method === 'POST' && path === '/api/chats') ||
     (/^GET \/api\/(?:chats|sessions)\/[A-Za-z0-9._-]+(?:\/(?:events|tree|file|git|git\/review|git\/diff|chat))?$/.test(`${method} ${path}`)) ||
     (/^POST \/api\/chats\/[A-Za-z0-9._-]+\/messages$/.test(`${method} ${path}`)) ||
@@ -69,31 +68,31 @@ function chatId(url: string): string | null {
   return null;
 }
 
+function allowedHosts(options: SecurityOptions): readonly string[] {
+  const configured = options.allowedHosts ?? [];
+  return typeof configured === 'function' ? configured() : configured;
+}
+
 export function registerSecurity(app: FastifyInstance, options: SecurityOptions): void {
-  const museLimiter = new MuseRateLimiter();
+  const clientLimiter = new MuseRateLimiter();
   const loopbackBind = isLoopbackHost(options.bindHost);
   app.addHook('onRequest', async (request, reply) => {
     const url = request.url;
-    const museHash = options.museApiTokenHash?.() ?? null;
     const hostname = hostnameOf(request.headers.host).toLowerCase();
-    const tailnetHost = loopbackBind && options.allowedHosts?.includes(hostname) === true;
+    const hosts = allowedHosts(options);
+    const tailnetHost = loopbackBind && hosts.includes(hostname);
     const deckToken = request.headers[TOKEN_HEADER];
-    const usingDeckToken = tailnetHost && typeof deckToken === 'string' && options.isValidToken(deckToken, false);
-    const usingMuseToken = museHash !== null && request.headers.authorization?.startsWith('Bearer ') === true;
-    if (usingDeckToken || usingMuseToken) {
+    const usingDeckToken = tailnetHost && options.isValidIntegrationToken?.(typeof deckToken === 'string' ? deckToken : undefined) === true;
+    if (tailnetHost && !usingDeckToken) return reply.code(401).send({ error: 'Missing or invalid access token' });
+    if (usingDeckToken) {
       const { host, origin } = request.headers;
       if (
-        !isAllowedHost(host, loopbackBind, options.allowedHosts ?? []) ||
+        !isAllowedHost(host, loopbackBind, hosts) ||
         !isAllowedOrigin(origin, host, options.allowedOrigins)
       ) return reply.code(403).send({ error: 'Origin or host not allowed' });
-      if (usingMuseToken && !museApiAuthorized(request.headers.authorization!, museHash!, request.ip)) {
-        return reply.code(401).send({ error: 'Unauthorized' });
-      }
       if (!museScope(request.method, url)) return reply.code(403).send({ error: 'Request not allowed' });
-      const limiterKey = usingDeckToken
-        ? createHash('sha256').update(deckToken!).digest('hex')
-        : museHash!;
-      if (!museLimiter.consume(limiterKey)) return reply.code(429).send({ error: 'Rate limit exceeded' });
+      const key = createHash('sha256').update(String(deckToken)).digest('hex');
+      if (!clientLimiter.consume(key)) return reply.code(429).send({ error: 'Rate limit exceeded' });
       markMuseRequest(request);
       return;
     }
@@ -108,7 +107,7 @@ export function registerSecurity(app: FastifyInstance, options: SecurityOptions)
     if (!PROTECTED_PREFIXES.some((prefix) => path.startsWith(prefix))) return;
     const { host, origin } = request.headers;
     if (
-      !isAllowedHost(host, loopbackBind, options.allowedHosts ?? []) ||
+      !isAllowedHost(host, loopbackBind, hosts) ||
       !isAllowedOrigin(origin, host, options.allowedOrigins)
     ) {
       return reply.code(403).send({ error: 'Origin or host not allowed' });
@@ -121,9 +120,9 @@ export function registerSecurity(app: FastifyInstance, options: SecurityOptions)
   app.addHook('onResponse', async (request, reply) => {
     if (!isMuseRequest(request)) return;
     request.log.info({
-      integration: 'muse', route: request.url.split('?')[0], chatId: chatId(request.url),
+      integration: 'ai-client', method: request.method, route: request.url.split('?')[0], chatId: chatId(request.url),
       statusCode: reply.statusCode,
-    }, 'Muse API call');
+    }, 'AI client API call');
   });
 }
 

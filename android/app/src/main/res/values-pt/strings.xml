@@ -11,7 +11,7 @@
     <string name="stop">Parar</string>
     <string name="battery">Isentar da otimização de bateria</string>
     <string name="autostart">Iniciar automaticamente ao ligar o celular</string>
-    <string name="password_hint">Senha do deck (para acesso pela rede)</string>
+    <string name="password_hint">Senha do Deck</string>
     <string name="section_status">Estado</string>
     <string name="section_settings">Configurações</string>
     <string name="section_log">Registro</string>
@@ -120,4 +120,5 @@
     <string name="cap_calls_hint">Fazer ligações (cada uso exige seu toque em Permitir).</string>
     <string name="cap_calendar">Agenda</string>
     <string name="cap_calendar_hint">Ler e adicionar eventos (cada uso exige seu toque em Permitir).</string>
+    <string name="network_privacy_hint">O servidor Deck escuta só neste celular. Ative o link privado do Tailscale nas configurações do Deck para acesso remoto.</string>
 </resources>

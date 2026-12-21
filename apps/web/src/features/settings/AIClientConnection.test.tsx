@@ -1,0 +1,58 @@
+// @vitest-environment jsdom
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { api } from '../../shared/api/endpoints';
+import { getToken } from '../../shared/api/token';
+import { AIClientConnection } from './AIClientConnection';
+
+vi.mock('../../shared/api/endpoints', () => ({ api: {
+  aiClientStatus: vi.fn(), enableAiClientLink: vi.fn(), disableAiClientLink: vi.fn(),
+} }));
+vi.mock('../../shared/api/token', () => ({ getToken: vi.fn() }));
+
+let copied = '';
+
+describe('AI client settings', () => {
+  beforeEach(() => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    copied = '';
+    vi.mocked(getToken).mockReturnValue('current-deck-token');
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: vi.fn(async (text: string) => { copied = text; }) } });
+    vi.mocked(api.aiClientStatus).mockResolvedValue({ enabled: true, state: 'ready', url: 'https://deck.example.ts.net', loginUrl: null });
+    vi.mocked(api.enableAiClientLink).mockResolvedValue({ state: 'ready', url: 'https://deck.example.ts.net', loginUrl: null });
+    vi.mocked(api.disableAiClientLink).mockResolvedValue({ state: 'disabled', url: null, loginUrl: null });
+  });
+
+  it('discovers its URL, uses generic copy, and lets callers choose a name', async () => {
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    await act(async () => root.render(<AIClientConnection />));
+    expect(host.querySelector('input')).toBeNull();
+    expect(host.textContent).toContain('https://deck.example.ts.net');
+    expect(host.textContent).not.toMatch(/muse/i);
+    await act(async () => host.querySelector<HTMLButtonElement>('[data-action="prompt-client"]')?.click());
+    expect(copied).toContain('x-deck-token');
+    expect(copied).toContain('any short author name');
+    expect(copied).toContain('GET /api/chats/titles');
+    expect(copied).toContain('PATCH /api/chats/:id/archive');
+    expect(copied).toContain('DELETE /api/chats/:id');
+    expect(copied).not.toContain('x-deck-token:');
+    await act(async () => host.querySelector<HTMLButtonElement>('[data-action="copy-current-token"]')?.click());
+    expect(copied).toBe('current-deck-token');
+    expect(host.textContent).not.toContain('current-deck-token');
+    await act(async () => root.unmount());
+  });
+
+  it('enables and disables the private connection without creating another token', async () => {
+    vi.mocked(api.aiClientStatus).mockResolvedValue({ enabled: false, state: 'disabled', url: null, loginUrl: null });
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    await act(async () => root.render(<AIClientConnection />));
+    await act(async () => host.querySelector<HTMLButtonElement>('[data-action="enable-link"]')?.click());
+    expect(api.enableAiClientLink).toHaveBeenCalledOnce();
+    await act(async () => host.querySelector<HTMLButtonElement>('[data-action="disable-link"]')?.click());
+    expect(api.disableAiClientLink).toHaveBeenCalledOnce();
+    await act(async () => root.unmount());
+  });
+});

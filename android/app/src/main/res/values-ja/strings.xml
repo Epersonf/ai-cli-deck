@@ -11,7 +11,7 @@
     <string name="stop">停止</string>
     <string name="battery">バッテリー最適化の対象外にする</string>
     <string name="autostart">端末の起動時に自動で開始</string>
-    <string name="password_hint">Deck のパスワード（ネットワークアクセス用）</string>
+    <string name="password_hint">Deck のパスワード</string>
     <string name="section_status">状態</string>
     <string name="section_settings">設定</string>
     <string name="section_log">ログ</string>
@@ -120,4 +120,5 @@
     <string name="cap_calls_hint">発信（使うたびに「許可」のタップが必要）。</string>
     <string name="cap_calendar">カレンダー</string>
     <string name="cap_calendar_hint">予定の読み取りと追加（使うたびに「許可」のタップが必要）。</string>
+    <string name="network_privacy_hint">Deck サーバーはこの端末上でのみ待ち受けます。リモートアクセスには Deck 設定で Tailscale のプライベート接続を有効にしてください。</string>
 </resources>

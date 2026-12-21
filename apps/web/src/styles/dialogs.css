@@ -12,6 +12,8 @@
 }
 .modal {
   width: min(460px, 100%);
+  min-width: 0;
+  max-width: calc(100vw - 28px);
   max-height: 92dvh;
   overflow: auto;
   display: grid;
@@ -24,6 +26,20 @@
     0 14px 50px #000,
     inset 0 0 40px rgb(0 0 0 / 45%);
   position: relative;
+}
+.modal > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.modal button {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.modal :is(code, pre, p, h2, h3, strong) {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .modal::before,
 .modal::after {

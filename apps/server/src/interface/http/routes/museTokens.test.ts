@@ -6,14 +6,16 @@ import { museTokenRoutes } from './museTokens.js';
 const apps: ReturnType<typeof Fastify>[] = [];
 
 async function app() {
-  let hash: string | null = null;
+  let enabled = false;
   const server = Fastify();
   apps.push(server);
   museTokenRoutes(server, {
-    museTokens: {
-      get hash() { return hash; },
-      rotate: async () => { hash = 'a'.repeat(64); return 'token-once'; },
-      revoke: async () => { hash = null; },
+    tailnet: {
+      read: async () => enabled
+        ? { state: 'ready', url: 'https://deck.tailnet.ts.net', loginUrl: null }
+        : { state: 'disabled', url: null, loginUrl: null },
+      enable: async () => { enabled = true; return { state: 'ready', url: 'https://deck.tailnet.ts.net', loginUrl: null }; },
+      disable: async () => { enabled = false; return { state: 'disabled', url: null, loginUrl: null }; },
     },
   } as unknown as Container);
   await server.ready();
@@ -25,16 +27,15 @@ afterEach(async () => {
 });
 
 describe('Muse token routes', () => {
-  it('issues a token once, reports enabled state, and revokes access', async () => {
+  it('discovers the private URL and toggles the tailnet link', async () => {
     const server = await app();
-    expect((await server.inject('/api/integrations/muse')).json()).toEqual({ enabled: false });
-    const issued = await server.inject({ method: 'POST', url: '/api/integrations/muse/token' });
-    expect(issued.statusCode).toBe(201);
-    expect(issued.headers['cache-control']).toBe('no-store');
-    expect(issued.json()).toEqual({ token: 'token-once' });
-    expect((await server.inject('/api/integrations/muse')).json()).toEqual({ enabled: true });
-    const revoked = await server.inject({ method: 'DELETE', url: '/api/integrations/muse/token' });
-    expect(revoked.statusCode).toBe(200);
-    expect(revoked.json()).toEqual({ revoked: true });
+    expect((await server.inject('/api/integrations/ai-client')).json()).toEqual({
+      enabled: false, state: 'disabled', url: null, loginUrl: null,
+    });
+    const link = await server.inject({ method: 'POST', url: '/api/integrations/ai-client/link' });
+    expect(link.json()).toEqual({ state: 'ready', url: 'https://deck.tailnet.ts.net', loginUrl: null });
+    const disabled = await server.inject({ method: 'DELETE', url: '/api/integrations/ai-client/link' });
+    expect(disabled.statusCode).toBe(200);
+    expect(disabled.json()).toMatchObject({ state: 'disabled' });
   });
 });

@@ -14,12 +14,11 @@ import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.Toast
 
-/** Server settings: port, bind host, password, auto-start, battery exemption and interface language. */
+/** Server settings: port, password, auto-start, battery exemption and interface language. */
 class SettingsActivity : Activity() {
 
     private lateinit var env: Env
     private lateinit var port: EditText
-    private lateinit var host: EditText
     private lateinit var password: EditText
     private lateinit var auto: Switch
     private lateinit var verbose: Switch
@@ -49,15 +48,11 @@ class SettingsActivity : Activity() {
         port = Ui.input(this, getString(R.string.setting_port)).apply {
             inputType = InputType.TYPE_CLASS_NUMBER; setText(env.port.toString())
         }
-        host = Ui.input(this, getString(R.string.setting_host)).apply {
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI; setText(env.host)
-        }
         password = Ui.input(this, getString(R.string.password_hint)).apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD; setText(env.password)
         }
         card.addView(label(R.string.setting_port)); card.addView(port)
-        card.addView(label(R.string.setting_host)); card.addView(host)
-        card.addView(Ui.body(this, getString(R.string.setting_host_hint), muted = true).apply { textSize = 12f })
+        card.addView(Ui.body(this, getString(R.string.network_privacy_hint), muted = true).apply { textSize = 12f })
         card.addView(label(R.string.password_hint)); card.addView(password)
         return card
     }
@@ -83,11 +78,8 @@ class SettingsActivity : Activity() {
 
     private fun save() {
         val p = port.text.toString().toIntOrNull()
-        val h = host.text.toString().trim().ifEmpty { Env.LOOPBACK }
-        val exposed = h != Env.LOOPBACK && h != "localhost"
         if (p == null || p !in 1..65535) return toast(R.string.err_port)
-        if (exposed && password.text.isEmpty()) return toast(R.string.err_host_password)
-        env.prefs.edit().putInt("port", p).putString("host", h)
+        env.prefs.edit().putInt("port", p)
             .putString("password", password.text.toString())
             .putBoolean("autostart", auto.isChecked)
             .putBoolean("verbose", verbose.isChecked)

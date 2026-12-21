@@ -6,6 +6,7 @@ dist/
 coverage/
 release/
 .npmrc
+android/app/src/main/assets/deck-tsnet
 
 # Keep the Graphify graph and report under version control.
 /graphify-out/*

@@ -1,0 +1,42 @@
+package main
+
+import (
+	"context"
+	"net/http"
+	"strings"
+	"tailscale.com/tsnet"
+	"time"
+)
+
+func (m *manager) run(node *tsnet.Server, stop <-chan struct{}) {
+	for {
+		select {
+		case <-stop:
+			return
+		default:
+		}
+		state, err := node.Up(context.Background())
+		if err != nil || state == nil || state.Self == nil {
+			m.setStatus("needs-approval", "")
+			time.Sleep(2 * time.Second)
+			continue
+		}
+		host := strings.TrimSuffix(strings.ToLower(state.Self.DNSName), ".")
+		if !strings.HasSuffix(host, ".ts.net") {
+			m.setStatus("needs-approval", "")
+			time.Sleep(2 * time.Second)
+			continue
+		}
+		listener, err := node.ListenTLS("tcp", ":443")
+		if err != nil {
+			m.setStatus("error", "")
+			time.Sleep(2 * time.Second)
+			continue
+		}
+		m.setStatus("ready", "https://"+host)
+		if err := http.Serve(listener, m.proxy()); err != nil {
+			m.setStatus("error", "")
+		}
+		return
+	}
+}
