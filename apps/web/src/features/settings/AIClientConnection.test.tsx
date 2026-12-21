@@ -55,4 +55,14 @@ describe('AI client settings', () => {
     expect(api.disableAiClientLink).toHaveBeenCalledOnce();
     await act(async () => root.unmount());
   });
+
+  it('tells the person to turn on HTTPS in Tailscale instead of a bare error', async () => {
+    vi.mocked(api.aiClientStatus).mockResolvedValue({ enabled: true, state: 'https-required', url: null, loginUrl: null });
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    await act(async () => root.render(<AIClientConnection />));
+    expect(host.textContent).toContain('Enable HTTPS');
+    expect(host.textContent).toContain('login.tailscale.com/admin/dns');
+    await act(async () => root.unmount());
+  });
 });

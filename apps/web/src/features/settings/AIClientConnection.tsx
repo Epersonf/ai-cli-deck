@@ -6,7 +6,7 @@ import type { MessageKey } from '../../shared/i18n/en';
 import { integrationPrompt } from './integrationPrompt';
 
 type LinkStatus = {
-  state: 'unavailable' | 'disabled' | 'starting' | 'needs-approval' | 'not-connected' | 'serve-inactive' | 'ready' | 'error';
+  state: 'unavailable' | 'disabled' | 'starting' | 'needs-approval' | 'not-connected' | 'serve-inactive' | 'https-required' | 'ready' | 'error';
   url: string | null;
   loginUrl: string | null;
 };
@@ -23,7 +23,7 @@ export function AIClientConnection() {
   };
   useEffect(() => { void refresh(); }, []);
   useEffect(() => {
-    if (status?.state !== 'starting' && status?.state !== 'needs-approval') return;
+    if (status?.state !== 'starting' && status?.state !== 'needs-approval' && status?.state !== 'https-required') return;
     const timer = window.setTimeout(() => {
       void api.aiClientStatus().then(setStatus).catch(() => setError(t('integrations.aiClient.statusError')));
     }, 1500);

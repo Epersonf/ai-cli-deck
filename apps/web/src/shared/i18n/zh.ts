@@ -706,6 +706,7 @@ export const zh: Messages = {
   'integrations.aiClient.disabled': '已关闭。Tailscale 连接未启用。',
   'integrations.aiClient.starting': '正在启动专用连接…',
   'integrations.aiClient.needs-approval': '请在 Tailscale 中批准此设备以继续。',
+  'integrations.aiClient.https-required': '你的 Tailscale 账户未启用 HTTPS。请在 login.tailscale.com/admin/dns 打开“Enable HTTPS”，之后会自动继续。',
   'integrations.aiClient.error': '无法启动专用连接。',
   'integrations.aiClient.openLogin': '批准设备',
   'integrations.aiClient.disableLink': '停止安全连接',

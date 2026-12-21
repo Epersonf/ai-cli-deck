@@ -29,6 +29,18 @@ type CreateSessionBodyInput = Omit<CreateSessionBody, 'chatId'> & { chatId?: str
 
 const enc = encodeURIComponent;
 const session = (id: string): string => `/api/sessions/${enc(id)}`;
+const AiClientStateSchema = z.enum([
+  'unavailable',
+  'disabled',
+  'starting',
+  'needs-approval',
+  'not-connected',
+  'serve-inactive',
+  'https-required',
+  'ready',
+  'error',
+]);
+
 export const api = {
   authStatus: () => request(AuthStatusSchema, 'GET', '/api/auth'),
   changePassword: (current: string | null, next: string | null) =>
@@ -55,17 +67,17 @@ export const api = {
   providers: () => request(z.array(ProviderInfoSchema), 'GET', '/api/providers'),
   aiClientStatus: () => request(z.object({
     enabled: z.boolean(),
-    state: z.enum(['unavailable', 'disabled', 'starting', 'needs-approval', 'not-connected', 'serve-inactive', 'ready', 'error']),
+    state: AiClientStateSchema,
     url: z.string().nullable(),
     loginUrl: z.string().nullable(),
   }), 'GET', '/api/integrations/ai-client'),
   enableAiClientLink: () => request(z.object({
-    state: z.enum(['unavailable', 'disabled', 'starting', 'needs-approval', 'not-connected', 'serve-inactive', 'ready', 'error']),
+    state: AiClientStateSchema,
     url: z.string().nullable(),
     loginUrl: z.string().nullable(),
   }), 'POST', '/api/integrations/ai-client/link', {}),
   disableAiClientLink: () => request(z.object({
-    state: z.enum(['unavailable', 'disabled', 'starting', 'needs-approval', 'not-connected', 'serve-inactive', 'ready', 'error']),
+    state: AiClientStateSchema,
     url: z.string().nullable(),
     loginUrl: z.string().nullable(),
   }), 'DELETE', '/api/integrations/ai-client/link'),

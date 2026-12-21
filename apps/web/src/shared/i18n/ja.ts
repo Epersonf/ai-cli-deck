@@ -735,6 +735,7 @@ export const ja: Messages = {
   'integrations.aiClient.disabled': 'オフ。Tailscale 接続は有効ではありません。',
   'integrations.aiClient.starting': 'プライベート接続を開始しています…',
   'integrations.aiClient.needs-approval': '続行するには Tailscale でこのデバイスを承認してください。',
+  'integrations.aiClient.https-required': 'Tailscale アカウントで HTTPS が無効です。login.tailscale.com/admin/dns で「Enable HTTPS」をオンにしてください。自動的に続行されます。',
   'integrations.aiClient.error': 'プライベート接続を開始できませんでした。',
   'integrations.aiClient.openLogin': 'デバイスを承認',
   'integrations.aiClient.disableLink': '安全な接続を停止',

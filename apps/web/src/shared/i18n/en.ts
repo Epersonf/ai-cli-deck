@@ -728,6 +728,7 @@ export const en = {
   'integrations.aiClient.disabled': 'Off. No Tailscale connection is active.',
   'integrations.aiClient.starting': 'Starting the private connection…',
   'integrations.aiClient.needs-approval': 'Approve this device in Tailscale to continue.',
+  'integrations.aiClient.https-required': 'HTTPS is off in your Tailscale account. Turn on “Enable HTTPS” at login.tailscale.com/admin/dns; this continues by itself.',
   'integrations.aiClient.error': 'Could not start the private connection.',
   'integrations.aiClient.openLogin': 'Approve device',
   'integrations.aiClient.disableLink': 'Stop secure link',

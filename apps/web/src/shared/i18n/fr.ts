@@ -747,6 +747,7 @@ export const fr: Messages = {
   'integrations.aiClient.disabled': 'Désactivé. Aucune connexion Tailscale active.',
   'integrations.aiClient.starting': 'Démarrage de la connexion privée…',
   'integrations.aiClient.needs-approval': 'Approuvez cet appareil dans Tailscale pour continuer.',
+  'integrations.aiClient.https-required': 'HTTPS est désactivé sur votre compte Tailscale. Activez « Enable HTTPS » sur login.tailscale.com/admin/dns ; la suite est automatique.',
   'integrations.aiClient.error': 'Impossible de démarrer la connexion privée.',
   'integrations.aiClient.openLogin': 'Approuver l’appareil',
   'integrations.aiClient.disableLink': 'Arrêter le lien sécurisé',

@@ -732,6 +732,7 @@ export const ru: Messages = {
   'integrations.aiClient.disabled': 'Выключено. Подключение Tailscale не активно.',
   'integrations.aiClient.starting': 'Запуск частного подключения…',
   'integrations.aiClient.needs-approval': 'Подтвердите это устройство в Tailscale.',
+  'integrations.aiClient.https-required': 'HTTPS отключён в вашем аккаунте Tailscale. Включите «Enable HTTPS» на login.tailscale.com/admin/dns; дальше всё продолжится само.',
   'integrations.aiClient.error': 'Не удалось запустить частное подключение.',
   'integrations.aiClient.openLogin': 'Подтвердить устройство',
   'integrations.aiClient.disableLink': 'Остановить защищённое подключение',

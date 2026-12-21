@@ -29,7 +29,12 @@ func (m *manager) run(node *tsnet.Server, stop <-chan struct{}) {
 		}
 		listener, err := node.ListenTLS("tcp", ":443")
 		if err != nil {
-			m.setStatus("error", "")
+			// HTTPS certificates are off for the whole tailnet: the person has to turn them on, then this retries.
+			if strings.Contains(err.Error(), "enable HTTPS") {
+				m.setStatus("https-required", "")
+			} else {
+				m.setStatus("error", "")
+			}
 			time.Sleep(2 * time.Second)
 			continue
 		}
