@@ -20,6 +20,7 @@ class Installer(private val ctx: Context, private val env: Env, private val log:
     }
 
     private val marker = File(env.rootfs, "opt/.deck-installed")
+    private val tsnetBinary = File(env.rootfs, "opt/deck-tsnet")
 
     /** The running bootstrap, so Stop can kill it: a second one would fight it for the apt/dpkg lock. */
     @Volatile private var proc: Process? = null
@@ -46,7 +47,8 @@ class Installer(private val ctx: Context, private val env: Env, private val log:
     private fun assetVersion(): String =
         ctx.assets.open("deck-version.txt").use { it.readBytes().decodeToString().trim() }
 
-    fun isCurrent(): Boolean = marker.exists() && marker.readText().trim() == assetVersion()
+    fun isCurrent(): Boolean = marker.exists() &&
+        marker.readText().trim() == assetVersion() && BundledBinaryIntegrity.isArm64Elf(tsnetBinary)
 
     /** Returns true on success. */
     fun ensure(): Boolean {
@@ -62,6 +64,10 @@ class Installer(private val ctx: Context, private val env: Env, private val log:
         log(env.en.getString(R.string.log_installing))
         killStaleProot()
         installAssets()
+        if (!BundledBinaryIntegrity.isArm64Elf(tsnetBinary)) {
+            log("[error] copied tsnet helper is not a valid ARM64 ELF")
+            return false
+        }
         val p = env.prootCommand("bash /opt/bootstrap.sh").start()
         proc = p
         p.inputStream.bufferedReader().forEachLine { log(it) }
