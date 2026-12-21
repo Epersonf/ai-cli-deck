@@ -57,20 +57,20 @@ func (m *manager) run(node *tsnet.Server, stop <-chan struct{}) {
 				m.setStatusCause("https-required", err.Error())
 			} else {
 				m.setStatusCause("error", "tailnet listener failed: "+err.Error())
-				m.logCause("tailnet listener failed: "+err.Error())
+				m.logCause("tailnet listener failed: " + err.Error())
 			}
 			time.Sleep(2 * time.Second)
 			continue
 		}
 		m.setListener(true)
 		m.setListenerAddress(listener.Addr().String())
-		m.setReady("https://"+host)
+		m.setReady("https://" + host)
 		if err := http.Serve(listener, m.proxy()); err != nil {
 			select {
 			case <-stop: // turned off or replaced: not an error
 			default:
 				m.setStatusCause("error", "tailnet listener stopped: "+err.Error()) // watchdog starts over
-				m.logCause("tailnet listener stopped: "+err.Error())
+				m.logCause("tailnet listener stopped: " + err.Error())
 			}
 		}
 		m.setListener(false)

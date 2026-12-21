@@ -24,11 +24,11 @@ type manager struct {
 	node         *tsnet.Server
 	stop         chan struct{}
 	// since is when the state last changed; the watchdog restarts a node stuck without being ready.
-	since        time.Time
-	offlineSince time.Time
-	restarts     int
-	listener     bool
-	listenerAddr string
+	since         time.Time
+	offlineSince  time.Time
+	restarts      int
+	listener      bool
+	listenerAddr  string
 	listenerProbe func() bool
 	proxyProbe    func() error
 	closeNode     func(*tsnet.Server)
