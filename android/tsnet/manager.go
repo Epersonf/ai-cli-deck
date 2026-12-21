@@ -3,6 +3,7 @@ package main
 import (
 	"sync"
 	"tailscale.com/tsnet"
+	"time"
 )
 
 type manager struct {
@@ -18,4 +19,7 @@ type manager struct {
 	upstream     string
 	node         *tsnet.Server
 	stop         chan struct{}
+	// since is when the state last changed; the watchdog restarts a node stuck without being ready.
+	since        time.Time
+	offlineSince time.Time
 }

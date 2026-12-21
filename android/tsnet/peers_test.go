@@ -70,3 +70,26 @@ func TestPipeClosesWhenThePeerPortIsDown(t *testing.T) {
 		t.Error("expected the connection to close")
 	}
 }
+
+func TestRememberEnabledSurvivesRestart(t *testing.T) {
+	dir := t.TempDir()
+	m := newManager(dir, "http://127.0.0.1:1")
+	if m.wanted() {
+		t.Fatal("a fresh state must not want the node on")
+	}
+	if err := m.rememberEnabled(true); err != nil {
+		t.Fatal(err)
+	}
+	if !newManager(dir, "http://127.0.0.1:1").wanted() {
+		t.Fatal("the choice to have it on must survive a helper restart")
+	}
+	if err := m.rememberEnabled(false); err != nil {
+		t.Fatal(err)
+	}
+	if m.wanted() {
+		t.Fatal("turning it off must stick")
+	}
+	if err := m.rememberEnabled(false); err != nil {
+		t.Fatal("turning off twice is fine")
+	}
+}

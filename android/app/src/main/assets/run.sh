@@ -35,8 +35,9 @@ fi
 export VITEST_MAX_WORKERS=2 VITEST_MAX_FORKS=2 VITEST_MAX_THREADS=2
 export JEST_WORKER_LIMIT=2
 
-# The embedded tsnet node stays disabled until the Deck integration settings start it.
-/opt/deck-tsnet >>/tmp/deck-tsnet.log 2>&1 &
+# The embedded tsnet node stays off until the Deck integration settings turn it on; once on, the helper brings it
+# back by itself after any restart, and this loop restarts the helper itself if it ever exits.
+( while true; do /opt/deck-tsnet >>/tmp/deck-tsnet.log 2>&1; sleep 2; done ) &
 
 export LD_PRELOAD=/opt/epoll_shim.so
 export DECK_HOST="${DECK_HOST:-127.0.0.1}"

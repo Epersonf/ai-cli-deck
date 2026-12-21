@@ -17,6 +17,8 @@ func main() {
 	if peer := os.Getenv("DECK_TAILNET_PEER_UPSTREAM"); peer != "" {
 		manager.peerUpstream = peer
 	}
+	manager.resume()
+	go manager.watch()
 	handler := guard(os.Getenv("DECK_TAILNET_SECRET"), manager.handler())
 	server := &http.Server{Addr: "127.0.0.1:7843", Handler: handler}
 	log.Fatal(server.ListenAndServe())

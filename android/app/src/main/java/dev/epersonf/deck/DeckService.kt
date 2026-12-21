@@ -25,6 +25,8 @@ class DeckService : Service() {
     @Volatile private var generation = 0
     private val locks by lazy { DeckLocks(this) }
     @Volatile private var proc: Process? = null
+    /** The server says an agent or a command is working (see WakeSignal). */
+    @Volatile private var serverBusy = false
     @Volatile private var installer: Installer? = null
     /** Lets the agents reach the phone; only exists while "Phone access" is on. */
     @Volatile private var phone: PhoneBridge? = null
@@ -66,6 +68,7 @@ class DeckService : Service() {
         var fails = 0
         val installer = Installer(this, env, ::log).also { this.installer = it }
         DeckDiagnostics.header(ui, env, ::log)
+        watchLocks(gen)
         while (alive(gen)) {
             try {
                 setStatus(gen, DeckState.INSTALLING)
@@ -98,11 +101,26 @@ class DeckService : Service() {
         Thread {
             try {
                 p.inputStream.bufferedReader().forEachLine { l ->
-                    if (l.startsWith("[deck-wake]")) { if (alive(gen)) locks.hold(l.trim().endsWith("1")) } else log(l)
+                    if (l.startsWith("[deck-wake]")) { if (alive(gen)) { serverBusy = l.trim().endsWith("1"); applyLocks() } } else log(l)
                     if (l.contains("Server listening")) setStatus(gen, DeckState.RUNNING, env.port)
                 }
             } catch (_: Exception) {}
         }.start()
+    }
+
+    /**
+     * The phone stays awake while an agent works, and while the private connection (Tailscale) is turned on:
+     * asleep, Android would cut the node off from the tailnet.
+     */
+    private fun applyLocks() = locks.hold(serverBusy || env.tailnetWanted())
+
+    /** Re-checks the locks now and then: turning the private connection on or off does not pass through here. */
+    private fun watchLocks(gen: Int) {
+        Thread {
+            try {
+                while (alive(gen)) { applyLocks(); Thread.sleep(10_000) }
+            } catch (_: InterruptedException) {}
+        }.also { it.isDaemon = true }.start()
     }
 
     /** Live "restarting in Ns" status, updated every second. */

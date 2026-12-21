@@ -5,7 +5,11 @@ import java.io.File
 
 /** Paths and the proot command line for the Ubuntu rootfs that hosts the deck. */
 class Env(ctx: Context) {
-    companion object { const val LOOPBACK = "127.0.0.1" }
+    companion object {
+        const val LOOPBACK = "127.0.0.1"
+        /** Where the tsnet helper keeps its state, inside the rootfs. */
+        const val TAILNET_STATE = "/root/.config/ai-cli-deck/tailscale"
+    }
 
     val nativeDir: String = ctx.applicationInfo.nativeLibraryDir
     val base: File = ctx.filesDir
@@ -36,6 +40,9 @@ class Env(ctx: Context) {
     /** "off", "shared" (only the folder "CLI Deck" of the phone storage) or "all" (the whole storage). */
     val phoneFiles: String get() = if (phoneAccess) prefs.getString("phone_files", "off") ?: "off" else "off"
     val password: String get() = prefs.getString("password", "") ?: ""
+
+    /** True while the person has the private connection turned on (the helper leaves this marker in its state). */
+    fun tailnetWanted(): Boolean = File(rootfs, TAILNET_STATE.removePrefix("/") + "/enabled").exists()
 
     /** Called before rootfs repair, while its old Deck configuration may still be readable. */
     fun preserveDeckConfig() = deckConfig.migrate()
@@ -71,7 +78,7 @@ class Env(ctx: Context) {
             "DECK_NAME" to deviceName,
             "DECK_CONFIG_DIR" to "/root/.config/ai-cli-deck",
             "DECK_STORAGE_ROOT" to "/",
-            "DECK_TAILNET_STATE" to "/root/.config/ai-cli-deck/tailscale",
+            "DECK_TAILNET_STATE" to TAILNET_STATE,
             "DECK_TAILNET_UPSTREAM" to "http://127.0.0.1:$port",
             "DECK_TAILNET_PEER_UPSTREAM" to "127.0.0.1:7850",
             "DECK_TAILNET_SECRET" to tailnetSecret,

@@ -6,7 +6,7 @@ import { ModalTitle } from '../../shared/ui/ModalTitle';
 import { useProfiles } from '../sessions/profilesStore';
 import { AIClientConnection } from './AIClientConnection';
 
-/** Shows configured MCP servers and Deck skills without exposing secret values. */
+/** Shows the AI client access and the configured MCP servers (never skills) without exposing secret values. */
 export function IntegrationsDialog({ onClose }: { onClose(): void }) {
   const t = useT();
   const providers = useProfiles((state) => state.providers);
@@ -19,7 +19,7 @@ export function IntegrationsDialog({ onClose }: { onClose(): void }) {
       return;
     }
     Promise.all(providers.map((provider) => api.integrations(provider.id)))
-      .then((groups) => setItems(groups.flat()))
+      .then((groups) => setItems(groups.flat().filter((item) => item.kind === 'mcp')))
       .catch((reason: unknown) => {
         setError(reason instanceof Error ? reason.message : String(reason));
       });

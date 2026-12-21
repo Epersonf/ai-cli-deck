@@ -1,7 +1,9 @@
 package main
 
+// stopNode is the person turning the node off: it stays off, also after a restart.
 func (m *manager) stopNode() {
 	m.mu.Lock()
+	_ = m.rememberEnabled(false)
 	node := m.node
 	stop := m.stop
 	m.node = nil

@@ -55,4 +55,27 @@ describe('integrations dialog', () => {
     expect(host.querySelector('select')).toBeNull();
     await act(async () => root.unmount());
   });
+
+  it('lists only real integrations, never skills', async () => {
+    vi.mocked(api.integrations).mockResolvedValue(
+      ['caveman', 'grill-me', 'browser-harness', 'other-skill'].map((name) => ({
+        kind: 'skill' as const,
+        name,
+        source: 'deck' as const,
+        scope: 'claude',
+        state: 'ready' as const,
+        detail: null,
+        secrets: [],
+      })).concat([
+        { kind: 'mcp' as never, name: 'private', source: 'provider', scope: 'claude', state: 'unknown', detail: null, secrets: [] } as never,
+      ]),
+    );
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    await act(async () => root.render(<IntegrationsDialog onClose={() => undefined} />));
+    expect(host.textContent).toContain('private');
+    for (const name of ['caveman', 'grill-me', 'browser-harness', 'other-skill'])
+      expect(host.textContent).not.toContain(name);
+    await act(async () => root.unmount());
+  });
 });

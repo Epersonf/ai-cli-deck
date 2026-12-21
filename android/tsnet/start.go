@@ -4,8 +4,10 @@ import (
 	"fmt"
 	"os"
 	"tailscale.com/tsnet"
+	"time"
 )
 
+// start turns the node on and remembers that the person wants it on, so it comes back by itself after a restart.
 func (m *manager) start() error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -15,6 +17,16 @@ func (m *manager) start() error {
 	if err := os.MkdirAll(m.stateDir, 0700); err != nil {
 		return fmt.Errorf("create private state: %w", err)
 	}
+	if err := m.rememberEnabled(true); err != nil {
+		return err
+	}
+	m.launch()
+	return nil
+}
+
+// launch starts a node; the caller holds the lock and has made sure there is none.
+func (m *manager) launch() {
+	m.since = time.Now()
 	m.state = "starting"
 	m.url = ""
 	m.loginURL = ""
@@ -22,5 +34,4 @@ func (m *manager) start() error {
 	m.stop = make(chan struct{})
 	m.node = &tsnet.Server{Dir: m.stateDir, Hostname: "deck", UserLogf: m.captureLoginURL}
 	go m.run(m.node, m.stop)
-	return nil
 }

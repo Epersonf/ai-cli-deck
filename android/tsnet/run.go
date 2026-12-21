@@ -9,6 +9,9 @@ import (
 )
 
 func (m *manager) run(node *tsnet.Server, stop <-chan struct{}) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go func() { <-stop; cancel() }()
 	peersStarted := false
 	for {
 		select {
@@ -16,7 +19,12 @@ func (m *manager) run(node *tsnet.Server, stop <-chan struct{}) {
 			return
 		default:
 		}
-		state, err := node.Up(context.Background())
+		state, err := node.Up(ctx)
+		select {
+		case <-stop: // turned off or replaced while waiting: leave the new node's state alone
+			return
+		default:
+		}
 		if err != nil || state == nil || state.Self == nil {
 			m.setStatus("needs-approval", "")
 			time.Sleep(2 * time.Second)
@@ -47,7 +55,11 @@ func (m *manager) run(node *tsnet.Server, stop <-chan struct{}) {
 		}
 		m.setStatus("ready", "https://"+host)
 		if err := http.Serve(listener, m.proxy()); err != nil {
-			m.setStatus("error", "")
+			select {
+			case <-stop: // turned off or replaced: not an error
+			default:
+				m.setStatus("error", "") // the watchdog starts over
+			}
 		}
 		return
 	}
