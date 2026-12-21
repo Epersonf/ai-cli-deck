@@ -55,9 +55,24 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+}
+.archived-heading .drawer-back {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: var(--ctl);
+  max-width: 42%;
+  padding-inline: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .archived-heading h3 {
   margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .app.wide .desktop-session-sidebar {
   position: relative;

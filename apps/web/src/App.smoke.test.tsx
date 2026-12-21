@@ -134,6 +134,27 @@ describe('App smoke', () => {
     expect($('.archived-heading')?.textContent).toContain('Archived');
   });
 
+  it('lists archived root and child chats from every profile', async () => {
+    const { useSessions } = await import('./features/sessions/sessionsStore');
+    const { makeSession } = await import('./testing/fixtures');
+    const all = [
+      { ...makeSession('s1', '/work/a', 'claude'), archivedAt: '2026-01-01T00:00:00Z' },
+      { ...makeSession('s2', '/work/b', 'codex'), archivedAt: '2026-01-02T00:00:00Z', parentId: 'root' },
+    ];
+    useSessions.setState({ sessions: all });
+    vi.stubGlobal('fetch', async (url: string) => {
+      if (url === '/api/sessions') return new Response(JSON.stringify(all));
+      const { fakeApi } = await import('./testing/fixtures');
+      return fakeApi(url);
+    });
+    await mount();
+    await act(async () => { await useSessions.getState().refresh(); });
+    click($('button[aria-label="All chats"]'));
+    click($('.drawer-back'));
+    click(document.querySelector('.drawer-action-row button:last-child'));
+    expect(document.querySelectorAll('.session-row')).toHaveLength(2);
+  });
+
   it('searches the terminals of one profile by name', async () => {
     await mount();
     click($('button[aria-label="All chats"]'));

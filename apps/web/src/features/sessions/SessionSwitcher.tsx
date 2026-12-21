@@ -85,9 +85,7 @@ export function SessionSwitcher({ wide, onNew, onProfile, onClose }: Props) {
               <h3>{t('switcher.archived')}</h3>
             </div>
             <ArchivedChats
-              sessions={sessions.filter(
-                (session) => session.archivedAt !== null && session.parentId === null,
-              )}
+              sessions={sessions.filter((session) => session.archivedAt !== null)}
               activeId={activeId}
               onPick={pick}
             />
