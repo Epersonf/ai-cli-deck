@@ -20,3 +20,15 @@ func (m *manager) setReady(url string) {
 	if m.state != "ready" { m.since = time.Now() }
 	m.state, m.url, m.cause = "ready", url, ""
 }
+
+func (m *manager) setListener(ready bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.listener = ready
+}
+
+func (m *manager) setCause(cause string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.cause = cause
+}

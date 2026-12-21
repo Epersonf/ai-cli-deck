@@ -134,3 +134,26 @@ func TestHealthCauseTracksListenerAndProxy(t *testing.T) {
 		t.Fatalf("healthy cause = %q", got)
 	}
 }
+
+func TestRestartDelayIsCapped(t *testing.T) {
+	if got := restartDelay(1); got != 2*time.Second {
+		t.Fatalf("first retry delay = %s", got)
+	}
+	if got := restartDelay(20); got != 32*time.Second {
+		t.Fatalf("capped retry delay = %s", got)
+	}
+}
+
+func TestStopInvalidatesPendingRestart(t *testing.T) {
+	m := newManager(t.TempDir(), "http://127.0.0.1:1")
+	m.mu.Lock()
+	m.generation = 8
+	m.restarting = true
+	m.mu.Unlock()
+	m.stopNode()
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.generation != 9 || m.restarting {
+		t.Fatalf("stop state generation=%d restarting=%v", m.generation, m.restarting)
+	}
+}

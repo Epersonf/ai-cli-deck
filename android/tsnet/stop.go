@@ -9,10 +9,13 @@ func (m *manager) stopNode() {
 	m.node = nil
 	m.generation++
 	m.restarts = 0
+	m.restarting = false
 	m.stop = nil
 	m.url = ""
 	m.loginURL = ""
 	m.host = ""
+	m.cause = ""
+	m.listener = false
 	m.state = "disabled"
 	m.mu.Unlock()
 	if stop != nil {
