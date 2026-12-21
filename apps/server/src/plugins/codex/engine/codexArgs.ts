@@ -30,7 +30,7 @@ export function codexArgs(spec: AgentSpec, chatId: string | null): string[] {
 export function codexConfigArgs(spec: AgentSpec): string[] {
   const args: string[] = [];
   const config: Record<string, string> = {
-    sandbox_mode: toml(SANDBOX[spec.mode]),
+    sandbox_mode: toml(spec.mode === 'default' && isProot(spec.env) ? 'danger-full-access' : SANDBOX[spec.mode]),
     approval_policy: toml('never'),
     // Bound retained tool output; the agent can request missing ranges explicitly.
     tool_output_token_limit: '6000',
@@ -42,4 +42,8 @@ export function codexConfigArgs(spec: AgentSpec): string[] {
     config['model_auto_compact_token_limit'] = String(spec.autoCompact);
   for (const [key, value] of Object.entries(config)) args.push('-c', `${key}=${value}`);
   return args;
+}
+
+function isProot(env: Record<string, string>): boolean {
+  return env['ANDROID_ROOT'] !== undefined || env['PREFIX']?.includes('/com.termux/') === true;
 }

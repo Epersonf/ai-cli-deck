@@ -18,6 +18,12 @@ describe('Codex exec arguments', () => {
     guide: 'say "hi"\nplease',
   };
 
+  it('uses full access for Android proot while preserving the desktop sandbox', () => {
+    const args = codexArgs({ ...spec, mode: 'default', env: { ANDROID_ROOT: '/system' } }, null);
+    expect(args).toContain('sandbox_mode="danger-full-access"');
+    expect(codexArgs({ ...spec, mode: 'default' }, null)).toContain('sandbox_mode="workspace-write"');
+  });
+
   it('starts a thread read-only in plan mode, with the deck MCP server and briefing', () => {
     const args = codexArgs(spec, null);
     expect(args.slice(0, 3)).toEqual(['exec', '--json', '--skip-git-repo-check']);
