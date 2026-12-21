@@ -88,10 +88,10 @@ class Installer(private val ctx: Context, private val env: Env, private val log:
             val dest = if (name == "deck-src.bin") "deck-src.tar.gz" else name
             val out = File(env.rootfs, "opt/$dest")
             ctx.assets.open(name).use { input ->
-                if (name.endsWith(".bin")) {
+                if (name.endsWith(".bin") || name == "deck-tsnet") {
                     FileOutputStream(out).use { input.copyTo(it) }
                 } else {
-                    // Scripts run under Linux: a checkout with CRLF line endings would break them.
+                    // Text scripts only (binaries are copied byte-for-byte above): CRLF would break them under Linux.
                     out.writeText(input.readBytes().decodeToString().replace("\r\n", "\n"))
                 }
             }
