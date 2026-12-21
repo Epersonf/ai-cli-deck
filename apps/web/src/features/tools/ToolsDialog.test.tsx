@@ -18,6 +18,7 @@ const OFF = {
   graphifyReady: false,
   browserHarnessReady: false,
   message: null,
+  installs: {},
 };
 const RTK = { enabled: false, binaryReady: false, supportedAgents: [], message: null };
 
@@ -121,6 +122,29 @@ describe('tools dialog', () => {
     expect(host.querySelector('[data-tool="graphify"] .error')?.textContent).toContain(
       'no network',
     );
+  });
+
+  it('follows an install with a bar and the command output while the switch request waits', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const { host, toggle } = await open();
+      vi.spyOn(api, 'setAgentTools').mockReturnValue(new Promise(() => undefined));
+      await toggle('graphify');
+      expect(host.querySelector('[role="progressbar"]')).toBeNull();
+      vi.mocked(api.agentTools).mockResolvedValue({
+        ...OFF,
+        installs: { graphify: { state: 'running', percent: 42, step: 'pip', lines: ['Collecting networkx'] } },
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1100);
+      });
+      const bar = host.querySelector('[data-tool="graphify"] [role="progressbar"]');
+      expect(bar?.getAttribute('aria-valuenow')).toBe('42');
+      expect(host.querySelector('[data-tool="graphify"]')?.textContent).toContain('Installing packages');
+      expect(host.querySelector('[data-tool="graphify"] .install-log')?.textContent).toContain('Collecting networkx');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('shows a failed RTK switch on the RTK row', async () => {

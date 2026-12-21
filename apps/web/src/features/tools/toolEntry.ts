@@ -2,12 +2,21 @@
 /** Which list of the deck an entry belongs to: tools, or skills (prompts the agent follows). */
 export type ToolGroup = 'tools' | 'skills';
 
+/** An install under way (or failed): a bar and the tail of the command output. */
+export interface ToolProgress {
+  percent: number;
+  label: string;
+  lines: string[];
+  failed: boolean;
+}
+
 export interface ToolEntry {
   id: string;
   group: ToolGroup;
   name: string;
   description: string;
   notes: { text: string; kind?: 'error' | 'status' }[];
+  progress?: ToolProgress;
   enabled: boolean;
   loading: boolean;
   /** Not loaded yet, or a change is being applied. */

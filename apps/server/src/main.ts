@@ -53,7 +53,7 @@ export async function startServer(): Promise<FastifyInstance> {
   const phone = phoneFromEnv(process.env); // before sessions copy the environment
   const { config, paths } = await loadConfig(process.env);
   const auth = await createAuth(paths.configDir, config.host, config.password);
-  const tailnet = new TailscaleStatus(config.port);
+  const tailnet = new TailscaleStatus();
   assertSecureBind(config.host, auth.required);
   const here = dirname(fileURLToPath(import.meta.url));
   const appRoot = process.env['DECK_APP_ROOT'] ?? resolve(here, '..', '..', '..');

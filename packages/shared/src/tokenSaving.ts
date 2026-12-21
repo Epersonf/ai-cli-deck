@@ -28,9 +28,22 @@ export const AgentToolsSettingsSchema = z.object({
 });
 export type AgentToolsSettings = z.infer<typeof AgentToolsSettingsSchema>;
 
+/** Where an optional tool's install stands: a bar (0-100), the step it is on and the tail of the command output. */
+export const InstallProgressSchema = z.object({
+  state: z.enum(['running', 'done', 'error']),
+  percent: z.number().min(0).max(100),
+  /** Which step runs now: the web app translates it. */
+  step: z.enum(['venv', 'pip', 'browser']),
+  lines: z.array(z.string()),
+});
+export type InstallProgress = z.infer<typeof InstallProgressSchema>;
+
 export const AgentToolsStatusSchema = AgentToolsSettingsSchema.extend({
   graphifyReady: z.boolean(),
   browserHarnessReady: z.boolean(),
   message: z.string().nullable(),
+  installs: z
+    .object({ graphify: InstallProgressSchema.optional(), browserHarness: InstallProgressSchema.optional() })
+    .default({}),
 });
 export type AgentToolsStatus = z.infer<typeof AgentToolsStatusSchema>;

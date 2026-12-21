@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 const reason = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
@@ -16,6 +16,10 @@ export function useServerSettings<T>(load: () => Promise<T>) {
       alive = false;
     };
   }, [load]);
+  /** Reads the settings again without touching `busy`, e.g. to follow an install that runs on the server. */
+  const refresh = useCallback(() => {
+    load().then(setStatus).catch(() => undefined);
+  }, [load]);
   /** Resolves true when the server accepted the change. */
   const save = (change: Promise<T>): Promise<boolean> => {
     setBusy(true);
@@ -25,5 +29,5 @@ export function useServerSettings<T>(load: () => Promise<T>) {
       .catch((e: unknown) => (setError(reason(e)), false))
       .finally(() => setBusy(false));
   };
-  return { status, busy, error, loading: status === null && error === null, save };
+  return { status, busy, error, loading: status === null && error === null, save, refresh };
 }

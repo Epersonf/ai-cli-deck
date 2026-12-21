@@ -66,11 +66,17 @@ export class AgentToolsService {
   }
 
   status(): AgentToolsStatus {
+    const graphify = this.graphify.progress.snapshot();
+    const browserHarness = this.browserHarness.progress.snapshot();
     return {
       ...this.settings,
       graphifyReady: this.graphify.ready,
       browserHarnessReady: this.browserHarness.ready,
       message: this.message,
+      installs: {
+        ...(graphify ? { graphify } : {}),
+        ...(browserHarness ? { browserHarness } : {}),
+      },
     };
   }
 

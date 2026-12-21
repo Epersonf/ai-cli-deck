@@ -244,6 +244,10 @@ export const en = {
     'Installs Graphify from the local dependency source. Ask a chat to build a graph when useful; indexing can take time and tokens.',
   'agentTools.graphifyReady':
     'Graphify is ready in new chats. Existing graphs are queried first; graph building remains on request.',
+  'agentTools.progress.venv': 'Preparing Python environment',
+  'agentTools.progress.pip': 'Installing packages',
+  'agentTools.progress.browser': 'Downloading Chromium',
+  'agentTools.progress.log': 'Installation log',
   'agentTools.graphifyInstalling': 'Installing Graphify… this can take a few minutes.',
   'saver.auto': 'Automatic (Android app or low battery)',
   'saver.on': 'Always on',

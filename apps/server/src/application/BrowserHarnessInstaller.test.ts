@@ -61,3 +61,28 @@ describe('Browser Harness installer', () => {
     expect(installer.ready).toBe(false);
   });
 });
+
+describe('Browser Harness install progress', () => {
+  it('reports the steps and ends at 100', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'browser-harness-'));
+    dirs.push(dir);
+    const home = join(dir, 'agent-tools', 'browser-harness');
+    const steps: string[] = [];
+    const installer = new BrowserHarnessInstaller({
+      home,
+      run: async (_command, args, _env, _timeout, onLine) => {
+        steps.push(installer.progress.snapshot()?.step ?? '');
+        onLine?.(`output of ${args[0]}`);
+        if (args.includes('pip')) {
+          mkdirSync(join(home, 'bin'), { recursive: true });
+          writeFileSync(join(home, 'bin', 'browser-use'), '');
+        }
+        return '';
+      },
+    });
+    await installer.install();
+    expect(steps).toEqual(['venv', 'pip', 'browser']);
+    expect(installer.progress.snapshot()).toMatchObject({ state: 'done', percent: 100 });
+    expect(installer.progress.snapshot()?.lines).toContain('output of install');
+  });
+});
