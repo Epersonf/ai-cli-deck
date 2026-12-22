@@ -51,8 +51,8 @@ export function SettingsDialog({ onClose }: { onClose(): void }) {
           </button>
         </div>
         <div className="setting">
-          <h3>Resources and performance</h3>
-          <p className="hint">Monitor CPU, memory, temperature sensors where available, and queued chat work.</p>
+          <h3>Overload protection</h3>
+          <p className="hint">Monitor and limit CPU, memory, temperature and concurrent chat work.</p>
           <button type="button" onClick={() => setResourcesOpen(true)}>Open resources</button>
         </div>
         <div className="setting">

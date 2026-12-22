@@ -52,6 +52,25 @@ const ThermalStatusSchema = z.object({
   totalMemoryBytes: z.number(),
   memoryUsedPercent: z.number(),
   cpuPercent: z.number().nullable(),
+  settings: z.object({
+    maxConcurrentChats: z.number(),
+    temperatureLimitC: z.number(),
+    memoryReserveMiB: z.number(),
+    memoryPerChatMiB: z.number(),
+    cpuPausePercent: z.number(),
+  }),
+});
+const ChatResourceSettingsSchema = z.object({
+  maxConcurrentTurns: z.number(),
+  temperatureLimitC: z.number(),
+  memoryBudgetMiB: z.number(),
+});
+const ResourceAuditSchema = z.object({
+  at: z.string(),
+  actor: z.enum(['deck-ui', 'external-ai-client']),
+  scope: z.enum(['global', 'chat']),
+  target: z.string(),
+  changed: z.record(z.string(), z.object({ before: z.unknown(), after: z.unknown() })),
 });
 
 export const api = {
@@ -112,7 +131,12 @@ export const api = {
     elapsedMs: z.number().nonnegative().optional(),
   }), 'DELETE', '/api/integrations/ai-client/link'),
   resourcesStatus: () => request(ThermalStatusSchema, 'GET', '/api/resources/performance'),
-  setTemperatureLimit: (thresholdC: number) => request(ThermalStatusSchema, 'PUT', '/api/resources/performance', { thresholdC }),
+  updateResourceSettings: (settings: Partial<{ maxConcurrentChats: number; temperatureLimitC: number; memoryReserveMiB: number; memoryPerChatMiB: number; cpuPausePercent: number }>) =>
+    request(ThermalStatusSchema, 'PUT', '/api/resources/performance', settings),
+  chatResourceSettings: (chatId: string) => request(z.object({ chatId: z.string(), chatSettings: ChatResourceSettingsSchema, globalSettings: ThermalStatusSchema.shape.settings }), 'GET', `/api/chats/${enc(chatId)}/resources`),
+  updateChatResourceSettings: (chatId: string, settings: Partial<{ maxConcurrentTurns: number; temperatureLimitC: number; memoryBudgetMiB: number }>) =>
+    request(z.object({ chatId: z.string(), chatSettings: ChatResourceSettingsSchema, globalSettings: ThermalStatusSchema.shape.settings }), 'PUT', `/api/chats/${enc(chatId)}/resources`, settings),
+  resourceAudit: () => request(z.object({ entries: z.array(ResourceAuditSchema) }), 'GET', '/api/resources/performance/audit'),
   integrations: (profile: string) =>
     request(ActiveIntegrationListSchema, 'GET', `/api/profiles/${enc(profile)}/integrations`),
   sessions: () => request(z.array(SessionSchema), 'GET', '/api/sessions'),

@@ -91,6 +91,16 @@
   font-variant: small-caps;
   letter-spacing: 0.06em;
 }
+.setting-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+.setting-grid label {
+  display: grid;
+  gap: 5px;
+}
 .choice {
   display: flex;
   gap: 10px;

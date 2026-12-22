@@ -11,6 +11,8 @@ POST /api/chats/:id/messages with {"text":"...","author":"your chosen display na
 GET /api/files?sessionId=:id&path=... and GET /api/chats/:id/tree to read files in that chat's workspace.
 GET /api/chats/:id/git and GET /api/chats/:id/git/diff?path=... for Git status and diffs.
 GET /api/approvals and POST /api/approvals/:id/decision to inspect and handle execution requests for chats you created.
+GET /api/resources/performance to inspect CPU, memory, temperature, current work and overload ceilings. PUT /api/resources/performance may update maxConcurrentChats (1-8), temperatureLimitC (35-50 °C), memoryReserveMiB (512-8192), memoryPerChatMiB (128-2048) and cpuPausePercent (50-95). GET /api/resources/performance/audit lists attributed changes.
+GET /api/chats/:id/resources and PUT /api/chats/:id/resources manage that chat's maxConcurrentTurns (1-8), temperatureLimitC and memoryBudgetMiB. A chat's values cannot exceed the global settings or hard safety ceilings.
 PATCH /api/chats/:id/archive with {"archived":true|false} to archive or restore; DELETE /api/chats/:id deletes a chat. Do either only when asked.
 Send file edits and commands through Deck chats, never through a separate execution path. Poll in bounded intervals and report completion, errors, and pending approvals.`;
 }

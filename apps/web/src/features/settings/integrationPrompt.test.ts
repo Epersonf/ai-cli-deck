@@ -1,0 +1,13 @@
+import { describe, expect, it } from 'vitest';
+import { integrationPrompt } from './integrationPrompt';
+
+describe('AI client resource API instructions', () => {
+  it('documents authenticated global and chat overload settings with safe bounds', () => {
+    const prompt = integrationPrompt('https://deck.example.ts.net');
+    expect(prompt).toContain('PUT /api/resources/performance');
+    expect(prompt).toContain('GET /api/resources/performance/audit');
+    expect(prompt).toContain('PUT /api/chats/:id/resources');
+    expect(prompt).toContain('hard safety ceilings');
+    expect(prompt).not.toContain('x-deck-token:');
+  });
+});
