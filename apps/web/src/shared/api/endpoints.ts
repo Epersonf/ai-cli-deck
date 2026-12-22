@@ -40,6 +40,16 @@ const AiClientStateSchema = z.enum([
   'ready',
   'error',
 ]);
+const ThermalStatusSchema = z.object({
+  temperatureC: z.number().nullable(),
+  thresholdC: z.number(),
+  activeChats: z.number(),
+  queuedChats: z.number(),
+  maxConcurrentChats: z.number(),
+  paused: z.boolean(),
+  reason: z.string().nullable(),
+  freeMemoryBytes: z.number(),
+});
 
 export const api = {
   authStatus: () => request(AuthStatusSchema, 'GET', '/api/auth'),
@@ -70,17 +80,36 @@ export const api = {
     state: AiClientStateSchema,
     url: z.string().nullable(),
     loginUrl: z.string().nullable(),
-  }), 'GET', '/api/integrations/ai-client'),
+    cause: z.string().nullable().optional(),
+    stage: z.string().optional(),
+    elapsedMs: z.number().nonnegative().optional(),
+  }), 'GET', '/api/integrations/ai-client', undefined, { signal: AbortSignal.timeout(4000) }),
   enableAiClientLink: () => request(z.object({
     state: AiClientStateSchema,
     url: z.string().nullable(),
     loginUrl: z.string().nullable(),
+    cause: z.string().nullable().optional(),
+    stage: z.string().optional(),
+    elapsedMs: z.number().nonnegative().optional(),
   }), 'POST', '/api/integrations/ai-client/link', {}),
+  reconnectAiClientLink: () => request(z.object({
+    state: AiClientStateSchema,
+    url: z.string().nullable(),
+    loginUrl: z.string().nullable(),
+    cause: z.string().nullable().optional(),
+    stage: z.string().optional(),
+    elapsedMs: z.number().nonnegative().optional(),
+  }), 'POST', '/api/integrations/ai-client/reconnect', {}),
   disableAiClientLink: () => request(z.object({
     state: AiClientStateSchema,
     url: z.string().nullable(),
     loginUrl: z.string().nullable(),
+    cause: z.string().nullable().optional(),
+    stage: z.string().optional(),
+    elapsedMs: z.number().nonnegative().optional(),
   }), 'DELETE', '/api/integrations/ai-client/link'),
+  thermalStatus: () => request(ThermalStatusSchema, 'GET', '/api/resources/thermal'),
+  setThermalThreshold: (thresholdC: number) => request(ThermalStatusSchema, 'PUT', '/api/resources/thermal', { thresholdC }),
   integrations: (profile: string) =>
     request(ActiveIntegrationListSchema, 'GET', `/api/profiles/${enc(profile)}/integrations`),
   sessions: () => request(z.array(SessionSchema), 'GET', '/api/sessions'),

@@ -35,7 +35,7 @@ describe('Browser Harness installer', () => {
     expect(installer.ready).toBe(true);
     expect(calls.map(({ args }) => args)).toEqual([
       ['-m', 'venv', '--clear', installer.home],
-      ['-m', 'pip', 'install', '--disable-pip-version-check', '--no-input', 'browser-use'],
+      ['-m', 'pip', 'install', '--disable-pip-version-check', '--no-input', 'browser-use==1.0.12'],
       ['install'],
     ]);
   });
@@ -59,6 +59,31 @@ describe('Browser Harness installer', () => {
       message: 'Could not install Browser Harness: package unavailable',
     });
     expect(installer.ready).toBe(false);
+  });
+
+  it('falls back to pip Playwright and headless Chromium when uvx is absent', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'browser-harness-fallback-'));
+    dirs.push(dir);
+    const home = join(dir, 'venv');
+    const calls: string[][] = [];
+    const installer = new BrowserHarnessInstaller({
+      home,
+      run: async (command, args) => {
+        calls.push([command, ...args]);
+        if (args[0] === 'install') throw new Error('uvx not found');
+        if (args.some((arg) => arg.startsWith('browser-use=='))) {
+          mkdirSync(join(home, 'bin'), { recursive: true });
+          writeFileSync(join(home, 'bin', 'browser-use'), '');
+        }
+        return '';
+      },
+    });
+    await installer.install();
+    expect(installer.ready).toBe(true);
+    expect(calls.slice(-2).map((call) => call.slice(1))).toEqual([
+      ['-m', 'pip', 'install', '--disable-pip-version-check', '--no-input', 'playwright==1.66.1'],
+      ['-m', 'playwright', 'install', 'chromium'],
+    ]);
   });
 });
 

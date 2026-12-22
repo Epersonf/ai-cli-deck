@@ -15,6 +15,7 @@ async function app() {
         ? { state: 'ready', url: 'https://deck.tailnet.ts.net', loginUrl: null }
         : { state: 'disabled', url: null, loginUrl: null },
       enable: async () => { enabled = true; return { state: 'ready', url: 'https://deck.tailnet.ts.net', loginUrl: null }; },
+      reconnect: async () => ({ state: 'starting', url: null, loginUrl: null, cause: 'manual reconnect requested' }),
       disable: async () => { enabled = false; return { state: 'disabled', url: null, loginUrl: null }; },
     },
   } as unknown as Container);
@@ -37,5 +38,12 @@ describe('AI client token routes', () => {
     const disabled = await server.inject({ method: 'DELETE', url: '/api/integrations/ai-client/link' });
     expect(disabled.statusCode).toBe(200);
     expect(disabled.json()).toMatchObject({ state: 'disabled' });
+  }, 15_000);
+
+  it('exposes a manual reconnect action for an unavailable tailnet helper', async () => {
+    const server = await app();
+    const result = await server.inject({ method: 'POST', url: '/api/integrations/ai-client/reconnect' });
+    expect(result.statusCode).toBe(200);
+    expect(result.json()).toMatchObject({ state: 'starting', cause: 'manual reconnect requested' });
   });
 });

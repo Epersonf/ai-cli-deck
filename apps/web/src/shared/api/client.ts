@@ -33,8 +33,8 @@ async function failure(response: Response): Promise<ApiError> {
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 /** Sends a request to the deck this page shows and validates the response against `schema`. */
-export const request = <T>(schema: z.ZodType<T>, method: Method, path: string, body?: unknown) =>
-  send(schema, method, API_BASE + path, body);
+export const request = <T>(schema: z.ZodType<T>, method: Method, path: string, body?: unknown, options?: Pick<RequestInit, 'signal'>) =>
+  send(schema, method, API_BASE + path, body, options);
 
 /** The same, always to this deck (the one serving the page), even on a paired deck's app. */
 export const requestHere = <T>(
@@ -49,12 +49,13 @@ async function send<T>(
   method: Method,
   path: string,
   body?: unknown,
+  options?: Pick<RequestInit, 'signal'>,
 ): Promise<T> {
   const headers: Record<string, string> = {};
   const token = getToken();
   if (token !== null) headers[TOKEN_HEADER] = token;
   if (body !== undefined) headers['content-type'] = 'application/json';
-  const init: RequestInit = { method, headers };
+  const init: RequestInit = { ...options, method, headers };
   if (body !== undefined) init.body = JSON.stringify(body);
   const response = await fetch(path, init);
   if (!response.ok) {

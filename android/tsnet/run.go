@@ -32,9 +32,6 @@ func (m *manager) run(node *tsnet.Server, stop <-chan struct{}) {
 				cause = err.Error()
 			}
 			m.setStatusCause("needs-approval", cause)
-			if err != nil {
-				m.logCause("node startup failed: " + err.Error())
-			}
 			time.Sleep(2 * time.Second)
 			continue
 		}
@@ -50,6 +47,7 @@ func (m *manager) run(node *tsnet.Server, stop <-chan struct{}) {
 			peersStarted = true
 			go m.forwardPeers(node, stop)
 		}
+		m.setStage("https-listener-starting", "")
 		listener, err := node.ListenTLS("tcp", ":443")
 		if err != nil {
 			// HTTPS certificates are off for the whole tailnet: the person has to turn them on, then this retries.
@@ -57,20 +55,19 @@ func (m *manager) run(node *tsnet.Server, stop <-chan struct{}) {
 				m.setStatusCause("https-required", err.Error())
 			} else {
 				m.setStatusCause("error", "tailnet listener failed: "+err.Error())
-				m.logCause("tailnet listener failed: " + err.Error())
 			}
 			time.Sleep(2 * time.Second)
 			continue
 		}
 		m.setListener(true)
 		m.setListenerAddress(listener.Addr().String())
+		m.setStage("proxy-checking", "")
 		m.setReady("https://" + host)
 		if err := http.Serve(listener, m.proxy()); err != nil {
 			select {
 			case <-stop: // turned off or replaced: not an error
 			default:
 				m.setStatusCause("error", "tailnet listener stopped: "+err.Error()) // watchdog starts over
-				m.logCause("tailnet listener stopped: " + err.Error())
 			}
 		}
 		m.setListener(false)

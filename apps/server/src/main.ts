@@ -28,6 +28,7 @@ import { phoneFromEnv } from './infrastructure/phone/HttpPhoneBridge.js';
 import { FileChatLog } from './infrastructure/store/FileChatLog.js';
 import { SqliteExternalExecAudit } from './infrastructure/store/SqliteExternalExecAudit.js';
 import { ExternalCommandRunner } from './application/ExternalCommandRunner.js';
+import { ExternalRuntimeEvents } from './application/ExternalRuntimeEvents.js';
 import { createSignIn } from './infrastructure/signin/signInWiring.js';
 import { createVoice } from './infrastructure/voice/voiceWiring.js';
 import { createAgentPort } from './infrastructure/agents/agentPort.js';
@@ -50,12 +51,22 @@ import { SecretEnvWriter } from './infrastructure/machine/SecretEnvWriter.js';
 import { StorageInspector } from './infrastructure/fs/StorageInspector.js';
 import { TemporaryFileCleaner } from './infrastructure/fs/TemporaryFileCleaner.js';
 import { TailscaleStatus } from './infrastructure/network/TailscaleStatus.js';
+import { ThermalExecutionGate } from './application/ThermalExecutionGate.js';
 export async function startServer(): Promise<FastifyInstance> {
   new TemporaryFileCleaner().start();
   const phone = phoneFromEnv(process.env); // before sessions copy the environment
   const { config, paths } = await loadConfig(process.env);
+  const thermal = new ThermalExecutionGate(Number(process.env['DECK_MAX_CONCURRENT_CHATS'] ?? 1), phone, join(paths.stateDir, 'thermal.json'));
+  await thermal.restore();
+  thermal.start();
   const auth = await createAuth(paths.configDir, config.host, config.password);
-  const tailnet = new TailscaleStatus();
+  const tailnet = new TailscaleStatus(undefined, undefined, join(paths.stateDir, 'tailnet-host.txt'));
+  await tailnet.restore();
+  await tailnet.read();
+  const externalRuntimeEvents = new ExternalRuntimeEvents([
+    join(paths.stateDir, 'runtime-events.jsonl'),
+    join(paths.stateDir, 'tailscale', 'runtime-events.jsonl'),
+  ]);
   assertSecureBind(config.host, auth.required);
   const here = dirname(fileURLToPath(import.meta.url));
   const appRoot = process.env['DECK_APP_ROOT'] ?? resolve(here, '..', '..', '..');
@@ -98,6 +109,7 @@ export async function startServer(): Promise<FastifyInstance> {
     pairedDevices: () => network.network.peers().map((peer) => peer.name),
   });
   const sessions = new SessionManager({
+    executionGate: thermal,
     limits: kept.limits,
     models: kept.models,
     catalog: kept.catalog,
@@ -128,8 +140,10 @@ export async function startServer(): Promise<FastifyInstance> {
   const externalExecAudit = await SqliteExternalExecAudit.open(join(paths.stateDir, 'external-exec-audit.sqlite'));
   const externalExec = new ExternalCommandRunner(externalExecAudit, config.defaultCwd ?? homedir(), defaultShell(process.env, process.platform));
   const app = await createApp({
+    thermal,
     externalExec,
     externalExecAudit,
+    externalRuntimeEvents,
     tailnet,
     sessions,
     webhook,
@@ -188,7 +202,7 @@ export async function startServer(): Promise<FastifyInstance> {
         }
       : {}),
   });
-  app.addHook('onClose', async () => luaPlugins.close());
+  app.addHook('onClose', async () => { thermal.close(); await luaPlugins.close(); });
   await listen(app, {
     host: config.host,
     port: config.port,

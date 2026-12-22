@@ -4,6 +4,7 @@ import type { AgentPort, AgentRun, AgentSink, AgentSpec } from '../domain/agent.
 import type { ChatBook } from './ChatBook.js';
 import type { ChatSettings, RunState } from './ChatSettings.js';
 import type { TurnNotice } from './TurnNotice.js';
+import type { ThermalExecutionGate } from './ThermalExecutionGate.js';
 
 export interface RunnerDeps {
   agent: AgentPort;
@@ -15,6 +16,7 @@ export interface RunnerDeps {
   sink(): AgentSink;
   isBusy(): boolean;
   setBusy(busy: boolean): void;
+  executionGate?: ThermalExecutionGate;
 }
 
 /** Messages waiting for their turn, and the agent run that answers them one at a time. */
@@ -24,6 +26,8 @@ export class TurnRunner {
   private generation = 0;
   private retire: (cleanup: boolean) => void = () => {};
   current: { id: string; prompt: string; images: readonly ImageInput[] } | null = null;
+  private waitController: AbortController | null = null;
+  private releaseSlot: (() => void) | null = null;
   /** `prompt` is what the agent is told: the text, or a replay in front of it. */
   private readonly queue: { id: string; prompt: string; images: readonly ImageInput[] }[] = [];
 
@@ -42,39 +46,68 @@ export class TurnRunner {
 
   /** Starts the next waiting message, if any. */
   dispatch(): void {
+    if (this.current) return;
     const next = this.queue.shift();
     if (!next) return;
     const { settings, book, notice } = this.d;
     this.current = next;
     this.d.setBusy(true);
-    notice.began();
-    book.add({ t: 'turn-start' });
-    try {
-      if (!this.run) {
-        const generation = ++this.generation;
-        let cleanup = false;
-        this.retire = (keep) => {
-          cleanup = keep;
-        };
-        this.run = this.d.agent.start(
-          this.d.spec(settings.run()),
-          guardedSink(
-            this.d.sink(),
-            () => this.generation === generation,
-            () => cleanup,
-          ),
-        );
-      }
-      settings.started();
-      this.run.send({ id: next.id, text: next.prompt, images: next.images });
-    } catch (error) {
-      this.run = null;
-      const message = error instanceof Error ? error.message : String(error);
-      this.d.sink().event({ t: 'turn-end', error: message, costUsd: null, durationMs: null });
-    }
+    const controller = new AbortController();
+    this.waitController = controller;
+    void this.start(next, controller, settings, book, notice);
+  }
+
+  private start(
+    next: { id: string; prompt: string; images: readonly ImageInput[] },
+    controller: AbortController,
+    settings: ChatSettings,
+    book: ChatBook,
+    notice: TurnNotice,
+  ): void {
+    const begin = (release?: () => void): void => {
+      if (controller.signal.aborted || this.current !== next) { release?.(); return; }
+      this.releaseSlot = release ?? null;
+      this.waitController = null;
+      notice.began();
+      book.add({ t: 'turn-start' });
+      try {
+        if (!this.run) {
+          const generation = ++this.generation;
+          let cleanup = false;
+          this.retire = (keep) => { cleanup = keep; };
+          this.run = this.d.agent.start(
+            this.d.spec(settings.run()),
+            guardedSink(this.d.sink(), () => this.generation === generation, () => cleanup),
+          );
+        }
+        settings.started();
+        this.run.send({ id: next.id, text: next.prompt, images: next.images });
+      } catch (error) { this.failStart(controller, error); }
+    };
+    const gate = this.d.executionGate;
+    if (!gate) { begin(); return; }
+    void gate.acquire(controller.signal).then(begin).catch((error: unknown) => this.failStart(controller, error));
+  }
+
+  private failStart(controller: AbortController, error: unknown): void {
+    if (controller.signal.aborted) return;
+    this.run = null;
+    const message = error instanceof Error ? error.message : String(error);
+    this.d.sink().event({ t: 'turn-end', error: message, costUsd: null, durationMs: null });
+  }
+
+  finished(): void {
+    this.releaseSlot?.();
+    this.releaseSlot = null;
+    this.waitController = null;
+    this.current = null;
   }
 
   release(cleanup = false): void {
+    this.waitController?.abort();
+    this.waitController = null;
+    this.releaseSlot?.();
+    this.releaseSlot = null;
     this.retire(cleanup);
     this.generation += 1;
     const run = this.run;
@@ -94,6 +127,10 @@ export class TurnRunner {
 
   /** Stops the answer being written and drops what was waiting. */
   interrupt(): void {
+    this.waitController?.abort();
+    this.waitController = null;
+    this.releaseSlot?.();
+    this.releaseSlot = null;
     this.d.notice.stop();
     this.queue.length = 0;
     this.run?.interrupt();
@@ -105,6 +142,10 @@ export class TurnRunner {
   close(): void {
     this.queue.length = 0;
     this.release();
+    this.waitController?.abort();
+    this.waitController = null;
+    this.releaseSlot?.();
+    this.releaseSlot = null;
     this.current = null;
   }
 }

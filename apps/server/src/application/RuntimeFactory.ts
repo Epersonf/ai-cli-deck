@@ -15,6 +15,7 @@ import type { ModelCatalog } from './ModelCatalog.js';
 import { modelSource } from './modelSource.js';
 import type { SessionRegistry } from './SessionRegistry.js';
 import { UsageMeter } from './UsageMeter.js';
+import type { ThermalExecutionGate } from './ThermalExecutionGate.js';
 
 export interface FactoryDeps {
   reg: SessionRegistry;
@@ -31,6 +32,7 @@ export interface FactoryDeps {
   catalog: ModelCatalog;
   memoryContext?(profileId: string, query: string): Promise<string>;
   luaPlugins?: import('./LuaPlugins.js').LuaPlugins;
+  executionGate?: ThermalExecutionGate;
   remember(id: string, patch: { chatId?: string; config?: AgentConfig }): void;
 }
 
@@ -61,6 +63,7 @@ export class RuntimeFactory {
         ? { memoryContext: (query: string) => this.d.memoryContext?.(session.provider, query) ?? Promise.resolve('') }
         : {}),
       ...(this.d.luaPlugins ? { luaPlugins: this.d.luaPlugins } : {}),
+      ...(this.d.executionGate ? { executionGate: this.d.executionGate } : {}),
       spec: (state) => launcher.spec(reg.require(id).session, state),
       remember: (patch) => this.d.remember(id, patch),
       busy: (busy) => reg.update(id, { status: busy ? 'working' : 'idle' }),

@@ -35,9 +35,31 @@ fi
 export VITEST_MAX_WORKERS=2 VITEST_MAX_FORKS=2 VITEST_MAX_THREADS=2
 export JEST_WORKER_LIMIT=2
 
-# The embedded tsnet node stays off until the Deck integration settings turn it on; once on, the helper brings it
-# back by itself after any restart, and this loop restarts the helper itself if it ever exits.
-( while true; do /opt/deck-tsnet >>/tmp/deck-tsnet.log 2>&1; sleep 2; done ) &
+# The embedded tsnet node stays off until the Deck integration settings turn it on. Keep one helper supervisor alive
+# across server restarts; back off after helper exits so a damaged helper cannot spin in a restart loop.
+mkdir -p /root/.config/ai-cli-deck/tailscale
+if flock -n /tmp/deck-tsnet-supervisor.lock true && pgrep -x deck-tsnet >/dev/null 2>&1; then
+  pkill -x deck-tsnet 2>/dev/null || true
+  printf '{"at":"%s","component":"tsnet-helper","cause":"legacy helper adopted by supervisor"}\n' "$(date -Is)" >>/root/.config/ai-cli-deck/tailscale/runtime-events.jsonl
+  events=/root/.config/ai-cli-deck/tailscale/runtime-events.jsonl
+  [ "$(wc -c <"$events")" -le 65536 ] || { tail -n 100 "$events" >"$events.tmp" && mv "$events.tmp" "$events"; }
+fi
+flock -n /tmp/deck-tsnet-supervisor.lock bash -c '
+    delay=2
+    while true; do
+      started=$SECONDS
+      /opt/deck-tsnet >>/tmp/deck-tsnet.log 2>&1
+      result=$?
+      uptime=$((SECONDS - started))
+      if [ "$uptime" -ge 300 ]; then delay=2; fi
+      echo "[supervisor] helper exit=$result uptime=${uptime}s restart=${delay}s" >>/tmp/deck-tsnet.log
+      printf "{\"at\":\"%s\",\"component\":\"tsnet-helper\",\"cause\":\"helper exit rc=%s uptime=%ss restart=%ss\"}\n" "$(date -Is)" "$result" "$uptime" "$delay" >>/root/.config/ai-cli-deck/tailscale/runtime-events.jsonl
+      events=/root/.config/ai-cli-deck/tailscale/runtime-events.jsonl
+      [ "$(wc -c <"$events")" -le 65536 ] || { tail -n 100 "$events" >"$events.tmp" && mv "$events.tmp" "$events"; }
+      sleep "$delay"
+      if [ "$uptime" -lt 300 ]; then delay=$((delay * 2)); [ "$delay" -gt 60 ] && delay=60; fi
+    done
+' &
 
 export LD_PRELOAD=/opt/epoll_shim.so
 export DECK_HOST="${DECK_HOST:-127.0.0.1}"

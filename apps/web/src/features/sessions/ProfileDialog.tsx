@@ -1,5 +1,5 @@
 import { fieldProblem, fieldVars, fillText } from '@deck/shared';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api } from '../../shared/api/endpoints';
 import { useT } from '../../shared/i18n/store';
 import { useSignIn } from '../signin/signInStore';
@@ -14,6 +14,7 @@ interface Props {
 
 /** Makes a named, clean terminal from a template. Nothing about logins or keys: that is set up inside it. */
 export function ProfileDialog({ onDone, onClose }: Props) {
+  const submitting = useRef(false);
   const t = useT();
   const templates = useProfiles((s) => s.templates);
   const [label, setLabel] = useState('');
@@ -44,7 +45,8 @@ export function ProfileDialog({ onDone, onClose }: Props) {
 
   const submit = (event: FormEvent): void => {
     event.preventDefault();
-    if (busy || !template) return;
+    if (submitting.current || busy || !template) return;
+    submitting.current = true;
     setBusy(true);
     setError(null);
     api
@@ -54,12 +56,16 @@ export function ProfileDialog({ onDone, onClose }: Props) {
         values,
         ...(secret.trim() === '' ? {} : { secret: secret.trim() }),
       })
-      .then(async (profile) => {
-        await useProfiles.getState().refresh();
+      .then((profile) => {
+        void useProfiles.getState().refresh().catch(() => undefined);
         onDone();
         if (accountBase) useSignIn.getState().open(profile.id);
       })
-      .catch((e: unknown) => (setError(e instanceof Error ? e.message : 'failed'), setBusy(false)));
+      .catch((e: unknown) => {
+        setError(e instanceof Error ? e.message : 'failed');
+        submitting.current = false;
+        setBusy(false);
+      });
   };
 
   return (

@@ -35,7 +35,7 @@ describe('pageChat', () => {
   });
 
   it('marks the chat a message came from', () => {
-    const sent = { ...user(1), origin: { sessionId: 'other', name: 'Other', at: 'now' } };
+    const sent = { ...user(1), origin: { sessionId: 'other', name: 'Other', calledAt: 'now' } };
     expect(pageChat([sent], undefined, 5, 100).messages[0]?.from).toBe('other');
   });
 

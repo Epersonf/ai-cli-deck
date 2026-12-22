@@ -19,13 +19,15 @@ export function runInstallCommand(
   onLine?: (line: string) => void,
 ): Promise<string> {
   return new Promise((resolve, reject) => {
-    const child = spawn(file, args, { env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(file, args, { env, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32' });
     let stdout = '';
     let stderr = '';
     let killed = false;
     const timer = setTimeout(() => {
       killed = true;
-      child.kill('SIGKILL');
+      if (child.pid !== undefined && process.platform !== 'win32') {
+        try { process.kill(-child.pid, 'SIGKILL'); } catch { /* Process already exited. */ }
+      } else child.kill('SIGKILL');
     }, timeoutMs);
     const feed = (sink: (text: string) => void) => {
       let partial = '';

@@ -7,7 +7,8 @@ import (
 )
 
 func newManager(stateDir string, upstream string) *manager {
-	m := &manager{state: "disabled", stateDir: stateDir, upstream: upstream, peerUpstream: "127.0.0.1:7850"}
+	now := time.Now()
+	m := &manager{state: "disabled", stage: "disabled", since: now, stageSince: now, stateDir: stateDir, upstream: upstream, peerUpstream: "127.0.0.1:7850"}
 	m.listenerProbe = m.probeListener
 	m.proxyProbe = m.proxyReady
 	m.closeNode = func(node *tsnet.Server) { _ = node.Close() }

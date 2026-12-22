@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLayout } from '../layout/layoutStore';
 import { useT } from '../../shared/i18n/store';
 import { useSessions } from '../sessions/sessionsStore';
 import { FileTree } from './FileTree';
@@ -18,11 +19,13 @@ interface Explorer {
 
 /** Several explorer tabs per session, each with its own folder and open file. */
 export function FilesPanel({ sessionId, visible }: Props) {
+  const changesRequest = useLayout((state) => state.changesRequest);
   const t = useT();
   const cwd = useSessions((s) => s.sessions.find((x) => x.id === sessionId)?.cwd ?? '');
   const [tabs, setTabs] = useState<Explorer[]>([{ id: 1, dir: '', selected: null }]);
   const [activeId, setActiveId] = useState(1);
   const [gitOpen, setGitOpen] = useState(false);
+  useEffect(() => { if (changesRequest > 0) setGitOpen(true); }, [changesRequest]);
   const active = tabs.find((x) => x.id === activeId) ?? tabs[0];
   if (!active) return null;
 

@@ -5,6 +5,9 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -102,8 +105,18 @@ func TestHelperFailureIsVisibleAndClearsReadiness(t *testing.T) {
 	m.setHost("deck.ts.net")
 	m.setStatusCause("error", "helper listener stopped: accept failed")
 	snapshot := m.snapshot()
-	if snapshot.State != "error" || snapshot.Cause == nil || *snapshot.Cause != "helper listener stopped: accept failed" || snapshot.Host != nil {
+	if snapshot.State != "error" || snapshot.Stage != "error" || snapshot.Cause == nil || *snapshot.Cause != "helper listener stopped: accept failed" || snapshot.Host != nil {
 		t.Fatalf("failure snapshot = %+v", snapshot)
+	}
+}
+
+func TestTailnetCauseIsPersistedForExternalHealth(t *testing.T) {
+	dir := t.TempDir()
+	m := newManager(dir, "http://127.0.0.1:7842")
+	m.logCause("listener failed: test cause")
+	data, err := os.ReadFile(filepath.Join(dir, "runtime-events.jsonl"))
+	if err != nil || !strings.Contains(string(data), `"cause":"listener failed: test cause"`) {
+		t.Fatalf("persisted event=%s err=%v", data, err)
 	}
 }
 
@@ -211,5 +224,19 @@ func TestProxyOutageDoesNotRestartHealthyTailnetNode(t *testing.T) {
 	defer m.mu.Unlock()
 	if !m.offlineSince.Equal(first) {
 		t.Fatal("repeated proxy failures reset outage start")
+	}
+}
+
+func TestOfflineTailnetKeepsHealthyHelperForNativeReconnect(t *testing.T) {
+	node := &tsnet.Server{}
+	m := newManager(t.TempDir(), "")
+	m.node = node
+	m.state = "ready"
+	m.since = time.Now().Add(-2 * time.Minute)
+	m.offlineSince = time.Now().Add(-offlineLimit - time.Second)
+	m.onlineProbe = func(*tsnet.Server) bool { return false }
+	m.check()
+	if m.node != node || m.restarts != 0 || m.stage != "tailnet-reconnecting" {
+		t.Fatalf("offline node should stay alive for tsnet reconnect: node=%v restarts=%d stage=%s", m.node == node, m.restarts, m.stage)
 	}
 }

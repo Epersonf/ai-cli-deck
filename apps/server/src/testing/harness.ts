@@ -14,12 +14,14 @@ import { EventBus, type DeckEvent } from '../domain/events.js';
 import { createProviderRegistry } from '../infrastructure/providers/registry.js';
 import type { QueueStore } from '../application/QueueStore.js';
 import { FakeAgentPort, FakeChatLog, FakeProcessPort } from './fakeAgent.js';
+import type { ThermalExecutionGate } from '../application/ThermalExecutionGate.js';
 import { FakeChatFiles, FakeChatReader, FakeStore, FakeSystem } from './fakes.js';
 
 export interface HarnessOptions {
   stored?: Session[];
   log?: FakeChatLog;
   queues?: QueueStore;
+  executionGate?: ThermalExecutionGate;
 }
 
 export function createHarness(options: HarnessOptions = {}) {
@@ -64,6 +66,7 @@ export function createHarness(options: HarnessOptions = {}) {
     models,
     catalog,
     ...(options.queues ? { queueStore: options.queues } : {}),
+    ...(options.executionGate ? { executionGate: options.executionGate } : {}),
   });
   const chatFiles = new FakeChatFiles();
   const reader = new FakeChatReader();

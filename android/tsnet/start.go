@@ -29,6 +29,8 @@ func (m *manager) launch() {
 	m.generation++
 	m.since = time.Now()
 	m.state = "starting"
+	m.stage = "node-authenticating"
+	m.stageSince = m.since
 	m.url = ""
 	m.loginURL = ""
 	m.cause = ""

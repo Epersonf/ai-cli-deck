@@ -7,6 +7,7 @@ import { commandOf, type CommandContext } from './chatCommands';
 import { useChats } from './chatStore';
 import { sendChat } from './connection';
 import { transcript } from './transcript';
+import { useLayout } from '../layout/layoutStore';
 
 /** Runs the message as one of the deck's `/commands` when it is one; false means it goes to the agent as written. */
 export function useRunCommand(sessionId: string): (text: string) => boolean {
@@ -27,7 +28,13 @@ export function useRunCommand(sessionId: string): (text: string) => boolean {
       say: (said) => sendChat(sessionId, { type: 'send', text: said, images: [], queue: true }),
       interrupt: () => sendChat(sessionId, { type: 'interrupt' }),
       setConfig: (patch) => sendChat(sessionId, { type: 'config', ...patch }),
-      show: (view) => useSessions.getState().setView(view),
+      show: (view) => {
+        if (view === 'changes') {
+          useSessions.getState().setView('files');
+          useLayout.getState().patch({ showRight: true, rightView: 'files' });
+          useLayout.getState().openChanges();
+        } else useSessions.getState().setView(view);
+      },
       copy: (copied) =>
         void copyText(copied)
           .then(() => toast(t('files.copied')))

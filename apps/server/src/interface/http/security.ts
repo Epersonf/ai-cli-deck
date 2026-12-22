@@ -59,6 +59,7 @@ function aiClientScope(method: string, url: string): boolean {
     (method === 'GET' && path === '/api/approvals') ||
     (/^POST \/api\/approvals\/[A-Za-z0-9._-]+\/decision$/.test(`${method} ${path}`)) ||
     (method === 'POST' && path === '/api/external/exec') ||
+    (method === 'POST' && path === '/api/external/browser') ||
     (method === 'GET' && path === '/api/external/exec/audit')
   );
 }
@@ -86,6 +87,13 @@ export function registerSecurity(app: FastifyInstance, options: SecurityOptions)
     const deckToken = request.headers[TOKEN_HEADER];
     const usingDeckToken = tailnetHost && options.isValidIntegrationToken?.(typeof deckToken === 'string' ? deckToken : undefined) === true;
     if (tailnetHost && !usingDeckToken) return reply.code(401).send({ error: 'Missing or invalid access token' });
+    if (url.split('?')[0] === '/api/external/health' && request.method === 'GET') {
+      if (!tailnetHost || !isAllowedHost(request.headers.host, loopbackBind, hosts)) return reply.code(403).send({ error: 'Origin or host not allowed' });
+      if (request.headers.origin !== undefined && !isAllowedOrigin(request.headers.origin, request.headers.host, options.allowedOrigins)) return reply.code(403).send({ error: 'Origin or host not allowed' });
+      if (options.isValidIntegrationToken?.(typeof deckToken === 'string' ? deckToken : undefined) !== true) return reply.code(401).send({ error: 'Missing or invalid access token' });
+      markClientRequest(request);
+      return;
+    }
     if (usingDeckToken) {
       const { host, origin } = request.headers;
       if (

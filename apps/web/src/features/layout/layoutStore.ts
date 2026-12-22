@@ -10,11 +10,15 @@ import {
 
 interface LayoutState {
   layout: LayoutPref;
+  changesRequest: number;
   patch(change: Partial<LayoutPref>): void;
+  openChanges(): void;
 }
 
 export const useLayout = create<LayoutState>()((set, get) => ({
   layout: loadLayout(),
+  changesRequest: 0,
+  openChanges: () => set((state) => ({ changesRequest: state.changesRequest + 1 })),
   patch(change) {
     const merged = { ...get().layout, ...change };
     const next = { ...merged, ratio: clampRatio(merged.ratio) };

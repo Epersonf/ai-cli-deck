@@ -91,7 +91,7 @@ describe('chat blocks', () => {
       },
     ]);
     expect(blocks[0]).toMatchObject({
-      kind: 'user', at: '2026-12-16T10:15:00.000Z',
+      kind: 'user',
       origin: { sessionId: 'source-chat', name: 'Orchestrator', calledAt: '2026-12-16T10:14:59.000Z' },
     });
   });

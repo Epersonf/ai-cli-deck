@@ -41,9 +41,9 @@ export const MessageRow = memo(function MessageRow({
           at={block.at ?? ''}
           {...(block.origin ? { origin: block.origin } : {})}
           busy={busy}
-          pending={block.pending}
-          failed={block.failed}
-          retryMessage={block.retryMessage}
+          pending={block.pending ?? false}
+          failed={block.failed ?? false}
+          {...(block.retryMessage ? { retryMessage: block.retryMessage } : {})}
         />
       );
     case 'text':

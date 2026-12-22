@@ -10,7 +10,6 @@ import (
 const (
 	watchEvery    = 15 * time.Second
 	startingLimit = 90 * time.Second
-	errorLimit    = 20 * time.Second
 	offlineLimit  = 60 * time.Second
 )
 
@@ -39,10 +38,9 @@ func (m *manager) check() {
 	}
 	age := time.Since(since)
 	switch {
-	case state == "error" && age > errorLimit,
-		(state == "starting" || state == "needs-approval") && !waitingLogin && age > startingLimit:
+	case (state == "starting" || state == "needs-approval") && !waitingLogin && age > startingLimit:
 		go m.restart(node)
-	case state == "ready" && !m.online(node):
+	case state == "ready" && !m.isOnline(node):
 		// Give the node a moment to reconnect by itself before starting over.
 		m.mu.Lock()
 		if m.offlineSince.IsZero() {
@@ -51,8 +49,7 @@ func (m *manager) check() {
 		long := time.Since(m.offlineSince) > offlineLimit
 		m.mu.Unlock()
 		if long {
-			m.setStatusCause("error", "tailnet connection stayed offline")
-			go m.restart(node)
+			m.setStage("tailnet-reconnecting", "tailnet connection stayed offline; keeping tsnet alive while it reconnects")
 		}
 	case state == "ready":
 		listenerProbe := m.listenerProbe
@@ -61,7 +58,7 @@ func (m *manager) check() {
 		}
 		listenerReady := listenerProbe()
 		if !listenerReady {
-			m.recordHealthObservation("tailnet listener probe failed; node kept running")
+			m.setStage("https-listener-starting", "tailnet listener probe failed; node kept running")
 			return
 		}
 		proxyProbe := m.proxyProbe
@@ -69,13 +66,21 @@ func (m *manager) check() {
 			proxyProbe = m.proxyReady
 		}
 		if err := proxyProbe(); err != nil {
-			m.recordHealthObservation("Deck proxy probe failed; node kept running: " + err.Error())
+			m.setStage("proxy-checking", "Deck proxy probe failed; node kept running: "+err.Error())
 		} else {
+			m.setStage("connected", "")
 			m.clearOffline()
 		}
 	default:
 		m.clearOffline()
 	}
+}
+
+func (m *manager) isOnline(node *tsnet.Server) bool {
+	if m.onlineProbe != nil {
+		return m.onlineProbe(node)
+	}
+	return m.online(node)
 }
 
 func (m *manager) recordHealthObservation(cause string) {
@@ -124,6 +129,8 @@ func (m *manager) restart(node *tsnet.Server) {
 	stop := m.stop
 	generation := m.generation
 	m.node, m.stop, m.offlineSince = nil, nil, time.Time{}
+	m.state, m.stage = "starting", "helper-restarting"
+	m.stageSince = time.Now()
 	m.mu.Unlock()
 	if stop != nil {
 		close(stop)

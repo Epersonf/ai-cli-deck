@@ -18,8 +18,7 @@ export function RetryBanner({
   const waiting = retry.status === 'waiting';
   const at = new Date(retry.retryAt);
   const minutes = Math.max(0, Math.ceil((at.getTime() - now) / 60_000));
-  const action = (choice: 'wait' | 'now' | 'cancel'): void =>
-    sendChat(sessionId, { type: 'retry', id: retry.id, action: choice });
+  const action = (choice: 'wait' | 'now' | 'cancel'): void => { sendChat(sessionId, { type: 'retry', id: retry.id, action: choice }); };
   return (
     <aside className="retry-banner" role="status" aria-live="polite">
       <strong>

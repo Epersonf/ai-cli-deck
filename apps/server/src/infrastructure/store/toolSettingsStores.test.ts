@@ -21,6 +21,8 @@ describe('tool settings saved at the same moment', () => {
     );
     expect(await store.load()).toEqual({
       caveman: true,
+      grillMe: false,
+      browserHarness: false,
       graphify: false,
       toolDiet: false,
       skillDiet: false,

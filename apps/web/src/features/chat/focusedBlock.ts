@@ -12,5 +12,5 @@ export const focusedBlock = (
     (block): block is UserBlock =>
       block.kind === 'user' &&
       block.origin?.sessionId === target.from &&
-      block.origin.at === target.at,
+      block.origin.calledAt === target.at,
   );

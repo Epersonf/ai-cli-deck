@@ -18,6 +18,7 @@ func (m *manager) stopNode() {
 	m.listener = false
 	m.listenerAddr = ""
 	m.state = "disabled"
+	m.stage = "disabled"
 	m.mu.Unlock()
 	if stop != nil {
 		close(stop)

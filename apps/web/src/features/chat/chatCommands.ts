@@ -18,7 +18,7 @@ export interface CommandContext {
   say(text: string): void;
   interrupt(): void;
   setConfig(patch: { model?: string | null; mode?: PermissionMode; effort?: Effort | null }): void;
-  show(view: View): void;
+  show(view: View | 'changes'): void;
   copy(text: string): void;
   openFork(): void;
   /** One short line of feedback ("Mode set to plan"). */

@@ -26,8 +26,9 @@ interface Props {
 function useReportViewing(sessionId: string, visible: boolean, online: boolean): void {
   useEffect(() => {
     if (!online) return;
-    const report = (): void =>
+    const report = (): void => {
       sendChat(sessionId, { type: 'viewing', viewing: visible && !document.hidden });
+    };
     report();
     document.addEventListener('visibilitychange', report);
     return () => {

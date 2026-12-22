@@ -32,6 +32,7 @@ export function runtimeWiring(deps: RuntimeDeps, book: ChatBook, settings: ChatS
     book,
     settings,
     notice,
+    ...(deps.executionGate ? { executionGate: deps.executionGate } : {}),
     spec: (state) => ({ ...deps.spec(state), replay: replay(state) }),
     sink: () => sink,
     isBusy: h.isBusy,
@@ -63,14 +64,17 @@ export function runtimeWiring(deps: RuntimeDeps, book: ChatBook, settings: ChatS
     pushUsage: h.pushUsage,
     configChanged: () => tuning.push(),
     setBusy: h.setBusy,
-    next: () => runner.dispatch(),
+    next: () => { runner.finished(); runner.dispatch(); },
     finished: (error) => notice.ended(error),
     ended: () => {
       runner.run = null;
     },
     blocked: (event) => {
       const held = controls.retry.ended(event);
-      if (held && controls.retry.view()?.status === 'offered') notice.ended(event.error);
+      if (held) {
+        runner.finished();
+        if (controls.retry.view()?.status === 'offered') notice.ended(event.error);
+      }
       return held;
     },
   });

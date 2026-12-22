@@ -130,6 +130,10 @@ export class AgentToolsService {
     return skills;
   }
 
+  browse(url: string, action: 'read' | 'title', timeoutSec: number) {
+    return this.browserHarness.browse(url, action, timeoutSec);
+  }
+
   async readSkill(name: string): Promise<string> {
     if (name === 'graphify' && this.settings.graphify && this.graphify.ready) {
       return this.graphifyInstructions();

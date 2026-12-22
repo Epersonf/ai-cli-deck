@@ -9,9 +9,11 @@ import (
 
 type manager struct {
 	mu         sync.Mutex
+	logMu      sync.Mutex
 	generation uint64
 	restarting bool
 	state      string
+	stage      string
 	url        string
 	loginURL   string
 	cause      string
@@ -25,12 +27,14 @@ type manager struct {
 	stop         chan struct{}
 	// since is when the state last changed; the watchdog restarts a node stuck without being ready.
 	since         time.Time
+	stageSince    time.Time
 	offlineSince  time.Time
 	restarts      int
 	listener      bool
 	listenerAddr  string
 	listenerProbe func() bool
 	proxyProbe    func() error
+	onlineProbe   func(*tsnet.Server) bool
 	closeNode     func(*tsnet.Server)
 	launchNode    func()
 	restartWait   func(time.Duration)

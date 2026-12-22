@@ -54,13 +54,12 @@ export function UsageGauge({
     (top, l) => (top === null || l.used > top.used ? l : top),
     null,
   );
-  const compact = (): void =>
-    sendChat(
+  const compact = (): void => { sendChat(
       sessionId,
       nativeCompact
         ? { type: 'compact' }
         : { type: 'send', text: '/compact', images: [], queue: true },
-    );
+    ); };
   return (
     <HeaderPopover
       title={t('chat.usage')}

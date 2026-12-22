@@ -11,8 +11,7 @@ type Permission = Extract<Block, { kind: 'permission' }>;
 export function PermissionCard({ block, sessionId }: { block: Permission; sessionId: string }) {
   const t = useT();
   const { icon, title } = summarize(block.tool, block.input);
-  const answer = (allow: boolean, always = false): void =>
-    sendChat(sessionId, { type: 'permission', id: block.id, allow, always });
+  const answer = (allow: boolean, always = false): void => { sendChat(sessionId, { type: 'permission', id: block.id, allow, always }); };
   const isEdit = editParts(block.tool, block.input).length > 0;
   return (
     <div

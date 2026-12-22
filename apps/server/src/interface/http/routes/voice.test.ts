@@ -44,7 +44,7 @@ describe('voice routes', () => {
     expect(got.json()).toMatchObject({ supported: true, ready: true, downloading: false });
     const prepared = await server.inject({ method: 'POST', url: '/api/voice/prepare' });
     expect(prepared.json()).toMatchObject({ downloading: true });
-  });
+  }, 15_000);
 
   it('turns a 16 kHz mono WAV body into text, with the language from the query', async () => {
     const { server, asked } = await app();

@@ -30,7 +30,13 @@ export class ChatRuntime {
 
   constructor(private readonly deps: RuntimeDeps) {
     this.book = new ChatBook(deps.id, deps.log, deps.bus, (text) => deps.luaPlugins?.response(text) ?? text, deps.now);
-    this.queue = new MessageQueue(deps.id, deps.bus, deps.uuid, this, deps.queueStore ?? null);
+    const self = this;
+    this.queue = new MessageQueue(deps.id, deps.bus, deps.uuid, {
+      get isBusy() { return self.isBusy; },
+      send: (text, images, prompt, origin) => self.send(text, images, prompt, origin ? { sessionId: origin.sessionId, name: origin.name, calledAt: origin.at } : undefined),
+      steerWhileBusy: (text, images) => self.steerWhileBusy(text, images),
+      interrupt: () => self.interrupt(),
+    }, deps.queueStore ?? null);
     this.settings = new ChatSettings(deps.initial, deps.info);
     this.edits = new ChatEdits(deps, this.book, this.settings);
     ({

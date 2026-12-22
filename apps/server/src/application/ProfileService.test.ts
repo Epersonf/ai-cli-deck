@@ -21,6 +21,14 @@ function setup(reserved: string[] = ['claude']) {
 }
 
 describe('ProfileService id collisions', () => {
+  it('keeps two manually created Codex profiles as distinct accounts', async () => {
+    const { service } = setup(['claude', 'codex']);
+    const personal = await service.create({ label: 'Codex', base: 'codex' });
+    const work = await service.create({ label: 'Codex Work', base: 'codex' });
+    expect(service.list().map((profile) => profile.id)).toEqual([personal.id, work.id]);
+    expect(service.list().map((profile) => profile.base)).toEqual(['codex', 'codex']);
+    expect(work.id).not.toBe(personal.id);
+  });
   it('gives profiles created at the same moment different ids (and so different folders)', async () => {
     const { service, wiped } = setup([]);
     const made = await Promise.all([

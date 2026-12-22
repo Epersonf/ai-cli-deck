@@ -9,6 +9,8 @@ import { IntegrationsDialog } from './IntegrationsDialog';
 vi.mock('../../shared/api/endpoints', () => ({
   api: {
     integrations: vi.fn(),
+    thermalStatus: vi.fn().mockResolvedValue({ temperatureC: 36.5, thresholdC: 42, activeChats: 0, queuedChats: 0, maxConcurrentChats: 2, paused: false, reason: null, freeMemoryBytes: 2_000_000_000 }),
+    setThermalThreshold: vi.fn(),
     aiClientStatus: vi.fn().mockResolvedValue({ enabled: false, state: 'unavailable', url: null }),
   },
 }));

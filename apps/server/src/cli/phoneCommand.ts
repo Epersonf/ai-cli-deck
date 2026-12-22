@@ -51,7 +51,7 @@ export async function phoneCommand(
 
 /** What the phone allows right now, as lines an agent can act on. */
 function phoneHelp(reply: unknown): string {
-  const { always = [], enabled = [] } = reply as {
+  const { always = [], enabled = [], storage } = reply as {
     always?: string[];
     enabled?: Array<{ id: string; risk: string; usage: string }>;
     storage?: Parameters<typeof formatPhoneStorageAccess>[0];

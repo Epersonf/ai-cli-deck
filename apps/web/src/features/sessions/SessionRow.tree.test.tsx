@@ -25,11 +25,11 @@ describe('release from the chat tree', () => {
   }
 
   it('offers the item only to a chat that has a parent', () => {
-    expect(menuOf('s1')).toContain('Release from tree');
+    expect(menuOf('s1')).toContain('Release from the tree');
   });
 
   it('hides the item for a top-level chat', () => {
-    expect(menuOf(null)).not.toContain('Release from tree');
+    expect(menuOf(null)).not.toContain('Release from the tree');
   });
 
   it('asks the server and shows the chat as top level at once', async () => {

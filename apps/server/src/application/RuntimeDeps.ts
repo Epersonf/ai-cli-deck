@@ -7,6 +7,7 @@ import type { ChatLogPort } from '../domain/ports.js';
 import type { ModelSource, RunState } from './ChatSettings.js';
 import type { UsageMeter } from './UsageMeter.js';
 import type { LuaPlugins } from './LuaPlugins.js';
+import type { ThermalExecutionGate } from './ThermalExecutionGate.js';
 
 export interface RuntimeDeps {
   id: string;
@@ -23,6 +24,7 @@ export interface RuntimeDeps {
   /** Retrieves relevant global and profile notes for each user turn. */
   memoryContext?(query: string): Promise<string>;
   luaPlugins?: LuaPlugins;
+  executionGate?: ThermalExecutionGate;
   spec(state: RunState): AgentSpec;
   remember(patch: { chatId?: string; config?: AgentConfig }): void;
   busy(busy: boolean): void;

@@ -14,6 +14,7 @@ interface AskOptions {
 }
 
 const COLLABORATOR_TOOLS = new Set(['Agent', 'Task']);
+const READ_ONLY_TOOLS = new Set(['mcp__deck__load_skill']);
 
 /** The questions the SDK asks before using a tool: each becomes a `permission` step the person answers. */
 export class ClaudePermissions {
@@ -29,6 +30,8 @@ export class ClaudePermissions {
   ): Promise<Record<string, unknown>> => {
     if (options.signal.aborted) return Promise.resolve({ behavior: 'deny', message: 'Cancelled' });
     if (COLLABORATOR_TOOLS.has(tool))
+      return Promise.resolve({ behavior: 'allow', updatedInput: input });
+    if (READ_ONLY_TOOLS.has(tool))
       return Promise.resolve({ behavior: 'allow', updatedInput: input });
     return new Promise((resolve) => {
       const id = randomUUID();

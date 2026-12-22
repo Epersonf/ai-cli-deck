@@ -9,6 +9,9 @@ type LinkStatus = {
   state: 'unavailable' | 'disabled' | 'starting' | 'needs-approval' | 'not-connected' | 'serve-inactive' | 'https-required' | 'ready' | 'error';
   url: string | null;
   loginUrl: string | null;
+  cause?: string | null | undefined;
+  stage?: string | undefined;
+  elapsedMs?: number | undefined;
 };
 type ClientStatus = LinkStatus & { enabled: boolean };
 
@@ -19,16 +22,24 @@ export function AIClientConnection() {
   const [error, setError] = useState('');
   const refresh = async () => {
     try { setStatus(await api.aiClientStatus()); setError(''); }
-    catch { setStatus({ enabled: false, state: 'unavailable', url: null, loginUrl: null }); setError(t('integrations.aiClient.statusError')); }
+    catch (reason) {
+      const cause = reason instanceof Error ? reason.message : t('integrations.aiClient.statusError');
+      setStatus({ enabled: false, state: 'unavailable', url: null, loginUrl: null, stage: 'helper-starting', cause, elapsedMs: 0 });
+      setError(t('integrations.aiClient.statusError'));
+    }
   };
   useEffect(() => { void refresh(); }, []);
   useEffect(() => {
-    if (status?.state !== 'starting' && status?.state !== 'needs-approval' && status?.state !== 'https-required') return;
+    if (!status || ['connected', 'disabled', 'error'].includes(status.stage ?? '') || (!['helper-starting', 'helper-restarting', 'node-authenticating', 'tailnet-reconnecting', 'https-listener-starting', 'proxy-checking'].includes(status.stage ?? '') && status.state !== 'starting' && status.state !== 'needs-approval' && status.state !== 'https-required' && status.state !== 'ready')) return;
     const timer = window.setTimeout(() => {
-      void api.aiClientStatus().then(setStatus).catch(() => setError(t('integrations.aiClient.statusError')));
+      void api.aiClientStatus().then(setStatus).catch((reason: unknown) => {
+        const cause = reason instanceof Error ? reason.message : t('integrations.aiClient.statusError');
+        setStatus((current) => current ? { ...current, state: 'error', stage: 'error', cause } : current);
+        setError(t('integrations.aiClient.statusError'));
+      });
     }, 1500);
     return () => window.clearTimeout(timer);
-  }, [status?.state, t]);
+  }, [status?.state, status?.stage, t]);
 
   const enable = async () => {
     try { setStatus((current) => current ? { ...current, state: 'starting', enabled: true } : current); setStatus({ enabled: true, ...await api.enableAiClientLink() }); setError(''); }
@@ -36,6 +47,10 @@ export function AIClientConnection() {
   };
   const disable = async () => {
     try { setStatus({ enabled: false, ...await api.disableAiClientLink() }); setError(''); }
+    catch { setError(t('integrations.aiClient.linkError')); }
+  };
+  const reconnect = async () => {
+    try { setStatus((current) => current ? { ...current, state: 'starting', enabled: true } : current); setStatus({ enabled: true, ...await api.reconnectAiClientLink() }); setError(''); }
     catch { setError(t('integrations.aiClient.linkError')); }
   };
   const copy = async () => {
@@ -53,6 +68,17 @@ export function AIClientConnection() {
 
   const ready = status?.state === 'ready' && status.url !== null;
   const stateKey = `integrations.aiClient.${status?.state ?? 'loading'}`;
+  const stageLabel: Record<string, string> = {
+    'helper-starting': 'Helper starting',
+    'helper-restarting': 'Helper restarting',
+    'node-authenticating': 'Tailscale node authenticating',
+    'tailnet-reconnecting': 'Tailscale reconnecting',
+    'https-listener-starting': 'HTTPS listener starting',
+    'proxy-checking': 'Deck proxy responding',
+    connected: 'Connected',
+    disabled: 'Disabled',
+    error: 'Failed',
+  };
   return (
     <section className="setting ai-client-connection" data-testid="ai-client-connection">
       <h3>{t('integrations.aiClient.title')}</h3>
@@ -61,11 +87,14 @@ export function AIClientConnection() {
         <span>{t('integrations.aiClient.address')}</span>
         {status?.url && <code>{status.url}</code>}
         <p className="hint">{t(stateKey as MessageKey)}</p>
+        {status?.stage && <p className="hint" data-testid="ai-client-stage">{stageLabel[status.stage] ?? status.stage}{status.elapsedMs !== undefined ? ` · ${Math.floor(status.elapsedMs / 1000)}s` : ''}</p>}
+        {status?.cause && <p className="hint" data-testid="ai-client-cause">{status.cause}</p>}
       </div>
       {status?.loginUrl && <a href={status.loginUrl} target="_blank" rel="noreferrer">{t('integrations.aiClient.openLogin')}</a>}
       <div className="ai-client-actions">
         {status && !status.enabled && status.state !== 'unavailable' && <button type="button" data-action="enable-link" onClick={() => void enable()}>{t('integrations.aiClient.enableLink')}</button>}
         {status?.enabled && <button type="button" data-action="disable-link" onClick={() => void disable()}>{t('integrations.aiClient.disableLink')}</button>}
+        {(status?.state === 'error' || status?.state === 'unavailable' || status?.state === 'not-connected' || status?.state === 'serve-inactive') && <button type="button" data-action="reconnect-link" onClick={() => void reconnect()}>Reconnect</button>}
         <button type="button" data-action="prompt-client" disabled={!ready} onClick={() => void copy()}>{t('integrations.aiClient.copyPrompt')}</button>
         {ready && <button type="button" data-action="copy-current-token" onClick={() => void copyCurrentToken()}>{t('integrations.aiClient.copyCurrentToken')}</button>}
       </div>

@@ -1,4 +1,7 @@
 import { DEFAULT_PEER_PORT } from '@deck/shared';
+import { randomUUID } from 'node:crypto';
+import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
 import type { TailnetLinkStatus } from './TailnetLinkStatus.js';
 import type { SocksProxy } from './socks5.js';
 
@@ -15,11 +18,21 @@ export function tailnetSecretFromEnv(env: NodeJS.ProcessEnv = process.env): stri
 export class TailscaleStatus {
   private hostname: string | null = null;
   private peerHost: string | null = null;
+  private helperUnavailableSince: number | null = null;
 
   constructor(
     private readonly controlUrl = 'http://127.0.0.1:7843',
     private readonly secret = tailnetSecretFromEnv(),
+    private readonly hostFile: string | null = null,
   ) {}
+
+  async restore(): Promise<void> {
+    if (!this.hostFile) return;
+    try {
+      const host = (await readFile(this.hostFile, 'utf8')).trim().toLowerCase();
+      if (MAGIC_DNS.test(host)) this.hostname = this.peerHost = host;
+    } catch { /* No saved MagicDNS name yet. */ }
+  }
 
   /** This deck's MagicDNS name once the tailnet node is up (even before HTTPS is enabled). */
   get host(): string | null {
@@ -58,20 +71,25 @@ export class TailscaleStatus {
     try {
       const response = await fetch(`${this.controlUrl}/status`, { headers: this.headers(), signal: AbortSignal.timeout(2500) });
       if (!response.ok) throw new Error('Local tsnet status failed');
-      return this.normalize(await response.json() as TailnetLinkStatus);
-    } catch {
-      this.hostname = null;
-      this.peerHost = null;
-      return { state: 'unavailable', url: null, loginUrl: null };
+      this.helperUnavailableSince = null;
+      return await this.normalize(await response.json() as TailnetLinkStatus);
+    } catch (error) {
+      this.helperUnavailableSince ??= Date.now();
+      const cause = error instanceof Error ? error.message : String(error);
+      return { state: 'unavailable', url: null, loginUrl: null, cause: `Tailscale helper unavailable: ${cause}`, stage: 'helper-starting', elapsedMs: Date.now() - this.helperUnavailableSince };
     }
   }
 
   async enable(): Promise<TailnetLinkStatus> {
-    return this.normalize(await this.control('POST', '/start'));
+    return await this.normalize(await this.control('POST', '/start'));
+  }
+
+  async reconnect(): Promise<TailnetLinkStatus> {
+    return await this.normalize(await this.control('POST', '/restart'));
   }
 
   async disable(): Promise<TailnetLinkStatus> {
-    return this.normalize(await this.control('POST', '/stop'));
+    return await this.normalize(await this.control('POST', '/stop'));
   }
 
   private async control(method: string, path: string): Promise<TailnetLinkStatus> {
@@ -80,12 +98,26 @@ export class TailscaleStatus {
     return await response.json() as TailnetLinkStatus;
   }
 
-  private normalize(status: TailnetLinkStatus): TailnetLinkStatus {
+  private async normalize(status: TailnetLinkStatus): Promise<TailnetLinkStatus> {
     const raw = (status as { host?: string | null }).host?.toLowerCase().replace(/\.$/, '') ?? null;
-    this.peerHost = raw && MAGIC_DNS.test(raw) ? raw : null;
-    const hostname = status.url ? new URL(status.url).hostname.toLowerCase() : null;
-    this.hostname = hostname && MAGIC_DNS.test(hostname) ? hostname : null;
+    const urlHost = status.url ? new URL(status.url).hostname.toLowerCase() : null;
+    const candidate = (urlHost && MAGIC_DNS.test(urlHost) ? urlHost : raw && MAGIC_DNS.test(raw) ? raw : null);
+    if (status.state === 'disabled') {
+      this.hostname = this.peerHost = null;
+      if (this.hostFile) await unlink(this.hostFile).catch(() => undefined);
+    } else if (candidate) {
+      this.hostname = this.peerHost = candidate;
+      if (this.hostFile) await this.saveHost(candidate);
+    }
     const { host: _host, ...rest } = status as TailnetLinkStatus & { host?: unknown };
     return { ...rest, url: this.hostname ? `https://${this.hostname}` : null };
+  }
+
+  private async saveHost(host: string): Promise<void> {
+    if (!this.hostFile) return;
+    await mkdir(dirname(this.hostFile), { recursive: true });
+    const temporary = `${this.hostFile}.${randomUUID()}.tmp`;
+    await writeFile(temporary, `${host}\n`, { mode: 0o600 });
+    await rename(temporary, this.hostFile);
   }
 }

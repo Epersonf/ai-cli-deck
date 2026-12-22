@@ -27,7 +27,7 @@ export function ModelDropdown({ sessionId, config }: { sessionId: string; config
           : {}),
     })),
   ];
-  const choose = (id: string): void => sendChat(sessionId, { type: 'config', model: id });
+  const choose = (id: string): void => { sendChat(sessionId, { type: 'config', model: id }); };
 
   if (options.length <= 1) {
     return (

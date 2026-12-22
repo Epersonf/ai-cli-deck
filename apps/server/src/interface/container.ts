@@ -48,6 +48,8 @@ import type { StorageInspector } from '../infrastructure/fs/StorageInspector.js'
 import type { TailscaleStatus } from '../infrastructure/network/TailscaleStatus.js';
 import type { ExternalCommandRunner } from '../application/ExternalCommandRunner.js';
 import type { ExternalExecAudit } from '../application/ExternalExecAudit.js';
+import type { ExternalRuntimeEvents } from '../application/ExternalRuntimeEvents.js';
+import type { ThermalExecutionGate } from '../application/ThermalExecutionGate.js';
 
 export interface SecurityOptions {
   bindHost: string;
@@ -63,6 +65,8 @@ export interface Container {
   tailnet: TailscaleStatus;
   externalExec: ExternalCommandRunner;
   externalExecAudit: ExternalExecAudit;
+  externalRuntimeEvents: ExternalRuntimeEvents;
+  thermal: ThermalExecutionGate;
   sessions: SessionManager;
   chats: ChatService;
   chatActions: ChatActions;

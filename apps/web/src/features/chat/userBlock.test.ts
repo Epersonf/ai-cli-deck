@@ -12,7 +12,7 @@ const base: Extract<ChatEvent, { t: 'user' }> = {
 
 describe('user rows', () => {
   it('carry the chat a message came from', () => {
-    const origin = { sessionId: 'other', name: 'Other', at: '2026-01-01T00:00:00Z' };
+    const origin = { sessionId: 'other', name: 'Other', calledAt: '2026-01-01T00:00:00Z' };
     expect(applyEvent([], { ...base, origin })[0]).toMatchObject({ kind: 'user', origin });
   });
 

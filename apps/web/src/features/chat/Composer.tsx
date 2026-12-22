@@ -58,7 +58,7 @@ export const Composer = memo(function Composer({ sessionId, busy, visible }: Pro
   const [asking, setAsking] = useState(false);
   const [choosing, setChoosing] = useState(false);
   const closeChoice = useCallback(() => setChoosing(false), []);
-  const interrupt = (): void => sendChat(sessionId, { type: 'interrupt' });
+  const interrupt = (): void => { sendChat(sessionId, { type: 'interrupt' }); };
   const stop = (): void => (queued.length > 0 ? setAsking(true) : interrupt());
   const runCommand = useRunCommand(sessionId);
   const shortcuts = useShortcuts(sessionId, text, setText);
@@ -107,7 +107,7 @@ export const Composer = memo(function Composer({ sessionId, busy, visible }: Pro
           sessionId,
           seq,
           body,
-          files.items.map(({ mediaType, name }) => ({ mediaType, name })),
+          files.items.map(({ mediaType, name }) => ({ mediaType, name: name ?? null })),
           outgoing,
         );
       shortcuts.sentNow();

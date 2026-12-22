@@ -85,10 +85,12 @@ class DeckService : Service() {
                 proc = null
                 val up = (System.currentTimeMillis() - started) / 1000
                 log(env.en.getString(R.string.log_exited, rc, up))
+                env.recordRuntimeEvent("server", "server exited rc=$rc uptime=${up}s")
                 fails = if (up < 30) fails + 1 else 0
             } catch (e: Exception) {
                 if (!alive(gen)) break
                 log(env.en.getString(R.string.log_error, e.toString()))
+                env.recordRuntimeEvent("server", "server start failed: ${e.message ?: e.javaClass.simpleName}")
                 fails++
             }
             countdown(gen, minOf(30, 3 * (fails + 1)))

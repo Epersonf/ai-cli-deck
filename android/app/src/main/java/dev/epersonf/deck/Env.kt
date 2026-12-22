@@ -1,6 +1,7 @@
 package dev.epersonf.deck
 
 import android.content.Context
+import org.json.JSONObject
 import java.io.File
 
 /** Paths and the proot command line for the Ubuntu rootfs that hosts the deck. */
@@ -18,6 +19,7 @@ class Env(ctx: Context) {
     val libDir = File(base, "lib")
     val tmpDir = File(base, "tmp")
     val logFile = File(base, "deck.log")
+    private val runtimeEvents = File(rootfs, "root/.config/ai-cli-deck/runtime-events.jsonl")
     /** Logs stay in English whatever the UI language (they are technical output). */
     val en: Context = ctx.createConfigurationContext(
         android.content.res.Configuration(ctx.resources.configuration).apply { setLocale(java.util.Locale.ENGLISH) },
@@ -43,6 +45,21 @@ class Env(ctx: Context) {
 
     /** True while the person has the private connection turned on (the helper leaves this marker in its state). */
     fun tailnetWanted(): Boolean = File(rootfs, TAILNET_STATE.removePrefix("/") + "/enabled").exists()
+
+    fun recordRuntimeEvent(component: String, cause: String) {
+        runCatching {
+            runtimeEvents.parentFile?.mkdirs()
+            runtimeEvents.appendText(JSONObject(mapOf(
+                "at" to java.time.Instant.now().toString(),
+                "component" to component,
+                "cause" to cause.take(1000),
+            )).toString() + "\n")
+            if (runtimeEvents.length() > 64 * 1024) {
+                val recent = runtimeEvents.readLines().takeLast(100)
+                runtimeEvents.writeText(recent.joinToString(separator = "\n", postfix = "\n"))
+            }
+        }.onFailure { appendLog("[warning] could not persist runtime event: $it") }
+    }
 
     /** Called before rootfs repair, while its old Deck configuration may still be readable. */
     fun preserveDeckConfig() = deckConfig.migrate()

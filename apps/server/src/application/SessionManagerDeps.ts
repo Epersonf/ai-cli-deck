@@ -10,6 +10,7 @@ import type { ModelCatalog } from './ModelCatalog.js';
 import type { QueueStore } from './QueueStore.js';
 import type { UsageHistoryStore } from './UsageHistoryStore.js';
 import type { LuaPlugins } from './LuaPlugins.js';
+import type { ThermalExecutionGate } from './ThermalExecutionGate.js';
 
 export interface SessionManagerDeps {
   launcher: AgentLauncher;
@@ -31,6 +32,7 @@ export interface SessionManagerDeps {
   /** Retrieves per-turn memory for the session's provider and prompt. */
   memoryContext?(profileId: string, query: string): Promise<string>;
   luaPlugins?: LuaPlugins;
+  executionGate?: ThermalExecutionGate;
 }
 
 export interface CreateOptions {

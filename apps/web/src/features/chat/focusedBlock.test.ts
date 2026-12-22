@@ -9,7 +9,7 @@ const sent = (id: string, from: string, at: string): ChatEvent => ({
     text: id,
     attachments: [],
     at,
-    origin: { sessionId: from, name: from, at },
+    origin: { sessionId: from, name: from, calledAt: at },
   });
 
 describe('focusedBlock', () => {

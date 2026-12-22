@@ -46,12 +46,12 @@ export function createAgentTools(deps: AgentDeps, sessionId: string, originName?
       return { id, provider, cwd, port, worktree, status };
     },
 
-    /** Lists sessions across profiles without exposing their credentials or environment. */
+    /** Lists sessions for this profile without exposing credentials or environment. */
     listSessions: () => {
       const me = self();
       return deps.sessions
         .list()
-        .filter((s) => s.id !== me.id && deps.providers.get(s.provider) !== undefined)
+        .filter((s) => s.id !== me.id && s.provider === me.provider && deps.providers.get(s.provider) !== undefined)
         .map((s) => ({
           id: s.id,
           provider: s.provider,

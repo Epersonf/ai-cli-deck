@@ -39,7 +39,7 @@ export function ChatTasks({
   const finished = tasks.filter((task) => task.state !== 'running');
   if (tasks.length === 0) return null;
   const detail = tasks.find((task) => task.id === openId) ?? null;
-  const stop = (id: string): void => sendChat(sessionId, { type: 'stop-task', id });
+  const stop = (id: string): void => { sendChat(sessionId, { type: 'stop-task', id }); };
   const running = runningCount(tasks);
   return (
     <HeaderPopover

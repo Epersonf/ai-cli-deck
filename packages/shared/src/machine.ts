@@ -12,6 +12,15 @@ export const ExecBodySchema = z.object({
 });
 export type ExecBody = z.infer<typeof ExecBodySchema>;
 
+export const ExternalBrowserBodySchema = z.object({
+  url: z.string().url().max(4096)
+    .refine((value) => ['http:', 'https:'].includes(new URL(value).protocol), 'URL must use http or https')
+    .refine((value) => new URL(value).username === '' && new URL(value).password === '', 'URL must not contain credentials'),
+  action: z.enum(['read', 'title']).default('read'),
+  timeoutSec: z.number().int().min(1).max(120).default(30),
+});
+export type ExternalBrowserBody = z.infer<typeof ExternalBrowserBodySchema>;
+
 export const ExecResultSchema = z.object({
   /** Null when it was stopped (timeout). */
   exitCode: z.number().nullable(),

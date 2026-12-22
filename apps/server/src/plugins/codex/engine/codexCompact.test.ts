@@ -26,7 +26,7 @@ const spec = (env: Record<string, string> = {}): AgentSpec => ({
   mode: 'plan',
   effort: 'low',
   autoCompact: 100_000,
-  resumeId: 'thread-1',
+  resumeId: '123e4567-e89b-12d3-a456-426614174000',
   fork: false,
   resumeAt: null,
   dropsTurn: null,
@@ -57,7 +57,7 @@ describe('native Codex compaction', () => {
       'thread/compact/start',
     ]);
     expect(requests[2]?.['params']).toMatchObject({
-      threadId: 'thread-1',
+      threadId: '123e4567-e89b-12d3-a456-426614174000',
       excludeTurns: true,
       developerInstructions: 'Keep the stable briefing.',
       model: 'test-model',

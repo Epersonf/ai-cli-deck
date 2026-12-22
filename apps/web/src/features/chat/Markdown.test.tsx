@@ -5,7 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Markdown, openLink } from './Markdown';
 
 describe('Markdown', () => {
-  beforeAll(() => { globalThis.IS_REACT_ACT_ENVIRONMENT = true; });
+  beforeAll(() => { (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true; });
   afterEach(() => vi.restoreAllMocks());
 
   it('renders text immediately and leaves inline image bytes out of the initial markup', () => {

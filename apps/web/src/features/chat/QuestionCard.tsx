@@ -56,14 +56,13 @@ export function QuestionCard({ block, sessionId }: { block: Permission; sessionI
     return [...(picked[q.question] ?? []), ...(text ? [text] : [])].join(', ');
   };
   const ready = questions.length > 0 && questions.every((q) => answerOf(q) !== '');
-  const submit = (): void =>
-    sendChat(sessionId, {
+  const submit = (): void => { sendChat(sessionId, {
       type: 'permission',
       id: block.id,
       allow: true,
       answers: Object.fromEntries(questions.map((q) => [q.question, answerOf(q)])),
-    });
-  const skip = (): void => sendChat(sessionId, { type: 'permission', id: block.id, allow: false });
+    }); };
+  const skip = (): void => { sendChat(sessionId, { type: 'permission', id: block.id, allow: false }); };
 
   const body = (
     <>

@@ -45,10 +45,12 @@ class PhoneApi(private val ctx: Context) {
     fun notify(title: String, text: String, actions: List<NotifyAction> = emptyList(), chat: String? = null, replyUrl: String? = null, key: String? = null): String? {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (!nm.areNotificationsEnabled()) return "Notifications are off for this app in Android settings"
+        val urgent = key != null || actions.isNotEmpty()
+        val channel = if (urgent) "chat-events" else "phone"
         if (Build.VERSION.SDK_INT >= 26) {
-            nm.createNotificationChannel(NotificationChannel("phone", ctx.getString(R.string.phone_channel), NotificationManager.IMPORTANCE_DEFAULT))
+            nm.createNotificationChannel(NotificationChannel(channel, ctx.getString(R.string.phone_channel), if (urgent) NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_DEFAULT))
         }
-        val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, "phone") else @Suppress("DEPRECATION") Notification.Builder(ctx)
+        val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, channel) else @Suppress("DEPRECATION") Notification.Builder(ctx)
         // One notification per chat, like a messenger: a new one replaces the last and counts the unread ones.
         val id = if (chat == null) nextId++ else 1
         // A keyed notification (a chat event someone reads) never replaces another; unkeyed ones replace the chat's last.
@@ -62,6 +64,7 @@ class PhoneApi(private val ctx: Context) {
             .setContentText(text.take(400)).setStyle(Notification.BigTextStyle().bigText(text.take(400)))
             .setSmallIcon(R.drawable.ic_gear).setAutoCancel(true).setContentIntent(tap)
         if (unread > 1) b.setNumber(unread)
+        if (urgent) b.setPriority(Notification.PRIORITY_HIGH)
         // Buttons that call a one-time address of the deck (see [NotifyActionReceiver]); at most three fit.
         actions.take(3).forEachIndexed { index, action ->
             val intent = Intent(ctx, NotifyActionReceiver::class.java).putExtra("url", action.url).putExtra("nid", id)

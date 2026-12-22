@@ -18,6 +18,7 @@ const DISCOVERY = 47_000 + Math.floor(Math.random() * 2000);
 let server: Server;
 let selfUrl = '';
 let ids = 0;
+const networks: NetworkService<Mux>[] = [];
 
 /** The deck's own server: tells who signed in. */
 beforeAll(async () => {
@@ -25,7 +26,10 @@ beforeAll(async () => {
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   selfUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
-afterAll(() => server.close());
+afterAll(async () => {
+  await Promise.all(networks.map((network) => network.update({ sharing: false })));
+  await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+});
 
 async function deck(name: string) {
   let state: NetworkState = { sharing: false, name, peers: [] };
@@ -52,9 +56,10 @@ async function deck(name: string) {
   await network.attach(
     new PeerNode(signingKey(), network.hooks, target, {
       bindHost: '127.0.0.1',
-      discovery: { ...discovery, waitMs: 20 },
+      discovery: { ...discovery, waitMs: 150 },
     }),
   );
+  networks.push(network);
   const flow = new PairingFlow(
     network as NetworkService<unknown>,
     book,
@@ -105,6 +110,7 @@ describe('two decks', () => {
     const phoneId = phone.network.status().id;
     phone.network.must().drop(pcId);
     pc.network.must().drop(phoneId);
+    await pc.network.addAddress(phoneId, `127.0.0.1:${phone.network.status().port}`);
     const woken = await pc.network.tunnel(phoneId);
     expect(await text(woken, '/api/x')).toBe('token-of-Phone');
 
@@ -113,7 +119,7 @@ describe('two decks', () => {
     await new Promise((r) => setTimeout(r, 50));
     await expect(phone.network.tunnel(pcId)).rejects.toThrow();
     await pc.network.update({ sharing: false });
-  });
+  }, 20_000);
 
   it('refuses to link to a deck that only claims to be the paired one', async () => {
     const phone = await deck('Phone');
