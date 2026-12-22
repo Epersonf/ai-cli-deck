@@ -7,6 +7,8 @@ import { pruneLog } from './pruneLog.js';
 
 type Sample = Pick<CrashEntry, 'memory' | 'temperatureC' | 'workingChats' | 'recentEvents'>;
 interface RunState extends Sample { startedAt: string; lastSeen: string; ended: boolean }
+const NOTE_LIMIT = 30;
+const PRUNE_EVERY_MS = 3600_000;
 interface SupervisorEvent { at: string; component: string; cause: string }
 
 export interface CrashJournalDeps {
@@ -27,6 +29,8 @@ export class CrashJournal {
   private startedAt = '';
   private timer: NodeJS.Timeout | null = null;
   private last: CrashEntry | null = null;
+  private readonly notes: string[] = [];
+  private prunedAt = 0;
 
   constructor(private readonly d: CrashJournalDeps) {
     this.stateFile = join(d.dir, 'run-state.json');
@@ -48,6 +52,7 @@ export class CrashJournal {
   }
 
   private async prune(): Promise<void> {
+    this.prunedAt = this.now().getTime();
     const text = await readFile(this.logFile, 'utf8').catch(() => null);
     if (text === null) return;
     const kept = pruneLog(text, this.now());
@@ -73,15 +78,28 @@ export class CrashJournal {
     await appendFile(this.logFile, `${JSON.stringify(entry)}\n`);
   }
 
+  /** Adds a line to the recent events kept with every heartbeat, so it survives into the next crash entry. */
+  note(line: string): void {
+    this.notes.push(line);
+    if (this.notes.length > NOTE_LIMIT) this.notes.shift();
+  }
+
+  private sample(): Sample {
+    const sample = this.d.sample();
+    if (!this.notes.length) return sample;
+    return { ...sample, recentEvents: [...sample.recentEvents, ...this.notes].sort().slice(-NOTE_LIMIT) };
+  }
+
   private async beat(): Promise<void> {
-    const state: RunState = { ...this.d.sample(), startedAt: this.startedAt, lastSeen: this.now().toISOString(), ended: false };
+    if (this.now().getTime() - this.prunedAt >= PRUNE_EVERY_MS) await this.prune();
+    const state: RunState = { ...this.sample(), startedAt: this.startedAt, lastSeen: this.now().toISOString(), ended: false };
     await writeFile(this.stateFile, JSON.stringify(state)).catch(() => undefined);
   }
 
   /** Synchronous so it still completes while the process is going down. */
   recordEnd(kind: 'crash' | 'shutdown' | 'exit', cause: string, exitCode: number | null, signal: string | null): void {
     if (this.timer) clearInterval(this.timer);
-    const sample = this.d.sample();
+    const sample = this.sample();
     const entry: CrashEntry = {
       at: this.now().toISOString(), kind, cause: cause.slice(0, 2000), exitCode, signal,
       uptimeSeconds: this.startedAt ? Math.round((this.now().getTime() - Date.parse(this.startedAt)) / 1000) : null, ...sample,

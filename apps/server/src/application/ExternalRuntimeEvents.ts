@@ -38,6 +38,6 @@ export class ExternalRuntimeEvents {
         } catch { /* A partial final line is ignored. */ }
       }
     }
-    return events.sort((a, b) => a.at.localeCompare(b.at)).slice(-100);
+    return events.sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).slice(-100);
   }
 }

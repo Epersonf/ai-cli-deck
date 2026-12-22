@@ -40,6 +40,8 @@ import { sessionRoutes } from './routes/sessions.js';
 import { rawRoutes } from './routes/raw.js';
 import { uploadRoutes } from './routes/upload.js';
 import { voiceRoutes } from './routes/voice.js';
+import { ListingWatch } from '../../application/crash/ListingWatch.js';
+import { slowListingHook } from './slowListingHook.js';
 import { workspaceRoutes } from './routes/workspace.js';
 import { registerSecurity } from './security.js';
 import { agentToolsRoutes } from './routes/agentTools.js';
@@ -74,6 +76,7 @@ export async function createApp(c: Container): Promise<FastifyInstance> {
   const app = Fastify({ logger: { level: logLevel(), redact: ['req.headers.authorization'] } });
   registerErrorHandler(app);
   registerSecurity(app, c.security);
+  slowListingHook(app, new ListingWatch((line) => c.crashJournal.note(line)));
   await app.register(fastifyWebsocket);
   authRoutes(app, c);
   authOtpRoutes(app, c);

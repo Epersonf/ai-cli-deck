@@ -93,4 +93,31 @@ describe('CrashJournal', () => {
     expect((await journal.list()).map((e) => e.cause)).toEqual(['1d', '3.5d']);
     expect(await readFile(join(root, 'crash-log.jsonl'), 'utf8')).not.toContain('10d');
   });
+
+  it('keeps noted events (such as slow listings) in the recent events of the next crash entry', async () => {
+    const root = await dir();
+    const first = new CrashJournal({ dir: root, sample, supervisorEvents: async () => [] });
+    await first.begin(20);
+    first.note('2026-12-22T16:59:03.000Z listing-slow /api/sessions/:id/tree pending>3000ms');
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    first.stop();
+    const second = new CrashJournal({ dir: root, sample, supervisorEvents: async () => [] });
+    await second.begin(60_000);
+    second.stop();
+    expect((await second.list())[0]?.recentEvents).toContain('2026-12-22T16:59:03.000Z listing-slow /api/sessions/:id/tree pending>3000ms');
+  });
+
+  it('prunes old entries while the server keeps running, without waiting for a restart', async () => {
+    const root = await dir();
+    let now = new Date('2026-12-22T12:00:00Z');
+    const old = JSON.stringify({ at: '2026-12-10T00:00:00Z', kind: 'crash', cause: 'old' });
+    await writeFile(join(root, 'crash-log.jsonl'), `${old}\n`);
+    const journal = new CrashJournal({ dir: root, sample, supervisorEvents: async () => [], now: () => now });
+    await journal.begin(20);
+    await writeFile(join(root, 'crash-log.jsonl'), `${old}\n`); // an old line appears again later
+    now = new Date(now.getTime() + 2 * 3600_000);
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    journal.stop();
+    expect(await readFile(join(root, 'crash-log.jsonl'), 'utf8')).toBe('');
+  });
 });
