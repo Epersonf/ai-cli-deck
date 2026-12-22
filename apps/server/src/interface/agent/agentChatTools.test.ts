@@ -46,6 +46,22 @@ describe('agent chat tools', () => {
     expect(activeRun.interrupted).toBe(1);
   });
 
+  it('finds archived chats by title only when asked to include them', async () => {
+    const { tools, h, b } = await setupAgents();
+    await h.sessions.rename(b.id, 'Quarterly Réview');
+    await tools.archiveChat(b.id, true);
+    expect(tools.searchChats('quarterly review').chats.map((chat) => chat.id)).not.toContain(b.id);
+    expect(tools.searchChats('quarterly review', 30, undefined, true).chats.map((chat) => chat.id)).toContain(b.id);
+  });
+
+  it('forces a real provider run when a message reaches an idle chat', async () => {
+    const { tools, h, b } = await setupAgents();
+    expect(h.sessions.get(b.id)?.status).not.toBe('running');
+    await tools.sendToChat(b.id, 'wake up and work');
+    expect(h.agent.runs).toHaveLength(1);
+    expect(JSON.stringify(h.agent.last.sent)).toContain('wake up and work');
+  });
+
   it('archives and restores a target chat, and deletes it on request', async () => {
     const { tools, h, b } = await setupAgents();
     const archived = await tools.archiveChat(b.id, true);

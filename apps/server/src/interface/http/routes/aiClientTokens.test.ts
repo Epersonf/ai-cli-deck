@@ -15,6 +15,7 @@ async function app() {
         ? { state: 'ready', url: 'https://deck.tailnet.ts.net', loginUrl: null }
         : { state: 'disabled', url: null, loginUrl: null },
       enable: async () => { enabled = true; return { state: 'ready', url: 'https://deck.tailnet.ts.net', loginUrl: null }; },
+      switchAccount: async () => ({ state: 'needs-approval', url: null, loginUrl: 'https://login.tailscale.com/a/abc', cause: null }),
       reconnect: async () => ({ state: 'starting', url: null, loginUrl: null, cause: 'manual reconnect requested' }),
       disable: async () => { enabled = false; return { state: 'disabled', url: null, loginUrl: null }; },
     },
@@ -45,5 +46,11 @@ describe('AI client token routes', () => {
     const result = await server.inject({ method: 'POST', url: '/api/integrations/ai-client/reconnect' });
     expect(result.statusCode).toBe(200);
     expect(result.json()).toMatchObject({ state: 'starting', cause: 'manual reconnect requested' });
+  });
+
+  it('switches the Tailscale account by starting a fresh login', async () => {
+    const server = await app();
+    const result = await server.inject({ method: 'POST', url: '/api/integrations/ai-client/switch-account' });
+    expect(result.json()).toMatchObject({ state: 'needs-approval', loginUrl: expect.stringContaining('login.tailscale.com') });
   });
 });

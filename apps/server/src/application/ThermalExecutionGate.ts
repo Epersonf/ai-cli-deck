@@ -128,14 +128,13 @@ export class ThermalExecutionGate {
     this.timer.unref();
   }
 
+  /** Reads the phone and the host sensors at the same time; the slower one no longer delays the other. */
   async refresh(): Promise<void> {
-    let temperature: number | null = null;
-    try {
-      const reading = await this.phone?.request('GET', '/battery') as { temperatureC?: unknown } | undefined;
-      if (typeof reading?.temperatureC === 'number') temperature = reading.temperatureC;
-    } catch { /* Use a host sensor if the phone bridge is absent or temporarily unavailable. */ }
-    if (temperature === null) temperature = await this.readHostTemperature().catch(() => null);
-    this.observeTemperature(temperature);
+    const [phoneReading, hostReading] = await Promise.all([
+      this.phone ? this.phone.request('GET', '/battery').then((value) => (value as { temperatureC?: unknown }).temperatureC, () => undefined) : Promise.resolve(undefined),
+      this.readHostTemperature().catch(() => null),
+    ]);
+    this.observeTemperature(typeof phoneReading === 'number' ? phoneReading : hostReading);
     this.sampleCpu();
   }
 

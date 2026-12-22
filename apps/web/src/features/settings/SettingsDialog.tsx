@@ -51,9 +51,9 @@ export function SettingsDialog({ onClose }: { onClose(): void }) {
           </button>
         </div>
         <div className="setting">
-          <h3>Overload protection</h3>
-          <p className="hint">Monitor and limit CPU, memory, temperature and concurrent chat work.</p>
-          <button type="button" onClick={() => setResourcesOpen(true)}>Open resources</button>
+          <h3>{t('ov.title')}</h3>
+          <p className="hint">{t('ov.settingsHint')}</p>
+          <button type="button" onClick={() => setResourcesOpen(true)}>{t('ov.open')}</button>
         </div>
         <div className="setting">
           <h3>{t('mcp.title')}</h3>

@@ -79,7 +79,7 @@ export function parseArgs(argv: readonly string[]): Parsed {
       const titleAt = words.indexOf('--title');
       const title = titleAt >= 0 ? (words[titleAt + 1] ?? '') : '';
       const message = (titleAt >= 0 ? words.slice(0, titleAt) : words).join(' ').trim();
-      if (action === 'battery' || action === 'device')
+      if (action && ['battery', 'device', 'memory', 'storage', 'sensors', 'network'].includes(action))
         return ok({ name, action, text: '', title: '', args: [] });
       if (action === 'notify' && message !== '')
         return ok({ name, action, text: message, title, args: [] });

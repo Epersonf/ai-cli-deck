@@ -103,7 +103,7 @@ export const ChatHeader = memo(function ChatHeader({ session, online, tasks, usa
       )}
       <KebabMenu
         items={[
-          { label: 'Overload limits for this chat', onSelect: () => setLimitsOpen(true) },
+          { label: t('ov.chatTitle'), onSelect: () => setLimitsOpen(true) },
           {
             label: t('memory.title'),
             onSelect: () => useMemory.getState().show(session.provider),

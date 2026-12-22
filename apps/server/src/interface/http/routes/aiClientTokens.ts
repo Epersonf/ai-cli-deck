@@ -21,6 +21,13 @@ export function aiClientTokenRoutes(app: FastifyInstance, c: Container): void {
       return reply.code(503).send(await c.tailnet.read());
     }
   });
+  app.post('/api/integrations/ai-client/switch-account', async (_request, reply) => {
+    try {
+      return await c.tailnet.switchAccount();
+    } catch {
+      return reply.code(503).send(await c.tailnet.read());
+    }
+  });
   app.delete('/api/integrations/ai-client/link', async (_request, reply) => {
     try {
       return await c.tailnet.disable();

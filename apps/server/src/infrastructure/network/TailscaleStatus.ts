@@ -121,6 +121,13 @@ export class TailscaleStatus {
     return await this.normalize(await this.control('POST', '/restart'));
   }
 
+  /** Forgets this Tailscale account and starts a new login so another account can be used. */
+  async switchAccount(): Promise<TailnetLinkStatus> {
+    this.lastStatus = null;
+    this.hostname = this.peerHost = null;
+    return await this.normalize(await this.control('POST', '/logout'));
+  }
+
   async disable(): Promise<TailnetLinkStatus> {
     return await this.normalize(await this.control('POST', '/stop'));
   }

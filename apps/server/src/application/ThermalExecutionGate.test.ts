@@ -251,4 +251,14 @@ describe('chat resource gate', () => {
     expect(started).toBe(true);
     gate.close();
   });
+
+  it('gathers phone and host readings in parallel', async () => {
+    const slow = (value: number) => new Promise<number>((resolve) => setTimeout(() => resolve(value), 80));
+    const phone = { request: async () => ({ temperatureC: await slow(33) }) } as never;
+    const gate = new ThermalExecutionGate(2, phone, undefined, () => 4 * 1024 * 1024 * 1024, () => slow(36));
+    const started = Date.now();
+    await gate.refresh();
+    expect(Date.now() - started).toBeLessThan(140);
+    expect(gate.snapshot().temperatureC).toBe(33);
+  });
 });

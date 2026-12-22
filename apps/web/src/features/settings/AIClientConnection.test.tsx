@@ -78,4 +78,20 @@ describe('AI client settings', () => {
     expect(host.textContent).not.toContain('signal timed out');
     await act(async () => root.unmount());
   });
+
+  it('keeps the confirmed link and never shows Failed when a later status read throws', async () => {
+    vi.useFakeTimers();
+    vi.mocked(api.aiClientStatus)
+      .mockResolvedValueOnce({ enabled: true, state: 'ready', url: 'https://deck.example.ts.net', loginUrl: null, stage: 'proxy-checking' })
+      .mockRejectedValue(new Error('signal timed out'));
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    await act(async () => root.render(<AIClientConnection />));
+    await act(async () => { await vi.advanceTimersByTimeAsync(3200); });
+    expect(host.textContent).toContain('https://deck.example.ts.net');
+    expect(host.textContent).not.toContain('Failed');
+    expect(host.textContent).not.toContain('signal timed out');
+    await act(async () => root.unmount());
+    vi.useRealTimers();
+  });
 });

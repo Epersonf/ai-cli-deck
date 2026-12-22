@@ -10,7 +10,7 @@ Commands:
   task run "<cmd>" | battery --below N | list | stop <id> | log <id>
                            Background jobs: a command that keeps running, or a watcher that notifies the phone
   mcp list | reload        Custom MCP servers of this profile; reload loads the current ones into this chat (no new chat)
-  phone battery|device|notify "<text>"
+  phone battery|device|memory|storage|sensors|network|torch|notify "<text>"
                            The phone running the deck (only when enabled in the Android app settings)
   devices                  This deck ("here") and the devices paired with it (your PC, your phone...)
   device <name|here> run "<cmd>" | terminals | open | send | read | restart | close | task ... | profiles

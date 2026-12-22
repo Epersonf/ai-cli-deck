@@ -12,6 +12,7 @@ import { removeProfile } from '../../../application/removeProfile.js';
 import { forbidden, notFound } from '../../../domain/errors.js';
 import type { Container } from '../../container.js';
 import { parseWith } from '../errors.js';
+import { phoneRoutes } from './phoneRoutes.js';
 
 const IdParams = z.object({ id: z.string().min(1) });
 const ForceQuery = z.object({ force: z.enum(['0', '1']).optional() });
@@ -58,6 +59,8 @@ export function sessionRoutes(app: FastifyInstance, c: Container): void {
     if (!c.phone) throw forbidden('Phone access is off: turn it on in the Android app settings');
     return c.phone.request('POST', '/updates');
   });
+
+  phoneRoutes(app, c);
 
   app.post('/api/sessions/:id/interrupt', async (request) => {
     const { id } = parseWith(IdParams, request.params);

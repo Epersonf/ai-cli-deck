@@ -2,7 +2,7 @@ import { AGENT_PATH, ChatMessageOriginSchema } from '@deck/shared';
 import type { FastifyInstance } from 'fastify';
 import { RunTaskBodySchema, WatchBatteryBodySchema } from '@deck/shared';
 import { z } from 'zod';
-import { createAgentTools } from '../../agent/agentTools.js';
+import { createAgentTools, PHONE_READINGS } from '../../agent/agentTools.js';
 import type { Container } from '../../container.js';
 import { parseWith } from '../errors.js';
 
@@ -66,7 +66,12 @@ export function agentRoutes(app: FastifyInstance, c: Container): void {
   });
   app.get(`${base}/phone/battery`, (request) => tools(request.params).phoneBattery());
   app.get(`${base}/phone/device`, (request) => tools(request.params).phoneDevice());
+  for (const kind of PHONE_READINGS)
+    app.get(`${base}/phone/${kind}`, (request) => tools(request.params).phoneRead(kind));
   app.get(`${base}/phone/capabilities`, (request) => tools(request.params).phoneCapabilities());
+  app.post(`${base}/phone/install-apk`, (request) =>
+    tools(request.params).phoneInstallApk(parseWith(z.object({ path: z.string().min(1).max(500) }), request.body).path),
+  );
   app.post(`${base}/phone/call`, (request) => {
     const { path, args } = parseWith(PhoneCallBody, request.body);
     return tools(request.params).phoneCall(path, args);

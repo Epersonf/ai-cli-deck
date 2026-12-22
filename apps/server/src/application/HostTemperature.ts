@@ -17,20 +17,14 @@ function celsius(raw: string): number | null {
 
 /** Reads standard Linux thermal and hwmon sensors; unsupported hosts simply report no temperature. */
 export async function hostTemperatureC(io: SensorFs = fs): Promise<number | null> {
-  const paths: string[] = [];
-  try {
-    for (const name of await io.readdir('/sys/class/thermal')) {
-      if (/^thermal_zone\d+$/.test(name)) paths.push(join('/sys/class/thermal', name, 'temp'));
-    }
-  } catch { /* Linux thermal class may be unavailable in a container or proot. */ }
-  try {
-    for (const device of await io.readdir('/sys/class/hwmon')) {
-      const root = join('/sys/class/hwmon', device);
-      try {
-        for (const name of await io.readdir(root)) if (/^temp\d+_input$/.test(name)) paths.push(join(root, name));
-      } catch { /* One sensor may be unreadable; inspect the others. */ }
-    }
-  } catch { /* hwmon is optional. */ }
+  const list = (path: string): Promise<string[]> => io.readdir(path).catch(() => []);
+  const [zones, devices] = await Promise.all([list('/sys/class/thermal'), list('/sys/class/hwmon')]);
+  const zonePaths = zones.filter((name) => /^thermal_zone\d+$/.test(name)).map((name) => join('/sys/class/thermal', name, 'temp'));
+  const hwmonPaths = await Promise.all(devices.map(async (device) => {
+    const root = join('/sys/class/hwmon', device);
+    return (await list(root)).filter((name) => /^temp\d+_input$/.test(name)).map((name) => join(root, name));
+  }));
+  const paths = [...zonePaths, ...hwmonPaths.flat()];
 
   const values = await Promise.all(paths.map(async (path) => {
     try { return celsius(await io.readFile(path, 'utf8')); }

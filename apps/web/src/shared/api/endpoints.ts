@@ -128,6 +128,14 @@ export const api = {
     stage: z.string().optional(),
     elapsedMs: z.number().nonnegative().optional(),
   }), 'POST', '/api/integrations/ai-client/reconnect', {}),
+  switchAiClientAccount: () => request(z.object({
+    state: AiClientStateSchema,
+    url: z.string().nullable(),
+    loginUrl: z.string().nullable(),
+    cause: z.string().nullable().optional(),
+    stage: z.string().optional(),
+    elapsedMs: z.number().nonnegative().optional(),
+  }), 'POST', '/api/integrations/ai-client/switch-account', {}),
   disableAiClientLink: () => request(z.object({
     state: AiClientStateSchema,
     url: z.string().nullable(),

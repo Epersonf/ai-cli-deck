@@ -90,6 +90,15 @@ export function aiClientChatRoutes(app: FastifyInstance, c: Container): void {
     return c.sessions.config(id);
   });
 
+  /** Interrupts the chat's running turn at the provider (same stop signal as the Stop button). */
+  app.post('/api/chats/:id/stop', async (request) => {
+    const { id } = parseWith(IdParams, request.params);
+    if (!c.sessions.get(id)) throw notFound(`Chat ${id}`);
+    c.sessions.interrupt(id);
+    request.log.info({ integration: 'ai-client', route: '/api/chats/:id/stop', chatId: id }, 'AI client API call');
+    return { id, stopped: true };
+  });
+
   app.delete('/api/chats/:id', async (request, reply) => {
     const { id } = parseWith(IdParams, request.params);
     await c.sessions.remove(id);

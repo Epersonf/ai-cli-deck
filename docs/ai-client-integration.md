@@ -28,6 +28,8 @@ The prompt uses the current Deck access token in `x-deck-token`. On the exact al
 - `GET /api/providers/:profile/models`: models, reasoning efforts, permission modes and auto-compaction support the profile offers, for the client's picker. Returns `{ profile, agent, defaultModel, models: [{ id, label, description }], efforts, modes, autoCompact }`. Model lists are discovered at run time and may be empty; any model id is still accepted.
 - `GET /api/chats/:id/config` and `PATCH /api/chats/:id/config`: read or change a chat's agent parameters. Body fields, all optional: `model` (string or `null` for the default), `mode`, `effort` (`low|medium|high|xhigh|max` or `null`), `autoCompact` (`"off"`, a context-token threshold from 10000 to 10000000, or `null` for the agent default). Omitted fields stay unchanged; unknown fields or invalid values return 400. The response is the full chat config.
 - Per message: `POST /api/chats/:id/messages` also accepts `"config": { ...same fields }`. It is applied immediately before the message is sent and stays on the chat until changed again (send the previous values to go back).
+- `POST /api/chats/:id/stop` (also `POST /api/sessions/:id/interrupt`): interrupts the chat's running turn at the provider, like the Stop button. Chats do the same with the `stop_chat` MCP tool.
+- `GET /api/resources/performance`, `PUT /api/resources/performance`, `GET /api/resources/performance/schedulers`: read CPU, memory, temperature, active work and the visible queue; set `maxConcurrentChats` (default 10, never lowered automatically; `effectiveConcurrentChats` and `limitReason` explain any temporary reduction) and `schedulingAlgorithm` (`round-robin` default, `fifo`, `fewest-active`). MCP: `resource_status`, `set_resource_limits`, `resource_schedulers`.
 - `PATCH /api/chats/:id/archive` and `DELETE /api/chats/:id`: archive, restore, or delete a chat when the person requests it.
 
 The API also exposes direct terminal execution to the authenticated client. This endpoint runs commands without per-command approval and grants the caller the same access as a local terminal. Keep the MagicDNS host allowlist and token private.
@@ -41,3 +43,17 @@ Calls are rate limited and audited with route, chat ID, and result. Authorizatio
 ## MCP tools
 
 The same controls exist on the deck MCP server: `list_models` (optional `profile`), `get_chat_config` (`id`), `configure_chat` (`id` plus `model`, `mode`, `effort`, `autoCompact`), and `send_to_chat` with an optional `config` object applied before the message. Parameters and semantics match the REST API above.
+
+## Phone access for clients and chats
+
+With phone access enabled in the Android app, clients use `GET /api/phone/{battery,device,memory,storage,sensors,network}` (battery includes the temperature), `POST /api/phone/torch` with `{ "on": true }` (the reply includes `confirmed`, true when Android itself reported the flash unit in that state), and `POST /api/phone/install-apk` with `{ "path": "/sdcard/Download/app.apk" }`. Chats use the same through `clideck phone memory|storage|sensors|network|torch --on true` and the MCP `phone` tool (`memory`, `storage`, `sensors`, `network`, `install_apk`, and `call` with `/torch`). The Android app audits every call (`GET /api/phone/audit`) and enforces its own permission switches.
+
+`install-apk` accepts only a CLI Deck APK under `/sdcard` or `/root`. The phone first asks for confirmation in a notification, stages the file, starts Android's installer (which asks again on screen) and, if Android blocks the installer screen, leaves a notification that reopens it. Closing the installer and tapping **Download and install** again reopens it with the already verified APK. The app checks for a newer signed release when it opens and downloads it automatically; the install itself always needs the person's confirmation.
+
+## Automatic rollback
+
+Each new release keeps the previous deck source. If a freshly installed release exits within 30 seconds three times in a row, the app restores the previous source, marks the bad version as blocked until a newer one ships, and records the event. Android does not allow downgrading the APK itself, so the rollback restores the deck server code that the APK installs.
+
+## Tailscale
+
+The private link starts in the background when the Deck opens, as long as it was turned on before. A failed or slow status read keeps the last confirmed link and shows it as delayed instead of Failed. The Android service holds its wake and Wi-Fi locks while the link is on, so switching apps does not drop it. To use another Tailscale account call `POST /api/integrations/ai-client/switch-account` (or press **Switch Tailscale account** in Settings > Integrations): the node forgets the old account and returns a new login URL. The link URL changes with the account, so update the client's base URL afterwards.

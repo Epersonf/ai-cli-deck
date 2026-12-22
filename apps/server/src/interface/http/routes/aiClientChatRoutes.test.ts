@@ -19,6 +19,7 @@ async function app() {
     archive: vi.fn(async () => ({ ...session, archivedAt: 'now' })),
     answer: vi.fn(),
     configure: vi.fn(),
+    interrupt: vi.fn(),
     config: vi.fn(() => ({ model: 'opus', effort: 'high', mode: 'default', autoCompact: 50000 })),
   };
   const server = Fastify();
@@ -95,5 +96,12 @@ describe('AI client chat API', () => {
     expect(sent.statusCode).toBe(202);
     expect(sessions.configure).toHaveBeenCalledWith('chat-1', { effort: 'max' });
     expect(sessions.configure.mock.invocationCallOrder[0]).toBeLessThan(sessions.sendFromAgent.mock.invocationCallOrder[0] ?? 0);
+  });
+
+  it('stops the running turn of a chat through the provider interrupt', async () => {
+    const { server, sessions } = await app();
+    const stopped = await server.inject({ method: 'POST', url: '/api/chats/chat-1/stop' });
+    expect(stopped.json()).toEqual({ id: 'chat-1', stopped: true });
+    expect(sessions.interrupt).toHaveBeenCalledWith('chat-1');
   });
 });

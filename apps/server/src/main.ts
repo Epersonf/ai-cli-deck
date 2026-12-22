@@ -57,12 +57,11 @@ export async function startServer(): Promise<FastifyInstance> {
   const phone = phoneFromEnv(process.env); // before sessions copy the environment
   const { config, paths } = await loadConfig(process.env);
   const thermal = new ThermalExecutionGate(Number(process.env['DECK_MAX_CONCURRENT_CHATS'] ?? 10), phone, join(paths.stateDir, 'thermal.json'));
-  await thermal.restore();
+  const [, auth] = await Promise.all([thermal.restore(), createAuth(paths.configDir, config.host, config.password)]);
   thermal.start();
-  const auth = await createAuth(paths.configDir, config.host, config.password);
   const tailnet = new TailscaleStatus(undefined, undefined, join(paths.stateDir, 'tailnet-host.txt'));
   await tailnet.restore();
-  await tailnet.read();
+  void tailnet.read(); // a slow Tailscale helper must not delay startup
   const externalRuntimeEvents = new ExternalRuntimeEvents([
     join(paths.configDir, 'runtime-events.jsonl'),
     join(paths.stateDir, 'runtime-events.jsonl'),

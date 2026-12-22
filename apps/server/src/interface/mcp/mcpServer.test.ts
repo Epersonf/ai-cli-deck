@@ -110,6 +110,7 @@ describe('MCP server', () => {
       'read_chat',
       'request_secret',
       'resource_audit',
+      'resource_schedulers',
       'resource_status',
       'search_chats',
       'send_to_chat',
