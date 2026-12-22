@@ -1,12 +1,12 @@
 import { appendFileSync, writeFileSync } from 'node:fs';
-import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { CrashEntry } from './CrashEntry.js';
 import { exitCause } from './exitCause.js';
 import { pruneLog } from './pruneLog.js';
 
 type Sample = Pick<CrashEntry, 'memory' | 'temperatureC' | 'workingChats' | 'recentEvents'>;
-interface RunState extends Sample { startedAt: string; lastSeen: string; ended: boolean }
+interface RunState extends Sample { startedAt: string; lastSeen: string; ended: boolean; unreadable?: boolean }
 const NOTE_LIMIT = 30;
 const PRUNE_EVERY_MS = 3600_000;
 interface SupervisorEvent { at: string; component: string; cause: string }
@@ -43,12 +43,22 @@ export class CrashJournal {
   async begin(heartbeatMs = 5000): Promise<void> {
     await mkdir(this.d.dir, { recursive: true });
     await this.prune();
-    const previous = await readFile(this.stateFile, 'utf8').then((text) => JSON.parse(text) as RunState).catch(() => null);
+    const previous = await this.readState();
     if (previous && !previous.ended) await this.recordCrash(previous);
     this.startedAt = this.now().toISOString();
     await this.beat();
     this.timer = setInterval(() => void this.beat(), heartbeatMs);
     this.timer.unref();
+  }
+
+  /** The last heartbeat; a file cut off by the kill is treated as an unclean end with nothing known about it. */
+  private async readState(): Promise<RunState | null> {
+    const text = await readFile(this.stateFile, 'utf8').catch(() => null);
+    if (text === null) return null;
+    try { return JSON.parse(text) as RunState; } catch {
+      const lastSeen = (await stat(this.stateFile)).mtime.toISOString();
+      return { memory: null, temperatureC: null, workingChats: [], recentEvents: [], startedAt: '', lastSeen, ended: false, unreadable: true };
+    }
   }
 
   private async prune(): Promise<void> {
@@ -63,12 +73,13 @@ export class CrashJournal {
     const found = (await this.d.supervisorEvents().catch(() => [] as SupervisorEvent[]))
       .filter((event) => (event.component === 'server' || event.component === 'app') && Date.parse(event.at) >= Date.parse(previous.lastSeen) && /\bexited\b.*\brc=\d+/.test(event.cause)).at(-1);
     const { exitCode, signal } = found ? exitCause(found.cause) : { exitCode: null, signal: null };
-    const cause = found
+    const lost = previous.unreadable ? ' (the heartbeat file was unreadable, cut off by the kill)' : '';
+    const cause = (found
       ? `Server process ended without a clean shutdown (${found.component}): ${found.cause}`
-      : 'Server process ended without a clean shutdown (no exit code reported by the supervisor).';
+      : 'Server process ended without a clean shutdown (no exit code reported by the supervisor).') + lost;
     await this.append({
       at: this.now().toISOString(), kind: 'crash', cause, exitCode, signal,
-      uptimeSeconds: Math.round((Date.parse(previous.lastSeen) - Date.parse(previous.startedAt)) / 1000),
+      uptimeSeconds: previous.startedAt ? Math.round((Date.parse(previous.lastSeen) - Date.parse(previous.startedAt)) / 1000) : null,
       memory: previous.memory, temperatureC: previous.temperatureC, workingChats: previous.workingChats, recentEvents: previous.recentEvents,
     });
   }
@@ -93,7 +104,8 @@ export class CrashJournal {
   private async beat(): Promise<void> {
     if (this.now().getTime() - this.prunedAt >= PRUNE_EVERY_MS) await this.prune();
     const state: RunState = { ...this.sample(), startedAt: this.startedAt, lastSeen: this.now().toISOString(), ended: false };
-    await writeFile(this.stateFile, JSON.stringify(state)).catch(() => undefined);
+    const temporary = `${this.stateFile}.tmp`;
+    await writeFile(temporary, JSON.stringify(state)).then(() => rename(temporary, this.stateFile)).catch(() => undefined);
   }
 
   /** Synchronous so it still completes while the process is going down. */

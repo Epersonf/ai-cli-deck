@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -134,5 +134,25 @@ describe('CrashJournal', () => {
     const [entry] = await second.list();
     expect(entry).toMatchObject({ exitCode: 137, signal: 'SIGKILL' });
     expect(entry?.cause).toContain('reason=LOW_MEMORY');
+  });
+
+  it('still records a crash when the kill cut the heartbeat file in half', async () => {
+    const root = await dir();
+    await writeFile(join(root, 'run-state.json'), '{"memory":{"rssMiB":139,"free');
+    const journal = new CrashJournal({ dir: root, sample, supervisorEvents: async () => [] });
+    await journal.begin(60_000);
+    journal.stop();
+    const [entry] = await journal.list();
+    expect(entry).toMatchObject({ kind: 'crash', uptimeSeconds: null, workingChats: [] });
+    expect(entry?.cause).toContain('heartbeat file was unreadable');
+  });
+
+  it('writes the heartbeat through a temporary file so a kill never leaves it half written', async () => {
+    const root = await dir();
+    const journal = new CrashJournal({ dir: root, sample, supervisorEvents: async () => [] });
+    await journal.begin(60_000);
+    journal.stop();
+    expect(JSON.parse(await readFile(join(root, 'run-state.json'), 'utf8')).ended).toBe(false);
+    expect((await readdir(root)).filter((name) => name.endsWith('.tmp'))).toEqual([]);
   });
 });
