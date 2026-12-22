@@ -52,6 +52,9 @@ import { StorageInspector } from './infrastructure/fs/StorageInspector.js';
 import { TemporaryFileCleaner } from './infrastructure/fs/TemporaryFileCleaner.js';
 import { TailscaleStatus } from './infrastructure/network/TailscaleStatus.js';
 import { ThermalExecutionGate } from './application/ThermalExecutionGate.js';
+import { CrashJournal } from './application/crash/CrashJournal.js';
+import { installCrashHandlers } from './application/crash/installCrashHandlers.js';
+import { freemem, totalmem } from 'node:os';
 export async function startServer(): Promise<FastifyInstance> {
   new TemporaryFileCleaner().start();
   const phone = phoneFromEnv(process.env); // before sessions copy the environment
@@ -126,6 +129,23 @@ export async function startServer(): Promise<FastifyInstance> {
     system,
     bus,
   });
+  const recent: string[] = [];
+  bus.subscribe((event) => {
+    recent.push(`${new Date().toISOString()} ${event.kind}${'sessionId' in event ? ` ${event.sessionId}` : ''}`);
+    if (recent.length > 30) recent.shift();
+  });
+  const crashJournal = new CrashJournal({
+    dir: join(paths.stateDir, 'crash'),
+    supervisorEvents: () => externalRuntimeEvents.list(),
+    sample: () => ({
+      memory: { rssMiB: Math.round(process.memoryUsage().rss / 1048576), freeMiB: Math.round(freemem() / 1048576), totalMiB: Math.round(totalmem() / 1048576) },
+      temperatureC: thermal.snapshot().temperatureC,
+      workingChats: sessions.list().filter((session) => session.status === 'working').map((session) => session.id),
+      recentEvents: [...recent],
+    }),
+  });
+  await crashJournal.begin();
+  if (process.env['DECK_EMBEDDED_SERVER'] !== '1') installCrashHandlers(crashJournal);
   await sessions.restore();
   const tasks = createTaskService({
     sessions,
@@ -144,6 +164,7 @@ export async function startServer(): Promise<FastifyInstance> {
     externalExec,
     externalExecAudit,
     externalRuntimeEvents,
+    crashJournal,
     tailnet,
     sessions,
     webhook,
@@ -202,7 +223,7 @@ export async function startServer(): Promise<FastifyInstance> {
         }
       : {}),
   });
-  app.addHook('onClose', async () => { thermal.close(); await luaPlugins.close(); });
+  app.addHook('onClose', async () => { thermal.close(); crashJournal.stop(); await luaPlugins.close(); });
   await listen(app, {
     host: config.host,
     port: config.port,

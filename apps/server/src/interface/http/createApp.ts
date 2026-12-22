@@ -45,6 +45,7 @@ import { webhookRoutes } from './routes/webhook.js';
 import { mcpServerRoutes } from './routes/mcpServers.js';
 import { desktopUpdateRoutes } from './routes/desktopUpdate.js';
 import { externalExecRoutes } from './routes/externalExec.js';
+import { crashRoutes } from './routes/crashRoutes.js';
 import { thermalRoutes } from './routes/thermal.js';
 
 async function serveStatic(app: FastifyInstance, dir: string): Promise<void> {
@@ -104,6 +105,7 @@ export async function createApp(c: Container): Promise<FastifyInstance> {
   networkRoutes(app, c);
   machineRoutes(app, c);
   externalExecRoutes(app, c);
+  crashRoutes(app, c);
   thermalRoutes(app, c.thermal, (id) => c.sessions.get(id) !== undefined);
   fileRoutes(app, c);
   profileBundleRoutes(app, c);

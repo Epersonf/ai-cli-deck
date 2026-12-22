@@ -57,3 +57,12 @@ Each new release keeps the previous deck source. If a freshly installed release 
 ## Tailscale
 
 The private link starts in the background when the Deck opens, as long as it was turned on before. A failed or slow status read keeps the last confirmed link and shows it as delayed instead of Failed. The Android service holds its wake and Wi-Fi locks while the link is on, so switching apps does not drop it. To use another Tailscale account call `POST /api/integrations/ai-client/switch-account` (or press **Switch Tailscale account** in Settings > Integrations): the node forgets the old account and returns a new login URL. The link URL changes with the account, so update the client's base URL afterwards.
+
+## Server restart log
+
+The server keeps a persistent crash journal (`<state>/crash/crash-log.jsonl`) and a heartbeat every 5 seconds with memory, temperature, the chats that were working and the latest events (ids only, never message text).
+
+- A stop signal or an uncaught error is written before the process exits (`kind: shutdown` or `crash`, with the signal or error).
+- A kill that cannot be caught (for example SIGKILL from the Android memory killer) is detected at the next start: the heartbeat never ended cleanly, so a `crash` entry is created from the last heartbeat plus the exit code and signal the Android supervisor recorded (`rc=137` means signal 9).
+- `GET /api/external/crashes` returns `{ lastRestart, entries }` (newest first, up to 50), with `at`, `kind`, `cause`, `exitCode`, `signal`, `uptimeSeconds`, `memory`, `temperatureC`, `workingChats`, `recentEvents`.
+- Chats that were working when the server died resume by themselves with `continue` after the restart, once, and never twice in a row.

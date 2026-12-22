@@ -1,3 +1,4 @@
+import type { CrashJournal } from '../application/crash/CrashJournal.js';
 import type { ProviderPlugins } from '../infrastructure/plugins/registry.js';
 import type { PublicConfig } from '@deck/shared';
 import type { AgentMemoryDeps } from '../application/AgentMemory.js';
@@ -66,6 +67,7 @@ export interface Container {
   externalExec: ExternalCommandRunner;
   externalExecAudit: ExternalExecAudit;
   externalRuntimeEvents: ExternalRuntimeEvents;
+  crashJournal: CrashJournal;
   thermal: ThermalExecutionGate;
   sessions: SessionManager;
   chats: ChatService;
