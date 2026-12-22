@@ -1,4 +1,5 @@
 /* eslint-disable max-lines -- this existing composition root wires the application services. */
+import { readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
@@ -146,6 +147,7 @@ export async function startServer(): Promise<FastifyInstance> {
   const crashJournal = new CrashJournal({
     dir: join(paths.stateDir, 'crash'),
     supervisorEvents: () => externalRuntimeEvents.list(),
+    release: () => readFile(process.env['DECK_RELEASE_MARKER'] ?? '/opt/.deck-installed', 'utf8').then((text) => text.trim() || null),
     helperWarnings: (since) => new HelperLog(process.env['DECK_TSNET_LOG'] ?? '/tmp/deck-tsnet.log').warnings(since),
     sample: () => ({
       memory: { rssMiB: Math.round(process.memoryUsage().rss / 1048576), freeMiB: Math.round(freemem() / 1048576), totalMiB: Math.round(totalmem() / 1048576) },

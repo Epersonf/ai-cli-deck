@@ -185,4 +185,30 @@ describe('CrashJournal', () => {
     const events = (await second.list())[0]?.recentEvents ?? [];
     expect(events.filter((line) => line.includes('helper-warning accept4-enosys'))).toHaveLength(1);
   });
+
+  it('records an installation as an update, not a crash, when the installed release changed', async () => {
+    const root = await dir();
+    let release = '0fcf665-1';
+    const first = new CrashJournal({ dir: root, sample, supervisorEvents: async () => [], release: async () => release });
+    await first.begin(60_000);
+    first.stop(); // the install killed the old deck without a clean shutdown
+    release = '297af8d-2';
+    const second = new CrashJournal({ dir: root, sample, supervisorEvents: async () => [], release: async () => release });
+    await second.begin(60_000);
+    second.stop();
+    const [entry] = await second.list();
+    expect(entry).toMatchObject({ kind: 'update', exitCode: null, signal: null, workingChats: ['chat-a', 'chat-b'] });
+    expect(entry?.cause).toContain('0fcf665-1 to 297af8d-2');
+  });
+
+  it('keeps a restart on the same release a crash', async () => {
+    const root = await dir();
+    const first = new CrashJournal({ dir: root, sample, supervisorEvents: async () => [], release: async () => 'same-1' });
+    await first.begin(60_000);
+    first.stop();
+    const second = new CrashJournal({ dir: root, sample, supervisorEvents: async () => [], release: async () => 'same-1' });
+    await second.begin(60_000);
+    second.stop();
+    expect((await second.list())[0]?.kind).toBe('crash');
+  });
 });

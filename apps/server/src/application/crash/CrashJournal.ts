@@ -6,9 +6,10 @@ import { exitCause } from './exitCause.js';
 import type { HelperWarning } from './HelperWarning.js';
 import { pruneLog } from './pruneLog.js';
 import { RecentNotes } from './RecentNotes.js';
+import { restartKind } from './restartKind.js';
 
 type Sample = Pick<CrashEntry, 'memory' | 'temperatureC' | 'workingChats' | 'recentEvents'>;
-interface RunState extends Sample { startedAt: string; lastSeen: string; ended: boolean; unreadable?: boolean }
+interface RunState extends Sample { startedAt: string; lastSeen: string; ended: boolean; unreadable?: boolean; release?: string | null }
 const HELPER_LOOKBACK_MS = 120_000;
 const HELPER_POLL_MS = 15_000;
 const PRUNE_EVERY_MS = 3600_000;
@@ -19,6 +20,8 @@ export interface CrashJournalDeps {
   dir: string;
   sample(): Sample;
   supervisorEvents(): Promise<SupervisorEvent[]>;
+  /** Identifier of the installed release, so a restart caused by an installation is not taken for a crash. */
+  release?(): Promise<string | null>;
   /** Warning signs in the Tailscale helper log since a moment; optional. */
   helperWarnings?(since: Date): Promise<HelperWarning[]>;
   now?(): Date;
@@ -38,6 +41,7 @@ export class CrashJournal {
   private readonly notes = new RecentNotes();
   private prunedAt = 0;
   private polledAt = 0;
+  private release: string | null = null;
 
   constructor(private readonly d: CrashJournalDeps) {
     this.stateFile = join(d.dir, 'run-state.json');
@@ -51,6 +55,7 @@ export class CrashJournal {
     await mkdir(this.d.dir, { recursive: true });
     await this.prune();
     const previous = await this.readState();
+    this.release = await this.d.release?.().catch(() => null) ?? null;
     if (previous && !previous.ended) await this.recordCrash(previous);
     this.startedAt = this.now().toISOString();
     await this.beat();
@@ -82,11 +87,12 @@ export class CrashJournal {
     const { exitCode, signal } = found ? exitCause(found.cause) : { exitCode: null, signal: null };
     const helper = await this.d.helperWarnings?.(new Date(Date.parse(previous.lastSeen) - HELPER_LOOKBACK_MS)).catch(() => []) ?? [];
     const lost = previous.unreadable ? ' (the heartbeat file was unreadable, cut off by the kill)' : '';
-    const cause = (found
+    const update = restartKind(previous.release, this.release, found?.cause ?? null);
+    const cause = (update?.cause ?? (found
       ? `Server process ended without a clean shutdown (${found.component}): ${found.cause}`
-      : 'Server process ended without a clean shutdown (no exit code reported by the supervisor).') + lost;
+      : 'Server process ended without a clean shutdown (no exit code reported by the supervisor).')) + lost;
     await this.append({
-      at: this.now().toISOString(), kind: 'crash', cause, exitCode, signal,
+      at: this.now().toISOString(), kind: update?.kind ?? 'crash', cause, exitCode, signal,
       uptimeSeconds: previous.startedAt ? Math.round((Date.parse(previous.lastSeen) - Date.parse(previous.startedAt)) / 1000) : null,
       memory: previous.memory, temperatureC: previous.temperatureC, workingChats: previous.workingChats,
       recentEvents: new RecentNotes().merge(previous.recentEvents, helper.map(helperLine)),
@@ -111,7 +117,7 @@ export class CrashJournal {
   private async beat(): Promise<void> {
     if (this.now().getTime() - this.prunedAt >= PRUNE_EVERY_MS) await this.prune();
     await this.pollHelper();
-    const state: RunState = { ...this.sample(), startedAt: this.startedAt, lastSeen: this.now().toISOString(), ended: false };
+    const state: RunState = { ...this.sample(), release: this.release, startedAt: this.startedAt, lastSeen: this.now().toISOString(), ended: false };
     const temporary = `${this.stateFile}.tmp`;
     await writeFile(temporary, JSON.stringify(state)).then(() => rename(temporary, this.stateFile)).catch(() => undefined);
   }
