@@ -138,3 +138,12 @@ label.check {
     animation: none;
   }
 }
+
+select {
+  color-scheme: dark;
+}
+select option,
+select optgroup {
+  background: var(--ink);
+  color: var(--amber);
+}
