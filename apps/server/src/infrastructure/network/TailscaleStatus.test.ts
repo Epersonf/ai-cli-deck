@@ -40,8 +40,9 @@ describe('TailscaleStatus', () => {
       state: 'ready',
       url: 'https://deck.example.ts.net',
       stage: 'status-check-delayed',
-      cause: expect.stringContaining('status request timed out'),
+      cause: 'Tailscale status update took too long; keeping the last confirmed state and retrying.',
     });
+    expect((await status.read()).cause).not.toContain('signal timed out');
   });
 
   it('coalesces concurrent reads of the local helper', async () => {

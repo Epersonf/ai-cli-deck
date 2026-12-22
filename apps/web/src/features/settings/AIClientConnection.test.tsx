@@ -65,4 +65,17 @@ describe('AI client settings', () => {
     expect(host.textContent).toContain('login.tailscale.com/admin/dns');
     await act(async () => root.unmount());
   });
+
+  it('keeps a delayed status check readable without exposing the raw timeout message', async () => {
+    vi.mocked(api.aiClientStatus).mockResolvedValue({
+      enabled: true, state: 'ready', url: 'https://deck.example.ts.net', loginUrl: null,
+      stage: 'status-check-delayed', elapsedMs: 9000, cause: 'signal timed out',
+    });
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    await act(async () => root.render(<AIClientConnection />));
+    expect(host.textContent).toContain('last confirmed connection and retrying');
+    expect(host.textContent).not.toContain('signal timed out');
+    await act(async () => root.unmount());
+  });
 });

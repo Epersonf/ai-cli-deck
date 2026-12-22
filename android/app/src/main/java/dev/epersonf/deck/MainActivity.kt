@@ -134,10 +134,17 @@ class MainActivity : Activity() {
         card.addView(Ui.heading(this, "App updates", 11f))
         updateStatus = Ui.body(this, "Checking for a newer APK…", muted = true).apply { textSize = 12f }
         card.addView(updateStatus)
-        updateCheck = Ui.button(this, "Check for updates") { checkForUpdate() }
+        updateCheck = Ui.button(this, "Check for updates") { checkForUpdate() }.apply { layoutParams = Ui.lp(top = 8) }
         card.addView(updateCheck)
-        updateInstall = Ui.button(this, "Download and install", primary = true) {}.apply { visibility = View.GONE }
-        updateInstall.setOnClickListener { downloadUpdate() }
+        updateInstall = Ui.button(this, "Download and install", primary = true) {}.apply {
+            visibility = View.GONE
+            layoutParams = Ui.lp(top = 8)
+        }
+        updateInstall.setOnClickListener {
+            val saved = pendingInstall ?: getSharedPreferences(AndroidAppUpdater.PREFS, Context.MODE_PRIVATE)
+                .getString(AndroidAppUpdater.KEY_PENDING_APK, null)?.let(::File)
+            if (saved?.isFile == true) requestInstall(saved) else downloadUpdate()
+        }
         card.addView(updateInstall)
         return card
     }
@@ -152,18 +159,22 @@ class MainActivity : Activity() {
                 is AndroidUpdateCheck.Available -> {
                     offeredUpdate = result.update
                     updateStatus.text = "Version ${result.update.versionName} is available. Chats and app data stay in place."
-                    updateInstall.visibility = View.VISIBLE
-                    updateInstall.isEnabled = true
+                    if (pendingInstall?.isFile == true) showPendingInstall(pendingInstall!!)
+                    else {
+                        updateInstall.text = "Download and install"
+                        updateInstall.visibility = View.VISIBLE
+                        updateInstall.isEnabled = true
+                    }
                 }
                 is AndroidUpdateCheck.Current -> {
                     offeredUpdate = null
                     updateStatus.text = result.detail
-                    updateInstall.visibility = View.GONE
+                    if (pendingInstall?.isFile == true) showPendingInstall(pendingInstall!!) else updateInstall.visibility = View.GONE
                 }
                 is AndroidUpdateCheck.Failed -> {
                     offeredUpdate = null
                     updateStatus.text = result.detail
-                    updateInstall.visibility = View.GONE
+                    if (pendingInstall?.isFile == true) showPendingInstall(pendingInstall!!) else updateInstall.visibility = View.GONE
                 }
             }
         }
@@ -185,24 +196,36 @@ class MainActivity : Activity() {
     }
 
     private fun requestInstall(file: File) {
+        pendingInstall = file
+        val prefs = getSharedPreferences(AndroidAppUpdater.PREFS, Context.MODE_PRIVATE)
+        prefs.edit().putString(AndroidAppUpdater.KEY_PENDING_APK, file.absolutePath).apply()
         if (!canInstallPackages()) {
-            pendingInstall = file
-            getSharedPreferences(AndroidAppUpdater.PREFS, Context.MODE_PRIVATE).edit().putString(AndroidAppUpdater.KEY_PENDING_APK, file.absolutePath).apply()
-            updateStatus.text = "Allow CLI Deck to install updates in Android settings, then return here."
+            prefs.edit().putBoolean(AndroidAppUpdater.KEY_WAITING_INSTALL_PERMISSION, true).apply()
+            showPendingInstall(file)
+            updateStatus.text = "Allow CLI Deck to install updates in Android settings. The installer will reopen when you return."
             try {
                 startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
             } catch (error: Exception) {
-                pendingInstall = null
+                prefs.edit().putBoolean(AndroidAppUpdater.KEY_WAITING_INSTALL_PERMISSION, false).apply()
                 updateStatus.text = "Could not open Android install permission: ${error.message ?: error.javaClass.simpleName}"
             }
             return
         }
-        pendingInstall = null
+        prefs.edit().putBoolean(AndroidAppUpdater.KEY_WAITING_INSTALL_PERMISSION, false).apply()
         installVerified(file)
+    }
+
+    private fun showPendingInstall(file: File) {
+        pendingInstall = file
+        updateInstall.text = "Resume installation"
+        updateInstall.visibility = View.VISIBLE
+        updateInstall.isEnabled = true
     }
 
     private fun installVerified(file: File) {
         try {
+            showPendingInstall(file)
+            updateInstall.isEnabled = false
             updater.install(this, file)
             updateStatus.text = "Android installer opened. Confirm Install to finish the update."
         } catch (error: Exception) {
@@ -216,7 +239,13 @@ class MainActivity : Activity() {
     private fun consumeInstallResult() {
         val prefs = getSharedPreferences(AndroidAppUpdater.PREFS, Context.MODE_PRIVATE)
         val result = prefs.getString(AndroidAppUpdater.KEY_RESULT, null)
-        if (result != null) updateStatus.text = result
+        if (result != null) {
+            updateStatus.text = result
+            if (result.startsWith("Update installed.")) {
+                pendingInstall = null
+                updateInstall.visibility = View.GONE
+            }
+        }
         if (result != null || prefs.getBoolean(AndroidAppUpdater.KEY_RETURN_AFTER_UPDATE, false)) {
             prefs.edit().remove(AndroidAppUpdater.KEY_RESULT).putBoolean(AndroidAppUpdater.KEY_RETURN_AFTER_UPDATE, false).apply()
         }
@@ -234,14 +263,28 @@ class MainActivity : Activity() {
                 .getString(AndroidAppUpdater.KEY_PENDING_APK, null)?.let { pendingInstall = File(it) }
         }
         pendingInstall?.let { file ->
-            if (canInstallPackages() && file.isFile) {
-                pendingInstall = null
-                getSharedPreferences(AndroidAppUpdater.PREFS, Context.MODE_PRIVATE).edit().remove(AndroidAppUpdater.KEY_PENDING_APK).apply()
-                installVerified(file)
-            } else if (!file.isFile) {
-                pendingInstall = null
-                updateStatus.text = "Verified update file is no longer available. Check again to download it."
-                getSharedPreferences(AndroidAppUpdater.PREFS, Context.MODE_PRIVATE).edit().remove(AndroidAppUpdater.KEY_PENDING_APK).apply()
+            val prefs = getSharedPreferences(AndroidAppUpdater.PREFS, Context.MODE_PRIVATE)
+            val waitingForPermissionReturn = prefs.getBoolean(AndroidAppUpdater.KEY_WAITING_INSTALL_PERMISSION, false)
+            when (UpdateInstallRecovery.action(file.isFile, waitingForPermissionReturn, canInstallPackages())) {
+                UpdateInstallRecoveryAction.NONE -> {
+                    pendingInstall = null
+                    updateStatus.text = "Verified update file is no longer available. Check again to download it."
+                    prefs.edit().remove(AndroidAppUpdater.KEY_PENDING_APK).putBoolean(AndroidAppUpdater.KEY_WAITING_INSTALL_PERMISSION, false).apply()
+                    updateInstall.visibility = View.GONE
+                }
+                UpdateInstallRecoveryAction.AUTO_START -> {
+                    prefs.edit().putBoolean(AndroidAppUpdater.KEY_WAITING_INSTALL_PERMISSION, false).apply()
+                    installVerified(file)
+                }
+                UpdateInstallRecoveryAction.OFFER_RESUME -> {
+                    showPendingInstall(file)
+                    if (waitingForPermissionReturn) {
+                        prefs.edit().putBoolean(AndroidAppUpdater.KEY_WAITING_INSTALL_PERMISSION, false).apply()
+                        updateStatus.text = "Install permission is still off. Tap Resume installation to reopen Android settings."
+                    } else if (!prefs.getBoolean(AndroidAppUpdater.KEY_RETURN_AFTER_UPDATE, false)) {
+                        updateStatus.text = "The Android installer was closed. Tap Resume installation to reopen it."
+                    }
+                }
             }
         }
         handler.post(tick)

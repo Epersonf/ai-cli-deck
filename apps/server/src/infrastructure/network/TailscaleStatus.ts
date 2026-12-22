@@ -87,12 +87,15 @@ export class TailscaleStatus {
     } catch (error) {
       this.helperUnavailableSince ??= Date.now();
       const cause = error instanceof Error ? error.message : String(error);
+      const timedOut = error instanceof Error && (error.name === 'TimeoutError' || /timed? ?out|signal timed out|aborted due to timeout/i.test(cause));
       const elapsedMs = Date.now() - this.helperUnavailableSince;
       if (this.lastStatus && elapsedMs < 30_000) {
         return {
           ...this.lastStatus,
           url: this.hostname ? `https://${this.hostname}` : this.lastStatus.url,
-          cause: `Tailscale status request timed out; keeping last confirmed state: ${cause}`,
+          cause: timedOut
+            ? 'Tailscale status update took too long; keeping the last confirmed state and retrying.'
+            : `Tailscale status check failed; keeping the last confirmed state: ${cause}`,
           stage: 'status-check-delayed',
           elapsedMs,
         };
@@ -101,7 +104,9 @@ export class TailscaleStatus {
         state: 'unavailable',
         url: this.hostname ? `https://${this.hostname}` : null,
         loginUrl: null,
-        cause: `Tailscale helper unavailable: ${cause}`,
+        cause: timedOut
+          ? 'Tailscale helper status checks are taking too long; automatic recovery is being checked.'
+          : `Tailscale helper unavailable: ${cause}`,
         stage: this.lastStatus ? 'helper-restarting' : 'helper-starting',
         elapsedMs,
       };

@@ -239,6 +239,7 @@ class AndroidAppUpdater(private val context: Context) {
         const val KEY_RETURN_AFTER_UPDATE = "return_after_update"
         const val KEY_RESULT = "result"
         const val KEY_PENDING_APK = "pending_apk"
+        const val KEY_WAITING_INSTALL_PERMISSION = "waiting_install_permission"
         const val ACTION_INSTALL_RESULT = "dev.epersonf.deck.UPDATE_INSTALL_RESULT"
         const val UPDATE_CHANNEL = "deck-updates"
         const val UPDATE_NOTIFICATION = 30011

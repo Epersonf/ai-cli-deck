@@ -80,6 +80,9 @@ export function AIClientConnection() {
     disabled: 'Disabled',
     error: 'Failed',
   };
+  const visibleCause = status?.cause && /timed? ?out|signal timed out|aborted due to timeout/i.test(status.cause)
+    ? 'Tailscale status check is taking longer than expected; keeping the last confirmed connection and retrying.'
+    : status?.cause;
   return (
     <section className="setting ai-client-connection" data-testid="ai-client-connection">
       <h3>{t('integrations.aiClient.title')}</h3>
@@ -89,7 +92,7 @@ export function AIClientConnection() {
         {status?.url && <code>{status.url}</code>}
         <p className="hint">{t(stateKey as MessageKey)}</p>
         {status?.stage && <p className="hint" data-testid="ai-client-stage">{stageLabel[status.stage] ?? status.stage}{status.elapsedMs !== undefined ? ` · ${Math.floor(status.elapsedMs / 1000)}s` : ''}</p>}
-        {status?.cause && <p className="hint" data-testid="ai-client-cause">{status.cause}</p>}
+        {visibleCause && <p className="hint" data-testid="ai-client-cause">{visibleCause}</p>}
       </div>
       {status?.loginUrl && <a href={status.loginUrl} target="_blank" rel="noreferrer">{t('integrations.aiClient.openLogin')}</a>}
       <div className="ai-client-actions">
