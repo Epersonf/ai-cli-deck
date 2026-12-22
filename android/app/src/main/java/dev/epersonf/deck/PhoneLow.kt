@@ -38,8 +38,20 @@ class PhoneLow(private val ctx: Context) {
         val id = cm.cameraIdList.firstOrNull { cm.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true }
             ?: error("This phone has no flashlight")
         val on = json.optBoolean("on", true)
-        cm.setTorchMode(id, on)
-        return JSONObject().put("on", on)
+        val seen = java.util.concurrent.CountDownLatch(1)
+        var reported: Boolean? = null
+        val callback = object : CameraManager.TorchCallback() {
+            override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
+                if (cameraId == id) { reported = enabled; if (enabled == on) seen.countDown() }
+            }
+        }
+        cm.registerTorchCallback(callback, android.os.Handler(android.os.Looper.getMainLooper()))
+        try {
+            cm.setTorchMode(id, on)
+            seen.await(3, java.util.concurrent.TimeUnit.SECONDS)
+        } finally { cm.unregisterTorchCallback(callback) }
+        // `confirmed`: Android itself reported the flash unit in the requested state.
+        return JSONObject().put("on", on).put("confirmed", reported == on).put("systemReported", reported ?: JSONObject.NULL)
     }
 
     private fun stream(name: String) = when (name) {

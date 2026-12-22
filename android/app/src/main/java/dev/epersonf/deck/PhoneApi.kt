@@ -42,7 +42,7 @@ class PhoneApi(private val ctx: Context) {
         .put("sdk", Build.VERSION.SDK_INT)
 
     /** Returns null when shown, or the reason it could not be. */
-    fun notify(title: String, text: String, actions: List<NotifyAction> = emptyList(), chat: String? = null, replyUrl: String? = null, key: String? = null): String? {
+    fun notify(title: String, text: String, actions: List<NotifyAction> = emptyList(), chat: String? = null, replyUrl: String? = null, key: String? = null, openUpdates: Boolean = false): String? {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (!nm.areNotificationsEnabled()) return "Notifications are off for this app in Android settings"
         val urgent = key != null || actions.isNotEmpty()
@@ -56,7 +56,8 @@ class PhoneApi(private val ctx: Context) {
         // A keyed notification (a chat event someone reads) never replaces another; unkeyed ones replace the chat's last.
         val tag = chat?.let { if (key != null) "${chatTag(it)}:$key" else chatTag(it) }
         val unread = if (chat == null) 0 else counts.merge(chat, 1, Int::plus) ?: 1
-        val open = Intent(ctx, DeckActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val target = if (openUpdates) MainActivity::class.java else DeckActivity::class.java
+        val open = Intent(ctx, target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         chat?.let { open.putExtra("chat", it) }
         val tap = android.app.PendingIntent.getActivity(ctx, (chat ?: "").hashCode(), open,
             android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)

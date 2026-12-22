@@ -87,6 +87,12 @@ class DeckService : Service() {
                 log(env.en.getString(R.string.log_exited, rc, up))
                 env.recordRuntimeEvent("server", "server exited rc=$rc uptime=${up}s")
                 fails = if (up < 30) fails + 1 else 0
+                if (up >= 30) installer.markHealthy()
+                if (RollbackPolicy.shouldRollback(fails, installer.isFreshInstall(), installer.hasPrevious())) {
+                    log("[rollback] the new release failed to start $fails times; restoring the previous version")
+                    env.recordRuntimeEvent("update", "automatic rollback after $fails failed starts")
+                    if (installer.rollback()) fails = 0
+                }
             } catch (e: Exception) {
                 if (!alive(gen)) break
                 log(env.en.getString(R.string.log_error, e.toString()))

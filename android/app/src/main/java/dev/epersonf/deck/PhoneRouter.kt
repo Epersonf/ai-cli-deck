@@ -17,6 +17,8 @@ class PhoneRouter(ctx: Context, private val env: Env) {
     private val wifi = PhoneWifi(ctx)
     private val confirm = PhoneConfirm(ui)
     private val low = PhoneLow(ctx)
+    private val status = PhoneStatus(ctx)
+    private val install = PhoneInstall(ctx, env, AndroidAppUpdater(ctx), api)
     private val sensors = PhoneSensors(ctx) { File(env.rootfs, "root/inbox").also { it.mkdirs() } }
     private val high = PhoneHigh(ctx)
     private val notifyTimes = ArrayDeque<Long>()
@@ -27,21 +29,35 @@ class PhoneRouter(ctx: Context, private val env: Env) {
 
     fun handle(method: String, path: String, body: String): PhoneReply {
         val json = runCatching { JSONObject(body.ifBlank { "{}" }) }.getOrNull() ?: return fail("400 Bad Request", "Bad JSON")
+        if (method == "GET" && path == "/audit") return ok(audit())
         if (path == "/capabilities") return ok(capabilities())
         val cap = PhoneCaps.forPath(path)
-        if (cap == null) return basic(method, path, json)
-        if (!env.cap(cap.id)) return fail("403 Forbidden", "${cap.label()} access is off (Settings > Phone access)")
+        if (cap == null) return basic(method, path, json).also { recordAudit(path, it.first.substringBefore(' ')) }
+        if (!env.cap(cap.id)) return fail("403 Forbidden", "${cap.label()} access is off (Settings > Phone access)").also { recordAudit(path, "denied") }
         if ((cap.confirm || path in changes) && !confirm.ask(prompt(path, json))) {
-            return fail("403 Forbidden", "The person holding the phone did not allow it")
+            return fail("403 Forbidden", "The person holding the phone did not allow it").also { recordAudit(path, "denied") }
         }
         return try {
-            ok(dispatch(cap.id, path.removePrefix(cap.paths.first()).trim('/'), json))
+            ok(dispatch(cap.id, path.removePrefix(cap.paths.first()).trim('/'), json)).also { recordAudit(path, "ok") }
         } catch (e: SecurityException) {
-            fail("403 Forbidden", "Android permission missing: grant it in the settings of CLI Deck (${e.message})")
+            fail("403 Forbidden", "Android permission missing: grant it in the settings of CLI Deck (${e.message})").also { recordAudit(path, "permission-denied") }
         } catch (e: IllegalStateException) {
-            fail("409 Conflict", e.message ?: "failed")
+            fail("409 Conflict", e.message ?: "failed").also { recordAudit(path, "failed") }
         } catch (e: Exception) {
-            fail("500 Internal Server Error", e.message ?: e.javaClass.simpleName)
+            fail("500 Internal Server Error", e.message ?: e.javaClass.simpleName).also { recordAudit(path, "failed") }
+        }
+    }
+
+    private fun audit(): JSONObject = runCatching { JSONObject(env.prefs.getString("phone_action_audit", "{}") ?: "{}").optJSONArray("entries") }
+        .getOrNull()?.let { JSONObject().put("entries", it) } ?: JSONObject().put("entries", JSONArray())
+
+    private fun recordAudit(path: String, result: String) {
+        runCatching {
+            val entries = audit().optJSONArray("entries") ?: JSONArray()
+            val next = JSONArray()
+            for (index in (entries.length() - 99).coerceAtLeast(0) until entries.length()) next.put(entries.getJSONObject(index))
+            next.put(JSONObject().put("at", java.time.Instant.now().toString()).put("path", path).put("result", result))
+            env.prefs.edit().putString("phone_action_audit", JSONObject().put("entries", next).toString()).apply()
         }
     }
 
@@ -50,9 +66,26 @@ class PhoneRouter(ctx: Context, private val env: Env) {
     private fun basic(method: String, path: String, json: JSONObject): PhoneReply = when {
         method == "GET" && path == "/battery" -> ok(api.battery())
         method == "GET" && path == "/device" -> ok(api.device())
+        method == "GET" && path == "/memory" -> ok(status.memory())
+        method == "GET" && path == "/storage" -> ok(status.storage())
+        method == "GET" && path == "/sensors" -> ok(status.sensors())
+        method == "GET" && path == "/network" -> ok(status.network())
+        method == "POST" && path == "/updates" -> {
+            val error = api.notify("CLI Deck update", "Tap to check and install the latest APK.", key = "deck:update", openUpdates = true)
+            if (error == null) ok(JSONObject().put("requested", true)) else fail("503 Service Unavailable", error)
+        }
+        method == "POST" && path == "/install/apk" -> installApk(json)
         method == "POST" && path == "/notify" -> notify(json)
         else -> fail("404 Not Found", "Unknown request")
     }
+
+    private fun installApk(json: JSONObject): PhoneReply = try {
+        val apk = json.optString("path")
+        install.resolve(apk)
+        if (!confirm.ask(ui.getString(R.string.phone_ask_install, apk), 60)) fail("403 Forbidden", "The person holding the phone did not allow it")
+        else ok(install.request(apk))
+    } catch (e: IllegalStateException) { fail("409 Conflict", e.message ?: "failed") }
+    catch (e: IllegalArgumentException) { fail("400 Bad Request", e.message ?: "bad request") }
 
     private fun dispatch(id: String, sub: String, json: JSONObject): JSONObject = when (id) {
         "clipboard" -> low.clipboard(sub.ifEmpty { "get" }, json)

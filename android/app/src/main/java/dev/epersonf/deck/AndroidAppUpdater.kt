@@ -38,11 +38,12 @@ sealed interface AndroidUpdateCheck {
 /** Checks signed APK metadata, downloads into private cache, verifies bytes, then delegates approval to Android. */
 class AndroidAppUpdater(private val context: Context) {
     private val main = Handler(Looper.getMainLooper())
+    private fun text(id: Int, vararg args: Any): String = Lang.wrap(context).getString(id, *args)
 
     fun check(onResult: (AndroidUpdateCheck) -> Unit) {
         thread(name = "deck-update-check", isDaemon = true) {
             val result = try { checkLatest() } catch (error: Exception) {
-                AndroidUpdateCheck.Failed("Update check failed: ${error.message ?: error.javaClass.simpleName}")
+                AndroidUpdateCheck.Failed(text(R.string.upd_check_failed, error.message ?: error.javaClass.simpleName))
             }
             main.post { onResult(result) }
         }
@@ -51,19 +52,19 @@ class AndroidAppUpdater(private val context: Context) {
     private fun checkLatest(): AndroidUpdateCheck {
         val releaseUrl = "https://api.github.com/repos/Epersonf/ai-cli-deck/releases/latest"
         val release = JSONObject(readHttps(releaseUrl, 2 * 1024 * 1024))
-        if (release.optBoolean("draft", false) || release.optBoolean("prerelease", false)) return AndroidUpdateCheck.Current("No stable Android update is published.")
-        val assets = release.optJSONArray("assets") ?: return AndroidUpdateCheck.Current("Latest release has no Android APK yet.")
+        if (release.optBoolean("draft", false) || release.optBoolean("prerelease", false)) return AndroidUpdateCheck.Current(text(R.string.upd_none_stable))
+        val assets = release.optJSONArray("assets") ?: return AndroidUpdateCheck.Current(text(R.string.upd_no_apk))
         var manifestUrl: String? = null
         var releasePage = release.optString("html_url", "https://github.com/Epersonf/ai-cli-deck/releases")
         for (index in 0 until assets.length()) {
             val asset = assets.optJSONObject(index) ?: continue
             if (asset.optString("name") == MANIFEST_NAME) manifestUrl = asset.optString("browser_download_url")
         }
-        val metadataUrl = manifestUrl ?: return AndroidUpdateCheck.Current("Latest release has no Android APK yet.")
+        val metadataUrl = manifestUrl ?: return AndroidUpdateCheck.Current(text(R.string.upd_no_apk))
         val manifest = AndroidUpdateManifest.parse(readHttps(metadataUrl, 16 * 1024))
         if (manifest.packageName != context.packageName) return AndroidUpdateCheck.Failed("Update package identity does not match this app.")
         val currentCode = packageInfoVersionCode()
-        if (manifest.versionCode <= currentCode) return AndroidUpdateCheck.Current("CLI Deck is up to date (${currentVersionName()}).")
+        if (manifest.versionCode <= currentCode) return AndroidUpdateCheck.Current(text(R.string.upd_current, currentVersionName()))
 
         var apk: JSONObject? = null
         for (index in 0 until assets.length()) {
@@ -124,9 +125,18 @@ class AndroidAppUpdater(private val context: Context) {
 
     @Volatile private var lastProgress = -1
 
-    fun install(activity: Activity, apk: File) {
+    fun isVerifiedCachedApk(apk: File, expectedSha256: String): Boolean = runCatching {
+        apk.isFile && apk.length() in 1..MAX_APK_BYTES &&
+            sha256(apk).equals(expectedSha256, ignoreCase = true) &&
+            context.packageManager.getPackageArchiveInfo(apk.absolutePath, 0)?.packageName == context.packageName
+    }.getOrDefault(false)
+
+    fun install(activity: Context, apk: File) {
         require(apk.isFile && apk.length() > 0L) { "Verified APK is missing" }
         val manager = activity.packageManager.packageInstaller
+        manager.mySessions.filter { it.appPackageName == activity.packageName }.forEach { stale ->
+            runCatching { manager.abandonSession(stale.sessionId) }
+        }
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
         params.setAppPackageName(activity.packageName)
         params.setSize(apk.length())
@@ -143,7 +153,9 @@ class AndroidAppUpdater(private val context: Context) {
                 val flags = PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
                 val pending = PendingIntent.getBroadcast(activity, id, callback, flags)
                 activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                    .putBoolean(KEY_RETURN_AFTER_UPDATE, true).remove(KEY_PENDING_APK).apply()
+                    .putString(KEY_PENDING_APK, apk.absolutePath)
+                    .putBoolean(KEY_RETURN_AFTER_UPDATE, true)
+                    .remove(KEY_RESULT).apply()
                 session.commit(pending.intentSender)
             }
         } catch (error: Exception) {
@@ -239,6 +251,7 @@ class AndroidAppUpdater(private val context: Context) {
         const val KEY_RETURN_AFTER_UPDATE = "return_after_update"
         const val KEY_RESULT = "result"
         const val KEY_PENDING_APK = "pending_apk"
+        const val KEY_PENDING_SHA256 = "pending_apk_sha256"
         const val KEY_WAITING_INSTALL_PERMISSION = "waiting_install_permission"
         const val ACTION_INSTALL_RESULT = "dev.epersonf.deck.UPDATE_INSTALL_RESULT"
         const val UPDATE_CHANNEL = "deck-updates"

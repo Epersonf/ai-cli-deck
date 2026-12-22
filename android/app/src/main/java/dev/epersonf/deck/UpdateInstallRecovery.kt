@@ -8,4 +8,12 @@ object UpdateInstallRecovery {
         waitingForPermissionReturn && canInstall -> UpdateInstallRecoveryAction.AUTO_START
         else -> UpdateInstallRecoveryAction.OFFER_RESUME
     }
+
+    fun clickAction(apkValid: Boolean, canInstall: Boolean): UpdateInstallClickAction = when {
+        !apkValid -> UpdateInstallClickAction.DOWNLOAD
+        !canInstall -> UpdateInstallClickAction.OPEN_PERMISSION
+        else -> UpdateInstallClickAction.LAUNCH_INSTALLER
+    }
 }
+
+enum class UpdateInstallClickAction { DOWNLOAD, OPEN_PERMISSION, LAUNCH_INSTALLER }

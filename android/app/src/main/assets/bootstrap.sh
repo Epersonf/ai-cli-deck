@@ -45,7 +45,10 @@ tar -xzf /opt/deck-src.tar.gz -C /opt/deck.new
 find /opt/deck.new -type f \( -name '*.sh' -o -path '*/apps/server/bin/clideck' \) -exec sed -i 's/\r$//' {} +
 chmod +x /opt/deck.new/apps/server/bin/clideck
 if [ -d /opt/deck/node_modules ]; then mv /opt/deck/node_modules /opt/deck.new/node_modules; fi
-rm -rf /opt/deck && mv /opt/deck.new /opt/deck
+# Keep the previous source so a release that cannot start is rolled back (see rollback.sh).
+rm -rf /opt/deck.prev
+[ -d /opt/deck ] && mv /opt/deck /opt/deck.prev
+mv /opt/deck.new /opt/deck
 cd /opt/deck
 npm install --no-audit --no-fund
 

@@ -131,26 +131,37 @@ class MainActivity : Activity() {
 
     private fun updateCard(): LinearLayout {
         val card = Ui.card(this).apply { layoutParams = Ui.lp(top = 10) }
-        card.addView(Ui.heading(this, "App updates", 11f))
-        updateStatus = Ui.body(this, "Checking for a newer APK…", muted = true).apply { textSize = 12f }
+        card.addView(Ui.heading(this, getString(R.string.upd_title), 11f))
+        updateStatus = Ui.body(this, getString(R.string.upd_checking_apk), muted = true).apply { textSize = 12f }
         card.addView(updateStatus)
-        updateCheck = Ui.button(this, "Check for updates") { checkForUpdate() }.apply { layoutParams = Ui.lp(top = 8) }
+        updateCheck = Ui.button(this, getString(R.string.upd_check)) { checkForUpdate() }.apply { layoutParams = Ui.lp(top = 8) }
         card.addView(updateCheck)
-        updateInstall = Ui.button(this, "Download and install", primary = true) {}.apply {
+        updateInstall = Ui.button(this, getString(R.string.upd_install), primary = true) {}.apply {
             visibility = View.GONE
-            layoutParams = Ui.lp(top = 8)
+            layoutParams = Ui.lp(top = 16)
         }
         updateInstall.setOnClickListener {
-            val saved = pendingInstall ?: getSharedPreferences(AndroidAppUpdater.PREFS, Context.MODE_PRIVATE)
-                .getString(AndroidAppUpdater.KEY_PENDING_APK, null)?.let(::File)
-            if (saved?.isFile == true) requestInstall(saved) else downloadUpdate()
+            val prefs = getSharedPreferences(AndroidAppUpdater.PREFS, Context.MODE_PRIVATE)
+            val saved = pendingInstall ?: prefs.getString(AndroidAppUpdater.KEY_PENDING_APK, null)?.let(::File)
+            val expectedSha = prefs.getString(AndroidAppUpdater.KEY_PENDING_SHA256, null)
+            val valid = saved != null && expectedSha != null && updater.isVerifiedCachedApk(saved, expectedSha)
+            when (UpdateInstallRecovery.clickAction(valid, canInstallPackages())) {
+                UpdateInstallClickAction.DOWNLOAD -> {
+                    pendingInstall = null
+                    prefs.edit().remove(AndroidAppUpdater.KEY_PENDING_APK).remove(AndroidAppUpdater.KEY_PENDING_SHA256)
+                        .putBoolean(AndroidAppUpdater.KEY_RETURN_AFTER_UPDATE, false)
+                        .putBoolean(AndroidAppUpdater.KEY_WAITING_INSTALL_PERMISSION, false).apply()
+                    downloadUpdate()
+                }
+                UpdateInstallClickAction.OPEN_PERMISSION, UpdateInstallClickAction.LAUNCH_INSTALLER -> requestInstall(saved!!)
+            }
         }
         card.addView(updateInstall)
         return card
     }
 
     private fun checkForUpdate() {
-        updateStatus.text = "Checking GitHub for a signed Android update…"
+        updateStatus.text = getString(R.string.upd_checking_github)
         updateCheck.isEnabled = false
         updateInstall.isEnabled = false
         updater.check { result ->
@@ -158,12 +169,14 @@ class MainActivity : Activity() {
             when (result) {
                 is AndroidUpdateCheck.Available -> {
                     offeredUpdate = result.update
-                    updateStatus.text = "Version ${result.update.versionName} is available. Chats and app data stay in place."
+                    updateStatus.text = getString(R.string.upd_available, result.update.versionName)
                     if (pendingInstall?.isFile == true) showPendingInstall(pendingInstall!!)
                     else {
-                        updateInstall.text = "Download and install"
+                        updateInstall.text = getString(R.string.upd_install)
                         updateInstall.visibility = View.VISIBLE
                         updateInstall.isEnabled = true
+                        // Automatic update: fetch and verify the new APK now; Android still asks the person to confirm the install.
+                        if (getSharedPreferences(AndroidAppUpdater.PREFS, Context.MODE_PRIVATE).getBoolean("auto_update", true)) downloadUpdate()
                     }
                 }
                 is AndroidUpdateCheck.Current -> {
@@ -183,31 +196,43 @@ class MainActivity : Activity() {
     private fun downloadUpdate() {
         val update = offeredUpdate ?: return
         updateInstall.isEnabled = false
-        updateStatus.text = "Downloading ${update.versionName}: 0%"
-        updater.download(update, { percent -> updateStatus.text = "Downloading ${update.versionName}: $percent%" }) { result ->
+        updateStatus.text = getString(R.string.upd_downloading, update.versionName, 0)
+        updater.download(update, { percent -> updateStatus.text = getString(R.string.upd_downloading, update.versionName, percent) }) { result ->
             result.onSuccess { file ->
-                updateStatus.text = "Download and SHA-256 check complete. Opening Android installer…"
+                getSharedPreferences(AndroidAppUpdater.PREFS, Context.MODE_PRIVATE).edit()
+                    .putString(AndroidAppUpdater.KEY_PENDING_SHA256, offeredUpdate?.sha256).apply()
+                updateStatus.text = getString(R.string.upd_verified_opening)
                 requestInstall(file)
             }.onFailure { error ->
-                updateStatus.text = "Update download failed: ${error.message ?: error.javaClass.simpleName}"
+                updateStatus.text = getString(R.string.upd_download_failed, error.message ?: error.javaClass.simpleName)
                 updateInstall.isEnabled = true
             }
         }
     }
 
     private fun requestInstall(file: File) {
-        pendingInstall = file
         val prefs = getSharedPreferences(AndroidAppUpdater.PREFS, Context.MODE_PRIVATE)
+        val expectedSha = prefs.getString(AndroidAppUpdater.KEY_PENDING_SHA256, null)
+        if (expectedSha == null || !updater.isVerifiedCachedApk(file, expectedSha)) {
+            pendingInstall = null
+            prefs.edit().remove(AndroidAppUpdater.KEY_PENDING_APK).remove(AndroidAppUpdater.KEY_PENDING_SHA256)
+                .putBoolean(AndroidAppUpdater.KEY_WAITING_INSTALL_PERMISSION, false)
+                .putBoolean(AndroidAppUpdater.KEY_RETURN_AFTER_UPDATE, false).apply()
+            updateStatus.text = getString(R.string.upd_saved_invalid)
+            updateInstall.isEnabled = offeredUpdate != null
+            return
+        }
+        pendingInstall = file
         prefs.edit().putString(AndroidAppUpdater.KEY_PENDING_APK, file.absolutePath).apply()
         if (!canInstallPackages()) {
             prefs.edit().putBoolean(AndroidAppUpdater.KEY_WAITING_INSTALL_PERMISSION, true).apply()
             showPendingInstall(file)
-            updateStatus.text = "Allow CLI Deck to install updates in Android settings. The installer will reopen when you return."
+            updateStatus.text = getString(R.string.upd_allow_install)
             try {
                 startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
             } catch (error: Exception) {
                 prefs.edit().putBoolean(AndroidAppUpdater.KEY_WAITING_INSTALL_PERMISSION, false).apply()
-                updateStatus.text = "Could not open Android install permission: ${error.message ?: error.javaClass.simpleName}"
+                updateStatus.text = getString(R.string.upd_perm_open_failed, error.message ?: error.javaClass.simpleName)
             }
             return
         }
@@ -217,7 +242,7 @@ class MainActivity : Activity() {
 
     private fun showPendingInstall(file: File) {
         pendingInstall = file
-        updateInstall.text = "Resume installation"
+        updateInstall.text = getString(R.string.upd_resume)
         updateInstall.visibility = View.VISIBLE
         updateInstall.isEnabled = true
     }
@@ -227,9 +252,9 @@ class MainActivity : Activity() {
             showPendingInstall(file)
             updateInstall.isEnabled = false
             updater.install(this, file)
-            updateStatus.text = "Android installer opened. Confirm Install to finish the update."
+            updateStatus.text = getString(R.string.upd_installer_opened)
         } catch (error: Exception) {
-            updateStatus.text = "Could not open Android installer: ${error.message ?: error.javaClass.simpleName}"
+            updateStatus.text = getString(R.string.upd_installer_failed, error.message ?: error.javaClass.simpleName)
             updateInstall.isEnabled = true
         }
     }
@@ -241,7 +266,7 @@ class MainActivity : Activity() {
         val result = prefs.getString(AndroidAppUpdater.KEY_RESULT, null)
         if (result != null) {
             updateStatus.text = result
-            if (result.startsWith("Update installed.")) {
+            if (result == getString(R.string.upd_installed)) {
                 pendingInstall = null
                 updateInstall.visibility = View.GONE
             }
@@ -265,10 +290,12 @@ class MainActivity : Activity() {
         pendingInstall?.let { file ->
             val prefs = getSharedPreferences(AndroidAppUpdater.PREFS, Context.MODE_PRIVATE)
             val waitingForPermissionReturn = prefs.getBoolean(AndroidAppUpdater.KEY_WAITING_INSTALL_PERMISSION, false)
-            when (UpdateInstallRecovery.action(file.isFile, waitingForPermissionReturn, canInstallPackages())) {
+            val expectedSha = prefs.getString(AndroidAppUpdater.KEY_PENDING_SHA256, null)
+            val verified = expectedSha != null && updater.isVerifiedCachedApk(file, expectedSha)
+            when (UpdateInstallRecovery.action(verified, waitingForPermissionReturn, canInstallPackages())) {
                 UpdateInstallRecoveryAction.NONE -> {
                     pendingInstall = null
-                    updateStatus.text = "Verified update file is no longer available. Check again to download it."
+                    updateStatus.text = getString(R.string.upd_file_gone)
                     prefs.edit().remove(AndroidAppUpdater.KEY_PENDING_APK).putBoolean(AndroidAppUpdater.KEY_WAITING_INSTALL_PERMISSION, false).apply()
                     updateInstall.visibility = View.GONE
                 }
@@ -280,9 +307,9 @@ class MainActivity : Activity() {
                     showPendingInstall(file)
                     if (waitingForPermissionReturn) {
                         prefs.edit().putBoolean(AndroidAppUpdater.KEY_WAITING_INSTALL_PERMISSION, false).apply()
-                        updateStatus.text = "Install permission is still off. Tap Resume installation to reopen Android settings."
+                        updateStatus.text = getString(R.string.upd_perm_still_off)
                     } else if (!prefs.getBoolean(AndroidAppUpdater.KEY_RETURN_AFTER_UPDATE, false)) {
-                        updateStatus.text = "The Android installer was closed. Tap Resume installation to reopen it."
+                        updateStatus.text = getString(R.string.upd_installer_closed)
                     }
                 }
             }

@@ -27,7 +27,7 @@ object PhoneCaps {
         Cap("clipboard", Risk.LOW, R.string.cap_clipboard, R.string.cap_clipboard_hint, listOf("/clipboard"),
             "clipboard get | clipboard set --text T"),
         Cap("vibrate", Risk.LOW, R.string.cap_vibrate, R.string.cap_vibrate_hint, listOf("/vibrate"), "vibrate [--ms 300]"),
-        Cap("torch", Risk.LOW, R.string.cap_torch, R.string.cap_torch_hint, listOf("/torch"), "torch --on true|false"),
+        Cap("torch", Risk.LOW, R.string.cap_torch, R.string.cap_torch_hint, listOf("/torch"), "torch --on true|false", listOf(Manifest.permission.CAMERA)),
         Cap("volume", Risk.LOW, R.string.cap_volume, R.string.cap_volume_hint, listOf("/volume"),
             "volume get | volume set --stream music|ring|alarm --percent N"),
         Cap("brightness", Risk.LOW, R.string.cap_brightness, R.string.cap_brightness_hint, listOf("/brightness"),

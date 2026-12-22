@@ -21,6 +21,9 @@ class Installer(private val ctx: Context, private val env: Env, private val log:
 
     private val marker = File(env.rootfs, "opt/.deck-installed")
     private val tsnetBinary = File(env.rootfs, "opt/deck-tsnet")
+    private val fresh = File(env.rootfs, "opt/.deck-fresh")
+    private val blocked = File(env.rootfs, "opt/.deck-blocked")
+    private val previousVersion = File(env.rootfs, "opt/.deck-prev-version")
 
     /** The running bootstrap, so Stop can kill it: a second one would fight it for the apt/dpkg lock. */
     @Volatile private var proc: Process? = null
@@ -61,7 +64,12 @@ class Installer(private val ctx: Context, private val env: Env, private val log:
         val installed = if (marker.exists()) marker.readText().trim() else "none"
         log("[info] install check: installed=$installed bundled=${assetVersion()} current=${isCurrent()}")
         if (isCurrent()) return true
+        if (RollbackPolicy.isBlocked(blocked.takeIf { it.exists() }?.readText()?.trim(), assetVersion()) && marker.exists()) {
+            log("[rollback] bundled ${assetVersion()} failed to start earlier; keeping $installed until a newer release ships")
+            return true
+        }
         log(env.en.getString(R.string.log_installing))
+        if (marker.exists()) previousVersion.writeText(installed)
         killStaleProot()
         installAssets()
         if (!BundledBinaryIntegrity.isArm64Elf(tsnetBinary)) {
@@ -78,12 +86,32 @@ class Installer(private val ctx: Context, private val env: Env, private val log:
             return false
         }
         marker.writeText(assetVersion())
+        fresh.writeText(assetVersion())
+        return true
+    }
+
+    /** The fresh release started and stayed up: it is the one to keep. */
+    fun markHealthy() { fresh.delete() }
+
+    fun isFreshInstall(): Boolean = fresh.exists()
+
+    fun hasPrevious(): Boolean = File(env.rootfs, "opt/deck.prev").isDirectory && previousVersion.exists()
+
+    /** Puts the kept source back and remembers that the bundled version is bad. Returns true on success. */
+    fun rollback(): Boolean {
+        installAssets()
+        val p = env.prootCommand("bash /opt/rollback.sh").start()
+        p.inputStream.bufferedReader().forEachLine { log(it) }
+        if (p.waitFor() != 0) return false
+        blocked.writeText(assetVersion())
+        marker.writeText(previousVersion.readText().trim())
+        fresh.delete()
         return true
     }
 
     private fun installAssets() {
         File(env.rootfs, "opt").mkdirs()
-        for (name in listOf("bootstrap.sh", "run.sh", "server-supervisor.sh", "epoll_shim.c", "deck-src.bin", "deck-tsnet")) {
+        for (name in listOf("bootstrap.sh", "run.sh", "rollback.sh", "server-supervisor.sh", "epoll_shim.c", "deck-src.bin", "deck-tsnet")) {
             // AGP strips ".gz" from assets, so the source tarball ships as .bin and is unpacked under its real name.
             val dest = if (name == "deck-src.bin") "deck-src.tar.gz" else name
             val out = File(env.rootfs, "opt/$dest")
