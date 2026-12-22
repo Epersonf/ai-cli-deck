@@ -155,4 +155,34 @@ describe('CrashJournal', () => {
     expect(JSON.parse(await readFile(join(root, 'run-state.json'), 'utf8')).ended).toBe(false);
     expect((await readdir(root)).filter((name) => name.endsWith('.tmp'))).toEqual([]);
   });
+
+  it('adds the helper warnings around the crash (accept4 ENOSYS, fetch failed) to the entry, before and after the last heartbeat', async () => {
+    const root = await dir();
+    const first = new CrashJournal({ dir: root, sample, supervisorEvents: async () => [] });
+    await first.begin(60_000);
+    first.stop();
+    const around = (ms: number) => new Date(Date.now() + ms).toISOString();
+    const second = new CrashJournal({ dir: root, sample, supervisorEvents: async () => [], helperWarnings: async () => [
+      { at: around(2000), kind: 'accept4-enosys' }, { at: around(3000), kind: 'fetch-failed' },
+    ] });
+    await second.begin(60_000);
+    second.stop();
+    const events = (await second.list())[0]?.recentEvents ?? [];
+    expect(events.some((line) => line.endsWith('helper-warning accept4-enosys'))).toBe(true);
+    expect(events.some((line) => line.endsWith('helper-warning fetch-failed'))).toBe(true);
+  });
+
+  it('notes helper warnings seen while running, once each', async () => {
+    const root = await dir();
+    const seen = { at: new Date().toISOString(), kind: 'accept4-enosys' };
+    const first = new CrashJournal({ dir: root, sample, supervisorEvents: async () => [], helperWarnings: async () => [seen] });
+    await first.begin(15);
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    first.stop();
+    const second = new CrashJournal({ dir: root, sample, supervisorEvents: async () => [] });
+    await second.begin(60_000);
+    second.stop();
+    const events = (await second.list())[0]?.recentEvents ?? [];
+    expect(events.filter((line) => line.includes('helper-warning accept4-enosys'))).toHaveLength(1);
+  });
 });

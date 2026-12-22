@@ -94,7 +94,7 @@ export class SessionManager extends SessionChats {
   }
 
   /** After a server restart: every saved session is back, idle, with its conversation on disk. */
-  async restore(): Promise<void> {
+  async restore(onResumed: (id: string) => void = () => undefined): Promise<void> {
     let recovered = false;
     for (const saved of await this.deps.store.load()) {
       this.deps.ports.reserve(saved.port);
@@ -113,7 +113,9 @@ export class SessionManager extends SessionChats {
         .filter((r) => r.session.meta[CHAT_META.retry])
         .map((r) => r.chat.restoreRetry()),
     );
-    for (const r of this.reg.runtimes.values()) void r.chat.resumeCut().catch(() => undefined);
+    for (const r of this.reg.runtimes.values()) {
+      void r.chat.resumeCut().then((resumed) => { if (resumed) onResumed(r.session.id); }).catch(() => undefined);
+    }
   }
 
   async remove(id: string): Promise<void> {

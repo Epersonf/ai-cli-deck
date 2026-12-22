@@ -14,15 +14,19 @@ describe('chats that were working when the server was killed', () => {
 
     // the server process is killed here: a new one starts from what is on disk
     const second = createHarness({ log, stored: first.store.saved });
-    await second.sessions.restore();
+    const resumed: string[] = [];
+    await second.sessions.restore((resumedId) => resumed.push(resumedId));
     await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(resumed).toEqual([id]); // the resume is reported, so the crash journal can note it
     expect(second.agent.runs).toHaveLength(1);
     expect(JSON.stringify(second.agent.last.sent)).toContain('continue');
 
     // killed again right after resuming: it does not resume twice in a row
     const third = createHarness({ log, stored: second.store.saved });
-    await third.sessions.restore();
+    const again: string[] = [];
+    await third.sessions.restore((resumedId) => again.push(resumedId));
     await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(again).toEqual([]);
     expect(third.agent.runs).toHaveLength(0);
   });
 });

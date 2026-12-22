@@ -55,6 +55,7 @@ import { TailnetWatchdog } from './infrastructure/network/TailnetWatchdog.js';
 import { ChatUsageSampler } from './application/usage/ChatUsageSampler.js';
 import { ProcUsageReader } from './application/usage/ProcUsageReader.js';
 import { ThermalExecutionGate } from './application/ThermalExecutionGate.js';
+import { HelperLog } from './application/crash/HelperLog.js';
 import { CrashJournal } from './application/crash/CrashJournal.js';
 import { installCrashHandlers } from './application/crash/installCrashHandlers.js';
 import { freemem, totalmem } from 'node:os';
@@ -145,6 +146,7 @@ export async function startServer(): Promise<FastifyInstance> {
   const crashJournal = new CrashJournal({
     dir: join(paths.stateDir, 'crash'),
     supervisorEvents: () => externalRuntimeEvents.list(),
+    helperWarnings: (since) => new HelperLog(process.env['DECK_TSNET_LOG'] ?? '/tmp/deck-tsnet.log').warnings(since),
     sample: () => ({
       memory: { rssMiB: Math.round(process.memoryUsage().rss / 1048576), freeMiB: Math.round(freemem() / 1048576), totalMiB: Math.round(totalmem() / 1048576) },
       temperatureC: thermal.snapshot().temperatureC,
@@ -154,7 +156,7 @@ export async function startServer(): Promise<FastifyInstance> {
   });
   await crashJournal.begin();
   if (process.env['DECK_EMBEDDED_SERVER'] !== '1') installCrashHandlers(crashJournal);
-  await sessions.restore();
+  await sessions.restore((id) => crashJournal.note(`${new Date().toISOString()} resumed ${id}`));
   const tasks = createTaskService({
     sessions,
     launcher,

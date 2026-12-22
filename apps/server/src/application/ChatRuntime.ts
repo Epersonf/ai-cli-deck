@@ -73,9 +73,11 @@ export class ChatRuntime {
   });
   readonly capabilities = () => this.compaction.capabilities();
   /** After a restart: carries on a turn it cut short, so the user does not have to type "continue". */
-  async resumeCut(): Promise<void> {
+  async resumeCut(): Promise<boolean> {
     await this.ready();
-    if (this.book.takeCut()) this.sender.submit(RESUME_TEXT, [], RESUME_TEXT);
+    if (!this.book.takeCut()) return false;
+    this.sender.submit(RESUME_TEXT, [], RESUME_TEXT);
+    return true;
   }
   readonly restoreRetry = (): Promise<void> => this.retry.restore();
   readonly chooseRetry = (id: string, action: 'wait' | 'now' | 'cancel'): Promise<void> =>
