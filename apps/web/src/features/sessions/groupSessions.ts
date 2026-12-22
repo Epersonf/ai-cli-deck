@@ -6,6 +6,8 @@ export interface SessionGroup {
   /** True for profiles made by the user: they can be renamed and deleted. */
   profile: boolean;
   sessions: Session[];
+  /** The CLI is installed and usable: it stays listed even with no active chats. */
+  ready?: boolean;
 }
 
 /**
@@ -26,6 +28,7 @@ export function groupSessions(
     id: p.id,
     label: p.label,
     profile: p.profile,
+    ready: p.status === 'ready',
     sessions: main.filter((s) => (alias.get(s.provider) ?? s.provider) === p.id),
   }));
   const orphans = [...new Set(main.map((s) => s.provider))]
@@ -34,9 +37,10 @@ export function groupSessions(
       id,
       label: id,
       profile: false,
+      ready: false,
       sessions: main.filter((s) => s.provider === id),
     }));
   return [...groups, ...orphans]
-    .filter((g) => g.profile || g.sessions.length > 0)
+    .filter((g) => g.profile || g.ready || g.sessions.length > 0)
     .sort((a, b) => Number(b.profile) - Number(a.profile));
 }

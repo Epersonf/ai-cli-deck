@@ -98,7 +98,8 @@ export function sessionRoutes(app: FastifyInstance, c: Container): void {
   app.patch('/api/sessions/:id/archive', async (request) => {
     const { id } = parseWith(IdParams, request.params);
     const { archived } = parseWith(ArchiveBody, request.body);
-    return c.sessions.archive(id, archived);
+    const session = await c.sessions.archive(id, archived);
+    return { ...session, keptActive: archived ? c.sessions.workingChildren(id) : [] };
   });
 
   /** Sets the chat free from its parent in the chat tree; the clients hear about it as a session event. */

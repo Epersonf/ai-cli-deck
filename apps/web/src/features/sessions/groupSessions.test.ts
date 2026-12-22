@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { makeSession } from '../../testing/fixtures';
 import { groupSessions } from './groupSessions';
 
-const info = (id: string, profile: boolean): ProviderInfo => ({
+const info = (id: string, profile: boolean, status: ProviderInfo['status'] = 'missing'): ProviderInfo => ({
   id,
   label: id.toUpperCase(),
-  status: 'ready',
+  status,
   hint: null,
   canInstall: false,
   setupId: null,
@@ -31,6 +31,13 @@ describe('groupSessions', () => {
       ['work', 2],
       ['empty', 0],
     ]);
+  });
+
+  it('keeps an installed built-in CLI listed with no active chats, e.g. after all its chats were archived', () => {
+    const list = [info('codex', false, 'ready'), info('claude', false, 'ready'), info('gemini', false)];
+    const archived = { ...makeSession('a', '/w', 'codex'), archivedAt: '2026-12-22T00:00:00.000Z' };
+    const active = [archived, makeSession('b', '/w', 'claude')].filter((s) => s.archivedAt === null);
+    expect(groupSessions(list, active).map((g) => g.id)).toEqual(['codex', 'claude']);
   });
 
   it('shows a built-in CLI only while it has chats, after the profiles', () => {

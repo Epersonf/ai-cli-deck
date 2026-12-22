@@ -132,9 +132,18 @@ export class SessionManager extends SessionChats {
     await this.reg.persist();
   }
 
+  /** Children that stay active when their parent is archived because they are still working. */
+  workingChildren(id: string): string[] {
+    return this.reg.childrenOf(id).filter((child) => child.status === 'working').map((child) => child.id);
+  }
+
   async archive(id: string, archived: boolean): Promise<Session> {
     const archivedAt = archived ? new Date().toISOString() : null;
-    for (const child of this.reg.childrenOf(id)) this.reg.update(child.id, { archivedAt });
+    // Archiving a parent never takes a child that is still working out of sight; restoring brings all back.
+    for (const child of this.reg.childrenOf(id)) {
+      if (archived && child.status === 'working') continue;
+      this.reg.update(child.id, { archivedAt });
+    }
     this.reg.update(id, { archivedAt });
     await this.reg.persist();
     const session = this.get(id);

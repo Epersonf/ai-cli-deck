@@ -108,7 +108,7 @@ export function aiClientChatRoutes(app: FastifyInstance, c: Container): void {
     const { id } = parseWith(IdParams, request.params);
     const { archived } = parseWith(z.object({ archived: z.boolean() }), request.body);
     const session = await c.sessions.archive(id, archived);
-    return { id, archived: session.archivedAt !== null };
+    return { id, archived: session.archivedAt !== null, keptActive: archived ? c.sessions.workingChildren(id) : [] };
   });
   app.post('/api/chats/:id/permissions/:permissionId/decision', (request) => {
     const { id, permissionId } = parseWith(IdParams.extend({ permissionId: z.string().min(1).max(200) }), request.params);
