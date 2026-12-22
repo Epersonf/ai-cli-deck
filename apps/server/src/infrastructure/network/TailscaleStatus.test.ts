@@ -26,4 +26,32 @@ describe('TailscaleStatus', () => {
     expect(restored.allowedHostname).toBe('deck.example.ts.net');
     await rm(dir, { recursive: true, force: true });
   });
+
+  it('keeps the last confirmed connection visible after one slow helper status read', async () => {
+    const status = new TailscaleStatus('http://local', 'secret');
+    globalThis.fetch = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({
+      state: 'ready', url: 'https://deck.example.ts.net', host: 'deck.example.ts.net',
+      loginUrl: null, cause: null, stage: 'connected', elapsedMs: 20,
+    }), { status: 200, headers: { 'content-type': 'application/json' } })).mockRejectedValueOnce(
+      new DOMException('signal timed out', 'TimeoutError'),
+    );
+    expect(await status.read()).toMatchObject({ state: 'ready', url: 'https://deck.example.ts.net' });
+    expect(await status.read()).toMatchObject({
+      state: 'ready',
+      url: 'https://deck.example.ts.net',
+      stage: 'status-check-delayed',
+      cause: expect.stringContaining('status request timed out'),
+    });
+  });
+
+  it('coalesces concurrent reads of the local helper', async () => {
+    const status = new TailscaleStatus('http://local', 'secret');
+    let resolve!: (response: Response) => void;
+    globalThis.fetch = vi.fn(() => new Promise<Response>((done) => { resolve = done; }));
+    const first = status.read();
+    const second = status.read();
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+    resolve(new Response(JSON.stringify({ state: 'ready', url: null, host: 'deck.example.ts.net', loginUrl: null, cause: null, stage: 'connected', elapsedMs: 5 }), { status: 200, headers: { 'content-type': 'application/json' } }));
+    await expect(Promise.all([first, second])).resolves.toMatchObject([{ state: 'ready' }, { state: 'ready' }]);
+  });
 });

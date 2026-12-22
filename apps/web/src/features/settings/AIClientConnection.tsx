@@ -71,6 +71,7 @@ export function AIClientConnection() {
   const stageLabel: Record<string, string> = {
     'helper-starting': 'Helper starting',
     'helper-restarting': 'Helper restarting',
+    'status-check-delayed': 'Tailscale status check delayed; last confirmed state shown',
     'node-authenticating': 'Tailscale node authenticating',
     'tailnet-reconnecting': 'Tailscale reconnecting',
     'https-listener-starting': 'HTTPS listener starting',

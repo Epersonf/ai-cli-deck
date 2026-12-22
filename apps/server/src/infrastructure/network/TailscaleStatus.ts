@@ -19,6 +19,8 @@ export class TailscaleStatus {
   private hostname: string | null = null;
   private peerHost: string | null = null;
   private helperUnavailableSince: number | null = null;
+  private lastStatus: TailnetLinkStatus | null = null;
+  private pendingRead: Promise<TailnetLinkStatus> | null = null;
 
   constructor(
     private readonly controlUrl = 'http://127.0.0.1:7843',
@@ -67,16 +69,42 @@ export class TailscaleStatus {
     return this.hostname;
   }
 
-  async read(): Promise<TailnetLinkStatus> {
+  read(): Promise<TailnetLinkStatus> {
+    if (this.pendingRead) return this.pendingRead;
+    const pending = this.readOnce().finally(() => {
+      if (this.pendingRead === pending) this.pendingRead = null;
+    });
+    this.pendingRead = pending;
+    return pending;
+  }
+
+  private async readOnce(): Promise<TailnetLinkStatus> {
     try {
-      const response = await fetch(`${this.controlUrl}/status`, { headers: this.headers(), signal: AbortSignal.timeout(2500) });
+      const response = await fetch(`${this.controlUrl}/status`, { headers: this.headers(), signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new Error('Local tsnet status failed');
       this.helperUnavailableSince = null;
       return await this.normalize(await response.json() as TailnetLinkStatus);
     } catch (error) {
       this.helperUnavailableSince ??= Date.now();
       const cause = error instanceof Error ? error.message : String(error);
-      return { state: 'unavailable', url: null, loginUrl: null, cause: `Tailscale helper unavailable: ${cause}`, stage: 'helper-starting', elapsedMs: Date.now() - this.helperUnavailableSince };
+      const elapsedMs = Date.now() - this.helperUnavailableSince;
+      if (this.lastStatus && elapsedMs < 30_000) {
+        return {
+          ...this.lastStatus,
+          url: this.hostname ? `https://${this.hostname}` : this.lastStatus.url,
+          cause: `Tailscale status request timed out; keeping last confirmed state: ${cause}`,
+          stage: 'status-check-delayed',
+          elapsedMs,
+        };
+      }
+      return {
+        state: 'unavailable',
+        url: this.hostname ? `https://${this.hostname}` : null,
+        loginUrl: null,
+        cause: `Tailscale helper unavailable: ${cause}`,
+        stage: this.lastStatus ? 'helper-restarting' : 'helper-starting',
+        elapsedMs,
+      };
     }
   }
 
@@ -110,7 +138,8 @@ export class TailscaleStatus {
       if (this.hostFile) await this.saveHost(candidate);
     }
     const { host: _host, ...rest } = status as TailnetLinkStatus & { host?: unknown };
-    return { ...rest, url: this.hostname ? `https://${this.hostname}` : null };
+    this.lastStatus = { ...rest, url: this.hostname ? `https://${this.hostname}` : null };
+    return this.lastStatus;
   }
 
   private async saveHost(host: string): Promise<void> {
