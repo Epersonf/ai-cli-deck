@@ -69,6 +69,7 @@ function aiClientScope(method: string, url: string): boolean {
     (method === 'POST' && path === '/api/external/secret') ||
     (method === 'GET' && path === '/api/external/exec/audit') ||
     (method === 'GET' && path === '/api/external/crashes') ||
+    (method === 'GET' && path === '/api/external/version') ||
     ((method === 'GET' || method === 'PUT') && path === '/api/resources/performance') ||
     (method === 'GET' && path === '/api/resources/performance/audit') ||
     /^GET \/api\/chats\/[A-Za-z0-9._-]+\/resources$/.test(`${method} ${path}`) ||

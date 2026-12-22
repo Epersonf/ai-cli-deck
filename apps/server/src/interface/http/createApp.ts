@@ -1,6 +1,7 @@
 import { homedir } from 'node:os';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import fastifyStatic from '@fastify/static';
 import fastifyWebsocket from '@fastify/websocket';
 import Fastify, { type FastifyInstance } from 'fastify';
@@ -48,6 +49,7 @@ import { desktopUpdateRoutes } from './routes/desktopUpdate.js';
 import { externalExecRoutes } from './routes/externalExec.js';
 import { externalSecretRoutes } from './routes/externalSecret.js';
 import { crashRoutes } from './routes/crashRoutes.js';
+import { versionRoutes } from './routes/versionRoutes.js';
 import { thermalRoutes } from './routes/thermal.js';
 
 async function serveStatic(app: FastifyInstance, dir: string): Promise<void> {
@@ -109,6 +111,7 @@ export async function createApp(c: Container): Promise<FastifyInstance> {
   externalExecRoutes(app, c);
   externalSecretRoutes(app, { secretBroker: c.secretBroker, machine: c.machine, defaultCwd: homedir() });
   crashRoutes(app, c);
+  versionRoutes(app, { gradlePath: fileURLToPath(new URL('../../../../../android/app/build.gradle.kts', import.meta.url)), currentCommit: async () => (await c.desktopUpdate?.check())?.current ?? null });
   thermalRoutes(app, c.thermal, (id) => c.sessions.get(id) !== undefined);
   fileRoutes(app, c);
   profileBundleRoutes(app, c);

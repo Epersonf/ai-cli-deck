@@ -53,6 +53,8 @@ export interface ResourceAuditEntry {
 
 const MAX_CONCURRENT_CHATS = 32;
 const MAX_QUEUE_PREVIEW = 200;
+/** A turn queued this long with nothing running is admitted anyway: overload may slow work, never stall it. */
+const STARVATION_MS = 300_000;
 const MIN_TEMPERATURE_C = 35;
 const MAX_TEMPERATURE_C = 50;
 const MIN_MEMORY_RESERVE_MIB = 512;
@@ -352,9 +354,12 @@ export class ThermalExecutionGate {
 
   private drain(): void {
     const state = this.snapshot();
-    if (state.paused) return;
-    while (this.waiters.length > 0 && this.active < state.effectiveConcurrentChats) {
-      const next = this.nextEligible();
+    const starved = this.active === 0 && this.waiters.length > 0 && Date.now() - (this.waiters[0]?.queuedAt ?? Date.now()) >= STARVATION_MS;
+    if (state.paused && !starved) return;
+    const limit = starved ? 1 : state.effectiveConcurrentChats;
+    while (this.waiters.length > 0 && this.active < limit) {
+      const first = this.waiters[0];
+      const next = starved && first ? { index: 0, lane: first.lane } : this.nextEligible();
       if (!next) break;
       const { index, lane } = next;
       const waiter = this.waiters.splice(index, 1)[0];

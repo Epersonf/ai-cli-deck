@@ -22,6 +22,7 @@ async function app(allowedHosts: readonly string[] | (() => readonly string[]) =
   server.get('/api/phone/audit', () => ({ entries: [] }));
   server.post('/api/phone/update-request', () => ({ requested: true }));
   server.post('/api/sessions/session-one/interrupt', () => ({ id: 'session-one', stopped: true }));
+  server.get('/api/external/version', () => ({ ok: true }));
   server.get('/api/resources/performance', () => ({ ok: true }));
   server.put('/api/resources/performance', () => ({ ok: true }));
   server.get('/api/resources/performance/audit', () => ({ entries: [] }));
@@ -52,6 +53,7 @@ describe('AI client API security', () => {
     expect((await allowed.inject({ method: 'POST', url: '/api/phone/update-request', headers: scopedHeaders })).statusCode).toBe(200);
     expect((await allowed.inject({ method: 'POST', url: '/api/sessions/session-one/interrupt', headers: scopedHeaders })).statusCode).toBe(200);
     expect((await allowed.inject({ method: 'POST', url: '/api/sessions/session-one/interrupt', headers: { ...scopedHeaders, 'x-deck-token': 'wrong' } })).statusCode).toBe(401);
+    expect((await allowed.inject({ url: '/api/external/version', headers: scopedHeaders })).statusCode).toBe(200);
     expect((await allowed.inject({ url: '/api/resources/performance', headers: scopedHeaders })).statusCode).toBe(200);
     expect((await allowed.inject({ method: 'PUT', url: '/api/resources/performance', headers: scopedHeaders, payload: {} })).statusCode).toBe(200);
     expect((await allowed.inject({ url: '/api/resources/performance/audit', headers: scopedHeaders })).statusCode).toBe(200);

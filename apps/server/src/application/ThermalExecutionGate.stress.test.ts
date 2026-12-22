@@ -57,6 +57,21 @@ describe('overload stress (emulated, zero tokens)', () => {
     expect(gate.snapshot()).toMatchObject({ activeChats: 0, queuedChats: 0, paused: false });
   });
 
+  it('a sensor stuck hot with nothing running still admits one turn after the starvation window', async () => {
+    vi.useFakeTimers();
+    const gate = new ThermalExecutionGate(10, null, undefined, () => 32 * GIB);
+    const log: string[] = [];
+    gate.observeTemperature(60);
+    const job = turn(gate, 'stuck', 1_000, log);
+    await vi.advanceTimersByTimeAsync(299_000);
+    expect(log).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(2_000);
+    gate.observeTemperature(60);
+    await vi.advanceTimersByTimeAsync(2_000);
+    await job;
+    expect(log).toEqual(['start:stuck', 'end:stuck']);
+  });
+
   it('battery saving or a lower limit applied while busy never drops running or queued turns', async () => {
     vi.useFakeTimers();
     const gate = new ThermalExecutionGate(10, null, undefined, () => 32 * GIB);
