@@ -64,6 +64,7 @@ export async function startServer(): Promise<FastifyInstance> {
   await tailnet.restore();
   await tailnet.read();
   const externalRuntimeEvents = new ExternalRuntimeEvents([
+    join(paths.configDir, 'runtime-events.jsonl'),
     join(paths.stateDir, 'runtime-events.jsonl'),
     join(paths.stateDir, 'tailscale', 'runtime-events.jsonl'),
   ]);
