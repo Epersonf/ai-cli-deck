@@ -77,6 +77,8 @@ export class SessionChats {
     this.chatOf(id).answer(permission, answer);
   readonly configure = (id: string, patch: Partial<AgentConfig>): void =>
     this.chatOf(id).configure(patch);
+  /** The chat's current settings and what is on offer (models, efforts, modes). */
+  readonly config = (id: string): ChatConfig => this.chatOf(id).config();
 
   /** The conversation for a device that connects; `newest`: only its newest page, the rest on request (`older`). */
   async snapshot(id: string, newest = false): Promise<ChatSnapshot> {

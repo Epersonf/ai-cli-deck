@@ -1,6 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import type { AgentTools } from '../agent/agentTools.js';
+import { ChatParamsSchema } from '../../application/chatParams.js';
 import { run, runAsync } from './mcpResult.js';
 
 /** Creates and coordinates chats; page reads so one agent cannot flood another's context. */
@@ -30,9 +31,49 @@ export function registerChatTools(server: McpServer, tools: AgentTools, compact:
     {
       description:
         'Send an instruction or follow-up to any chat across profiles. It is attributed to this chat and queued if that agent is busy.',
-      inputSchema: { id: z.string().min(1).max(100), text: z.string().min(1).max(20000) },
+      inputSchema: {
+        id: z.string().min(1).max(100),
+        text: z.string().min(1).max(20000),
+        config: ChatParamsSchema.optional().describe(
+          'Optional model, mode, effort, autoCompact applied before this message; they stay until changed.',
+        ),
+      },
     },
-    ({ id, text }) => runAsync(() => tools.sendToChat(id, text)),
+    ({ id, text, config }) => runAsync(() => tools.sendToChat(id, text, config)),
+  );
+  server.registerTool(
+    'list_models',
+    {
+      description:
+        'List the models, reasoning efforts and permission modes a profile offers, so a client can pick values for configure_chat or send_to_chat. Defaults to your profile.',
+      inputSchema: { profile: z.string().min(1).max(100).optional() },
+    },
+    ({ profile }) => runAsync(() => tools.listModels(profile)),
+  );
+  server.registerTool(
+    'get_chat_config',
+    {
+      description: 'Read the current model, mode, effort and auto-compaction setting of a chat.',
+      inputSchema: { id: z.string().min(1).max(100) },
+    },
+    ({ id }) => run(() => tools.getChatConfig(id)),
+  );
+  server.registerTool(
+    'configure_chat',
+    {
+      description:
+        'Change a chat\'s agent parameters: model, mode, effort (low|medium|high|xhigh|max), autoCompact ("off" or a context-token threshold 10000-10000000). null on model/effort/autoCompact restores the default. Omitted fields stay unchanged.',
+      inputSchema: { id: z.string().min(1).max(100), ...ChatParamsSchema.shape },
+    },
+    ({ id, ...params }) => run(() => tools.configureChat(id, params)),
+  );
+  server.registerTool(
+    'stop_chat',
+    {
+      description: 'Interrupt the active run in a different chat immediately. This sends the provider stop signal.',
+      inputSchema: { id: z.string().min(1).max(100).describe('Chat ID from list_chats') },
+    },
+    ({ id }) => run(() => tools.stopChat(id)),
   );
   server.registerTool(
     'delete_chat',

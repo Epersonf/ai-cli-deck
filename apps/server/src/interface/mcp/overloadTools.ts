@@ -1,6 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import type { ChatOverloadSettings, OverloadSettings, ThermalExecutionGate } from '../../application/ThermalExecutionGate.js';
+import { SCHEDULING_ALGORITHMS, SCHEDULING_PRESETS } from '../../application/SchedulingAlgorithm.js';
 import { run, runAsync } from './mcpResult.js';
 
 const globalSchema = z.object({
@@ -9,6 +10,7 @@ const globalSchema = z.object({
   memoryReserveMiB: z.number().int().min(512).max(8192).optional(),
   memoryPerChatMiB: z.number().int().min(128).max(2048).optional(),
   cpuPausePercent: z.number().int().min(50).max(95).optional(),
+  schedulingAlgorithm: z.enum(SCHEDULING_ALGORITHMS).optional(),
 }).strict();
 
 const chatSchema = z.object({
@@ -34,6 +36,7 @@ export function registerOverloadTools(server: McpServer, gate: ThermalExecutionG
         memoryReserveMiB: globalSchema.shape.memoryReserveMiB,
         memoryPerChatMiB: globalSchema.shape.memoryPerChatMiB,
         cpuPausePercent: globalSchema.shape.cpuPausePercent,
+        schedulingAlgorithm: globalSchema.shape.schedulingAlgorithm,
       },
     },
     (patch) => runAsync(() => {
@@ -57,6 +60,11 @@ export function registerOverloadTools(server: McpServer, gate: ThermalExecutionG
       const defined = Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined)) as Partial<ChatOverloadSettings>;
       return gate.setChatSettings(chatId, defined, 'external-ai-client');
     }),
+  );
+  server.registerTool(
+    'resource_schedulers',
+    { description: 'List the ready-made queue scheduling algorithms (default round-robin) and the one in use. Change it with set_resource_limits schedulingAlgorithm.', inputSchema: {} },
+    () => run(() => ({ current: gate.settings().schedulingAlgorithm, presets: SCHEDULING_PRESETS })),
   );
   server.registerTool(
     'resource_audit',

@@ -27,6 +27,25 @@ describe('agent chat tools', () => {
     });
   });
 
+  it('configures another chat and reports its config', async () => {
+    const { tools, b } = await setupAgents();
+    const config = tools.configureChat(b.id, { effort: 'low', autoCompact: 'off' });
+    expect(config).toMatchObject({ effort: 'low', autoCompact: 'off' });
+    expect(tools.getChatConfig(b.id)).toMatchObject({ effort: 'low' });
+    expect(() => tools.configureChat(b.id, {})).toThrow();
+    await tools.sendToChat(b.id, 'go', { effort: 'high' });
+    expect(tools.getChatConfig(b.id)).toMatchObject({ effort: 'high' });
+  });
+
+  it('stops another chat through its live provider run', async () => {
+    const { tools, h, b } = await setupAgents();
+    await h.sessions.send(b.id, 'keep running until interrupted');
+    const activeRun = h.agent.last;
+    expect(activeRun.interrupted).toBe(0);
+    expect(tools.stopChat(b.id)).toEqual({ id: b.id, stopped: true });
+    expect(activeRun.interrupted).toBe(1);
+  });
+
   it('archives and restores a target chat, and deletes it on request', async () => {
     const { tools, h, b } = await setupAgents();
     const archived = await tools.archiveChat(b.id, true);

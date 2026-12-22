@@ -18,6 +18,8 @@ async function app() {
     remove: vi.fn(async () => undefined),
     archive: vi.fn(async () => ({ ...session, archivedAt: 'now' })),
     answer: vi.fn(),
+    configure: vi.fn(),
+    config: vi.fn(() => ({ model: 'opus', effort: 'high', mode: 'default', autoCompact: 50000 })),
   };
   const server = Fastify();
   apps.push(server);
@@ -25,7 +27,9 @@ async function app() {
   const container = {
     sessions,
     chats: { titles: vi.fn(() => ({})), list: vi.fn(() => []) },
-    providers: { get: () => ({ id: 'claude', agent: 'claude', label: 'Claude' }) },
+    providers: { get: (id: string) => (id === 'missing' ? undefined : { id: 'claude', agent: 'claude', label: 'Claude' }) },
+    catalog: { refresh: vi.fn(async () => undefined), choices: () => [{ id: 'opus', label: 'Opus', description: null }], current: () => 'opus' },
+    models: { defaultOf: () => null },
     resolveCwd: (path: string) => path,
   } as unknown as Container;
   chatRoutes(server, container);
@@ -65,5 +69,31 @@ describe('AI client chat API', () => {
     const { server } = await app();
     const response = await server.inject('/api/chats/chat-1/events?after=0&limit=1');
     expect(response.json()).toMatchObject({ id: 'chat-1', status: 'idle', eventCount: 1, nextAfter: 1, hasMore: false });
+  });
+
+  it('lists the models and parameters a profile offers', async () => {
+    const { server } = await app();
+    const response = await server.inject('/api/providers/claude/models');
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({ profile: 'claude', defaultModel: 'opus', models: [{ id: 'opus' }], efforts: ['low', 'medium', 'high', 'xhigh', 'max'] });
+    expect((await server.inject('/api/providers/missing/models')).statusCode).toBe(404);
+  });
+
+  it('reads and patches per-chat parameters, rejecting invalid values', async () => {
+    const { server, sessions } = await app();
+    const patched = await server.inject({ method: 'PATCH', url: '/api/chats/chat-1/config', payload: { effort: 'low', autoCompact: 'off', model: null } });
+    expect(patched.statusCode).toBe(200);
+    expect(sessions.configure).toHaveBeenCalledWith('chat-1', { effort: 'low', autoCompact: 'off', model: null });
+    expect((await server.inject('/api/chats/chat-1/config')).json()).toMatchObject({ effort: 'high' });
+    expect((await server.inject({ method: 'PATCH', url: '/api/chats/chat-1/config', payload: { effort: 'turbo' } })).statusCode).toBe(400);
+    expect((await server.inject({ method: 'PATCH', url: '/api/chats/chat-1/config', payload: {} })).statusCode).toBe(400);
+  });
+
+  it('applies per-message parameters before sending', async () => {
+    const { server, sessions } = await app();
+    const sent = await server.inject({ method: 'POST', url: '/api/chats/chat-1/messages', payload: { text: 'hi', config: { effort: 'max' } } });
+    expect(sent.statusCode).toBe(202);
+    expect(sessions.configure).toHaveBeenCalledWith('chat-1', { effort: 'max' });
+    expect(sessions.configure.mock.invocationCallOrder[0]).toBeLessThan(sessions.sendFromAgent.mock.invocationCallOrder[0] ?? 0);
   });
 });

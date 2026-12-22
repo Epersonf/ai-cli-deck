@@ -47,7 +47,10 @@ const ThermalStatusSchema = z.object({
   queuedChats: z.number(),
   queue: z.array(z.object({ chatId: z.string().nullable(), position: z.number(), queuedAt: z.string(), waitingMs: z.number() })),
   queueTruncated: z.boolean(),
+  queueReason: z.string().nullable(),
   maxConcurrentChats: z.number(),
+  effectiveConcurrentChats: z.number(),
+  limitReason: z.string().nullable(),
   paused: z.boolean(),
   reason: z.string().nullable(),
   freeMemoryBytes: z.number(),
@@ -60,6 +63,7 @@ const ThermalStatusSchema = z.object({
     memoryReserveMiB: z.number(),
     memoryPerChatMiB: z.number(),
     cpuPausePercent: z.number(),
+    schedulingAlgorithm: z.enum(['round-robin', 'fifo', 'fewest-active']),
   }),
 });
 const ChatResourceSettingsSchema = z.object({
@@ -133,7 +137,7 @@ export const api = {
     elapsedMs: z.number().nonnegative().optional(),
   }), 'DELETE', '/api/integrations/ai-client/link'),
   resourcesStatus: () => request(ThermalStatusSchema, 'GET', '/api/resources/performance'),
-  updateResourceSettings: (settings: Partial<{ maxConcurrentChats: number; temperatureLimitC: number; memoryReserveMiB: number; memoryPerChatMiB: number; cpuPausePercent: number }>) =>
+  updateResourceSettings: (settings: Partial<{ maxConcurrentChats: number; temperatureLimitC: number; memoryReserveMiB: number; memoryPerChatMiB: number; cpuPausePercent: number; schedulingAlgorithm: 'round-robin' | 'fifo' | 'fewest-active' }>) =>
     request(ThermalStatusSchema, 'PUT', '/api/resources/performance', settings),
   chatResourceSettings: (chatId: string) => request(z.object({ chatId: z.string(), chatSettings: ChatResourceSettingsSchema, globalSettings: ThermalStatusSchema.shape.settings }), 'GET', `/api/chats/${enc(chatId)}/resources`),
   updateChatResourceSettings: (chatId: string, settings: Partial<{ maxConcurrentTurns: number; temperatureLimitC: number; memoryBudgetMiB: number }>) =>
@@ -142,6 +146,9 @@ export const api = {
   integrations: (profile: string) =>
     request(ActiveIntegrationListSchema, 'GET', `/api/profiles/${enc(profile)}/integrations`),
   sessions: () => request(z.array(SessionSchema), 'GET', '/api/sessions'),
+  interruptSession: (id: string) => request(z.object({ id: z.string(), stopped: z.literal(true) }), 'POST', `${session(id)}/interrupt`, {}),
+  phoneAudit: () => request(z.object({ entries: z.array(z.object({ at: z.string(), path: z.string(), result: z.string() })) }), 'GET', '/api/phone/audit'),
+  requestPhoneUpdate: () => request(z.object({ requested: z.literal(true) }), 'POST', '/api/phone/update-request', {}),
   chatImage: (sessionId: string, imageId: string) =>
     request(
       z.object({ mediaType: z.string(), data: z.string(), name: z.string() }),

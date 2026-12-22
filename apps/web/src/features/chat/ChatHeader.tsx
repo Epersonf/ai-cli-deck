@@ -1,5 +1,5 @@
 import { CHAT_META, type ChatUsage, type Session } from '@deck/shared';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { webhookApi } from '../../shared/api/webhookApi';
 import { useT } from '../../shared/i18n/store';
 import { CopyIcon } from '../../shared/ui/ToolIcons';
@@ -22,6 +22,7 @@ import { ForkIcon } from '../../shared/ui/GlyphIcons';
 import { HeaderPopover } from './HeaderPopover';
 import { sessionLabel } from '../sessions/sessionLabel';
 import { useProfiles } from '../sessions/profilesStore';
+import { ChatLimitsDialog } from './ChatLimitsDialog';
 
 interface Props {
   session: Session;
@@ -33,6 +34,7 @@ interface Props {
 /** The strip over a chat: where it is based, whether it is connected, and its menu. */
 export const ChatHeader = memo(function ChatHeader({ session, online, tasks, usage }: Props) {
   const t = useT();
+  const [limitsOpen, setLimitsOpen] = useState(false);
   const ask = useConfirm((x) => x.ask);
   const sideCount = useSessions((s) => sideChatsOf(s.sessions, session.id).length);
   const sideChats = useSessions(sideChatsSelector(session.id));
@@ -101,6 +103,7 @@ export const ChatHeader = memo(function ChatHeader({ session, online, tasks, usa
       )}
       <KebabMenu
         items={[
+          { label: 'Overload limits for this chat', onSelect: () => setLimitsOpen(true) },
           {
             label: t('memory.title'),
             onSelect: () => useMemory.getState().show(session.provider),
@@ -138,6 +141,7 @@ export const ChatHeader = memo(function ChatHeader({ session, online, tasks, usa
             : []),
         ]}
       />
+      {limitsOpen && <ChatLimitsDialog chatId={session.id} onClose={() => setLimitsOpen(false)} />}
     </div>
   );
 });

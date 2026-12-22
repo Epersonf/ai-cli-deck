@@ -1,10 +1,11 @@
-import { CHAT_META } from '@deck/shared';
+import { AGENT_EFFORTS, AGENT_MODES, CHAT_META } from '@deck/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { invalid, notFound } from '../../../domain/errors.js';
 import { aiClientChatState } from './aiClientChatState.js';
 import type { Container } from '../../container.js';
 import { parseWith } from '../errors.js';
+import { ChatParamsSchema, toConfigPatch } from '../../../application/chatParams.js';
 
 const IdParams = z.object({ id: z.string().min(1).max(128) });
 const CreateBody = z.object({
@@ -13,7 +14,12 @@ const CreateBody = z.object({
   model: z.string().min(1).max(200).optional(),
   cwd: z.string().min(1).max(4000),
 });
-const MessageBody = z.object({ text: z.string().min(1).max(20000), author: z.string().trim().min(1).max(40).default('AI client') });
+const MessageBody = z.object({
+  text: z.string().min(1).max(20000),
+  author: z.string().trim().min(1).max(40).default('AI client'),
+  /** Agent parameters applied just before this message; they stay on the chat until changed. */
+  config: ChatParamsSchema.optional(),
+});
 const DecisionBody = z.object({
   allow: z.boolean(),
   always: z.boolean().optional(),
@@ -46,9 +52,42 @@ export function aiClientChatRoutes(app: FastifyInstance, c: Container): void {
 
   app.post('/api/chats/:id/messages', async (request, reply) => {
     const { id } = parseWith(IdParams, request.params);
-    const { text, author } = parseWith(MessageBody, request.body);
+    const { text, author, config } = parseWith(MessageBody, request.body);
+    if (config) c.sessions.configure(id, toConfigPatch(config));
     await c.sessions.sendFromAgent(id, text, { sessionId: 'ai-client-integration', name: author, calledAt: new Date().toISOString() });
     return reply.code(202).send({ accepted: true, chatId: id, author });
+  });
+
+  /** Models and parameters a client can choose for a profile. */
+  app.get('/api/providers/:id/models', async (request, reply) => {
+    const { id } = parseWith(IdParams, request.params);
+    const provider = c.providers.get(id);
+    if (!provider) throw notFound(`Profile ${id}`);
+    await Promise.race([c.catalog.refresh(id), new Promise((resolve) => setTimeout(resolve, 8000))]);
+    reply.header('cache-control', 'no-store');
+    return {
+      profile: id,
+      agent: provider.agent,
+      defaultModel: c.models.defaultOf(id) ?? c.catalog.current(id),
+      models: c.catalog.choices(id),
+      efforts: provider.features?.efforts ?? AGENT_EFFORTS[provider.agent] ?? [],
+      modes: provider.features?.modes ?? AGENT_MODES[provider.agent] ?? [],
+      autoCompact: { supported: provider.features?.autoCompactThreshold ?? true, values: ['off', 'token count 10000-10000000', null] },
+    };
+  });
+
+  app.get('/api/chats/:id/config', async (request) => {
+    const { id } = parseWith(IdParams, request.params);
+    c.sessions.get(id);
+    return c.sessions.config(id);
+  });
+  app.patch('/api/chats/:id/config', async (request) => {
+    const { id } = parseWith(IdParams, request.params);
+    const patch = toConfigPatch(parseWith(ChatParamsSchema, request.body));
+    if (Object.keys(patch).length === 0) throw invalid('Send at least one of model, mode, effort, autoCompact');
+    if (!c.sessions.get(id)) throw notFound(`Chat ${id}`);
+    c.sessions.configure(id, patch);
+    return c.sessions.config(id);
   });
 
   app.delete('/api/chats/:id', async (request, reply) => {

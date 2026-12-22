@@ -13,6 +13,8 @@ GET /api/chats/:id/git and GET /api/chats/:id/git/diff?path=... for Git status a
 GET /api/approvals and POST /api/approvals/:id/decision to inspect and handle execution requests for chats you created.
 GET /api/resources/performance to inspect CPU, memory, temperature, current work, visible round-robin queue and overload ceilings. PUT /api/resources/performance may update maxConcurrentChats (1-32, default 10), temperatureLimitC (35-50 °C), memoryReserveMiB (512-8192), memoryPerChatMiB (128-2048) and cpuPausePercent (50-95). GET /api/resources/performance/audit lists attributed changes.
 GET /api/chats/:id/resources and PUT /api/chats/:id/resources manage that chat's maxConcurrentTurns (1-32), temperatureLimitC and memoryBudgetMiB. A chat's values cannot exceed global settings or hard safety ceilings. MCP tools resource_status, set_resource_limits, set_chat_resource_limits and resource_audit expose the same controls and queue.
+POST /api/sessions/:id/interrupt stops a live chat run through its provider. MCP tool stop_chat provides the same operation.
+POST /api/phone/update-request asks the paired Android app to open its update screen. Android still requires the person's confirmation before installing an APK.
 PATCH /api/chats/:id/archive with {"archived":true|false} to archive or restore; DELETE /api/chats/:id deletes a chat. Do either only when asked.
 Send file edits and commands through Deck chats, never through a separate execution path. Poll in bounded intervals and report completion, errors, and pending approvals.`;
 }

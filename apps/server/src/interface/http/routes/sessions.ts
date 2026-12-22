@@ -9,7 +9,7 @@ import {
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { removeProfile } from '../../../application/removeProfile.js';
-import { notFound } from '../../../domain/errors.js';
+import { forbidden, notFound } from '../../../domain/errors.js';
 import type { Container } from '../../container.js';
 import { parseWith } from '../errors.js';
 
@@ -48,6 +48,23 @@ export function sessionRoutes(app: FastifyInstance, c: Container): void {
   });
 
   app.get('/api/sessions', () => c.sessions.list());
+
+  app.get('/api/phone/audit', async () => {
+    if (!c.phone) throw forbidden('Phone access is off: turn it on in the Android app settings');
+    return c.phone.request('GET', '/audit');
+  });
+
+  app.post('/api/phone/update-request', async () => {
+    if (!c.phone) throw forbidden('Phone access is off: turn it on in the Android app settings');
+    return c.phone.request('POST', '/updates');
+  });
+
+  app.post('/api/sessions/:id/interrupt', async (request) => {
+    const { id } = parseWith(IdParams, request.params);
+    c.sessions.get(id);
+    c.sessions.interrupt(id);
+    return { id, stopped: true };
+  });
 
   app.get('/api/sessions/:id/images/:imageId', async (request) => {
     const { id } = parseWith(IdParams, request.params);

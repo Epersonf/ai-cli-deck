@@ -1,10 +1,13 @@
 import {
+  AGENT_EFFORTS,
+  AGENT_MODES,
   CHAT_META,
   type ChatMessageOrigin,
   type CreateSessionBody,
   type Session,
 } from '@deck/shared';
 import { invalid, notFound } from '../../domain/errors.js';
+import { toConfigPatch, type ChatParams } from '../../application/chatParams.js';
 import type { Container } from '../container.js';
 
 const DEPTH = 'agentChatDepth';
@@ -29,6 +32,8 @@ export function agentChatTools(
   providers: Providers,
   verify: () => Session,
   originName?: string,
+  catalog: Container['catalog'] = { refresh: async () => undefined, current: () => null, choices: () => [] } as never,
+  models: Container['models'] = { defaultOf: () => null } as never,
 ) {
   const profile = (id: string) => {
     const found = providers.get(id);
@@ -101,12 +106,43 @@ export function agentChatTools(
         profile: targetProfile.label,
       };
     },
-    sendToChat: async (id: string, text: string) => {
+    listModels: async (profileId = verify().provider) => {
+      const found = profile(profileId);
+      await Promise.race([catalog.refresh(profileId), new Promise((r) => setTimeout(r, 8000))]);
+      return {
+        profile: profileId,
+        agent: found.agent,
+        defaultModel: models.defaultOf(profileId) ?? catalog.current(profileId),
+        models: catalog.choices(profileId),
+        efforts: found.features?.efforts ?? AGENT_EFFORTS[found.agent] ?? [],
+        modes: found.features?.modes ?? AGENT_MODES[found.agent] ?? [],
+      };
+    },
+    getChatConfig: (id: string) => {
+      target(id);
+      return sessions.config(id);
+    },
+    configureChat: (id: string, params: ChatParams) => {
+      target(id);
+      const patch = toConfigPatch(params);
+      if (Object.keys(patch).length === 0) throw invalid('Set at least one of model, mode, effort, autoCompact');
+      sessions.configure(id, patch);
+      return sessions.config(id);
+    },
+    sendToChat: async (id: string, text: string, config?: ChatParams) => {
       const source = verify();
       target(id);
       if (id === source.id) throw invalid('A chat cannot message itself');
+      if (config) sessions.configure(id, toConfigPatch(config));
       await relay(id, text, source);
       return { sent: true, id };
+    },
+    stopChat: (id: string) => {
+      const source = verify();
+      target(id);
+      if (id === source.id) throw invalid('A chat cannot stop itself through remote chat controls');
+      sessions.interrupt(id);
+      return { id, stopped: true };
     },
     deleteChat: async (id: string) => {
       const source = verify();

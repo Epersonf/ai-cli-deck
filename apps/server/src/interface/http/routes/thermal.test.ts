@@ -24,6 +24,17 @@ describe('thermal resource settings', () => {
     expect((await server.inject({ method: 'PUT', url: '/api/resources/performance', payload: { thresholdC: 55 } })).statusCode).toBe(400);
   });
 
+  it('defaults to round-robin and lets clients pick a scheduler preset', async () => {
+    const server = Fastify();
+    servers.push(server);
+    registerErrorHandler(server);
+    thermalRoutes(server, new ThermalExecutionGate(10, null, undefined, () => 8_000_000_000));
+    expect((await server.inject('/api/resources/performance/schedulers')).json()).toMatchObject({ current: 'round-robin', default: 'round-robin', presets: { fifo: expect.any(String) } });
+    const changed = await server.inject({ method: 'PUT', url: '/api/resources/performance', payload: { schedulingAlgorithm: 'fifo' } });
+    expect(changed.json()).toMatchObject({ settings: { schedulingAlgorithm: 'fifo', maxConcurrentChats: 10 } });
+    expect((await server.inject({ method: 'PUT', url: '/api/resources/performance', payload: { schedulingAlgorithm: 'random' } })).statusCode).toBe(400);
+  });
+
   it('exposes queued chat IDs through the performance API', async () => {
     const server = Fastify();
     servers.push(server);

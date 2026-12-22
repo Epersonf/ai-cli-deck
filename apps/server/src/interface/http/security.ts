@@ -50,9 +50,14 @@ function aiClientScope(method: string, url: string): boolean {
   const path = url.split('?')[0] ?? url;
   return (
     (method === 'GET' && ['/api/chats', '/api/chats/titles', '/api/sessions', '/api/providers', '/api/files'].includes(path)) ||
+    (method === 'GET' && path === '/api/phone/audit') ||
+    (method === 'POST' && path === '/api/phone/update-request') ||
     (method === 'POST' && path === '/api/chats') ||
+    (method === 'GET' && /^\/api\/providers\/[A-Za-z0-9._-]+\/models$/.test(path)) ||
+    (/^(?:GET|PATCH) \/api\/chats\/[A-Za-z0-9._-]+\/config$/.test(`${method} ${path}`)) ||
     (/^GET \/api\/(?:chats|sessions)\/[A-Za-z0-9._-]+(?:\/(?:events|tree|file|git|git\/review|git\/diff|chat))?$/.test(`${method} ${path}`)) ||
     (/^POST \/api\/chats\/[A-Za-z0-9._-]+\/messages$/.test(`${method} ${path}`)) ||
+    (/^POST \/api\/sessions\/[A-Za-z0-9._-]+\/interrupt$/.test(`${method} ${path}`)) ||
     (/^POST \/api\/chats\/[A-Za-z0-9._-]+\/permissions\/[A-Za-z0-9._-]+\/decision$/.test(`${method} ${path}`)) ||
     (/^DELETE \/api\/chats\/[A-Za-z0-9._-]+$/.test(`${method} ${path}`)) ||
     (/^PATCH \/api\/chats\/[A-Za-z0-9._-]+\/archive$/.test(`${method} ${path}`)) ||

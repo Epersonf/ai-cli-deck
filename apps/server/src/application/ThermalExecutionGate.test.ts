@@ -6,6 +6,56 @@ import { ThermalExecutionGate } from './ThermalExecutionGate.js';
 import { hostTemperatureC } from './HostTemperature.js';
 
 describe('chat resource gate', () => {
+  it('limit 10 with several producing chats never exceeds ten active turns', async () => {
+    const gate = new ThermalExecutionGate(10, null, undefined, () => 32 * 1024 * 1024 * 1024);
+    let active = 0;
+    let peak = 0;
+    const turns = Array.from({ length: 36 }, async (_, index) => {
+      const release = await gate.acquire(undefined, `chat-${index % 12}`);
+      active += 1;
+      peak = Math.max(peak, active);
+      await new Promise((resolve) => setTimeout(resolve, 2));
+      active -= 1;
+      release();
+    });
+    await Promise.all(turns);
+    expect(peak).toBe(10);
+    expect(gate.snapshot()).toMatchObject({ activeChats: 0, queuedChats: 0, settings: { maxConcurrentChats: 10 } });
+  });
+
+  it('keeps the configured limit and explains any automatic reduction', () => {
+    const gate = new ThermalExecutionGate(10, null, undefined, () => (900 + 2 * 600) * 1024 * 1024);
+    const state = gate.snapshot();
+    expect(state.maxConcurrentChats).toBe(10);
+    expect(state.effectiveConcurrentChats).toBe(2);
+    expect(state.limitReason).toContain('Running 2 of the configured 10');
+    const roomy = new ThermalExecutionGate(10, null, undefined, () => 32 * 1024 * 1024 * 1024).snapshot();
+    expect(roomy).toMatchObject({ maxConcurrentChats: 10, effectiveConcurrentChats: 10, limitReason: null });
+  });
+
+  it('fifo scheduler serves strictly in arrival order and presets are selectable', async () => {
+    const gate = new ThermalExecutionGate(1, null, undefined, () => 4 * 1024 * 1024 * 1024);
+    expect(gate.settings().schedulingAlgorithm).toBe('round-robin');
+    await gate.setSettings({ schedulingAlgorithm: 'fifo' }, 'deck-ui');
+    const first = await gate.acquire(undefined, 'a');
+    const order: string[] = [];
+    const turns = ['a', 'a', 'b'].map((chat) => gate.acquire(undefined, chat).then((release) => { order.push(chat); release(); }));
+    first();
+    await Promise.all(turns);
+    expect(order).toEqual(['a', 'a', 'b']);
+    await expect(gate.setSettings({ schedulingAlgorithm: 'nope' as never }, 'deck-ui')).rejects.toThrow();
+  });
+
+  it('limit 1 enqueues work with a visible wait reason', async () => {
+    const gate = new ThermalExecutionGate(1, null, undefined, () => 4 * 1024 * 1024 * 1024);
+    const active = await gate.acquire(undefined, 'chat-a');
+    const waiting = gate.acquire(undefined, 'chat-b');
+    expect(gate.snapshot()).toMatchObject({ activeChats: 1, queuedChats: 1, queueReason: 'Waiting for a concurrency slot (limit 1).' });
+    active();
+    const release = await waiting;
+    release();
+  });
+
   it('defaults to ten concurrent chats, supports the safe ceiling, and shows a bounded queue', async () => {
     const gate = new ThermalExecutionGate(undefined, null, undefined, () => 32 * 1024 * 1024 * 1024);
     expect(gate.settings().maxConcurrentChats).toBe(10);
@@ -23,7 +73,7 @@ describe('chat resource gate', () => {
     expect(gate.snapshot()).toMatchObject({ activeChats: 0, queuedChats: 0 });
   });
 
-  it('rotates queued work across chat lanes instead of draining one chat first', async () => {
+  it('round-robin has no starvation across queued chat lanes', async () => {
     const gate = new ThermalExecutionGate(1, null, undefined, () => 4 * 1024 * 1024 * 1024);
     const first = await gate.acquire(undefined, 'chat-a');
     const starts: string[] = [];
@@ -45,6 +95,32 @@ describe('chat resource gate', () => {
     expect(gate.snapshot()).toMatchObject({ activeChats: 0, queuedChats: 0 });
   });
 
+  it('changes the concurrency limit at runtime without restarting or losing queued turns', async () => {
+    const gate = new ThermalExecutionGate(1, null, undefined, () => 4 * 1024 * 1024 * 1024);
+    const active = await gate.acquire(undefined, 'chat-a');
+    let started = false;
+    const waiting = gate.acquire(undefined, 'chat-b').then((release) => { started = true; release(); });
+    expect(gate.snapshot().queuedChats).toBe(1);
+    await gate.setSettings({ maxConcurrentChats: 2 }, 'deck-ui');
+    await vi.waitFor(() => expect(started).toBe(true));
+    active();
+    await waiting;
+    expect(gate.snapshot()).toMatchObject({ activeChats: 0, queuedChats: 0, settings: { maxConcurrentChats: 2 } });
+  });
+
+  it('configurable concurrency lock can be removed without restarting the active worker', async () => {
+    const gate = new ThermalExecutionGate(1, null, undefined, () => 32 * 1024 * 1024 * 1024);
+    const active = await gate.acquire(undefined, 'chat-a');
+    let secondStarted = false;
+    const waiting = gate.acquire(undefined, 'chat-b').then((release) => { secondStarted = true; release(); });
+    expect(gate.snapshot().queuedChats).toBe(1);
+    await gate.setSettings({ maxConcurrentChats: 10 }, 'deck-ui');
+    await vi.waitFor(() => expect(secondStarted).toBe(true));
+    expect(gate.snapshot().settings.maxConcurrentChats).toBe(10);
+    active();
+    await waiting;
+  });
+
   it('caps simultaneous work and drains queued chats as slots free', async () => {
     const gate = new ThermalExecutionGate(2, null, undefined, () => 3 * 1024 * 1024 * 1024);
     let active = 0;
@@ -62,7 +138,7 @@ describe('chat resource gate', () => {
     expect(gate.snapshot()).toMatchObject({ activeChats: 0, queuedChats: 0, maxConcurrentChats: 2 });
   });
 
-  it('queues new work at the configured temperature limit and resumes after cooling', async () => {
+  it('thermal pause can be removed after cooling and queued work resumes', async () => {
     const gate = new ThermalExecutionGate(2, null, undefined, () => 3 * 1024 * 1024 * 1024);
     await gate.setThreshold(40);
     gate.observeTemperature(41);
@@ -147,7 +223,7 @@ describe('chat resource gate', () => {
     const gate = new ThermalExecutionGate(1, null, undefined, () => 3_000_000_000, () => hostTemperatureC(io));
     await gate.setThreshold(45);
     await gate.refresh();
-    expect(gate.snapshot()).toMatchObject({ temperatureC: 46.5, paused: true, maxConcurrentChats: 0 });
+    expect(gate.snapshot()).toMatchObject({ temperatureC: 46.5, paused: true, effectiveConcurrentChats: 0 });
   });
 
   it('reports host CPU and memory pressure for non-phone deployments', async () => {
@@ -157,7 +233,7 @@ describe('chat resource gate', () => {
       memoryUsedPercent: expect.any(Number),
       cpuPercent: null,
       temperatureC: null,
-      maxConcurrentChats: 1,
+      effectiveConcurrentChats: 1,
     });
   });
 
@@ -166,7 +242,7 @@ describe('chat resource gate', () => {
     const gate = new ThermalExecutionGate(2, null, undefined, () => free);
     gate.start();
     await gate.refresh();
-    expect(gate.snapshot()).toMatchObject({ paused: true, maxConcurrentChats: 0 });
+    expect(gate.snapshot()).toMatchObject({ paused: true, effectiveConcurrentChats: 0 });
     let started = false;
     const waiting = gate.acquire().then((release) => { started = true; release(); });
     free = 3_000_000_000;

@@ -34,7 +34,7 @@ export function createAgentTools(deps: AgentDeps, sessionId: string, originName?
     memory: agentMemory(deps.memoryAccess, sessionId),
     ...agentSkillTools(deps.agentTools, self),
     ...agentPluginTools(deps.luaPlugins, self),
-    ...agentChatTools(deps.sessions, deps.providers, self, originName),
+    ...agentChatTools(deps.sessions, deps.providers, self, originName, deps.catalog, deps.models),
     ...agentMetaTools(deps, sessionId, self),
     ...agentSecretTools(deps, sessionId),
 
@@ -77,6 +77,8 @@ export function createAgentTools(deps: AgentDeps, sessionId: string, originName?
     phoneEnabled: deps.phone !== null,
     phoneBattery: () => phone().request('GET', '/battery'),
     phoneDevice: () => phone().request('GET', '/device'),
+    phoneAudit: () => phone().request('GET', '/audit'),
+    phoneUpdate: () => phone().request('POST', '/updates'),
     /** What the phone lets agents do right now (the user's checkboxes), for `clideck phone help`. */
     phoneCapabilities: () => phone().request('GET', '/capabilities'),
     /** Any enabled capability: `path` like /sms/send, `args` its options. The app enforces the checkboxes and taps. */

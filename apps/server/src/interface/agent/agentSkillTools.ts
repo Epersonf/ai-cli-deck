@@ -19,6 +19,9 @@ export interface AgentDeps extends Pick<
   | 'storage'
 > {
   agentTools?: Container['agentTools'];
+  /** Model discovery for `listModels`; without them it reports no models. */
+  catalog?: Container['catalog'];
+  models?: Container['models'];
 }
 
 /** Session-scoped skill access for every CLI through the shared `clideck` command. */

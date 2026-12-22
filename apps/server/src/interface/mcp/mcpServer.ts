@@ -26,6 +26,17 @@ export function buildMcpServer(
   const server = new McpServer({ name: 'ai-cli-deck', version: '0.1.0' });
 
   server.registerTool(
+    'phone_update',
+    { description: 'Ask the paired Android app to open its update screen. The person must review and confirm APK installation in Android.', inputSchema: {} },
+    () => runAsync(() => tools.phoneUpdate()),
+  );
+  server.registerTool(
+    'phone_audit',
+    { description: 'Read the phone capability audit. It records time, endpoint, and outcome, never request payloads.', inputSchema: {} },
+    () => runAsync(() => tools.phoneAudit()),
+  );
+
+  server.registerTool(
     'list_sessions',
     {
       description:

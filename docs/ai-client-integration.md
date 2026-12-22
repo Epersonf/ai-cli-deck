@@ -25,6 +25,9 @@ The prompt uses the current Deck access token in `x-deck-token`. On the exact al
 - `GET /api/files?sessionId=:id&path=...` and `GET /api/chats/:id/tree`: read files within that chat's workspace.
 - `GET /api/chats/:id/git` and `GET /api/chats/:id/git/diff?path=...`: inspect Git status and diffs.
 - `GET /api/approvals`, `POST /api/approvals/:id/decision`, and `POST /api/chats/:id/permissions/:permissionId/decision`: inspect and answer existing Deck approval requests.
+- `GET /api/providers/:profile/models`: models, reasoning efforts, permission modes and auto-compaction support the profile offers, for the client's picker. Returns `{ profile, agent, defaultModel, models: [{ id, label, description }], efforts, modes, autoCompact }`. Model lists are discovered at run time and may be empty; any model id is still accepted.
+- `GET /api/chats/:id/config` and `PATCH /api/chats/:id/config`: read or change a chat's agent parameters. Body fields, all optional: `model` (string or `null` for the default), `mode`, `effort` (`low|medium|high|xhigh|max` or `null`), `autoCompact` (`"off"`, a context-token threshold from 10000 to 10000000, or `null` for the agent default). Omitted fields stay unchanged; unknown fields or invalid values return 400. The response is the full chat config.
+- Per message: `POST /api/chats/:id/messages` also accepts `"config": { ...same fields }`. It is applied immediately before the message is sent and stays on the chat until changed again (send the previous values to go back).
 - `PATCH /api/chats/:id/archive` and `DELETE /api/chats/:id`: archive, restore, or delete a chat when the person requests it.
 
 The API also exposes direct terminal execution to the authenticated client. This endpoint runs commands without per-command approval and grants the caller the same access as a local terminal. Keep the MagicDNS host allowlist and token private.
@@ -34,3 +37,7 @@ The API also exposes direct terminal execution to the authenticated client. This
 `GET /api/external/exec/audit` uses the same `x-deck-token` header and returns persistent audit entries with time, command, working directory, exit code, duration, and timeout state. The token is never stored in audit records. This endpoint runs arbitrary shell commands with the server process privileges and has no per-command approval. Treat its token as equivalent to local terminal access: keep it only in a trusted credential vault, restrict MagicDNS host allowlisting, and never expose either endpoint through a public proxy or Funnel. Chat approval decisions remain manual and unchanged.
 
 Calls are rate limited and audited with route, chat ID, and result. Authorization headers and request bodies are not included in audit records. AI client initiates requests and can poll for completion; the Deck needs no callback URL.
+
+## MCP tools
+
+The same controls exist on the deck MCP server: `list_models` (optional `profile`), `get_chat_config` (`id`), `configure_chat` (`id` plus `model`, `mode`, `effort`, `autoCompact`), and `send_to_chat` with an optional `config` object applied before the message. Parameters and semantics match the REST API above.

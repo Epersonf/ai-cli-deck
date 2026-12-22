@@ -4,6 +4,7 @@ import { dirname } from 'node:path';
 import { cpus, freemem, totalmem } from 'node:os';
 import type { PhonePort } from '../domain/ports.js';
 import { hostTemperatureC } from './HostTemperature.js';
+import { DEFAULT_SCHEDULING_ALGORITHM, SCHEDULING_ALGORITHMS, orderCandidates, type SchedulingAlgorithm } from './SchedulingAlgorithm.js';
 
 export interface ThermalSnapshot {
   temperatureC: number | null;
@@ -12,7 +13,12 @@ export interface ThermalSnapshot {
   queuedChats: number;
   queue: Array<{ chatId: string | null; position: number; queuedAt: string; waitingMs: number }>;
   queueTruncated: boolean;
+  queueReason: string | null;
+  /** The limit the person configured; never lowered automatically. */
   maxConcurrentChats: number;
+  /** What can run now: the configured limit, or less while memory/heat/CPU hold it back (see limitReason). */
+  effectiveConcurrentChats: number;
+  limitReason: string | null;
   paused: boolean;
   reason: string | null;
   freeMemoryBytes: number;
@@ -28,6 +34,7 @@ export interface OverloadSettings {
   memoryReserveMiB: number;
   memoryPerChatMiB: number;
   cpuPausePercent: number;
+  schedulingAlgorithm: SchedulingAlgorithm;
 }
 
 export interface ChatOverloadSettings {
@@ -66,6 +73,7 @@ export class ThermalExecutionGate {
   private memoryReserveMiB = 900;
   private memoryPerChatMiB = 600;
   private cpuPausePercent = 95;
+  private algorithm: SchedulingAlgorithm = DEFAULT_SCHEDULING_ALGORITHM;
   private readonly perChat = new Map<string, Partial<ChatOverloadSettings>>();
   private changes: ResourceAuditEntry[] = [];
   private waiters: Waiter[] = [];
@@ -104,6 +112,7 @@ export class ThermalExecutionGate {
       if (typeof settings.memoryReserveMiB === 'number' && settings.memoryReserveMiB >= MIN_MEMORY_RESERVE_MIB && settings.memoryReserveMiB <= MAX_MEMORY_RESERVE_MIB) this.memoryReserveMiB = Math.floor(settings.memoryReserveMiB);
       if (typeof settings.memoryPerChatMiB === 'number' && settings.memoryPerChatMiB >= MIN_MEMORY_PER_CHAT_MIB && settings.memoryPerChatMiB <= MAX_MEMORY_PER_CHAT_MIB) this.memoryPerChatMiB = Math.floor(settings.memoryPerChatMiB);
       if (typeof settings.cpuPausePercent === 'number' && settings.cpuPausePercent >= 50 && settings.cpuPausePercent <= 95) this.cpuPausePercent = Math.floor(settings.cpuPausePercent);
+      if (SCHEDULING_ALGORITHMS.includes(settings.schedulingAlgorithm as SchedulingAlgorithm)) this.algorithm = settings.schedulingAlgorithm as SchedulingAlgorithm;
       for (const [id, chat] of Object.entries(value.chatSettings ?? {})) {
         try { this.perChat.set(id, this.validateChatPatch(chat)); } catch { /* Ignore corrupt or stale chat values safely. */ }
       }
@@ -144,6 +153,14 @@ export class ThermalExecutionGate {
     const hot = this.thermalPaused;
     const cpuPaused = this.cpuPercent !== null && this.cpuPercent >= this.cpuPausePercent;
     const maxSlots = Math.min(this.maxConcurrentSetting, memorySlots, hot || cpuPaused ? 0 : this.maxConcurrentSetting);
+    const limitReason = maxSlots < this.maxConcurrentSetting
+      ? `Running ${maxSlots} of the configured ${this.maxConcurrentSetting} at once: ${hot ? 'device temperature is at its limit' : cpuPaused ? 'CPU is saturated' : `free memory only fits ${memorySlots} chat(s) (reserve ${this.memoryReserveMiB} MiB, ${this.memoryPerChatMiB} MiB each)`}.`
+      : null;
+    const paused = hot || memoryPaused || cpuPaused;
+    const pauseReason = hot ? 'Device temperature reached its limit; new turns are queued.' : memoryPaused ? 'Available memory is below the per-chat budget; new turns are queued.' : cpuPaused ? 'System CPU is saturated; new turns are queued.' : null;
+    const queueReason = this.waiters.length > 0
+      ? pauseReason ?? `Waiting for a concurrency slot (limit ${this.maxConcurrentSetting}).`
+      : null;
     return {
       temperatureC: this.temperatureC,
       thresholdC: this.thresholdC,
@@ -156,9 +173,12 @@ export class ThermalExecutionGate {
         waitingMs: Math.max(0, Date.now() - waiter.queuedAt),
       })),
       queueTruncated: this.waiters.length > MAX_QUEUE_PREVIEW,
-      maxConcurrentChats: maxSlots,
-      paused: hot || memoryPaused || cpuPaused,
-      reason: hot ? 'Device temperature reached its limit; new turns are queued.' : memoryPaused ? 'Available memory is below the per-chat budget; new turns are queued.' : cpuPaused ? 'System CPU is saturated; new turns are queued.' : null,
+      queueReason,
+      maxConcurrentChats: this.maxConcurrentSetting,
+      effectiveConcurrentChats: maxSlots,
+      limitReason,
+      paused,
+      reason: pauseReason,
       freeMemoryBytes,
       totalMemoryBytes,
       memoryUsedPercent: totalMemoryBytes > 0 ? Math.max(0, Math.min(100, (1 - freeMemoryBytes / totalMemoryBytes) * 100)) : 0,
@@ -173,7 +193,7 @@ export class ThermalExecutionGate {
   }
 
   settings(): OverloadSettings {
-    return { maxConcurrentChats: this.maxConcurrentSetting, temperatureLimitC: this.thresholdC, memoryReserveMiB: this.memoryReserveMiB, memoryPerChatMiB: this.memoryPerChatMiB, cpuPausePercent: this.cpuPausePercent };
+    return { maxConcurrentChats: this.maxConcurrentSetting, temperatureLimitC: this.thresholdC, memoryReserveMiB: this.memoryReserveMiB, memoryPerChatMiB: this.memoryPerChatMiB, cpuPausePercent: this.cpuPausePercent, schedulingAlgorithm: this.algorithm };
   }
 
   async setSettings(patch: Partial<OverloadSettings>, actor: ResourceAuditEntry['actor']): Promise<ThermalSnapshot> {
@@ -185,6 +205,7 @@ export class ThermalExecutionGate {
     this.memoryReserveMiB = next.memoryReserveMiB;
     this.memoryPerChatMiB = next.memoryPerChatMiB;
     this.cpuPausePercent = next.cpuPausePercent;
+    this.algorithm = next.schedulingAlgorithm;
     this.updateThermalPause();
     this.normalizeChatSettings(actor);
     this.recordChange(actor, 'global', 'global', before, this.settings());
@@ -222,6 +243,7 @@ export class ThermalExecutionGate {
     if (!Number.isFinite(value.temperatureLimitC) || value.temperatureLimitC < MIN_TEMPERATURE_C || value.temperatureLimitC > MAX_TEMPERATURE_C) throw new Error(`Temperature limit must be between ${MIN_TEMPERATURE_C} and ${MAX_TEMPERATURE_C} °C`);
     if (!integerIn(value.memoryReserveMiB, MIN_MEMORY_RESERVE_MIB, MAX_MEMORY_RESERVE_MIB)) throw new Error(`Memory reserve must be between ${MIN_MEMORY_RESERVE_MIB} and ${MAX_MEMORY_RESERVE_MIB} MiB`);
     if (!integerIn(value.memoryPerChatMiB, MIN_MEMORY_PER_CHAT_MIB, MAX_MEMORY_PER_CHAT_MIB)) throw new Error(`Per-chat memory budget must be between ${MIN_MEMORY_PER_CHAT_MIB} and ${MAX_MEMORY_PER_CHAT_MIB} MiB`);
+    if (!SCHEDULING_ALGORITHMS.includes(value.schedulingAlgorithm)) throw new Error(`Scheduling algorithm must be one of ${SCHEDULING_ALGORITHMS.join(', ')}`);
     if (!integerIn(value.cpuPausePercent, 50, 95)) throw new Error('CPU pause limit must be between 50 and 95 percent');
   }
 
@@ -332,7 +354,7 @@ export class ThermalExecutionGate {
   private drain(): void {
     const state = this.snapshot();
     if (state.paused) return;
-    while (this.waiters.length > 0 && this.active < state.maxConcurrentChats) {
+    while (this.waiters.length > 0 && this.active < state.effectiveConcurrentChats) {
       const next = this.nextEligible();
       if (!next) break;
       const { index, lane } = next;
@@ -361,18 +383,11 @@ export class ThermalExecutionGate {
   }
 
   private nextEligible(): { index: number; lane: string } | null {
-    const firstByLane = new Map<string, { index: number; order: number }>();
+    const firstByLane = new Map<string, { lane: string; index: number; order: number; active: number }>();
     this.waiters.forEach((waiter, index) => {
-      if (!firstByLane.has(waiter.lane)) firstByLane.set(waiter.lane, { index, order: waiter.laneOrder });
+      if (!firstByLane.has(waiter.lane)) firstByLane.set(waiter.lane, { lane: waiter.lane, index, order: waiter.laneOrder, active: this.activeByLane.get(waiter.lane) ?? 0 });
     });
-    const lanes = [...firstByLane.entries()].sort((left, right) => left[1].order - right[1].order);
-    if (lanes.length === 0) return null;
-    const afterCursor = lanes.findIndex(([, record]) => record.order > this.lastScheduledOrder);
-    const start = afterCursor < 0 ? 0 : afterCursor;
-    for (let offset = 0; offset < lanes.length; offset += 1) {
-      const entry = lanes[(start + offset) % lanes.length];
-      if (!entry) continue;
-      const [lane, { index }] = entry;
+    for (const { lane, index } of orderCandidates(this.algorithm, [...firstByLane.values()], this.lastScheduledOrder)) {
       const waiter = this.waiters[index];
       if (waiter && this.eligible(waiter)) return { index, lane };
     }

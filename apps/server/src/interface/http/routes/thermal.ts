@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { invalid } from '../../../domain/errors.js';
 import type { ThermalExecutionGate } from '../../../application/ThermalExecutionGate.js';
+import { DEFAULT_SCHEDULING_ALGORITHM, SCHEDULING_ALGORITHMS, SCHEDULING_PRESETS } from '../../../application/SchedulingAlgorithm.js';
 import { parseWith } from '../errors.js';
 import { isClientRequest } from '../clientRequest.js';
 
@@ -12,6 +13,7 @@ const globalPatchSchema = z.object({
   memoryReserveMiB: z.number().int().min(512).max(8192).optional(),
   memoryPerChatMiB: z.number().int().min(128).max(2048).optional(),
   cpuPausePercent: z.number().int().min(50).max(95).optional(),
+  schedulingAlgorithm: z.enum(SCHEDULING_ALGORITHMS).optional(),
 }).strict();
 
 const chatPatchSchema = z.object({
@@ -31,11 +33,13 @@ export function thermalRoutes(app: FastifyInstance, gate: ThermalExecutionGate, 
       ...(body.memoryReserveMiB !== undefined ? { memoryReserveMiB: body.memoryReserveMiB } : {}),
       ...(body.memoryPerChatMiB !== undefined ? { memoryPerChatMiB: body.memoryPerChatMiB } : {}),
       ...(body.cpuPausePercent !== undefined ? { cpuPausePercent: body.cpuPausePercent } : {}),
+      ...(body.schedulingAlgorithm !== undefined ? { schedulingAlgorithm: body.schedulingAlgorithm } : {}),
     };
     const { thresholdC } = body;
     if (thresholdC !== undefined && patch.temperatureLimitC !== undefined) throw invalid('Specify only one temperature limit field');
     return gate.setSettings({ ...patch, ...(thresholdC !== undefined ? { temperatureLimitC: thresholdC } : {}) }, isClientRequest(request) ? 'external-ai-client' : 'deck-ui');
   });
+  app.get('/api/resources/performance/schedulers', async () => ({ current: gate.settings().schedulingAlgorithm, default: DEFAULT_SCHEDULING_ALGORITHM, presets: SCHEDULING_PRESETS }));
   app.get('/api/resources/performance/audit', async () => ({ entries: gate.audit() }));
   app.get<{ Params: { id: string } }>('/api/chats/:id/resources', async (request, reply) => {
     if (!isKnownChat(request.params.id)) return reply.code(404).send({ error: 'Chat not found' });

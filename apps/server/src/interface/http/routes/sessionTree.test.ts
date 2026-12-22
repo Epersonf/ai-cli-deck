@@ -19,6 +19,16 @@ const free = (server: Awaited<ReturnType<typeof setup>>['server'], id: string) =
   server.inject({ method: 'DELETE', url: `/api/sessions/${id}/tree-parent` });
 
 describe('setting a chat free from the tree', () => {
+  it('stops an active provider run through the session API', async () => {
+    const { h, server, child } = await setup();
+    await h.sessions.send(child.id, 'keep running');
+    const activeRun = h.agent.last;
+    const res = await server.inject({ method: 'POST', url: `/api/sessions/${child.id}/interrupt` });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ id: child.id, stopped: true });
+    expect(activeRun.interrupted).toBe(1);
+  });
+
   it('removes the parent and tells the clients', async () => {
     const { h, server, child } = await setup();
     h.events.length = 0;

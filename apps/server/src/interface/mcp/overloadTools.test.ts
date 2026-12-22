@@ -24,9 +24,11 @@ describe('MCP overload controls', () => {
     const status = JSON.parse(content[0]?.type === 'text' ? content[0].text ?? '{}' : '{}') as {
       settings: { maxConcurrentChats: number };
       queue: Array<{ chatId: string | null }>;
+      queueReason: string | null;
     };
     expect(status.settings.maxConcurrentChats).toBe(1);
     expect(status.queue).toMatchObject([{ chatId: 'chat-waiting' }]);
+    expect(status.queueReason).toBe('Waiting for a concurrency slot (limit 1).');
 
     activeRelease();
     (await queued)();
