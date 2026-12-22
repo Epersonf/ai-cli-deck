@@ -17,6 +17,7 @@ export interface RunnerDeps {
   isBusy(): boolean;
   setBusy(busy: boolean): void;
   executionGate?: ThermalExecutionGate;
+  chatId?: string;
 }
 
 /** Messages waiting for their turn, and the agent run that answers them one at a time. */
@@ -86,7 +87,7 @@ export class TurnRunner {
     };
     const gate = this.d.executionGate;
     if (!gate) { begin(); return; }
-    void gate.acquire(controller.signal).then(begin).catch((error: unknown) => this.failStart(controller, error));
+    void gate.acquire(controller.signal, this.d.chatId).then(begin).catch((error: unknown) => this.failStart(controller, error));
   }
 
   private failStart(controller: AbortController, error: unknown): void {

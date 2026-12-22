@@ -33,6 +33,7 @@ export function runtimeWiring(deps: RuntimeDeps, book: ChatBook, settings: ChatS
     settings,
     notice,
     ...(deps.executionGate ? { executionGate: deps.executionGate } : {}),
+    chatId: deps.id,
     spec: (state) => ({ ...deps.spec(state), replay: replay(state) }),
     sink: () => sink,
     isBusy: h.isBusy,

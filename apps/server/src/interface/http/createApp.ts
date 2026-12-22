@@ -104,7 +104,7 @@ export async function createApp(c: Container): Promise<FastifyInstance> {
   networkRoutes(app, c);
   machineRoutes(app, c);
   externalExecRoutes(app, c);
-  thermalRoutes(app, c.thermal);
+  thermalRoutes(app, c.thermal, (id) => c.sessions.get(id) !== undefined);
   fileRoutes(app, c);
   profileBundleRoutes(app, c);
   await peerProxyRoutes(app, c);

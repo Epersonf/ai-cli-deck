@@ -42,7 +42,7 @@ describe('chat resource gate', () => {
     const path = join(dir, 'thermal.json');
     const gate = new ThermalExecutionGate(1, null, path, () => 3 * 1024 * 1024 * 1024);
     await gate.setThreshold(39.5);
-    expect(JSON.parse(await readFile(path, 'utf8'))).toEqual({ thresholdC: 39.5 });
+    expect(JSON.parse(await readFile(path, 'utf8')).settings).toMatchObject({ temperatureLimitC: 39.5 });
     gate.observeTemperature(41);
     const abort = new AbortController();
     const waiting = gate.acquire(abort.signal);
@@ -50,6 +50,43 @@ describe('chat resource gate', () => {
     await expect(waiting).rejects.toThrow('cancelled');
     await expect(gate.setThreshold(60)).rejects.toThrow('between 35 and 50');
     await rm(dir, { recursive: true, force: true });
+  });
+
+  it('persists bounded global settings and attributes the change without storing credentials', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'deck-overload-'));
+    const gate = new ThermalExecutionGate(4, null, join(dir, 'overload.json'), () => 3_000_000_000);
+    await gate.setSettings({ maxConcurrentChats: 3, temperatureLimitC: 41, memoryReserveMiB: 1200, memoryPerChatMiB: 700, cpuPausePercent: 90 }, 'external-ai-client');
+    expect(gate.snapshot().settings).toMatchObject({ maxConcurrentChats: 3, temperatureLimitC: 41, memoryReserveMiB: 1200, memoryPerChatMiB: 700, cpuPausePercent: 90 });
+    await expect(gate.setSettings({ maxConcurrentChats: 99 }, 'deck-ui')).rejects.toThrow('between 1 and 8');
+    const restored = new ThermalExecutionGate(4, null, join(dir, 'overload.json'), () => 3_000_000_000);
+    await restored.restore();
+    expect(restored.snapshot().settings.maxConcurrentChats).toBe(3);
+    expect(restored.audit()).toMatchObject([{ actor: 'external-ai-client', scope: 'global', changed: { maxConcurrentChats: { after: 3, before: 4 } } }]);
+    expect(JSON.stringify(restored.audit())).not.toContain('x-deck-token');
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  it('enforces per-chat settings under global ceilings and applies the chat temperature limit', async () => {
+    const gate = new ThermalExecutionGate(3, null, undefined, () => 3_000_000_000);
+    await gate.setSettings({ temperatureLimitC: 45, maxConcurrentChats: 3 }, 'deck-ui');
+    await expect(gate.setChatSettings('chat-a', { temperatureLimitC: 46 }, 'external-ai-client')).rejects.toThrow('cannot exceed the global limit');
+    await gate.setChatSettings('chat-a', { temperatureLimitC: 38, maxConcurrentTurns: 1, memoryBudgetMiB: 400 }, 'external-ai-client');
+    gate.observeTemperature(39);
+    let chatStarted = false;
+    let otherStarted = false;
+    const chatWait = gate.acquire(undefined, 'chat-a').then((release) => { chatStarted = true; release(); });
+    const otherWait = gate.acquire(undefined, 'chat-b').then((release) => { otherStarted = true; release(); });
+    await new Promise((resolve) => setTimeout(resolve, 2));
+    expect(chatStarted).toBe(false);
+    expect(otherStarted).toBe(true);
+    gate.observeTemperature(37);
+    await chatWait;
+    await otherWait;
+    expect(gate.audit().at(-1)).toMatchObject({ actor: 'external-ai-client', scope: 'chat', target: 'chat-a' });
+    await gate.setChatSettings('chat-c', { temperatureLimitC: 44 }, 'external-ai-client');
+    await gate.setSettings({ temperatureLimitC: 40 }, 'deck-ui');
+    expect(gate.chatSettings('chat-c').temperatureLimitC).toBe(40);
+    expect(gate.audit().at(-1)).toMatchObject({ actor: 'deck-ui', scope: 'global', target: 'global' });
   });
 
   it('reads Android battery temperature and exposes a visible pause state', async () => {

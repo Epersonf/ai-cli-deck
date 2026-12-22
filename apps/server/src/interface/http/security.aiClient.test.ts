@@ -19,6 +19,11 @@ async function app(allowedHosts: readonly string[] | (() => readonly string[]) =
   server.get('/api/chats', () => ({ ok: true }));
   server.get('/api/chats/titles', () => ({}));
   server.get('/api/sessions', () => []);
+  server.get('/api/resources/performance', () => ({ ok: true }));
+  server.put('/api/resources/performance', () => ({ ok: true }));
+  server.get('/api/resources/performance/audit', () => ({ entries: [] }));
+  server.get('/api/chats/chat-one/resources', () => ({ ok: true }));
+  server.put('/api/chats/chat-one/resources', () => ({ ok: true }));
   server.post('/api/chats/open', () => ({ opened: true }));
   server.get('/api/chats/fail', () => { throw new Error('private detail'); });
   await server.ready();
@@ -39,6 +44,13 @@ describe('AI client API security', () => {
     expect((await allowed.inject({ url: '/api/chats', headers: { ...scopedHeaders, origin: 'https://phone.example-tailnet.ts.net' } })).statusCode).toBe(200);
     expect((await allowed.inject({ url: '/api/chats/titles', headers: scopedHeaders })).statusCode).toBe(200);
     expect((await allowed.inject({ url: '/api/sessions', headers: scopedHeaders })).statusCode).toBe(200);
+    expect((await allowed.inject({ url: '/api/resources/performance', headers: scopedHeaders })).statusCode).toBe(200);
+    expect((await allowed.inject({ method: 'PUT', url: '/api/resources/performance', headers: scopedHeaders, payload: {} })).statusCode).toBe(200);
+    expect((await allowed.inject({ url: '/api/resources/performance/audit', headers: scopedHeaders })).statusCode).toBe(200);
+    expect((await allowed.inject({ method: 'PUT', url: '/api/chats/chat-one/resources', headers: scopedHeaders, payload: {} })).statusCode).toBe(200);
+    expect((await allowed.inject({ method: 'PUT', url: '/api/chats/chat-one/resources', headers: { ...scopedHeaders, 'x-deck-token': 'wrong' }, payload: {} })).statusCode).toBe(401);
+    expect((await allowed.inject({ url: '/api/resources/performance', headers: { host: 'phone.example-tailnet.ts.net' } })).statusCode).toBe(401);
+    expect((await allowed.inject({ url: '/api/resources/performance', headers: { ...scopedHeaders, host: 'other.example-tailnet.ts.net' } })).statusCode).toBe(403);
     expect((await allowed.inject({ method: 'POST', url: '/api/chats/open', headers: scopedHeaders })).statusCode).toBe(403);
     const failed = await allowed.inject({ url: '/api/chats/fail', headers: scopedHeaders });
     expect(failed.statusCode).toBe(500);

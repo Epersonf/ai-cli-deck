@@ -60,7 +60,11 @@ function aiClientScope(method: string, url: string): boolean {
     (/^POST \/api\/approvals\/[A-Za-z0-9._-]+\/decision$/.test(`${method} ${path}`)) ||
     (method === 'POST' && path === '/api/external/exec') ||
     (method === 'POST' && path === '/api/external/browser') ||
-    (method === 'GET' && path === '/api/external/exec/audit')
+    (method === 'GET' && path === '/api/external/exec/audit') ||
+    ((method === 'GET' || method === 'PUT') && path === '/api/resources/performance') ||
+    (method === 'GET' && path === '/api/resources/performance/audit') ||
+    /^GET \/api\/chats\/[A-Za-z0-9._-]+\/resources$/.test(`${method} ${path}`) ||
+    /^PUT \/api\/chats\/[A-Za-z0-9._-]+\/resources$/.test(`${method} ${path}`)
   );
 }
 
