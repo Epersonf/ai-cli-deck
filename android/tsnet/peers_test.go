@@ -240,3 +240,26 @@ func TestOfflineTailnetKeepsHealthyHelperForNativeReconnect(t *testing.T) {
 		t.Fatalf("offline node should stay alive for tsnet reconnect: node=%v restarts=%d stage=%s", m.node == node, m.restarts, m.stage)
 	}
 }
+
+func TestLongOfflineTailnetRebuildsNodeByItself(t *testing.T) {
+	node := &tsnet.Server{}
+	m := newManager(t.TempDir(), "")
+	if err := m.rememberEnabled(true); err != nil {
+		t.Fatal(err)
+	}
+	m.node = node
+	m.state = "ready"
+	m.since = time.Now().Add(-10 * time.Minute)
+	m.offlineSince = time.Now().Add(-offlineRestartLimit - time.Second)
+	m.onlineProbe = func(*tsnet.Server) bool { return false }
+	done := make(chan struct{})
+	m.closeNode = func(*tsnet.Server) {}
+	m.restartWait = func(time.Duration) {}
+	m.launchNode = func() { close(done) }
+	m.check()
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("node stayed offline past the limit without being rebuilt")
+	}
+}

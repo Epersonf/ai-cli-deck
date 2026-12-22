@@ -1,3 +1,4 @@
+import { homedir } from 'node:os';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import fastifyStatic from '@fastify/static';
@@ -45,6 +46,7 @@ import { webhookRoutes } from './routes/webhook.js';
 import { mcpServerRoutes } from './routes/mcpServers.js';
 import { desktopUpdateRoutes } from './routes/desktopUpdate.js';
 import { externalExecRoutes } from './routes/externalExec.js';
+import { externalSecretRoutes } from './routes/externalSecret.js';
 import { crashRoutes } from './routes/crashRoutes.js';
 import { thermalRoutes } from './routes/thermal.js';
 
@@ -105,6 +107,7 @@ export async function createApp(c: Container): Promise<FastifyInstance> {
   networkRoutes(app, c);
   machineRoutes(app, c);
   externalExecRoutes(app, c);
+  externalSecretRoutes(app, { secretBroker: c.secretBroker, machine: c.machine, defaultCwd: homedir() });
   crashRoutes(app, c);
   thermalRoutes(app, c.thermal, (id) => c.sessions.get(id) !== undefined);
   fileRoutes(app, c);

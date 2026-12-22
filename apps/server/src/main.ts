@@ -51,6 +51,7 @@ import { SecretEnvWriter } from './infrastructure/machine/SecretEnvWriter.js';
 import { StorageInspector } from './infrastructure/fs/StorageInspector.js';
 import { TemporaryFileCleaner } from './infrastructure/fs/TemporaryFileCleaner.js';
 import { TailscaleStatus } from './infrastructure/network/TailscaleStatus.js';
+import { TailnetWatchdog } from './infrastructure/network/TailnetWatchdog.js';
 import { ThermalExecutionGate } from './application/ThermalExecutionGate.js';
 import { CrashJournal } from './application/crash/CrashJournal.js';
 import { installCrashHandlers } from './application/crash/installCrashHandlers.js';
@@ -65,6 +66,8 @@ export async function startServer(): Promise<FastifyInstance> {
   const tailnet = new TailscaleStatus(undefined, undefined, join(paths.stateDir, 'tailnet-host.txt'));
   await tailnet.restore();
   void tailnet.read(); // a slow Tailscale helper must not delay startup
+  const tailnetWatchdog = new TailnetWatchdog(tailnet);
+  setInterval(() => void tailnetWatchdog.tick().catch(() => undefined), 10_000).unref();
   const externalRuntimeEvents = new ExternalRuntimeEvents([
     join(paths.configDir, 'runtime-events.jsonl'),
     join(paths.stateDir, 'runtime-events.jsonl'),

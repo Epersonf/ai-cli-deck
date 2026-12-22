@@ -11,6 +11,8 @@ const (
 	watchEvery    = 15 * time.Second
 	startingLimit = 90 * time.Second
 	offlineLimit  = 60 * time.Second
+	// offlineRestartLimit is how long the node may stay offline before it is rebuilt from scratch.
+	offlineRestartLimit = 120 * time.Second
 )
 
 // resume brings the node back after a restart of the helper, if the person had it on.
@@ -46,9 +48,12 @@ func (m *manager) check() {
 		if m.offlineSince.IsZero() {
 			m.offlineSince = time.Now()
 		}
-		long := time.Since(m.offlineSince) > offlineLimit
+		offline := time.Since(m.offlineSince)
 		m.mu.Unlock()
-		if long {
+		if offline > offlineRestartLimit {
+			m.setStage("helper-restarting", "tailnet stayed offline too long; rebuilding the node")
+			go m.restart(node)
+		} else if offline > offlineLimit {
 			m.setStage("tailnet-reconnecting", "tailnet connection stayed offline; keeping tsnet alive while it reconnects")
 		}
 	case state == "ready":

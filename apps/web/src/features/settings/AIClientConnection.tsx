@@ -67,9 +67,14 @@ export function AIClientConnection() {
     try { setStatus({ enabled: false, ...await api.disableAiClientLink() }); setError(''); }
     catch { setError(t('integrations.aiClient.linkError')); }
   };
+  const [reconnecting, setReconnecting] = useState(false);
   const reconnect = async () => {
-    try { setStatus((current) => current ? { ...current, state: 'starting', enabled: true } : current); setStatus({ enabled: true, ...await api.reconnectAiClientLink() }); setError(''); }
-    catch { setError(t('integrations.aiClient.linkError')); }
+    if (reconnecting) return;
+    setReconnecting(true);
+    setStatus((current) => current ? { ...current, state: 'starting', enabled: true } : current);
+    try { setStatus({ enabled: true, ...await api.reconnectAiClientLink() }); setError(''); }
+    catch { await refresh(); setError(t('integrations.aiClient.linkError')); }
+    finally { setReconnecting(false); }
   };
   const switchAccount = async () => {
     try { setStatus({ enabled: true, ...await api.switchAiClientAccount() }); setError(''); }
@@ -111,7 +116,7 @@ export function AIClientConnection() {
         {status && !status.enabled && status.state !== 'unavailable' && <button type="button" data-action="enable-link" onClick={() => void enable()}>{t('integrations.aiClient.enableLink')}</button>}
         {status?.enabled && <button type="button" data-action="disable-link" onClick={() => void disable()}>{t('integrations.aiClient.disableLink')}</button>}
         {status?.enabled && <button type="button" data-action="switch-account" onClick={() => void switchAccount()}>{t('ov.switchAccount')}</button>}
-        {(status?.state === 'error' || status?.state === 'unavailable' || status?.state === 'not-connected' || status?.state === 'serve-inactive') && <button type="button" data-action="reconnect-link" onClick={() => void reconnect()}>{t('ov.reconnect')}</button>}
+        {(status?.state === 'error' || status?.state === 'unavailable' || status?.state === 'not-connected' || status?.state === 'serve-inactive') && <button type="button" data-action="reconnect-link" disabled={reconnecting} onClick={() => void reconnect()}>{t('ov.reconnect')}</button>}
         <button type="button" data-action="prompt-client" disabled={!ready} onClick={() => void copy()}>{t('integrations.aiClient.copyPrompt')}</button>
         {ready && <button type="button" data-action="copy-link" onClick={() => void copyLink()}>{t('ai.copyLink')}</button>}
         <button type="button" data-action="view-log" onClick={() => setLogOpen(true)}>{t('ai.viewLog')}</button>

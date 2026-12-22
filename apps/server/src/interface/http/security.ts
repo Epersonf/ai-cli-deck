@@ -66,6 +66,7 @@ function aiClientScope(method: string, url: string): boolean {
     (/^POST \/api\/approvals\/[A-Za-z0-9._-]+\/decision$/.test(`${method} ${path}`)) ||
     (method === 'POST' && path === '/api/external/exec') ||
     (method === 'POST' && path === '/api/external/browser') ||
+    (method === 'POST' && path === '/api/external/secret') ||
     (method === 'GET' && path === '/api/external/exec/audit') ||
     (method === 'GET' && path === '/api/external/crashes') ||
     ((method === 'GET' || method === 'PUT') && path === '/api/resources/performance') ||

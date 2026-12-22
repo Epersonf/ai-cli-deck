@@ -7,7 +7,7 @@ import { getToken } from '../../shared/api/token';
 import { AIClientConnection } from './AIClientConnection';
 
 vi.mock('../../shared/api/endpoints', () => ({ api: {
-  aiClientStatus: vi.fn(), enableAiClientLink: vi.fn(), disableAiClientLink: vi.fn(),
+  aiClientStatus: vi.fn(), reconnectAiClientLink: vi.fn(), enableAiClientLink: vi.fn(), disableAiClientLink: vi.fn(),
 } }));
 vi.mock('../../shared/api/token', () => ({ getToken: vi.fn() }));
 
@@ -114,5 +114,23 @@ describe('AI client settings', () => {
     expect(host.textContent).not.toContain('signal timed out');
     await act(async () => root.unmount());
     vi.useRealTimers();
+  });
+
+  it('reconnect locks the button while pending and restores the real state after a failure', async () => {
+    vi.mocked(api.aiClientStatus).mockResolvedValue({ enabled: true, state: 'not-connected', url: null, loginUrl: null });
+    let fail!: () => void;
+    vi.mocked(api.reconnectAiClientLink).mockImplementation(() => new Promise((_, reject) => { fail = () => reject(new Error('503')); }));
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    await act(async () => root.render(<AIClientConnection />));
+    const button = () => host.querySelector<HTMLButtonElement>('[data-action="reconnect-link"]');
+    await act(async () => button()?.click());
+    expect(button()).toBeNull();
+    expect(api.reconnectAiClientLink).toHaveBeenCalledTimes(1);
+    await act(async () => fail());
+    expect(vi.mocked(api.aiClientStatus).mock.calls.length).toBeGreaterThan(1);
+    expect(button()?.disabled).toBe(false);
+    expect(host.querySelector('.hint.error')).not.toBeNull();
+    await act(async () => root.unmount());
   });
 });
