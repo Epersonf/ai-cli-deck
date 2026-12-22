@@ -63,6 +63,7 @@ func (m *manager) run(node *tsnet.Server, stop <-chan struct{}) {
 		m.setListenerAddress(listener.Addr().String())
 		m.setStage("proxy-checking", "")
 		m.setReady("https://" + host)
+		m.settle()
 		if err := http.Serve(listener, m.proxy()); err != nil {
 			select {
 			case <-stop: // turned off or replaced: not an error

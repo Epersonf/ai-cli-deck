@@ -26,8 +26,10 @@ type manager struct {
 	node         *tsnet.Server
 	stop         chan struct{}
 	// since is when the state last changed; the watchdog restarts a node stuck without being ready.
-	since         time.Time
-	stageSince    time.Time
+	since      time.Time
+	stageSince time.Time
+	// onStage reports how long a stage lasted when it ends; startup tuning reads it from the log.
+	onStage       func(stage string, took time.Duration)
 	offlineSince  time.Time
 	restarts      int
 	listener      bool

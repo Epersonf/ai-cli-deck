@@ -31,6 +31,7 @@ func (m *manager) setStage(stage string, cause string) {
 	m.mu.Lock()
 	shouldLog := cause != "" && (cause != m.cause || stage != m.stage)
 	if m.stage != stage {
+		m.endStage()
 		m.stageSince = time.Now()
 	}
 	m.stage = stage
@@ -48,6 +49,7 @@ func (m *manager) setReady(url string) {
 		m.since = time.Now()
 	}
 	m.state, m.url, m.cause = "ready", url, ""
+	m.endStage()
 	m.stage, m.stageSince = "proxy-checking", time.Now()
 }
 

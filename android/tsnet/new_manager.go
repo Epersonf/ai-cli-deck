@@ -14,5 +14,6 @@ func newManager(stateDir string, upstream string) *manager {
 	m.closeNode = func(node *tsnet.Server) { _ = node.Close() }
 	m.launchNode = m.launch
 	m.restartWait = time.Sleep
+	m.onStage = logStage
 	return m
 }

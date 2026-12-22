@@ -8,7 +8,7 @@ import (
 )
 
 const (
-	watchEvery    = 15 * time.Second
+	watchEvery    = 5 * time.Second
 	startingLimit = 90 * time.Second
 	offlineLimit  = 60 * time.Second
 	// offlineRestartLimit is how long the node may stay offline before it is rebuilt from scratch.
