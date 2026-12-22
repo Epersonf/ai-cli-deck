@@ -27,8 +27,8 @@ android {
         // targetSdk 28 keeps exec() of files in app storage allowed (same choice as Termux).
         // The APK is sideloaded, not published on Google Play.
         targetSdk = 28
-        versionCode = (System.getenv("DECK_VERSION_CODE") ?: "10023").toInt()
-        versionName = System.getenv("DECK_VERSION_NAME") ?: "0.1.23"
+        versionCode = (System.getenv("DECK_VERSION_CODE") ?: "10024").toInt()
+        versionName = System.getenv("DECK_VERSION_NAME") ?: "0.1.24"
         ndk { abiFilters += "arm64-v8a" }
     }
 
