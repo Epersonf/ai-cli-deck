@@ -29,6 +29,14 @@ class Env(ctx: Context) {
     val deviceName: String = android.provider.Settings.Global.getString(ctx.contentResolver, "device_name")
         ?.takeIf { it.isNotBlank() } ?: android.os.Build.MODEL
 
+    private val apkInfo = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+    /** The installed APK's own version: the repository is not on the phone, so the server is told it at launch. */
+    val apkVersionName: String = apkInfo.versionName ?: ""
+    @Suppress("DEPRECATION")
+    val apkVersionCode: Long = apkInfo.longVersionCode
+    /** "<short commit>-<build time>", written into the APK's assets when it was built. */
+    val buildCommit: String = try { ctx.assets.open("deck-version.txt").use { it.readBytes().decodeToString().trim() } } catch (_: Exception) { "" }
+
     val port: Int get() = prefs.getInt("port", 7842)
     /** Android's Deck listener stays on loopback; private access goes through the optional tsnet listener. */
     val host: String get() = LOOPBACK
@@ -93,6 +101,9 @@ class Env(ctx: Context) {
             "DECK_PORT" to port.toString(),
             "DECK_HOST" to LOOPBACK,
             "DECK_NAME" to deviceName,
+            "DECK_APK_VERSION_NAME" to apkVersionName,
+            "DECK_APK_VERSION_CODE" to apkVersionCode.toString(),
+            "DECK_BUILD_COMMIT" to buildCommit,
             "DECK_CONFIG_DIR" to "/root/.config/ai-cli-deck",
             "DECK_STORAGE_ROOT" to "/",
             "DECK_TAILNET_STATE" to TAILNET_STATE,

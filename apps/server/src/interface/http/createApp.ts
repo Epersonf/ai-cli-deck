@@ -51,6 +51,7 @@ import { desktopUpdateRoutes } from './routes/desktopUpdate.js';
 import { externalExecRoutes } from './routes/externalExec.js';
 import { externalSecretRoutes } from './routes/externalSecret.js';
 import { crashRoutes } from './routes/crashRoutes.js';
+import { embeddedRelease } from './routes/embeddedRelease.js';
 import { versionRoutes } from './routes/versionRoutes.js';
 import { thermalRoutes } from './routes/thermal.js';
 
@@ -114,7 +115,7 @@ export async function createApp(c: Container): Promise<FastifyInstance> {
   externalExecRoutes(app, c);
   externalSecretRoutes(app, { secretBroker: c.secretBroker, machine: c.machine, defaultCwd: homedir() });
   crashRoutes(app, c);
-  versionRoutes(app, { gradlePath: fileURLToPath(new URL('../../../../../android/app/build.gradle.kts', import.meta.url)), currentCommit: async () => (await c.desktopUpdate?.check())?.current ?? null });
+  versionRoutes(app, { gradlePath: fileURLToPath(new URL('../../../../../android/app/build.gradle.kts', import.meta.url)), currentCommit: async () => (await c.desktopUpdate?.check())?.current ?? null, embedded: embeddedRelease(process.env) });
   thermalRoutes(app, c.thermal, (id) => c.sessions.get(id) !== undefined, c.chatUsage);
   fileRoutes(app, c);
   profileBundleRoutes(app, c);
