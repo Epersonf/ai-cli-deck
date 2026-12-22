@@ -263,3 +263,15 @@ func TestLongOfflineTailnetRebuildsNodeByItself(t *testing.T) {
 		t.Fatal("node stayed offline past the limit without being rebuilt")
 	}
 }
+
+func TestNetstackListenerIsTrustedWhileItsServeLoopRuns(t *testing.T) {
+	m := newManager(t.TempDir(), "")
+	m.setListenerAddress(":443") // tsnet listeners live in the node's own network stack: the OS cannot dial them
+	if m.probeListener() {
+		t.Fatal("listener that is not serving passed the probe")
+	}
+	m.setListener(true)
+	if !m.probeListener() {
+		t.Fatal("serving tsnet listener failed a probe that the OS could never pass")
+	}
+}
