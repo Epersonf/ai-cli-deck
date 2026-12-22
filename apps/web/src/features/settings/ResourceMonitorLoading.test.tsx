@@ -7,10 +7,10 @@ import { ResourceMonitor } from './ResourceMonitor';
 import { resourceCache } from './resourceCache';
 
 const { status } = vi.hoisted(() => {
-  const settings = { maxConcurrentChats: 3, temperatureLimitC: 42, memoryReserveMiB: 900, memoryPerChatMiB: 600, cpuPausePercent: 95, schedulingAlgorithm: 'round-robin' as const };
+  const settings = { maxConcurrentChats: 3, temperatureLimitC: 42, memoryReserveMiB: 900, memoryPerChatMiB: 600, cpuPausePercent: 95, schedulingAlgorithm: 'round-robin' as const, schedulingGranularity: 'request' as const, chatMemoryLimitMiB: 2048, chatCpuLimitPercent: 100 };
   return { status: { temperatureC: 30, thresholdC: 42, activeChats: 0, queuedChats: 0, queue: [], queueTruncated: false, queueReason: '', maxConcurrentChats: 3, effectiveConcurrentChats: 3, limitReason: null, paused: false, reason: null, freeMemoryBytes: 3e9, totalMemoryBytes: 4e9, memoryUsedPercent: 25, cpuPercent: 30, settings } };
 });
-vi.mock('../../shared/api/endpoints', () => ({ api: { resourcesStatus: vi.fn(), resourceAudit: vi.fn(), updateResourceSettings: vi.fn() } }));
+vi.mock('../../shared/api/endpoints', () => ({ api: { chatUsage: vi.fn().mockResolvedValue({ chats: [] }), resourcesStatus: vi.fn(), resourceAudit: vi.fn(), updateResourceSettings: vi.fn() } }));
 
 const entry = { at: '2026-12-22T01:00:00.000Z', actor: 'deck-ui' as const, scope: 'global' as const, target: 'global', changed: { maxConcurrentChats: { before: 1, after: 3 } } };
 const never = <T,>() => new Promise<T>(() => undefined);

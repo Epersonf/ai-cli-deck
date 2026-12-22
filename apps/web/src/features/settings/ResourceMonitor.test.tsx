@@ -6,18 +6,19 @@ import { api } from '../../shared/api/endpoints';
 import { ResourceMonitor } from './ResourceMonitor';
 
 const { settings, status } = vi.hoisted(() => {
-  const value = { maxConcurrentChats: 3, temperatureLimitC: 42, memoryReserveMiB: 900, memoryPerChatMiB: 600, cpuPausePercent: 95, schedulingAlgorithm: 'round-robin' as const };
+  const value = { maxConcurrentChats: 3, temperatureLimitC: 42, memoryReserveMiB: 900, memoryPerChatMiB: 600, cpuPausePercent: 95, schedulingAlgorithm: 'round-robin' as const, schedulingGranularity: 'request' as const, chatMemoryLimitMiB: 2048, chatCpuLimitPercent: 100 };
   return { settings: value, status: { temperatureC: null, thresholdC: 42, activeChats: 1, queuedChats: 1, queue: [{ chatId: 'chat-a', position: 1, queuedAt: '2026-12-22T00:00:00.000Z', waitingMs: 2500 }], queueTruncated: false, queueReason: 'Waiting for a concurrency slot (limit 3).', maxConcurrentChats: 3, effectiveConcurrentChats: 2, limitReason: 'Running 2 of the configured 3 at once: free memory only fits 2 chat(s).', paused: false, reason: null, freeMemoryBytes: 3_000_000_000, totalMemoryBytes: 4_000_000_000, memoryUsedPercent: 25, cpuPercent: 30, settings: value } };
 });
 
 vi.mock('../../shared/api/endpoints', () => ({
   api: {
+    chatUsage: vi.fn().mockResolvedValue({ chats: [] }),
     resourcesStatus: vi.fn().mockResolvedValue(status),
     resourceAudit: vi.fn().mockResolvedValue({ entries: [] }),
     sessions: vi.fn().mockResolvedValue([{ id: 'chat-a', provider: 'codex', cwd: '/work', name: 'Build chat', archivedAt: null }]),
-    chatResourceSettings: vi.fn().mockResolvedValue({ chatId: 'chat-a', chatSettings: { maxConcurrentTurns: 1, temperatureLimitC: 40, memoryBudgetMiB: 400 }, globalSettings: settings }),
+    chatResourceSettings: vi.fn().mockResolvedValue({ chatId: 'chat-a', chatSettings: { maxConcurrentTurns: 1, temperatureLimitC: 40, memoryBudgetMiB: 400, memoryLimitMiB: 1024, cpuLimitPercent: 80 }, globalSettings: settings }),
     updateResourceSettings: vi.fn().mockResolvedValue(status),
-    updateChatResourceSettings: vi.fn().mockResolvedValue({ chatId: 'chat-a', chatSettings: { maxConcurrentTurns: 1, temperatureLimitC: 40, memoryBudgetMiB: 400 }, globalSettings: settings }),
+    updateChatResourceSettings: vi.fn().mockResolvedValue({ chatId: 'chat-a', chatSettings: { maxConcurrentTurns: 1, temperatureLimitC: 40, memoryBudgetMiB: 400, memoryLimitMiB: 1024, cpuLimitPercent: 80 }, globalSettings: settings }),
   },
 }));
 

@@ -34,6 +34,8 @@ export function ChatLimitsDialog({ chatId, onClose }: { chatId: string; onClose(
               <label>{t('ov.chatTurns')} <input aria-label="Chat concurrent turns" type="number" min="1" max={ceiling.maxConcurrentChats} value={draft.maxConcurrentTurns} onChange={(event) => edit({ maxConcurrentTurns: Number(event.currentTarget.value) })} /></label>
               <label>{t('ov.chatTemp')} <input aria-label="Chat temperature limit" type="number" min="35" max={ceiling.temperatureLimitC} step="0.5" value={draft.temperatureLimitC} onChange={(event) => edit({ temperatureLimitC: Number(event.currentTarget.value) })} /></label>
               <label>{t('ov.chatMem')} <input aria-label="Chat memory budget" type="number" min="128" max={ceiling.memoryPerChatMiB} value={draft.memoryBudgetMiB} onChange={(event) => edit({ memoryBudgetMiB: Number(event.currentTarget.value) })} /></label>
+              <label>{t('ov.chatRamOne')} <input aria-label="Chat RAM limit" type="number" min="128" max={ceiling.chatMemoryLimitMiB} value={draft.memoryLimitMiB} onChange={(event) => edit({ memoryLimitMiB: Number(event.currentTarget.value) })} /></label>
+              <label>{t('ov.chatCpuOne')} <input aria-label="Chat CPU limit" type="number" min="5" max={ceiling.chatCpuLimitPercent} value={draft.cpuLimitPercent} onChange={(event) => edit({ cpuLimitPercent: Number(event.currentTarget.value) })} /></label>
               <button type="button" onClick={save}>{t('ov.chatSave')}</button>
             </div>
           )}

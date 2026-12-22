@@ -50,6 +50,7 @@ import type { TailscaleStatus } from '../infrastructure/network/TailscaleStatus.
 import type { ExternalCommandRunner } from '../application/ExternalCommandRunner.js';
 import type { ExternalExecAudit } from '../application/ExternalExecAudit.js';
 import type { ExternalRuntimeEvents } from '../application/ExternalRuntimeEvents.js';
+import type { ChatUsageSampler } from '../application/usage/ChatUsageSampler.js';
 import type { ThermalExecutionGate } from '../application/ThermalExecutionGate.js';
 
 export interface SecurityOptions {
@@ -69,6 +70,7 @@ export interface Container {
   externalRuntimeEvents: ExternalRuntimeEvents;
   crashJournal: CrashJournal;
   thermal: ThermalExecutionGate;
+  chatUsage?: ChatUsageSampler;
   sessions: SessionManager;
   chats: ChatService;
   chatActions: ChatActions;

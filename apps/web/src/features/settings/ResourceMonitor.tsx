@@ -4,12 +4,13 @@ import { useT } from '../../shared/i18n/store';
 import { newestFirst } from './auditOrder';
 import { Shimmer } from '../../shared/ui/Shimmer';
 import { resourceCache } from './resourceCache';
+import { ChatUsageCharts } from './ChatUsageCharts';
 import { ResourceHistoryDialog } from './ResourceHistoryDialog';
 
 type ResourceStatus = Awaited<ReturnType<typeof api.resourcesStatus>>;
 type ResourceSettings = ResourceStatus['settings'];
 type Audit = Awaited<ReturnType<typeof api.resourceAudit>>['entries'];
-const INITIAL: ResourceSettings = { maxConcurrentChats: 10, temperatureLimitC: 42, memoryReserveMiB: 900, memoryPerChatMiB: 600, cpuPausePercent: 95, schedulingAlgorithm: 'round-robin' };
+const INITIAL: ResourceSettings = { maxConcurrentChats: 10, temperatureLimitC: 42, memoryReserveMiB: 900, memoryPerChatMiB: 600, cpuPausePercent: 95, schedulingAlgorithm: 'round-robin', schedulingGranularity: 'request', chatMemoryLimitMiB: 2048, chatCpuLimitPercent: 100 };
 
 /** Global overload protection: host load, the configured and effective limits, the queue, and recent changes. */
 export function ResourceMonitor() {
@@ -52,10 +53,11 @@ export function ResourceMonitor() {
   );
   return (
     <div className="setting" data-testid="resource-monitor">
-      {!status ? <><Shimmer name="status" /><Shimmer name="limits" block />{error && <p className="hint error">{error}</p>}</> : <>
+      {!status ? <><Shimmer name="status" />{error && <p className="hint error">{error}</p>}</> : <>
       <p className="hint">{t('ov.stats', { cpu: status.cpuPercent === null ? t('ov.unavailable') : `${status.cpuPercent.toFixed(1)}%`, mem: status.memoryUsedPercent.toFixed(1), free: Math.round(status.freeMemoryBytes / 1024 / 1024) })}</p>
       <p className="hint">{t('ov.tempLine', { temp: status.temperatureC === null ? t('ov.sensorOff') : `${status.temperatureC.toFixed(1)} °C`, active: status.activeChats, queued: status.queuedChats, configured: status.maxConcurrentChats, effective: status.effectiveConcurrentChats })}</p>
       {status.limitReason && <p role="status" className="hint" data-testid="limit-reason">{status.limitReason}</p>}
+      </>}
       <div className="setting-grid">
         {number(t('ov.maxChats'), draft.maxConcurrentChats, 'maxConcurrentChats', 1, 32)}
         {number(t('ov.tempLimit'), draft.temperatureLimitC, 'temperatureLimitC', 35, 50, 0.5)}
@@ -65,8 +67,14 @@ export function ResourceMonitor() {
         <label>{t('ov.scheduler')} <select aria-label={t('ov.scheduler')} value={draft.schedulingAlgorithm} onChange={(event) => edit({ schedulingAlgorithm: event.currentTarget.value as ResourceSettings['schedulingAlgorithm'] })}>
           <option value="round-robin">{t('ov.rr')}</option><option value="fifo">{t('ov.fifo')}</option><option value="fewest-active">{t('ov.fewest')}</option>
         </select></label>
+        <label>{t('ov.granularity')} <select aria-label={t('ov.granularity')} value={draft.schedulingGranularity} onChange={(event) => edit({ schedulingGranularity: event.currentTarget.value as ResourceSettings['schedulingGranularity'] })}>
+          <option value="request">{t('ov.granReq')}</option><option value="command">{t('ov.granCmd')}</option>
+        </select></label>
+        {number(t('ov.chatMemLimit'), draft.chatMemoryLimitMiB, 'chatMemoryLimitMiB', 128, 16384)}
+        {number(t('ov.chatCpuLimit'), draft.chatCpuLimitPercent, 'chatCpuLimitPercent', 5, 100)}
       </div>
       <button type="button" onClick={save}>{t('ov.save')}</button>
+      <ChatUsageCharts />
       {status && status.queuedChats > 0 && <>
         <h4>{t('ov.queue', { count: status.queuedChats })}</h4>
         <p role="status" className="hint">{status.queueReason}</p>
@@ -74,7 +82,6 @@ export function ResourceMonitor() {
         {status.queueTruncated && <p className="hint">{t('ov.truncated', { count: status.queue.length })}</p>}
       </>}
       {status?.paused && <p role="status" className="hint error">{status.reason || t('ov.paused')}</p>}
-      </>}
       <h4>{t('ov.recent')}</h4>
       {audit === null ? <Shimmer name="history" block /> : audit.length === 0 ? <p className="hint">{t('ov.none')}</p> : <>
         <ul>{audit.slice(0, 8).map((entry, index) => <li key={`${entry.at}:${entry.scope}:${entry.target}:${index}`} className="hint">{entry.at} · {entry.actor} · {entry.scope}{entry.scope === 'chat' ? ` ${entry.target}` : ''} · {Object.entries(entry.changed).map(([key, value]) => `${key}: ${String(value.before)} → ${String(value.after)}`).join(', ')}</li>)}</ul>

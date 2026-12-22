@@ -64,12 +64,24 @@ const ThermalStatusSchema = z.object({
     memoryPerChatMiB: z.number(),
     cpuPausePercent: z.number(),
     schedulingAlgorithm: z.enum(['round-robin', 'fifo', 'fewest-active']),
+    schedulingGranularity: z.enum(['request', 'command']),
+    chatMemoryLimitMiB: z.number(),
+    chatCpuLimitPercent: z.number(),
   }),
+});
+const ChatUsageSchema = z.object({
+  chatId: z.string(),
+  memoryMiB: z.number(),
+  cpuPercent: z.number(),
+  processes: z.number(),
+  history: z.array(z.object({ at: z.number(), memoryMiB: z.number(), cpuPercent: z.number() })),
 });
 const ChatResourceSettingsSchema = z.object({
   maxConcurrentTurns: z.number(),
   temperatureLimitC: z.number(),
   memoryBudgetMiB: z.number(),
+  memoryLimitMiB: z.number(),
+  cpuLimitPercent: z.number(),
 });
 const ResourceAuditSchema = z.object({
   at: z.string(),
@@ -145,11 +157,12 @@ export const api = {
     elapsedMs: z.number().nonnegative().optional(),
   }), 'DELETE', '/api/integrations/ai-client/link'),
   resourcesStatus: () => request(ThermalStatusSchema, 'GET', '/api/resources/performance'),
-  updateResourceSettings: (settings: Partial<{ maxConcurrentChats: number; temperatureLimitC: number; memoryReserveMiB: number; memoryPerChatMiB: number; cpuPausePercent: number; schedulingAlgorithm: 'round-robin' | 'fifo' | 'fewest-active' }>) =>
+  updateResourceSettings: (settings: Partial<{ maxConcurrentChats: number; temperatureLimitC: number; memoryReserveMiB: number; memoryPerChatMiB: number; cpuPausePercent: number; schedulingAlgorithm: 'round-robin' | 'fifo' | 'fewest-active'; schedulingGranularity: 'request' | 'command'; chatMemoryLimitMiB: number; chatCpuLimitPercent: number }>) =>
     request(ThermalStatusSchema, 'PUT', '/api/resources/performance', settings),
   chatResourceSettings: (chatId: string) => request(z.object({ chatId: z.string(), chatSettings: ChatResourceSettingsSchema, globalSettings: ThermalStatusSchema.shape.settings }), 'GET', `/api/chats/${enc(chatId)}/resources`),
-  updateChatResourceSettings: (chatId: string, settings: Partial<{ maxConcurrentTurns: number; temperatureLimitC: number; memoryBudgetMiB: number }>) =>
+  updateChatResourceSettings: (chatId: string, settings: Partial<{ maxConcurrentTurns: number; temperatureLimitC: number; memoryBudgetMiB: number; memoryLimitMiB: number; cpuLimitPercent: number }>) =>
     request(z.object({ chatId: z.string(), chatSettings: ChatResourceSettingsSchema, globalSettings: ThermalStatusSchema.shape.settings }), 'PUT', `/api/chats/${enc(chatId)}/resources`, settings),
+  chatUsage: () => request(z.object({ chats: z.array(ChatUsageSchema) }), 'GET', '/api/resources/performance/usage'),
   resourceAudit: () => request(z.object({ entries: z.array(ResourceAuditSchema) }), 'GET', '/api/resources/performance/audit'),
   integrations: (profile: string) =>
     request(ActiveIntegrationListSchema, 'GET', `/api/profiles/${enc(profile)}/integrations`),

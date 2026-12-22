@@ -2,6 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import type { ChatOverloadSettings, OverloadSettings, ThermalExecutionGate } from '../../application/ThermalExecutionGate.js';
 import { SCHEDULING_ALGORITHMS, SCHEDULING_PRESETS } from '../../application/SchedulingAlgorithm.js';
+import { SCHEDULING_GRANULARITIES } from '../../application/SchedulingGranularity.js';
 import { run, runAsync } from './mcpResult.js';
 
 const globalSchema = z.object({
@@ -11,12 +12,17 @@ const globalSchema = z.object({
   memoryPerChatMiB: z.number().int().min(128).max(2048).optional(),
   cpuPausePercent: z.number().int().min(50).max(95).optional(),
   schedulingAlgorithm: z.enum(SCHEDULING_ALGORITHMS).optional(),
+  schedulingGranularity: z.enum(SCHEDULING_GRANULARITIES).optional(),
+  chatMemoryLimitMiB: z.number().int().min(128).max(16384).optional(),
+  chatCpuLimitPercent: z.number().int().min(5).max(100).optional(),
 }).strict();
 
 const chatSchema = z.object({
   maxConcurrentTurns: z.number().int().min(1).max(32).optional(),
   temperatureLimitC: z.number().min(35).max(50).optional(),
   memoryBudgetMiB: z.number().int().min(128).max(2048).optional(),
+  memoryLimitMiB: z.number().int().min(128).max(16384).optional(),
+  cpuLimitPercent: z.number().int().min(5).max(100).optional(),
 }).strict();
 
 /** Exposes authenticated resource controls for this MCP session and the global host ceiling. */
@@ -29,7 +35,7 @@ export function registerOverloadTools(server: McpServer, gate: ThermalExecutionG
   server.registerTool(
     'set_resource_limits',
     {
-      description: 'Set global concurrent chat, temperature, memory, or CPU limits. Values stay within host safety bounds and changes are audited.',
+      description: 'Set global concurrent chat, temperature, memory, or CPU limits, the per-chat RAM/CPU limits, and whether round-robin rotates by whole request or by each command. Values stay within host safety bounds and changes are audited.',
       inputSchema: {
         maxConcurrentChats: globalSchema.shape.maxConcurrentChats,
         temperatureLimitC: globalSchema.shape.temperatureLimitC,
@@ -37,6 +43,9 @@ export function registerOverloadTools(server: McpServer, gate: ThermalExecutionG
         memoryPerChatMiB: globalSchema.shape.memoryPerChatMiB,
         cpuPausePercent: globalSchema.shape.cpuPausePercent,
         schedulingAlgorithm: globalSchema.shape.schedulingAlgorithm,
+        schedulingGranularity: globalSchema.shape.schedulingGranularity,
+        chatMemoryLimitMiB: globalSchema.shape.chatMemoryLimitMiB,
+        chatCpuLimitPercent: globalSchema.shape.chatCpuLimitPercent,
       },
     },
     (patch) => runAsync(() => {
@@ -53,6 +62,8 @@ export function registerOverloadTools(server: McpServer, gate: ThermalExecutionG
         maxConcurrentTurns: chatSchema.shape.maxConcurrentTurns,
         temperatureLimitC: chatSchema.shape.temperatureLimitC,
         memoryBudgetMiB: chatSchema.shape.memoryBudgetMiB,
+        memoryLimitMiB: chatSchema.shape.memoryLimitMiB,
+        cpuLimitPercent: chatSchema.shape.cpuLimitPercent,
       },
     },
     (patch) => runAsync(() => {

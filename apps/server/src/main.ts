@@ -52,6 +52,8 @@ import { StorageInspector } from './infrastructure/fs/StorageInspector.js';
 import { TemporaryFileCleaner } from './infrastructure/fs/TemporaryFileCleaner.js';
 import { TailscaleStatus } from './infrastructure/network/TailscaleStatus.js';
 import { TailnetWatchdog } from './infrastructure/network/TailnetWatchdog.js';
+import { ChatUsageSampler } from './application/usage/ChatUsageSampler.js';
+import { ProcUsageReader } from './application/usage/ProcUsageReader.js';
 import { ThermalExecutionGate } from './application/ThermalExecutionGate.js';
 import { CrashJournal } from './application/crash/CrashJournal.js';
 import { installCrashHandlers } from './application/crash/installCrashHandlers.js';
@@ -63,6 +65,9 @@ export async function startServer(): Promise<FastifyInstance> {
   const thermal = new ThermalExecutionGate(Number(process.env['DECK_MAX_CONCURRENT_CHATS'] ?? 10), phone, join(paths.stateDir, 'thermal.json'));
   const [, auth] = await Promise.all([thermal.restore(), createAuth(paths.configDir, config.host, config.password)]);
   thermal.start();
+  const chatUsage = new ChatUsageSampler(new ProcUsageReader());
+  thermal.attachUsage(chatUsage);
+  chatUsage.start();
   const tailnet = new TailscaleStatus(undefined, undefined, join(paths.stateDir, 'tailnet-host.txt'));
   await tailnet.restore();
   void tailnet.read(); // a slow Tailscale helper must not delay startup
@@ -164,6 +169,7 @@ export async function startServer(): Promise<FastifyInstance> {
   const externalExec = new ExternalCommandRunner(externalExecAudit, config.defaultCwd ?? homedir(), defaultShell(process.env, process.platform));
   const app = await createApp({
     thermal,
+    chatUsage,
     externalExec,
     externalExecAudit,
     externalRuntimeEvents,
@@ -226,7 +232,7 @@ export async function startServer(): Promise<FastifyInstance> {
         }
       : {}),
   });
-  app.addHook('onClose', async () => { thermal.close(); crashJournal.stop(); await luaPlugins.close(); });
+  app.addHook('onClose', async () => { thermal.close(); chatUsage.stop(); crashJournal.stop(); await luaPlugins.close(); });
   await listen(app, {
     host: config.host,
     port: config.port,

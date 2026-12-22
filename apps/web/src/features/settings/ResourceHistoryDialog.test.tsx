@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ResourceMonitor } from './ResourceMonitor';
 
 const { status, entries } = vi.hoisted(() => {
-  const settings = { maxConcurrentChats: 3, temperatureLimitC: 42, memoryReserveMiB: 900, memoryPerChatMiB: 600, cpuPausePercent: 95, schedulingAlgorithm: 'round-robin' as const };
+  const settings = { maxConcurrentChats: 3, temperatureLimitC: 42, memoryReserveMiB: 900, memoryPerChatMiB: 600, cpuPausePercent: 95, schedulingAlgorithm: 'round-robin' as const, schedulingGranularity: 'request' as const, chatMemoryLimitMiB: 2048, chatCpuLimitPercent: 100 };
   const make = (at: string, after: number) => ({ at, actor: 'deck-ui', scope: 'global', target: 'global', changed: { maxConcurrentChats: { before: 1, after } } });
   return {
     status: { temperatureC: null, thresholdC: 42, activeChats: 0, queuedChats: 0, queue: [], queueTruncated: false, queueReason: '', maxConcurrentChats: 3, effectiveConcurrentChats: 3, limitReason: null, paused: false, reason: null, freeMemoryBytes: 3e9, totalMemoryBytes: 4e9, memoryUsedPercent: 25, cpuPercent: 30, settings },
@@ -14,6 +14,7 @@ const { status, entries } = vi.hoisted(() => {
 });
 
 vi.mock('../../shared/api/endpoints', () => ({ api: {
+  chatUsage: vi.fn().mockResolvedValue({ chats: [] }),
   resourcesStatus: vi.fn().mockResolvedValue(status),
   resourceAudit: vi.fn().mockResolvedValue({ entries }),
   updateResourceSettings: vi.fn(),

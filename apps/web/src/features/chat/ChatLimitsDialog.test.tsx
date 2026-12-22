@@ -6,8 +6,8 @@ import { api } from '../../shared/api/endpoints';
 import { ChatLimitsDialog } from './ChatLimitsDialog';
 
 const { global, chat } = vi.hoisted(() => ({
-  global: { maxConcurrentChats: 10, temperatureLimitC: 42, memoryReserveMiB: 900, memoryPerChatMiB: 600, cpuPausePercent: 95, schedulingAlgorithm: 'round-robin' },
-  chat: { maxConcurrentTurns: 1, temperatureLimitC: 40, memoryBudgetMiB: 400 },
+  global: { maxConcurrentChats: 10, temperatureLimitC: 42, memoryReserveMiB: 900, memoryPerChatMiB: 600, cpuPausePercent: 95, schedulingAlgorithm: 'round-robin' as const, schedulingGranularity: 'request' as const, chatMemoryLimitMiB: 2048, chatCpuLimitPercent: 100 },
+  chat: { maxConcurrentTurns: 1, temperatureLimitC: 40, memoryBudgetMiB: 400, memoryLimitMiB: 1024, cpuLimitPercent: 80 },
 }));
 vi.mock('../../shared/api/endpoints', () => ({
   api: {

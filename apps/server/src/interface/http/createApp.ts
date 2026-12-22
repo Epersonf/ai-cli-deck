@@ -115,7 +115,7 @@ export async function createApp(c: Container): Promise<FastifyInstance> {
   externalSecretRoutes(app, { secretBroker: c.secretBroker, machine: c.machine, defaultCwd: homedir() });
   crashRoutes(app, c);
   versionRoutes(app, { gradlePath: fileURLToPath(new URL('../../../../../android/app/build.gradle.kts', import.meta.url)), currentCommit: async () => (await c.desktopUpdate?.check())?.current ?? null });
-  thermalRoutes(app, c.thermal, (id) => c.sessions.get(id) !== undefined);
+  thermalRoutes(app, c.thermal, (id) => c.sessions.get(id) !== undefined, c.chatUsage);
   fileRoutes(app, c);
   profileBundleRoutes(app, c);
   await peerProxyRoutes(app, c);

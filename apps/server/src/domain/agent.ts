@@ -19,6 +19,12 @@ export interface AgentConfig {
   autoCompact?: AutoCompact | null;
 }
 
+/** Lets the deck ration commands: the agent asks before each command it runs and tells when it ended. */
+export interface CommandGate {
+  enter(commandId: string, signal?: AbortSignal): Promise<void>;
+  leave(commandId: string): void;
+}
+
 /** Everything an agent needs to run one conversation. */
 export interface AgentSpec extends AgentConfig {
   kind: AgentKind;
@@ -44,6 +50,8 @@ export interface AgentSpec extends AgentConfig {
    * that must start a new one without losing what was said.
    */
   replay?(userId: string, text: string): string;
+  /** When set, each command waits here for its turn (round-robin by command). */
+  commandGate?: CommandGate;
 }
 
 /** What an agent knows about usage; any part may be missing. `limit` is one usage window of the account. */

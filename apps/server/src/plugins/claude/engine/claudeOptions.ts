@@ -94,8 +94,19 @@ export function claudeOptions(
     // Keeps each file as it was at every message, so an edited message can put them back.
     enableFileCheckpointing: true,
     ...settingsOf(spec),
+    ...commandHooks(spec),
     ...extra,
   };
+}
+
+/** Hooks that make each command wait for its turn at the deck's gate (round-robin by command). */
+export function commandHooks(spec: AgentSpec): Record<string, unknown> {
+  const gate = spec.commandGate;
+  if (!gate) return {};
+  const input = (value: unknown): string => String((value as { tool_use_id?: string }).tool_use_id ?? '');
+  const enter = async (value: unknown, _id: unknown, ctx?: { signal?: AbortSignal }): Promise<Record<string, never>> => { await gate.enter(input(value), ctx?.signal); return {}; };
+  const leave = async (value: unknown): Promise<Record<string, never>> => { gate.leave(input(value)); return {}; };
+  return { hooks: { PreToolUse: [{ hooks: [enter] }], PostToolUse: [{ hooks: [leave] }], PostToolUseFailure: [{ hooks: [leave] }] } };
 }
 
 /** A user message with its attachments as content blocks. */
