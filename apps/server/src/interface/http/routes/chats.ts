@@ -17,6 +17,9 @@ const ListQuery = z.object({
   cwd: z.string().min(1).optional(),
   query: z.string().max(200).optional(),
   includeArchived: z.enum(['true', 'false']).default('false'),
+  /** false (default): active only; true: archived only; all: both. Overrides includeArchived. */
+  archived: z.enum(['true', 'false', 'all']).optional(),
+  status: z.string().min(1).max(40).optional(),
 });
 
 /** Conversations: what a session can continue, starting over, forking or moving them, and the saved ones. */
@@ -47,7 +50,7 @@ export function chatRoutes(app: FastifyInstance, c: Container): void {
   app.get('/api/chats/titles', () => c.chats.titles());
 
   app.get('/api/chats', async (request) => {
-    const { provider, cwd, query, includeArchived } = parseWith(ListQuery, request.query);
+    const { provider, cwd, query, includeArchived, archived, status } = parseWith(ListQuery, request.query);
     if (provider && cwd) {
       const saved = (await c.chats.list(provider, c.resolveCwd(cwd))).map(toInfo);
       return query
@@ -57,7 +60,11 @@ export function chatRoutes(app: FastifyInstance, c: Container): void {
     if (provider || cwd) throw invalid('provider and cwd must be supplied together');
     const titles = await c.chats.titles();
     const chats = c.sessions.list()
-      .filter((session) => includeArchived === 'true' || session.archivedAt === null)
+      .filter((session) => {
+        const mode = archived ?? (includeArchived === 'true' ? 'all' : 'false');
+        return mode === 'all' || (mode === 'true') === (session.archivedAt !== null);
+      })
+      .filter((session) => status === undefined || session.status === status)
       .map((session) => ({
         id: session.id,
         title: session.name ?? titles[session.id] ?? 'New chat',
@@ -74,7 +81,8 @@ export function chatRoutes(app: FastifyInstance, c: Container): void {
       const text = `${chat.title} ${chat.profile} ${chat.profileId} ${chat.cwd}`.toLowerCase();
       return terms.every((term) => text.includes(term));
     });
-    return { chats: found, total: found.length };
+    const counted = await Promise.all(found.map(async (chat) => ({ ...chat, eventCount: (await c.sessions.snapshotEvents(chat.id)).length })));
+    return { chats: counted, total: counted.length };
   });
 
   app.post('/api/chats/open', async (request, reply) => {
