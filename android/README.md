@@ -54,8 +54,9 @@ An installation signed with another key requires a one-time migration; uninstall
 The app checks the latest stable GitHub release and looks for
 `ai-cli-deck-android-update.properties` plus the named signed APK. The manifest contains package name,
 version code/name, APK file name and SHA-256. Downloads go to private cache, and the app checks size and
-SHA-256 before it hands the APK to Android's package installer. A release-published GitHub workflow builds,
-signs and attaches these files.
+SHA-256 before it hands the APK to Android's package installer. Create a draft GitHub release, then run
+`android/scripts/upload-update-release.sh vMAJOR.MINOR.PATCH`; it builds, signs and attaches both files.
+Publish the release only after the script succeeds, so the latest-release API never points at missing assets.
 
 Install uses the same package name and committed signing key. Android updates the app in place, which keeps
 private app files, settings, chats, Tailscale identity and its enabled marker. `MY_PACKAGE_REPLACED` starts the
