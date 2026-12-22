@@ -766,4 +766,13 @@ export const zh: Messages = {
   'ov.stage.disabled': 'Disabled',
   'ov.stage.error': 'Failed',
   'ov.delayedCause': 'Tailscale status check is taking longer than expected; keeping the last confirmed connection and retrying.',
+  'ai.connected': "Connected",
+  'ai.disconnected': "Disconnected",
+  'ai.connecting': "Connecting…",
+  'ai.viewLog': "View log",
+  'ai.logTitle': "Connection log",
+  'ai.logEmpty': "No events recorded yet.",
+  'ai.copyLink': "Copy link",
+  'ai.linkCopied': "Link copied",
+  'integrations.none': "No real integrations are currently available.",
 };

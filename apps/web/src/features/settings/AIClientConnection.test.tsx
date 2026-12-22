@@ -44,6 +44,23 @@ describe('AI client settings', () => {
     await act(async () => root.unmount());
   });
 
+  it('shows connected with a copyable link and keeps log lines out of the main screen', async () => {
+    vi.mocked(api.aiClientStatus).mockResolvedValue({ enabled: true, state: 'ready', url: 'https://deck.example.ts.net', loginUrl: null, stage: 'proxy-checking', elapsedMs: 4000 });
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    await act(async () => root.render(<AIClientConnection />));
+    expect(host.querySelector('[data-testid="ai-client-view"]')?.getAttribute('data-view')).toBe('connected');
+    expect(host.querySelector('code')?.textContent).toBe('https://deck.example.ts.net');
+    expect(host.querySelector('[data-testid="ai-client-stage"]')).toBeNull();
+    expect(host.querySelector('[data-testid="ai-client-cause"]')).toBeNull();
+    await act(async () => host.querySelector<HTMLButtonElement>('[data-action="copy-link"]')?.click());
+    expect(copied).toBe('https://deck.example.ts.net');
+    expect(host.querySelector('[data-testid="ai-client-log"]')).toBeNull();
+    await act(async () => host.querySelector<HTMLButtonElement>('[data-action="view-log"]')?.click());
+    expect(host.querySelector('[data-testid="ai-client-log"]')?.textContent).toContain('ready');
+    await act(async () => root.unmount());
+  });
+
   it('enables and disables the private connection without creating another token', async () => {
     vi.mocked(api.aiClientStatus).mockResolvedValue({ enabled: false, state: 'disabled', url: null, loginUrl: null });
     const host = document.createElement('div');
@@ -74,8 +91,12 @@ describe('AI client settings', () => {
     const host = document.createElement('div');
     const root = createRoot(host);
     await act(async () => root.render(<AIClientConnection />));
-    expect(host.textContent).toContain('last confirmed connection and retrying');
+    expect(host.querySelector('[data-testid="ai-client-view"]')?.getAttribute('data-view')).toBe('connected');
+    expect(host.textContent).toContain('https://deck.example.ts.net');
+    expect(host.textContent).not.toContain('last confirmed connection and retrying');
     expect(host.textContent).not.toContain('signal timed out');
+    await act(async () => host.querySelector<HTMLButtonElement>('[data-action="view-log"]')?.click());
+    expect(host.querySelector('[data-testid="ai-client-log"]')?.textContent).toContain('status check delayed');
     await act(async () => root.unmount());
   });
 

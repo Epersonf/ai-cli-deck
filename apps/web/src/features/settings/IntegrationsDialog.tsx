@@ -47,7 +47,7 @@ export function IntegrationsDialog({ onClose }: { onClose(): void }) {
           </div>
         ))}
         {items.length === 0 && !error && (
-          <p className="hint">No real integrations are currently available.</p>
+          <p className="hint">{t('integrations.none')}</p>
         )}
         {error && <p className="hint error">{error}</p>}
       </div>

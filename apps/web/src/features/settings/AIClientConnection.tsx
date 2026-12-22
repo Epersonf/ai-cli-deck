@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../../shared/api/endpoints';
 import { getToken } from '../../shared/api/token';
 import { useT } from '../../shared/i18n/store';
 import type { MessageKey } from '../../shared/i18n/en';
 import { integrationPrompt } from './integrationPrompt';
+import { AIClientLogDialog, type LogEntry } from './AIClientLogDialog';
+import { connectionView } from './connectionView';
 
 type LinkStatus = {
   state: 'unavailable' | 'disabled' | 'starting' | 'needs-approval' | 'not-connected' | 'serve-inactive' | 'https-required' | 'ready' | 'error';
@@ -20,6 +22,9 @@ export function AIClientConnection() {
   const t = useT();
   const [status, setStatus] = useState<ClientStatus | null>(null);
   const [error, setError] = useState('');
+  const [log, setLog] = useState<LogEntry[]>([]);
+  const [logOpen, setLogOpen] = useState(false);
+  const lastLink = useRef<string | null>(null);
   /** A failed status read never discards the last confirmed state or its link; it only marks the check as delayed. */
   const delayed = (current: ClientStatus | null, cause: string): ClientStatus =>
     current && current.state !== 'unavailable'
@@ -33,6 +38,16 @@ export function AIClientConnection() {
     }
   };
   useEffect(() => { void refresh(); }, []);
+  useEffect(() => {
+    if (!status) return;
+    if (status.state === 'ready' && status.url) lastLink.current = status.url;
+    if (status.state === 'disabled') lastLink.current = null;
+    setLog((entries) => {
+      const last = entries.at(-1);
+      if (last && last.state === status.state && last.stage === status.stage && last.cause === status.cause) return entries;
+      return [...entries, { at: new Date().toISOString(), state: status.state, stage: status.stage, cause: status.cause }].slice(-100);
+    });
+  }, [status]);
   useEffect(() => {
     if (!status || ['connected', 'disabled', 'error'].includes(status.stage ?? '') || (!['helper-starting', 'helper-restarting', 'status-check-delayed', 'node-authenticating', 'tailnet-reconnecting', 'https-listener-starting', 'proxy-checking'].includes(status.stage ?? '') && status.state !== 'starting' && status.state !== 'needs-approval' && status.state !== 'https-required' && status.state !== 'ready')) return;
     const timer = window.setTimeout(() => {
@@ -60,9 +75,11 @@ export function AIClientConnection() {
     try { setStatus({ enabled: true, ...await api.switchAiClientAccount() }); setError(''); }
     catch { setError(t('integrations.aiClient.linkError')); }
   };
+  const view = connectionView(status, lastLink.current);
+  const link = status?.url ?? lastLink.current;
   const copy = async () => {
-    if (!navigator.clipboard || !status?.url) return setError(t('integrations.aiClient.clipboardError'));
-    try { await navigator.clipboard.writeText(integrationPrompt(status.url)); setError(''); }
+    if (!navigator.clipboard || !link) return setError(t('integrations.aiClient.clipboardError'));
+    try { await navigator.clipboard.writeText(integrationPrompt(link)); setError(''); }
     catch { setError(t('integrations.aiClient.clipboardError')); }
   };
   const copyCurrentToken = async () => {
@@ -73,25 +90,21 @@ export function AIClientConnection() {
     catch { setError(t('integrations.aiClient.clipboardError')); }
   };
 
-  const ready = status?.state === 'ready' && status.url !== null;
+  const ready = view === 'connected' && link !== null;
   const stateKey = `integrations.aiClient.${status?.state ?? 'loading'}`;
-  const stageLabel = (stage: string): string => {
-    const key = `ov.stage.${stage}` as MessageKey;
-    return t(key) === key ? stage : t(key);
+  const copyLink = async () => {
+    if (!link || !navigator.clipboard) return setError(t('integrations.aiClient.clipboardError'));
+    try { await navigator.clipboard.writeText(link); setError(''); }
+    catch { setError(t('integrations.aiClient.clipboardError')); }
   };
-  const visibleCause = status?.cause && /timed? ?out|signal timed out|aborted due to timeout/i.test(status.cause)
-    ? t('ov.delayedCause')
-    : status?.cause;
   return (
     <section className="setting ai-client-connection" data-testid="ai-client-connection">
       <h3>{t('integrations.aiClient.title')}</h3>
       <p className="hint">{t('integrations.aiClient.description')}</p>
       <div className="ai-client-address">
-        <span>{t('integrations.aiClient.address')}</span>
-        {status?.url && <code>{status.url}</code>}
-        <p className="hint">{t(stateKey as MessageKey)}</p>
-        {status?.stage && <p className="hint" data-testid="ai-client-stage">{stageLabel(status.stage)}{status.elapsedMs !== undefined ? ` · ${Math.floor(status.elapsedMs / 1000)}s` : ''}</p>}
-        {visibleCause && <p className="hint" data-testid="ai-client-cause">{visibleCause}</p>}
+        <strong data-testid="ai-client-view" data-view={view}>{t(`ai.${view}` as MessageKey)}</strong>
+        {ready && <><span>{t('integrations.aiClient.address')}</span><code>{link}</code></>}
+        {view !== 'connected' && <p className="hint">{t(stateKey as MessageKey)}</p>}
       </div>
       {status?.loginUrl && <a href={status.loginUrl} target="_blank" rel="noreferrer">{t('integrations.aiClient.openLogin')}</a>}
       <div className="ai-client-actions">
@@ -100,9 +113,12 @@ export function AIClientConnection() {
         {status?.enabled && <button type="button" data-action="switch-account" onClick={() => void switchAccount()}>{t('ov.switchAccount')}</button>}
         {(status?.state === 'error' || status?.state === 'unavailable' || status?.state === 'not-connected' || status?.state === 'serve-inactive') && <button type="button" data-action="reconnect-link" onClick={() => void reconnect()}>{t('ov.reconnect')}</button>}
         <button type="button" data-action="prompt-client" disabled={!ready} onClick={() => void copy()}>{t('integrations.aiClient.copyPrompt')}</button>
+        {ready && <button type="button" data-action="copy-link" onClick={() => void copyLink()}>{t('ai.copyLink')}</button>}
+        <button type="button" data-action="view-log" onClick={() => setLogOpen(true)}>{t('ai.viewLog')}</button>
         {ready && <button type="button" data-action="copy-current-token" onClick={() => void copyCurrentToken()}>{t('integrations.aiClient.copyCurrentToken')}</button>}
       </div>
       {error && <p className="hint error">{error}</p>}
+      {logOpen && <AIClientLogDialog entries={log} onClose={() => setLogOpen(false)} />}
     </section>
   );
 }

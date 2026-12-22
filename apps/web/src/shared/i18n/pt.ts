@@ -803,4 +803,13 @@ export const pt: Messages = {
   'ov.stage.disabled': 'Desativado',
   'ov.stage.error': 'Falhou',
   'ov.delayedCause': 'A verificação do Tailscale está demorando mais que o esperado; mantendo a última conexão confirmada e tentando de novo.',
+  'ai.connected': "Conectado",
+  'ai.disconnected': "Desconectado",
+  'ai.connecting': "Conectando…",
+  'ai.viewLog': "Ver log",
+  'ai.logTitle': "Log da conexão",
+  'ai.logEmpty': "Nenhum evento registrado ainda.",
+  'ai.copyLink': "Copiar link",
+  'ai.linkCopied': "Link copiado",
+  'integrations.none': "Nenhuma integração real disponível no momento.",
 };
