@@ -3,6 +3,7 @@ import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { CrashEntry } from './CrashEntry.js';
 import { exitCause } from './exitCause.js';
+import { pruneLog } from './pruneLog.js';
 
 type Sample = Pick<CrashEntry, 'memory' | 'temperatureC' | 'workingChats' | 'recentEvents'>;
 interface RunState extends Sample { startedAt: string; lastSeen: string; ended: boolean }
@@ -37,6 +38,7 @@ export class CrashJournal {
   /** Records the previous run's end (if it never ended cleanly), then starts the heartbeat. */
   async begin(heartbeatMs = 5000): Promise<void> {
     await mkdir(this.d.dir, { recursive: true });
+    await this.prune();
     const previous = await readFile(this.stateFile, 'utf8').then((text) => JSON.parse(text) as RunState).catch(() => null);
     if (previous && !previous.ended) await this.recordCrash(previous);
     this.startedAt = this.now().toISOString();
@@ -45,9 +47,16 @@ export class CrashJournal {
     this.timer.unref();
   }
 
+  private async prune(): Promise<void> {
+    const text = await readFile(this.logFile, 'utf8').catch(() => null);
+    if (text === null) return;
+    const kept = pruneLog(text, this.now());
+    if (kept !== text) await writeFile(this.logFile, kept);
+  }
+
   private async recordCrash(previous: RunState): Promise<void> {
     const found = (await this.d.supervisorEvents().catch(() => [] as SupervisorEvent[]))
-      .filter((event) => event.component === 'server' && event.at >= previous.lastSeen && /exited rc=/.test(event.cause)).at(-1);
+      .filter((event) => event.component === 'server' && Date.parse(event.at) >= Date.parse(previous.lastSeen) && /exited rc=/.test(event.cause)).at(-1);
     const { exitCode, signal } = found ? exitCause(found.cause) : { exitCode: null, signal: null };
     const cause = found
       ? `Server process ended without a clean shutdown: ${found.cause}`
@@ -88,7 +97,7 @@ export class CrashJournal {
   async list(limit = 50): Promise<CrashEntry[]> {
     const text = await readFile(this.logFile, 'utf8').catch(() => '');
     const entries: CrashEntry[] = [];
-    for (const line of text.split('\n').slice(-500)) {
+    for (const line of text.split('\n')) {
       try { if (line) entries.push(JSON.parse(line) as CrashEntry); } catch { /* A partial last line is ignored. */ }
     }
     return entries.reverse().slice(0, limit);

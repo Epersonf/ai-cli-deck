@@ -64,5 +64,6 @@ The server keeps a persistent crash journal (`<state>/crash/crash-log.jsonl`) an
 
 - A stop signal or an uncaught error is written before the process exits (`kind: shutdown` or `crash`, with the signal or error).
 - A kill that cannot be caught (for example SIGKILL from the Android memory killer) is detected at the next start: the heartbeat never ended cleanly, so a `crash` entry is created from the last heartbeat plus the exit code and signal the Android supervisor recorded (`rc=137` means signal 9).
+- Entries are kept for 7 days (always at least 3): older lines are dropped at the next start. Supervisor lines are matched by parsed time, so a local UTC offset in the supervisor timestamp does not lose the exit code.
 - `GET /api/external/crashes` returns `{ lastRestart, entries }` (newest first, up to 50), with `at`, `kind`, `cause`, `exitCode`, `signal`, `uptimeSeconds`, `memory`, `temperatureC`, `workingChats`, `recentEvents`.
 - Chats that were working when the server died resume by themselves with `continue` after the restart, once, and never twice in a row.

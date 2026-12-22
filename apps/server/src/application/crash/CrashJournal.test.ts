@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -65,5 +65,32 @@ describe('CrashJournal', () => {
     const [entry] = await journal.list();
     expect(entry).toMatchObject({ kind: 'crash', exitCode: 1 });
     expect(entry?.cause).toContain('boom');
+  });
+
+  it('matches supervisor lines whose timestamp carries a local UTC offset', async () => {
+    const root = await dir();
+    const first = new CrashJournal({ dir: root, sample, supervisorEvents: async () => [] });
+    await first.begin(60_000);
+    first.stop();
+    const later = new Date(Date.now() + 1000);
+    const offsetStamp = new Date(later.getTime() - 3 * 3600_000).toISOString().replace('Z', '-03:00').replace(/\.\d+/, '');
+    const second = new CrashJournal({ dir: root, sample, supervisorEvents: async () => [
+      { at: offsetStamp, component: 'server', cause: 'server exited rc=137 uptime=9s' },
+    ] });
+    await second.begin(60_000);
+    second.stop();
+    expect((await second.list())[0]).toMatchObject({ exitCode: 137, signal: 'SIGKILL' });
+  });
+
+  it('keeps at least three days of entries and drops those older than the retention window', async () => {
+    const root = await dir();
+    const now = new Date('2026-12-22T12:00:00Z');
+    const entry = (days: number) => JSON.stringify({ at: new Date(now.getTime() - days * 86_400_000).toISOString(), kind: 'crash', cause: `${days}d` });
+    await writeFile(join(root, 'crash-log.jsonl'), [entry(10), entry(3.5), entry(1)].join('\n') + '\n');
+    const journal = new CrashJournal({ dir: root, sample, supervisorEvents: async () => [], now: () => now });
+    await journal.begin(60_000);
+    journal.stop();
+    expect((await journal.list()).map((e) => e.cause)).toEqual(['1d', '3.5d']);
+    expect(await readFile(join(root, 'crash-log.jsonl'), 'utf8')).not.toContain('10d');
   });
 });
