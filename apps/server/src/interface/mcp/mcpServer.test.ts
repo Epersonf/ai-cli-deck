@@ -19,6 +19,7 @@ import { createAgentTools } from '../agent/agentTools.js';
 import { buildMcpServer } from './mcpServer.js';
 import { createMachine } from '../../infrastructure/machine/machineWiring.js';
 import { SecretEnvWriter } from '../../infrastructure/machine/SecretEnvWriter.js';
+import { ThermalExecutionGate } from '../../application/ThermalExecutionGate.js';
 
 async function connect(graphify = false) {
   const h = createHarness();
@@ -55,11 +56,13 @@ async function connect(graphify = false) {
     session.id,
   );
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+  const overload = new ThermalExecutionGate(10, null, undefined, () => 4 * 1024 * 1024 * 1024);
   await buildMcpServer(
     tools,
     null,
     false,
     graphify ? () => Promise.resolve({ note: 'applies from the next message' }) : null,
+    { gate: overload, chatId: session.id },
   ).connect(serverSide);
   const client = new Client({ name: 'test', version: '0' });
   await client.connect(clientSide);
@@ -101,12 +104,27 @@ describe('MCP server', () => {
       'propose_worktree',
       'read_chat',
       'request_secret',
+      'resource_audit',
+      'resource_status',
       'search_chats',
       'send_to_chat',
       'session_meta',
       'session_title',
+      'set_chat_resource_limits',
+      'set_resource_limits',
       'task',
     ]);
+  });
+
+  it('exposes the round-robin queue and safe overload setters over MCP', async () => {
+    const client = await connect();
+    const before = JSON.parse(textOf(await client.callTool({ name: 'resource_status', arguments: {} }))) as { settings: { maxConcurrentChats: number } };
+    expect(before.settings.maxConcurrentChats).toBe(10);
+    const updated = JSON.parse(textOf(await client.callTool({ name: 'set_resource_limits', arguments: { maxConcurrentChats: 12 } }))) as { settings: { maxConcurrentChats: number } };
+    expect(updated.settings.maxConcurrentChats).toBe(12);
+    await client.callTool({ name: 'set_chat_resource_limits', arguments: { maxConcurrentTurns: 2 } });
+    const audit = JSON.parse(textOf(await client.callTool({ name: 'resource_audit', arguments: {} }))) as Array<{ actor: string; scope: string }>;
+    expect(audit).toMatchObject([{ actor: 'external-ai-client', scope: 'global' }, { actor: 'external-ai-client', scope: 'chat' }]);
   });
 
   it('archives, restores, and deletes chats without an approval step', async () => {

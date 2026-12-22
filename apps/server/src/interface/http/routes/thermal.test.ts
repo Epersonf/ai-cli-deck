@@ -24,6 +24,20 @@ describe('thermal resource settings', () => {
     expect((await server.inject({ method: 'PUT', url: '/api/resources/performance', payload: { thresholdC: 55 } })).statusCode).toBe(400);
   });
 
+  it('exposes queued chat IDs through the performance API', async () => {
+    const server = Fastify();
+    servers.push(server);
+    registerErrorHandler(server);
+    const gate = new ThermalExecutionGate(1, null, undefined, () => 4 * 1024 * 1024 * 1024);
+    thermalRoutes(server, gate);
+    const release = await gate.acquire(undefined, 'chat-active');
+    const queued = gate.acquire(undefined, 'chat-next');
+    const response = await server.inject('/api/resources/performance');
+    expect(response.json()).toMatchObject({ queuedChats: 1, queue: [{ chatId: 'chat-next', position: 1 }] });
+    release();
+    (await queued)();
+  });
+
   it('provides chat-specific bounded settings and persistent change history', async () => {
     const server = Fastify();
     servers.push(server);
@@ -53,10 +67,16 @@ describe('thermal resource settings', () => {
     expect((await server.inject({ url: '/api/resources/performance', headers })).statusCode).toBe(200);
     const changed = await server.inject({ method: 'PUT', url: '/api/resources/performance', headers, payload: { temperatureLimitC: 40, cpuPausePercent: 85 } });
     expect(changed.statusCode).toBe(200);
+    const concurrency = await server.inject({ method: 'PUT', url: '/api/resources/performance', headers, payload: { maxConcurrentChats: 10 } });
+    expect(concurrency.json().settings.maxConcurrentChats).toBe(10);
     const chatChanged = await server.inject({ method: 'PUT', url: '/api/chats/chat-logged/resources', headers, payload: { temperatureLimitC: 38 } });
     expect(chatChanged.statusCode).toBe(200);
     const audit = await server.inject({ url: '/api/resources/performance/audit', headers });
-    expect(audit.json().entries).toMatchObject([{ actor: 'external-ai-client', scope: 'global' }, { actor: 'external-ai-client', scope: 'chat', target: 'chat-logged' }]);
+    expect(audit.json().entries).toMatchObject([
+      { actor: 'external-ai-client', scope: 'global' },
+      { actor: 'external-ai-client', scope: 'global' },
+      { actor: 'external-ai-client', scope: 'chat', target: 'chat-logged' },
+    ]);
     expect(JSON.stringify(audit.json())).not.toContain('token-value');
   });
 });

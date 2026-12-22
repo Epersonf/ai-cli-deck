@@ -12,6 +12,8 @@ import { registerSkillTool } from './skillTool.js';
 import { registerSecretTool } from './secretTool.js';
 import { pageItems } from './pagination.js';
 import { run, runAsync } from './mcpResult.js';
+import type { ThermalExecutionGate } from '../../application/ThermalExecutionGate.js';
+import { registerOverloadTools } from './overloadTools.js';
 
 /** One MCP server per request, bound to the calling session. No tool runs git or writes files. */
 export function buildMcpServer(
@@ -19,6 +21,7 @@ export function buildMcpServer(
   devices: { tools: DeviceTools; cwd: string } | null = null,
   compact = false,
   loadSkill: ((name: string) => unknown) | null = null,
+  overload: { gate: ThermalExecutionGate; chatId: string } | null = null,
 ): McpServer {
   const server = new McpServer({ name: 'ai-cli-deck', version: '0.1.0' });
 
@@ -91,6 +94,7 @@ export function buildMcpServer(
   registerMemoryTool(server, tools);
   registerLuaPluginTools(server, tools);
   registerChatTools(server, tools, compact);
+  if (overload) registerOverloadTools(server, overload.gate, overload.chatId);
   const storageUsage = tools.storageUsage;
   if (storageUsage)
     server.registerTool(

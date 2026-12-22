@@ -45,6 +45,8 @@ const ThermalStatusSchema = z.object({
   thresholdC: z.number(),
   activeChats: z.number(),
   queuedChats: z.number(),
+  queue: z.array(z.object({ chatId: z.string().nullable(), position: z.number(), queuedAt: z.string(), waitingMs: z.number() })),
+  queueTruncated: z.boolean(),
   maxConcurrentChats: z.number(),
   paused: z.boolean(),
   reason: z.string().nullable(),

@@ -7,6 +7,9 @@ describe('AI client resource API instructions', () => {
     expect(prompt).toContain('PUT /api/resources/performance');
     expect(prompt).toContain('GET /api/resources/performance/audit');
     expect(prompt).toContain('PUT /api/chats/:id/resources');
+    expect(prompt).toContain('default 10');
+    expect(prompt).toContain('visible round-robin queue');
+    expect(prompt).toContain('set_resource_limits');
     expect(prompt).toContain('hard safety ceilings');
     expect(prompt).not.toContain('x-deck-token:');
   });

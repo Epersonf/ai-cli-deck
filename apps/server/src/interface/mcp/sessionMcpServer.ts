@@ -21,5 +21,5 @@ export function sessionMcpServer(c: Container, sessionId: string): McpServer {
   };
   const compact = c.providers.get(session.provider)?.compactTools === true;
   const loadSkill = c.agentTools.skillDiet() ? (name: string) => c.agentTools.readSkill(name) : null;
-  return buildMcpServer(createAgentTools(c, sessionId), devices, compact, loadSkill);
+  return buildMcpServer(createAgentTools(c, sessionId), devices, compact, loadSkill, { gate: c.thermal, chatId: sessionId });
 }

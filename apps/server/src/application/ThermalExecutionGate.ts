@@ -10,6 +10,8 @@ export interface ThermalSnapshot {
   thresholdC: number;
   activeChats: number;
   queuedChats: number;
+  queue: Array<{ chatId: string | null; position: number; queuedAt: string; waitingMs: number }>;
+  queueTruncated: boolean;
   maxConcurrentChats: number;
   paused: boolean;
   reason: string | null;
@@ -42,7 +44,8 @@ export interface ResourceAuditEntry {
   changed: Record<string, { before: unknown; after: unknown }>;
 }
 
-const MAX_CONCURRENT_CHATS = 8;
+const MAX_CONCURRENT_CHATS = 32;
+const MAX_QUEUE_PREVIEW = 200;
 const MIN_TEMPERATURE_C = 35;
 const MAX_TEMPERATURE_C = 50;
 const MIN_MEMORY_RESERVE_MIB = 512;
@@ -50,7 +53,7 @@ const MAX_MEMORY_RESERVE_MIB = 8192;
 const MIN_MEMORY_PER_CHAT_MIB = 128;
 const MAX_MEMORY_PER_CHAT_MIB = 2048;
 
-interface Waiter { resolve(release: () => void): void; reject(error: Error): void; signal?: AbortSignal; abort?: () => void; chatId?: string }
+interface Waiter { resolve(release: () => void): void; reject(error: Error): void; signal?: AbortSignal; abort?: () => void; chatId?: string; queuedAt: number; lane: string; laneOrder: number }
 
 /** Bounds simultaneous provider work and pauses new turns when host temperature, CPU, or memory is stressed. */
 export class ThermalExecutionGate {
@@ -66,19 +69,23 @@ export class ThermalExecutionGate {
   private readonly perChat = new Map<string, Partial<ChatOverloadSettings>>();
   private changes: ResourceAuditEntry[] = [];
   private waiters: Waiter[] = [];
+  private readonly laneOrders = new Map<string, number>();
+  private readonly activeByLane = new Map<string, number>();
+  private nextLaneOrder = 0;
+  private lastScheduledOrder = -1;
   private timer: NodeJS.Timeout | null = null;
   private cpuSample: { total: number; idle: number; at: number } | null = null;
   private cpuPercent: number | null = null;
   private writeTail: Promise<void> = Promise.resolve();
 
   constructor(
-    maxConcurrentChats = 1,
+    maxConcurrentChats = 10,
     private readonly phone: PhonePort | null = null,
     private readonly settingsPath?: string,
     private readonly memory = freemem,
     private readonly readHostTemperature: () => Promise<number | null> = hostTemperatureC,
   ) {
-    this.maxConcurrentSetting = Number.isFinite(maxConcurrentChats) ? Math.max(1, Math.min(MAX_CONCURRENT_CHATS, Math.floor(maxConcurrentChats))) : 1;
+    this.maxConcurrentSetting = Number.isFinite(maxConcurrentChats) ? Math.max(1, Math.min(MAX_CONCURRENT_CHATS, Math.floor(maxConcurrentChats))) : 10;
   }
 
   async restore(): Promise<void> {
@@ -142,6 +149,13 @@ export class ThermalExecutionGate {
       thresholdC: this.thresholdC,
       activeChats: this.active,
       queuedChats: this.waiters.length,
+      queue: this.waiters.slice(0, MAX_QUEUE_PREVIEW).map((waiter, index) => ({
+        chatId: waiter.chatId ?? null,
+        position: index + 1,
+        queuedAt: new Date(waiter.queuedAt).toISOString(),
+        waitingMs: Math.max(0, Date.now() - waiter.queuedAt),
+      })),
+      queueTruncated: this.waiters.length > MAX_QUEUE_PREVIEW,
       maxConcurrentChats: maxSlots,
       paused: hot || memoryPaused || cpuPaused,
       reason: hot ? 'Device temperature reached its limit; new turns are queued.' : memoryPaused ? 'Available memory is below the per-chat budget; new turns are queued.' : cpuPaused ? 'System CPU is saturated; new turns are queued.' : null,
@@ -295,10 +309,17 @@ export class ThermalExecutionGate {
   async acquire(signal?: AbortSignal, chatId?: string): Promise<() => void> {
     if (signal?.aborted) throw new Error('Execution wait cancelled');
     return new Promise((resolve, reject) => {
-      const waiter: Waiter = { resolve, reject, ...(signal ? { signal } : {}), ...(chatId ? { chatId } : {}) };
+      const lane = chatId === undefined ? '\u0000anonymous' : `chat:${chatId}`;
+      let laneOrder = this.laneOrders.get(lane);
+      if (laneOrder === undefined) {
+        laneOrder = this.nextLaneOrder++;
+        this.laneOrders.set(lane, laneOrder);
+      }
+      const waiter: Waiter = { resolve, reject, queuedAt: Date.now(), lane, laneOrder, ...(signal ? { signal } : {}), ...(chatId ? { chatId } : {}) };
       if (signal) {
         waiter.abort = () => {
           this.waiters = this.waiters.filter((item) => item !== waiter);
+          if (!this.activeByLane.has(lane) && !this.waiters.some((item) => item.lane === lane)) this.laneOrders.delete(lane);
           reject(new Error('Execution wait cancelled'));
         };
         signal.addEventListener('abort', waiter.abort, { once: true });
@@ -312,18 +333,24 @@ export class ThermalExecutionGate {
     const state = this.snapshot();
     if (state.paused) return;
     while (this.waiters.length > 0 && this.active < state.maxConcurrentChats) {
-      const index = this.waiters.findIndex((candidate) => this.eligible(candidate));
-      if (index < 0) break;
+      const next = this.nextEligible();
+      if (!next) break;
+      const { index, lane } = next;
       const waiter = this.waiters.splice(index, 1)[0];
       if (!waiter || waiter.signal?.aborted) continue;
+      this.lastScheduledOrder = waiter.laneOrder;
       if (waiter.abort) waiter.signal?.removeEventListener('abort', waiter.abort);
       this.active += 1;
+      this.activeByLane.set(lane, (this.activeByLane.get(lane) ?? 0) + 1);
       if (waiter.chatId) this.activeByChat.set(waiter.chatId, (this.activeByChat.get(waiter.chatId) ?? 0) + 1);
       let released = false;
       waiter.resolve(() => {
         if (released) return;
         released = true;
         this.active = Math.max(0, this.active - 1);
+        const laneRemaining = (this.activeByLane.get(lane) ?? 1) - 1;
+        if (laneRemaining <= 0) this.activeByLane.delete(lane); else this.activeByLane.set(lane, laneRemaining);
+        if (!this.activeByLane.has(lane) && !this.waiters.some((item) => item.lane === lane)) this.laneOrders.delete(lane);
         if (waiter.chatId) {
           const remaining = (this.activeByChat.get(waiter.chatId) ?? 1) - 1;
           if (remaining <= 0) this.activeByChat.delete(waiter.chatId); else this.activeByChat.set(waiter.chatId, remaining);
@@ -331,6 +358,25 @@ export class ThermalExecutionGate {
         this.drain();
       });
     }
+  }
+
+  private nextEligible(): { index: number; lane: string } | null {
+    const firstByLane = new Map<string, { index: number; order: number }>();
+    this.waiters.forEach((waiter, index) => {
+      if (!firstByLane.has(waiter.lane)) firstByLane.set(waiter.lane, { index, order: waiter.laneOrder });
+    });
+    const lanes = [...firstByLane.entries()].sort((left, right) => left[1].order - right[1].order);
+    if (lanes.length === 0) return null;
+    const afterCursor = lanes.findIndex(([, record]) => record.order > this.lastScheduledOrder);
+    const start = afterCursor < 0 ? 0 : afterCursor;
+    for (let offset = 0; offset < lanes.length; offset += 1) {
+      const entry = lanes[(start + offset) % lanes.length];
+      if (!entry) continue;
+      const [lane, { index }] = entry;
+      const waiter = this.waiters[index];
+      if (waiter && this.eligible(waiter)) return { index, lane };
+    }
+    return null;
   }
 
   private eligible(waiter: Waiter): boolean {

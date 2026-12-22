@@ -56,7 +56,7 @@ export async function startServer(): Promise<FastifyInstance> {
   new TemporaryFileCleaner().start();
   const phone = phoneFromEnv(process.env); // before sessions copy the environment
   const { config, paths } = await loadConfig(process.env);
-  const thermal = new ThermalExecutionGate(Number(process.env['DECK_MAX_CONCURRENT_CHATS'] ?? 1), phone, join(paths.stateDir, 'thermal.json'));
+  const thermal = new ThermalExecutionGate(Number(process.env['DECK_MAX_CONCURRENT_CHATS'] ?? 10), phone, join(paths.stateDir, 'thermal.json'));
   await thermal.restore();
   thermal.start();
   const auth = await createAuth(paths.configDir, config.host, config.password);

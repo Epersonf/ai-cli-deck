@@ -8,7 +8,7 @@ const percent = (value: number | null) => value === null ? 'unavailable' : `${va
 
 export function ResourceMonitor() {
   const [status, setStatus] = useState<ResourceStatus | null>(null);
-  const [draft, setDraft] = useState<ResourceSettings>({ maxConcurrentChats: 1, temperatureLimitC: 42, memoryReserveMiB: 900, memoryPerChatMiB: 600, cpuPausePercent: 95 });
+  const [draft, setDraft] = useState<ResourceSettings>({ maxConcurrentChats: 10, temperatureLimitC: 42, memoryReserveMiB: 900, memoryPerChatMiB: 600, cpuPausePercent: 95 });
   const [audit, setAudit] = useState<Awaited<ReturnType<typeof api.resourceAudit>>['entries']>([]);
   const [chats, setChats] = useState<Awaited<ReturnType<typeof api.sessions>>>([]);
   const [selectedChat, setSelectedChat] = useState('');
@@ -47,7 +47,7 @@ export function ResourceMonitor() {
       <p className="hint">CPU: {percent(status.cpuPercent)} · memory used: {status.memoryUsedPercent.toFixed(1)}% · available: {Math.round(status.freeMemoryBytes / 1024 / 1024)} MiB</p>
       <p className="hint">Temperature: {status.temperatureC === null ? 'sensor unavailable' : `${status.temperatureC.toFixed(1)} °C`} · active chats: {status.activeChats} · queued chats: {status.queuedChats} · effective concurrent limit: {status.maxConcurrentChats}</p>
       <div className="setting-grid">
-        <label>Maximum concurrent chats <input aria-label="Maximum concurrent chats" type="number" min="1" max="8" value={draft.maxConcurrentChats} onChange={(event) => { dirty.current = true; setDraft({ ...draft, maxConcurrentChats: Number(event.currentTarget.value) }); }} /></label>
+        <label>Maximum concurrent chats <input aria-label="Maximum concurrent chats" type="number" min="1" max="32" value={draft.maxConcurrentChats} onChange={(event) => { dirty.current = true; setDraft({ ...draft, maxConcurrentChats: Number(event.currentTarget.value) }); }} /></label>
         <label>Pause at temperature (°C) <input aria-label="Temperature limit in Celsius" type="number" min="35" max="50" step="0.5" value={draft.temperatureLimitC} onChange={(event) => { dirty.current = true; setDraft({ ...draft, temperatureLimitC: Number(event.currentTarget.value) }); }} /></label>
         <label>Memory reserve (MiB) <input aria-label="Memory reserve in MiB" type="number" min="512" max="8192" value={draft.memoryReserveMiB} onChange={(event) => { dirty.current = true; setDraft({ ...draft, memoryReserveMiB: Number(event.currentTarget.value) }); }} /></label>
         <label>Memory budget per chat (MiB) <input aria-label="Memory budget per chat in MiB" type="number" min="128" max="2048" value={draft.memoryPerChatMiB} onChange={(event) => { dirty.current = true; setDraft({ ...draft, memoryPerChatMiB: Number(event.currentTarget.value) }); }} /></label>
@@ -62,6 +62,11 @@ export function ResourceMonitor() {
         <label>Chat concurrent turns <input aria-label="Chat concurrent turns" type="number" min="1" max={status.settings.maxConcurrentChats} value={chatDraft.maxConcurrentTurns} onChange={(event) => setChatDraft({ ...chatDraft, maxConcurrentTurns: Number(event.currentTarget.value) })} /></label>
         <button type="button" onClick={() => void api.updateChatResourceSettings(selectedChat, chatDraft).then((value) => { setChatDraft(value.chatSettings); setError(''); return api.resourceAudit(); }).then((history) => setAudit(history.entries.slice(0, 8))).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : String(reason)))}>Save chat limits</button>
       </div>}
+      {status.queuedChats > 0 && <>
+        <h4>Work queue ({status.queuedChats})</h4>
+        <ol aria-label="Queued chats">{status.queue.map((item) => <li key={`${item.position}:${item.queuedAt}:${item.chatId ?? 'unassigned'}`} className="hint">{item.chatId ?? 'Unassigned work'} · waiting {Math.floor(item.waitingMs / 1000)}s</li>)}</ol>
+        {status.queueTruncated && <p className="hint">Showing first {status.queue.length} queued turns.</p>}
+      </>}
       {status.paused && <p role="status" className="hint error">{status.reason || 'New turns are paused until system resources recover.'}</p>}
       <h4>Recent settings changes</h4>
       {audit.length === 0 ? <p className="hint">No settings changes recorded.</p> : <ul>{audit.map((entry, index) => <li key={`${entry.at}:${entry.scope}:${entry.target}:${index}`} className="hint">{entry.at} · {entry.actor} · {entry.scope}{entry.scope === 'chat' ? ` ${entry.target}` : ''} · {Object.entries(entry.changed).map(([key, value]) => `${key}: ${String(value.before)} → ${String(value.after)}`).join(', ')}</li>)}</ul>}

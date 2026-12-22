@@ -8,14 +8,14 @@ import { isClientRequest } from '../clientRequest.js';
 const globalPatchSchema = z.object({
   thresholdC: z.number().min(35).max(50).optional(),
   temperatureLimitC: z.number().min(35).max(50).optional(),
-  maxConcurrentChats: z.number().int().min(1).max(8).optional(),
+  maxConcurrentChats: z.number().int().min(1).max(32).optional(),
   memoryReserveMiB: z.number().int().min(512).max(8192).optional(),
   memoryPerChatMiB: z.number().int().min(128).max(2048).optional(),
   cpuPausePercent: z.number().int().min(50).max(95).optional(),
 }).strict();
 
 const chatPatchSchema = z.object({
-  maxConcurrentTurns: z.number().int().min(1).max(8).optional(),
+  maxConcurrentTurns: z.number().int().min(1).max(32).optional(),
   temperatureLimitC: z.number().min(35).max(50).optional(),
   memoryBudgetMiB: z.number().int().min(128).max(2048).optional(),
 }).strict();
