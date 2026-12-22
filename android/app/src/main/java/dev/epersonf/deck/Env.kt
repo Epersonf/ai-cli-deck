@@ -46,11 +46,11 @@ class Env(ctx: Context) {
     /** True while the person has the private connection turned on (the helper leaves this marker in its state). */
     fun tailnetWanted(): Boolean = File(rootfs, TAILNET_STATE.removePrefix("/") + "/enabled").exists()
 
-    fun recordRuntimeEvent(component: String, cause: String) {
+    fun recordRuntimeEvent(component: String, cause: String, at: java.time.Instant = java.time.Instant.now()) {
         runCatching {
             runtimeEvents.parentFile?.mkdirs()
             runtimeEvents.appendText(JSONObject(mapOf(
-                "at" to java.time.Instant.now().toString(),
+                "at" to at.toString(),
                 "component" to component,
                 "cause" to cause.take(1000),
             )).toString() + "\n")

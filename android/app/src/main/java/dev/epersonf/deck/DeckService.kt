@@ -36,6 +36,7 @@ class DeckService : Service() {
     override fun onCreate() {
         super.onCreate()
         env = Env(this)
+        PastExits(this, env, java.io.File(env.base, "last-exit-seen")).record()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

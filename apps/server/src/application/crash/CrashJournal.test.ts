@@ -120,4 +120,19 @@ describe('CrashJournal', () => {
     journal.stop();
     expect(await readFile(join(root, 'crash-log.jsonl'), 'utf8')).toBe('');
   });
+
+  it('uses the exit reason the Android app recorded when the whole app process was killed', async () => {
+    const root = await dir();
+    const first = new CrashJournal({ dir: root, sample, supervisorEvents: async () => [] });
+    await first.begin(60_000);
+    first.stop();
+    const second = new CrashJournal({ dir: root, sample, supervisorEvents: async () => [
+      { at: new Date(Date.now() + 1000).toISOString(), component: 'app', cause: 'app process exited reason=LOW_MEMORY signal=9 rc=137 rss=2400000kB description=empty #17' },
+    ] });
+    await second.begin(60_000);
+    second.stop();
+    const [entry] = await second.list();
+    expect(entry).toMatchObject({ exitCode: 137, signal: 'SIGKILL' });
+    expect(entry?.cause).toContain('reason=LOW_MEMORY');
+  });
 });

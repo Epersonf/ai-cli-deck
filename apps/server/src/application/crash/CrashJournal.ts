@@ -61,10 +61,10 @@ export class CrashJournal {
 
   private async recordCrash(previous: RunState): Promise<void> {
     const found = (await this.d.supervisorEvents().catch(() => [] as SupervisorEvent[]))
-      .filter((event) => event.component === 'server' && Date.parse(event.at) >= Date.parse(previous.lastSeen) && /exited rc=/.test(event.cause)).at(-1);
+      .filter((event) => (event.component === 'server' || event.component === 'app') && Date.parse(event.at) >= Date.parse(previous.lastSeen) && /\bexited\b.*\brc=\d+/.test(event.cause)).at(-1);
     const { exitCode, signal } = found ? exitCause(found.cause) : { exitCode: null, signal: null };
     const cause = found
-      ? `Server process ended without a clean shutdown: ${found.cause}`
+      ? `Server process ended without a clean shutdown (${found.component}): ${found.cause}`
       : 'Server process ended without a clean shutdown (no exit code reported by the supervisor).';
     await this.append({
       at: this.now().toISOString(), kind: 'crash', cause, exitCode, signal,
