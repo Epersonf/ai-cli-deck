@@ -49,6 +49,23 @@ Set `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) to the Android SDK. Optional `GRADLE_
 `APKSIGNER_BIN` select tool executables. Output: `app/build/outputs/apk/release/app-release.apk`.
 An installation signed with another key requires a one-time migration; uninstalling deletes app data.
 
+## In-app Android updates
+
+The app checks the latest stable GitHub release and looks for
+`ai-cli-deck-android-update.properties` plus the named signed APK. The manifest contains package name,
+version code/name, APK file name and SHA-256. Downloads go to private cache, and the app checks size and
+SHA-256 before it hands the APK to Android's package installer. A release-published GitHub workflow builds,
+signs and attaches these files.
+
+Install uses the same package name and committed signing key. Android updates the app in place, which keeps
+private app files, settings, chats, Tailscale identity and its enabled marker. `MY_PACKAGE_REPLACED` starts the
+foreground server again when auto-start is enabled; the Activity is reopened when Android permits it.
+
+Android does not allow a normal sideloaded app to install itself silently. On first use, allow “Install unknown
+apps” for CLI Deck. Each update then needs one tap to start and Android's confirmation tap. Download progress
+appears in the app and notification. Root or a device-owner install permission would be needed to remove Android's
+confirmation.
+
 ## Notes
 
 - `targetSdk` is 28 on purpose (as in Termux) so exec from app storage keeps working. Sideload only.

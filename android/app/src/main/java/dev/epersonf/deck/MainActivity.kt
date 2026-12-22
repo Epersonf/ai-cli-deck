@@ -7,11 +7,14 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.net.Uri
+import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import java.io.File
 
 /** CLI Deck home: brand, server status, Open Deck, start/stop and the log. Settings live in SettingsActivity. */
 class MainActivity : Activity() {
@@ -22,6 +25,12 @@ class MainActivity : Activity() {
     private lateinit var toggle: android.widget.Button
     private lateinit var logView: TextView
     private lateinit var logScroll: ScrollView
+    private lateinit var updateStatus: TextView
+    private lateinit var updateCheck: android.widget.Button
+    private lateinit var updateInstall: android.widget.Button
+    private val updater by lazy { AndroidAppUpdater(this) }
+    private var offeredUpdate: AndroidAppUpdate? = null
+    private var pendingInstall: File? = null
     private var lastLog = ""
     private var shownLang: String? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -69,11 +78,13 @@ class MainActivity : Activity() {
         root.addView(Ui.button(this, getString(R.string.settings_open)) {
             startActivity(Intent(this, SettingsActivity::class.java))
         }.also { it.layoutParams = Ui.lp(top = 8) })
+        root.addView(updateCard())
         root.addView(logCard())
         setContentView(root)
         created = true
 
         if (env.prefs.getBoolean("autostart", true) && !DeckService.running) startDeck()
+        checkForUpdate()
     }
 
     /** Copies the whole log file (not just the visible tail) so it can be pasted elsewhere. */
@@ -118,12 +129,121 @@ class MainActivity : Activity() {
         return card
     }
 
+    private fun updateCard(): LinearLayout {
+        val card = Ui.card(this).apply { layoutParams = Ui.lp(top = 10) }
+        card.addView(Ui.heading(this, "App updates", 11f))
+        updateStatus = Ui.body(this, "Checking for a newer APK…", muted = true).apply { textSize = 12f }
+        card.addView(updateStatus)
+        updateCheck = Ui.button(this, "Check for updates") { checkForUpdate() }
+        card.addView(updateCheck)
+        updateInstall = Ui.button(this, "Download and install", primary = true) {}.apply { visibility = View.GONE }
+        updateInstall.setOnClickListener { downloadUpdate() }
+        card.addView(updateInstall)
+        return card
+    }
+
+    private fun checkForUpdate() {
+        updateStatus.text = "Checking GitHub for a signed Android update…"
+        updateCheck.isEnabled = false
+        updateInstall.isEnabled = false
+        updater.check { result ->
+            updateCheck.isEnabled = true
+            when (result) {
+                is AndroidUpdateCheck.Available -> {
+                    offeredUpdate = result.update
+                    updateStatus.text = "Version ${result.update.versionName} is available. Chats and app data stay in place."
+                    updateInstall.visibility = View.VISIBLE
+                    updateInstall.isEnabled = true
+                }
+                is AndroidUpdateCheck.Current -> {
+                    offeredUpdate = null
+                    updateStatus.text = result.detail
+                    updateInstall.visibility = View.GONE
+                }
+                is AndroidUpdateCheck.Failed -> {
+                    offeredUpdate = null
+                    updateStatus.text = result.detail
+                    updateInstall.visibility = View.GONE
+                }
+            }
+        }
+    }
+
+    private fun downloadUpdate() {
+        val update = offeredUpdate ?: return
+        updateInstall.isEnabled = false
+        updateStatus.text = "Downloading ${update.versionName}: 0%"
+        updater.download(update, { percent -> updateStatus.text = "Downloading ${update.versionName}: $percent%" }) { result ->
+            result.onSuccess { file ->
+                updateStatus.text = "Download and SHA-256 check complete. Opening Android installer…"
+                requestInstall(file)
+            }.onFailure { error ->
+                updateStatus.text = "Update download failed: ${error.message ?: error.javaClass.simpleName}"
+                updateInstall.isEnabled = true
+            }
+        }
+    }
+
+    private fun requestInstall(file: File) {
+        if (!canInstallPackages()) {
+            pendingInstall = file
+            getSharedPreferences(AndroidAppUpdater.PREFS, Context.MODE_PRIVATE).edit().putString(AndroidAppUpdater.KEY_PENDING_APK, file.absolutePath).apply()
+            updateStatus.text = "Allow CLI Deck to install updates in Android settings, then return here."
+            try {
+                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+            } catch (error: Exception) {
+                pendingInstall = null
+                updateStatus.text = "Could not open Android install permission: ${error.message ?: error.javaClass.simpleName}"
+            }
+            return
+        }
+        pendingInstall = null
+        installVerified(file)
+    }
+
+    private fun installVerified(file: File) {
+        try {
+            updater.install(this, file)
+            updateStatus.text = "Android installer opened. Confirm Install to finish the update."
+        } catch (error: Exception) {
+            updateStatus.text = "Could not open Android installer: ${error.message ?: error.javaClass.simpleName}"
+            updateInstall.isEnabled = true
+        }
+    }
+
+    private fun canInstallPackages(): Boolean = Build.VERSION.SDK_INT < 26 || packageManager.canRequestPackageInstalls()
+
+    private fun consumeInstallResult() {
+        val prefs = getSharedPreferences(AndroidAppUpdater.PREFS, Context.MODE_PRIVATE)
+        val result = prefs.getString(AndroidAppUpdater.KEY_RESULT, null)
+        if (result != null) updateStatus.text = result
+        if (result != null || prefs.getBoolean(AndroidAppUpdater.KEY_RETURN_AFTER_UPDATE, false)) {
+            prefs.edit().remove(AndroidAppUpdater.KEY_RESULT).putBoolean(AndroidAppUpdater.KEY_RETURN_AFTER_UPDATE, false).apply()
+        }
+    }
+
     private var created = false
 
     override fun onResume() {
         super.onResume()
         // The language is chosen inside the web app: redraw when it changed while this screen was behind.
         if (created && shownLang != Lang.saved(this)) { recreate(); return }
+        consumeInstallResult()
+        if (pendingInstall == null) {
+            getSharedPreferences(AndroidAppUpdater.PREFS, Context.MODE_PRIVATE)
+                .getString(AndroidAppUpdater.KEY_PENDING_APK, null)?.let { pendingInstall = File(it) }
+        }
+        pendingInstall?.let { file ->
+            if (canInstallPackages() && file.isFile) {
+                pendingInstall = null
+                getSharedPreferences(AndroidAppUpdater.PREFS, Context.MODE_PRIVATE).edit().remove(AndroidAppUpdater.KEY_PENDING_APK).apply()
+                installVerified(file)
+            } else if (!file.isFile) {
+                pendingInstall = null
+                updateStatus.text = "Verified update file is no longer available. Check again to download it."
+                getSharedPreferences(AndroidAppUpdater.PREFS, Context.MODE_PRIVATE).edit().remove(AndroidAppUpdater.KEY_PENDING_APK).apply()
+            }
+        }
         handler.post(tick)
     }
     override fun onPause() { super.onPause(); handler.removeCallbacks(tick) }
