@@ -1,3 +1,5 @@
+import { isApkPath } from './isApkPath.js';
+import type { PhoneReading } from './phoneReadings.js';
 import { forbidden, invalid, notFound } from '../../domain/errors.js';
 import type { BatteryRule } from '../../application/batteryRule.js';
 import { agentMemory } from '../../application/AgentMemory.js';
@@ -7,8 +9,6 @@ import { agentChatTools } from './agentChatTools.js';
 import { agentMetaTools } from './agentMetaTools.js';
 import { agentSecretTools } from './agentSecretTools.js';
 
-export const PHONE_READINGS = ['memory', 'storage', 'sensors', 'network'] as const;
-export type PhoneReading = (typeof PHONE_READINGS)[number];
 const TITLE_MAX = 60;
 /** How long a request that needs the person's tap on the phone may take. */
 const ASK_MS = 45_000;
@@ -84,10 +84,7 @@ export function createAgentTools(deps: AgentDeps, sessionId: string, originName?
     phoneAudit: () => phone().request('GET', '/audit'),
     phoneUpdate: () => phone().request('POST', '/updates'),
     /** Stages a CLI Deck APK and starts Android's installer; the person confirms on the phone screen. */
-    phoneInstallApk: (path: string) => {
-      if (!/^\/(?:sdcard|root)\/[^\0]{1,500}\.apk$/.test(path) || path.includes('..')) throw invalid('Path must be an .apk under /sdcard or /root');
-      return phone().request('POST', '/install/apk', { path }, 90_000);
-    },
+    phoneInstallApk: (path: string) => (isApkPath(path) ? phone().request('POST', '/install/apk', { path }, 90_000) : Promise.reject(invalid('Path must be an .apk under /sdcard or /root'))),
     /** What the phone lets agents do right now (the user's checkboxes), for `clideck phone help`. */
     phoneCapabilities: () => phone().request('GET', '/capabilities'),
     /** Any enabled capability: `path` like /sms/send, `args` its options. The app enforces the checkboxes and taps. */

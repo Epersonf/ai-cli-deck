@@ -2,7 +2,8 @@ import { AGENT_PATH, ChatMessageOriginSchema } from '@deck/shared';
 import type { FastifyInstance } from 'fastify';
 import { RunTaskBodySchema, WatchBatteryBodySchema } from '@deck/shared';
 import { z } from 'zod';
-import { createAgentTools, PHONE_READINGS } from '../../agent/agentTools.js';
+import { createAgentTools } from '../../agent/agentTools.js';
+import { PHONE_READINGS } from '../../agent/phoneReadings.js';
 import type { Container } from '../../container.js';
 import { parseWith } from '../errors.js';
 
