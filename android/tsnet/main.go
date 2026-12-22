@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"net"
 	"net/http"
 	"os"
 	_ "tailscale.com/feature/androidbin"
@@ -21,5 +22,9 @@ func main() {
 	go manager.watch()
 	handler := guard(os.Getenv("DECK_TAILNET_SECRET"), manager.handler())
 	server := &http.Server{Addr: "127.0.0.1:7843", Handler: handler}
-	log.Fatal(server.ListenAndServe())
+	listener, err := net.Listen("tcp", server.Addr)
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Fatal(server.Serve(steady(listener)))
 }

@@ -17,4 +17,11 @@ func logStage(stage string, took time.Duration) {
 }
 
 // settle verifies a node that just became ready right away, so "connected" does not wait for the next watch tick.
-func (m *manager) settle() { go m.check() }
+func (m *manager) settle() {
+	go func() {
+		time.Sleep(settleDelay) // the listener has to start accepting before the probes can pass
+		m.check()
+	}()
+}
+
+const settleDelay = 800 * time.Millisecond
