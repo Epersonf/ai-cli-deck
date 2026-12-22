@@ -12,6 +12,7 @@ import { TemplatesDialog } from './TemplatesDialog';
 import { useMemory } from '../memory/memoryStore';
 import { DevicesDialog } from '../devices/DevicesDialog';
 import { IntegrationsDialog } from './IntegrationsDialog';
+import { ResourcesDialog } from './ResourcesDialog';
 
 export function SettingsDialog({ onClose }: { onClose(): void }) {
   const t = useT();
@@ -21,7 +22,9 @@ export function SettingsDialog({ onClose }: { onClose(): void }) {
   const [group, setGroup] = useState<ToolGroup | null>(null);
   const [mcpOpen, setMcpOpen] = useState(false);
   const [integrationsOpen, setIntegrationsOpen] = useState(false);
+  const [resourcesOpen, setResourcesOpen] = useState(false);
   if (integrationsOpen) return <IntegrationsDialog onClose={() => setIntegrationsOpen(false)} />;
+  if (resourcesOpen) return <ResourcesDialog onClose={() => setResourcesOpen(false)} />;
   if (mcpOpen) return <McpDialog onClose={() => setMcpOpen(false)} />;
   if (group) return <ToolsDialog group={group} onClose={() => setGroup(null)} />;
   if (passwordOpen) return <PasswordDialog onClose={() => setPasswordOpen(false)} />;
@@ -46,6 +49,11 @@ export function SettingsDialog({ onClose }: { onClose(): void }) {
           <button type="button" onClick={() => setIntegrationsOpen(true)}>
             {t('integrations.open')}
           </button>
+        </div>
+        <div className="setting">
+          <h3>Resources and performance</h3>
+          <p className="hint">Monitor CPU, memory, temperature sensors where available, and queued chat work.</p>
+          <button type="button" onClick={() => setResourcesOpen(true)}>Open resources</button>
         </div>
         <div className="setting">
           <h3>{t('mcp.title')}</h3>

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { ThermalExecutionGate } from './ThermalExecutionGate.js';
+import { hostTemperatureC } from './HostTemperature.js';
 
 describe('chat resource gate', () => {
   it('caps simultaneous work and drains queued chats as slots free', async () => {
@@ -57,6 +58,31 @@ describe('chat resource gate', () => {
     gate.start();
     await vi.waitFor(() => expect(gate.snapshot()).toMatchObject({ temperatureC: 44.2, paused: true }));
     gate.close();
+  });
+
+  it('reads the hottest standard host sensor when no Android bridge is connected', async () => {
+    const io = {
+      readdir: async (path: string) => path === '/sys/class/thermal'
+        ? ['thermal_zone0', 'thermal_zone1']
+        : path === '/sys/class/hwmon' ? ['hwmon0'] : ['temp1_input'],
+      readFile: async (path: string) => path.endsWith('thermal_zone0/temp') ? '41000' : path.endsWith('thermal_zone1/temp') ? '46500' : '44000',
+    };
+    await expect(hostTemperatureC(io)).resolves.toBe(46.5);
+    const gate = new ThermalExecutionGate(1, null, undefined, () => 3_000_000_000, () => hostTemperatureC(io));
+    await gate.setThreshold(45);
+    await gate.refresh();
+    expect(gate.snapshot()).toMatchObject({ temperatureC: 46.5, paused: true, maxConcurrentChats: 0 });
+  });
+
+  it('reports host CPU and memory pressure for non-phone deployments', async () => {
+    const gate = new ThermalExecutionGate(3, null, undefined, () => 2_000_000_000);
+    expect(gate.snapshot()).toMatchObject({
+      totalMemoryBytes: expect.any(Number),
+      memoryUsedPercent: expect.any(Number),
+      cpuPercent: null,
+      temperatureC: null,
+      maxConcurrentChats: 1,
+    });
   });
 
   it('queues turns when the soft per-chat memory budget is exceeded and resumes after memory recovers', async () => {

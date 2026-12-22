@@ -5,7 +5,6 @@ import { useT } from '../../shared/i18n/store';
 import { ModalTitle } from '../../shared/ui/ModalTitle';
 import { useProfiles } from '../sessions/profilesStore';
 import { AIClientConnection } from './AIClientConnection';
-import { ThermalGuard } from './ThermalGuard';
 
 /** Shows the AI client access and the configured MCP servers (never skills) without exposing secret values. */
 export function IntegrationsDialog({ onClose }: { onClose(): void }) {
@@ -33,7 +32,6 @@ export function IntegrationsDialog({ onClose }: { onClose(): void }) {
       <div className="modal tools-dialog" onClick={(event) => event.stopPropagation()}>
         <ModalTitle title={t('integrations.title')} onClose={onClose} />
         <AIClientConnection />
-        <ThermalGuard />
         {items.map((item) => (
           <div className="setting" key={`${item.kind}:${item.name}:${item.scope}`}>
             <strong>{item.name}</strong>{' '}

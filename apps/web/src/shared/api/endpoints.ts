@@ -49,6 +49,9 @@ const ThermalStatusSchema = z.object({
   paused: z.boolean(),
   reason: z.string().nullable(),
   freeMemoryBytes: z.number(),
+  totalMemoryBytes: z.number(),
+  memoryUsedPercent: z.number(),
+  cpuPercent: z.number().nullable(),
 });
 
 export const api = {
@@ -108,8 +111,8 @@ export const api = {
     stage: z.string().optional(),
     elapsedMs: z.number().nonnegative().optional(),
   }), 'DELETE', '/api/integrations/ai-client/link'),
-  thermalStatus: () => request(ThermalStatusSchema, 'GET', '/api/resources/thermal'),
-  setThermalThreshold: (thresholdC: number) => request(ThermalStatusSchema, 'PUT', '/api/resources/thermal', { thresholdC }),
+  resourcesStatus: () => request(ThermalStatusSchema, 'GET', '/api/resources/performance'),
+  setTemperatureLimit: (thresholdC: number) => request(ThermalStatusSchema, 'PUT', '/api/resources/performance', { thresholdC }),
   integrations: (profile: string) =>
     request(ActiveIntegrationListSchema, 'GET', `/api/profiles/${enc(profile)}/integrations`),
   sessions: () => request(z.array(SessionSchema), 'GET', '/api/sessions'),

@@ -15,11 +15,11 @@ describe('thermal resource settings', () => {
     const gate = new ThermalExecutionGate(2, null, undefined, () => 3_000_000_000);
     gate.observeTemperature(43);
     thermalRoutes(server, gate);
-    const current = await server.inject('/api/resources/thermal');
+    const current = await server.inject('/api/resources/performance');
     expect(current.json()).toMatchObject({ temperatureC: 43, thresholdC: 42, paused: true });
-    const changed = await server.inject({ method: 'PUT', url: '/api/resources/thermal', payload: { thresholdC: 45 } });
+    const changed = await server.inject({ method: 'PUT', url: '/api/resources/performance', payload: { thresholdC: 45 } });
     expect(changed.statusCode).toBe(200);
     expect(changed.json()).toMatchObject({ thresholdC: 45, paused: false });
-    expect((await server.inject({ method: 'PUT', url: '/api/resources/thermal', payload: { thresholdC: 55 } })).statusCode).toBe(400);
+    expect((await server.inject({ method: 'PUT', url: '/api/resources/performance', payload: { thresholdC: 55 } })).statusCode).toBe(400);
   });
 });
