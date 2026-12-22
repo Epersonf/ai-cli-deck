@@ -12,7 +12,8 @@ interface Reading {
  * check is delayed or the helper is restarting: details belong in the log, never in the headline.
  */
 export function connectionView(status: Reading | null, lastLink: string | null): ConnectionView {
-  if (!status || !status.enabled || status.state === 'disabled') return 'disconnected';
+  if (!status) return 'connecting';
+  if (!status.enabled || status.state === 'disabled') return 'disconnected';
   const link = status.url ?? lastLink;
   if (status.state === 'ready' && link) return 'connected';
   if (link && ['status-check-delayed', 'helper-restarting', 'tailnet-reconnecting', 'https-listener-starting', 'proxy-checking', 'connected'].includes(status.stage ?? '')) return 'connected';

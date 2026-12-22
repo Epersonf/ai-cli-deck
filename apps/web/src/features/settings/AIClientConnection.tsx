@@ -102,8 +102,8 @@ export function AIClientConnection() {
       <h3>{t('integrations.aiClient.title')}</h3>
       <p className="hint">{t('integrations.aiClient.description')}</p>
       <div className="ai-client-address">
-        <strong data-testid="ai-client-view" data-view={view}>{t(`ai.${view}` as MessageKey)}</strong>
-        {ready && <><span>{t('integrations.aiClient.address')}</span><code>{link}</code></>}
+        <p><strong data-testid="ai-client-view" data-view={view}>{t(`ai.${view}` as MessageKey)}</strong></p>
+        {ready && <><p className="hint">{t('integrations.aiClient.address')}</p><code>{link}</code></>}
         {view !== 'connected' && <p className="hint">{t(stateKey as MessageKey)}</p>}
       </div>
       {status?.loginUrl && <a href={status.loginUrl} target="_blank" rel="noreferrer">{t('integrations.aiClient.openLogin')}</a>}

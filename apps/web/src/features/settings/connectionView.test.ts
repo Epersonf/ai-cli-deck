@@ -12,8 +12,8 @@ describe('connectionView', () => {
   it('is connecting while approval or startup is pending and no link exists', () => {
     expect(connectionView({ enabled: true, state: 'starting', url: null }, null)).toBe('connecting');
   });
+  it('is connecting until the first status arrives', () => expect(connectionView(null, null)).toBe('connecting'));
   it('is disconnected when off, unavailable or unknown', () => {
-    expect(connectionView(null, null)).toBe('disconnected');
     expect(connectionView({ ...base, enabled: false, state: 'disabled' }, null)).toBe('disconnected');
     expect(connectionView({ enabled: true, state: 'unavailable', url: null }, null)).toBe('disconnected');
   });

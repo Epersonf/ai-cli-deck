@@ -1,6 +1,8 @@
 import type { Session } from '@deck/shared';
 import { newestFirst } from './sessionsStore';
 import { SessionRow } from './SessionRow';
+import { useState } from 'react';
+import { matchesQuery } from './matchesQuery';
 import { useT } from '../../shared/i18n/store';
 
 interface Props {
@@ -11,9 +13,21 @@ interface Props {
 
 export function ArchivedChats({ sessions, activeId, onPick }: Props) {
   const t = useT();
-  const ordered = newestFirst([...sessions]);
-  if (ordered.length === 0) return <p className="empty">{t('switcher.noArchived')}</p>;
+  const [query, setQuery] = useState('');
+  const ordered = newestFirst([...sessions]).filter((session) => matchesQuery(query, [session.name, session.cwd, session.provider]));
+  if (sessions.length === 0) return <p className="empty">{t('switcher.noArchived')}</p>;
   return (
+    <>
+    <input
+      type="search"
+      className="archived-search"
+      data-testid="archived-search"
+      aria-label={t('switcher.searchTerminals')}
+      placeholder={t('switcher.searchTerminals')}
+      value={query}
+      onChange={(event) => setQuery(event.currentTarget.value)}
+    />
+    {ordered.length === 0 && <p className="empty">{t('switcher.noMatch')}</p>}
     <ul className="session-list">
       {ordered.map((session, index) => (
         <li key={session.id}>
@@ -26,5 +40,6 @@ export function ArchivedChats({ sessions, activeId, onPick }: Props) {
         </li>
       ))}
     </ul>
+    </>
   );
 }
