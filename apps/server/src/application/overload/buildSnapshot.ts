@@ -1,4 +1,5 @@
 import { totalmem } from 'node:os';
+import { OVERLOAD_MESSAGES as M } from './overloadMessages.js';
 import type { HostLoad } from './HostLoad.js';
 import type { OverloadSettings } from './OverloadSettings.js';
 import type { ThermalSnapshot } from './ThermalSnapshot.js';
@@ -20,11 +21,11 @@ export function buildSnapshot({ settings: s, load, active, waiting, freeMemoryBy
   const memorySlots = Math.floor(Math.max(0, freeMemoryBytes - s.memoryReserveMiB * MIB) / (s.memoryPerChatMiB * MIB));
   const cpuPaused = load.cpuPercent !== null && load.cpuPercent >= s.cpuPausePercent;
   const slots = Math.min(s.maxConcurrentChats, memorySlots, load.hot || cpuPaused ? 0 : s.maxConcurrentChats);
-  const limitReason = slots < s.maxConcurrentChats
-    ? `Running ${slots} of the configured ${s.maxConcurrentChats} at once: ${load.hot ? 'device temperature is at its limit' : cpuPaused ? 'CPU is saturated' : `free memory only fits ${memorySlots} chat(s) (reserve ${s.memoryReserveMiB} MiB, ${s.memoryPerChatMiB} MiB each)`}.`
-    : null;
+  const cause = load.hot ? M.hot : cpuPaused ? M.cpuSaturated : M.memoryFits(memorySlots, s.memoryReserveMiB, s.memoryPerChatMiB);
+  const limitReason = slots < s.maxConcurrentChats ? M.limitedTo(slots, s.maxConcurrentChats, cause.charAt(0).toLowerCase() + cause.slice(1)) : null;
   const paused = load.hot || memorySlots === 0 || cpuPaused;
-  const pauseReason = load.hot ? 'Device temperature reached its limit; new turns are queued.' : memorySlots === 0 ? 'Available memory is below the per-chat budget; new turns are queued.' : cpuPaused ? 'System CPU is saturated; new turns are queued.' : null;
+  const pauseCause = load.hot ? M.hot : memorySlots === 0 ? M.lowMemory : cpuPaused ? M.cpuSaturated : null;
+  const pauseReason = pauseCause ? M.newTurnsQueued(pauseCause) : null;
   return {
     temperatureC: load.temperatureC,
     thresholdC: s.temperatureLimitC,
@@ -32,7 +33,7 @@ export function buildSnapshot({ settings: s, load, active, waiting, freeMemoryBy
     queuedChats: waiting.length,
     queue: waiting.slice(0, MAX_QUEUE_PREVIEW).map((waiter, index) => ({ chatId: waiter.chatId ?? null, position: index + 1, queuedAt: new Date(waiter.queuedAt).toISOString(), waitingMs: Math.max(0, Date.now() - waiter.queuedAt) })),
     queueTruncated: waiting.length > MAX_QUEUE_PREVIEW,
-    queueReason: waiting.length > 0 ? pauseReason ?? `Waiting for a concurrency slot (limit ${s.maxConcurrentChats}).` : null,
+    queueReason: waiting.length > 0 ? pauseReason ?? M.waitingForSlot(s.maxConcurrentChats) : null,
     maxConcurrentChats: s.maxConcurrentChats,
     effectiveConcurrentChats: slots,
     limitReason,

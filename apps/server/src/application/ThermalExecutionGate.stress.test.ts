@@ -48,7 +48,7 @@ describe('overload stress (emulated, zero tokens)', () => {
     gate.observeTemperature(30);
     free = 1 * GIB;
     await vi.advanceTimersByTimeAsync(60_000);
-    expect(gate.snapshot().limitReason).toContain('free memory');
+    expect(gate.snapshot().limitReason).toContain('memória livre');
     free = 32 * GIB;
     gate.observeTemperature(31);
     await vi.advanceTimersByTimeAsync(120_000);

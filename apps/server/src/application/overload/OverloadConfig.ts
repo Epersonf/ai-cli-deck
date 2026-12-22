@@ -1,6 +1,7 @@
 import { DEFAULT_SCHEDULING_ALGORITHM } from '../SchedulingAlgorithm.js';
 import { DEFAULT_SCHEDULING_GRANULARITY } from '../SchedulingGranularity.js';
 import type { ChatOverloadSettings } from './ChatOverloadSettings.js';
+import { OVERLOAD_MESSAGES as M } from './overloadMessages.js';
 import { OVERLOAD_LIMITS as L } from './overloadLimits.js';
 import { OverloadFile } from './OverloadFile.js';
 import type { OverloadSettings } from './OverloadSettings.js';
@@ -59,11 +60,11 @@ export class OverloadConfig {
   }
 
   async updateChat(chatId: string, patch: Partial<ChatOverloadSettings>, actor: Actor): Promise<ChatOverloadSettings> {
-    if (!/^[A-Za-z0-9._-]{1,128}$/.test(chatId)) throw new Error('Invalid chat id');
+    if (!/^[A-Za-z0-9._-]{1,128}$/.test(chatId)) throw new Error(M.invalidChatId);
     const before = this.chat(chatId);
     const next = { ...before, ...validateChatPatch(patch) };
     const g = this.current;
-    if (next.maxConcurrentTurns > g.maxConcurrentChats || next.temperatureLimitC > g.temperatureLimitC || next.memoryBudgetMiB > g.memoryPerChatMiB || next.memoryLimitMiB > g.chatMemoryLimitMiB || next.cpuLimitPercent > g.chatCpuLimitPercent) throw new Error('Chat limits cannot exceed the global limit');
+    if (next.maxConcurrentTurns > g.maxConcurrentChats || next.temperatureLimitC > g.temperatureLimitC || next.memoryBudgetMiB > g.memoryPerChatMiB || next.memoryLimitMiB > g.chatMemoryLimitMiB || next.cpuLimitPercent > g.chatCpuLimitPercent) throw new Error(M.chatAboveGeneral);
     this.perChat.set(chatId, next);
     this.record(actor, 'chat', chatId, before, next);
     await this.save();
