@@ -8,7 +8,6 @@ import { runtimeWiring } from './runtimeWiring.js';
 import type { ChatRetry } from './ChatRetry.js';
 import type { ChatCompaction } from './ChatCompaction.js';
 import { ChatBook } from './ChatBook.js';
-import { RESUME_TEXT } from './chatRepair.js';
 import { ChatEdits } from './ChatEdits.js';
 import { ChatSettings } from './ChatSettings.js';
 import type { ChatTuning } from './ChatTuning.js';
@@ -72,11 +71,12 @@ export class ChatRuntime {
     retry: this.retry.view(),
   });
   readonly capabilities = () => this.compaction.capabilities();
-  /** After a restart: carries on a turn it cut short, so the user does not have to type "continue". */
+  /** After a restart: carries on a turn it cut short or tasks it stopped, so the user does not have to type "continue". */
   async resumeCut(): Promise<boolean> {
     await this.ready();
-    if (!this.book.takeCut()) return false;
-    this.sender.submit(RESUME_TEXT, [], RESUME_TEXT);
+    const text = this.book.takeCut();
+    if (text === null) return false;
+    this.sender.submit(text, [], text);
     return true;
   }
   readonly restoreRetry = (): Promise<void> => this.retry.restore();

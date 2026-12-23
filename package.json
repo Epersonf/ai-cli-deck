@@ -9,6 +9,7 @@
   "scripts": {
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
+    "test:phone": "scripts/guard-procs.sh vitest run --pool=threads --maxWorkers=1",
     "format": "prettier --write .",
     "test": "vitest run",
     "test:startup": "vitest run --maxWorkers=1 apps/server/src/interface/http/createApp.startup.test.ts",

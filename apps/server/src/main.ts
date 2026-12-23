@@ -62,6 +62,7 @@ import { ChatUsageSampler } from './application/usage/ChatUsageSampler.js';
 import { ProcUsageReader } from './application/usage/ProcUsageReader.js';
 import { ThermalExecutionGate } from './application/ThermalExecutionGate.js';
 import { HelperLog } from './application/crash/HelperLog.js';
+import { processCount } from './application/crash/processCount.js';
 import { CrashJournal } from './application/crash/CrashJournal.js';
 import { installCrashHandlers } from './application/crash/installCrashHandlers.js';
 import { freemem, totalmem } from 'node:os';
@@ -160,6 +161,7 @@ export async function startServer(): Promise<FastifyInstance> {
     sample: () => ({
       memory: { rssMiB: Math.round(process.memoryUsage().rss / 1048576), freeMiB: Math.round(freemem() / 1048576), totalMiB: Math.round(totalmem() / 1048576) },
       temperatureC: thermal.snapshot().temperatureC,
+      processes: processCount(),
       workingChats: sessions.list().filter((session) => session.status === 'working').map((session) => session.id),
       recentEvents: [...recent],
     }),

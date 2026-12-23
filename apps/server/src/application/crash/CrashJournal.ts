@@ -8,7 +8,7 @@ import { pruneLog } from './pruneLog.js';
 import { RecentNotes } from './RecentNotes.js';
 import { restartKind } from './restartKind.js';
 
-type Sample = Pick<CrashEntry, 'memory' | 'temperatureC' | 'workingChats' | 'recentEvents'>;
+type Sample = Pick<CrashEntry, 'memory' | 'temperatureC' | 'processes' | 'workingChats' | 'recentEvents'>;
 interface RunState extends Sample { startedAt: string; lastSeen: string; ended: boolean; unreadable?: boolean; release?: string | null }
 const HELPER_LOOKBACK_MS = 120_000;
 const HELPER_POLL_MS = 15_000;
@@ -94,7 +94,7 @@ export class CrashJournal {
     await this.append({
       at: this.now().toISOString(), kind: update?.kind ?? 'crash', cause, exitCode, signal,
       uptimeSeconds: previous.startedAt ? Math.round((Date.parse(previous.lastSeen) - Date.parse(previous.startedAt)) / 1000) : null,
-      memory: previous.memory, temperatureC: previous.temperatureC, workingChats: previous.workingChats,
+      memory: previous.memory, temperatureC: previous.temperatureC, processes: previous.processes ?? null, workingChats: previous.workingChats,
       recentEvents: new RecentNotes().merge(previous.recentEvents, helper.map(helperLine)),
     });
   }

@@ -4,15 +4,13 @@ import type { AgentAsk } from '../../domain/agents/AgentAsk.js';
 import type { AgentAudit } from '../../domain/agents/AgentAudit.js';
 import type { AgentGrant } from '../../domain/agents/AgentGrant.js';
 import type { AgentScope } from '../../domain/agents/AgentScope.js';
+import { AskLimiter } from '../../domain/agents/AskLimiter.js';
 import { AskRefused } from '../../domain/agents/AskRefused.js';
 import { codeMatches } from '../../domain/agents/codeMatches.js';
 import type { GrantStore } from '../../domain/agents/GrantStore.js';
 import type { TailnetNode } from '../../domain/agents/TailnetNode.js';
 import { notFound } from '../../domain/errors.js';
-
 const TTL_MS = 10 * 60_000;
-const WINDOW_MS = 60 * 60_000;
-const MAX_ASKS_PER_WINDOW = 5;
 const MAX_WRONG_CODES = 5;
 
 export type AskOutcome = { status: 'pending' | 'approved' | 'refused' | 'expired'; scopes: AgentScope[] };
@@ -20,7 +18,6 @@ export type AskOutcome = { status: 'pending' | 'approved' | 'refused' | 'expired
 interface Deps {
   now(): number;
   newId(): string;
-  /** A fresh six digit code. */
   newCode(): string;
   store: GrantStore;
   audit: AgentAudit;
@@ -30,7 +27,7 @@ interface Deps {
 export class AgentPairing {
   private readonly asks = new Map<string, AgentAsk>();
   private readonly ended = new Map<string, { nodeId: string; outcome: AskOutcome['status']; scopes: AgentScope[] }>();
-  private readonly history = new Map<string, number[]>();
+  private readonly limiter = new AskLimiter(() => this.d.now());
   private granted = new Map<string, AgentGrant>();
 
   constructor(private readonly d: Deps) {}
@@ -42,9 +39,7 @@ export class AgentPairing {
   ask(node: TailnetNode, name: string, scopes: readonly AgentScope[]): AgentAsk {
     this.expire();
     if (this.pending().some((ask) => ask.node.id === node.id)) throw new AskRefused(409, 'A request is already waiting for this node');
-    const recent = (this.history.get(node.id) ?? []).filter((at) => at > this.d.now() - WINDOW_MS);
-    if (recent.length >= MAX_ASKS_PER_WINDOW) throw new AskRefused(429, 'Too many pairing requests from this node; try later');
-    this.history.set(node.id, [...recent, this.d.now()]);
+    this.limiter.take(node.id);
     const ask: AgentAsk = { id: this.d.newId(), node, name, scopes: AGENT_SCOPES.filter((scope) => scopes.includes(scope)), expiresAt: new Date(this.d.now() + TTL_MS).toISOString(), code: this.d.newCode(), wrongCodes: 0, approvedScopes: null };
     this.asks.set(ask.id, ask);
     this.d.audit.record({ kind: 'asked', nodeId: node.id, detail: `${name} asked for ${ask.scopes.join(',') || 'nothing'}` });

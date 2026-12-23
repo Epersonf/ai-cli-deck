@@ -11,7 +11,7 @@ const dirs: string[] = [];
 const dir = async (): Promise<string> => { const d = await mkdtemp(join(tmpdir(), 'crash-')); dirs.push(d); return d; };
 afterEach(async () => { await Promise.all(dirs.splice(0).map((d) => rm(d, { recursive: true, force: true }))); });
 
-const sample = () => ({ memory: { rssMiB: 210, freeMiB: 640, totalMiB: 3800 }, temperatureC: 43.5, workingChats: ['chat-a', 'chat-b'], recentEvents: ['chat chat-a', 'busy chat-b'] });
+const sample = () => ({ memory: { rssMiB: 210, freeMiB: 640, totalMiB: 3800 }, temperatureC: 43.5, processes: 31, workingChats: ['chat-a', 'chat-b'], recentEvents: ['chat chat-a', 'busy chat-b'] });
 
 describe('exitCause', () => {
   it('reads the exit code and the signal behind 128 + n', () => {
@@ -34,7 +34,7 @@ describe('CrashJournal', () => {
     await second.begin(60_000);
     second.stop();
     const [entry] = await second.list();
-    expect(entry).toMatchObject({ kind: 'crash', exitCode: 137, signal: 'SIGKILL', temperatureC: 43.5, workingChats: ['chat-a', 'chat-b'], memory: { rssMiB: 210, freeMiB: 640, totalMiB: 3800 } });
+    expect(entry).toMatchObject({ kind: 'crash', exitCode: 137, signal: 'SIGKILL', temperatureC: 43.5, processes: 31, workingChats: ['chat-a', 'chat-b'], memory: { rssMiB: 210, freeMiB: 640, totalMiB: 3800 } });
     expect(entry?.cause).toContain('rc=137');
     expect(entry?.recentEvents).toEqual(['chat chat-a', 'busy chat-b']);
     expect((await second.lastRestart())?.signal).toBe('SIGKILL');

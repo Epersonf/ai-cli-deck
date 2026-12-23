@@ -10,6 +10,8 @@ export interface CrashEntry {
   uptimeSeconds: number | null;
   memory: { rssMiB: number; freeMiB: number; totalMiB: number } | null;
   temperatureC: number | null;
+  /** Processes alive at the last heartbeat; Android's limit on an app's child processes is 32. Missing in older entries. */
+  processes?: number | null;
   workingChats: string[];
   recentEvents: string[];
 }
