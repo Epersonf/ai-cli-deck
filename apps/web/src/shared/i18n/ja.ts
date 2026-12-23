@@ -826,6 +826,7 @@ export const ja: Messages = {
   'ag.revoke': "Revoke",
   'ag.node': "Tailscale node",
   'ag.code': 'このコードをエージェントに送って接続させてください',
+  'ag.waiting': '承認済み。エージェントがこのコードを送るのを待っています。',
   'ag.scope.read': "Read chats, sessions and git",
   'ag.scope.files': "Read files",
   'ag.scope.send': "Send messages and stop chats",

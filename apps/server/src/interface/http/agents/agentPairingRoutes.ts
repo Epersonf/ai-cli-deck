@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { AGENT_SCOPES } from '../../../domain/agents/agentScopes.js';
 import { AskRefused } from '../../../domain/agents/AskRefused.js';
 import { forbidden } from '../../../domain/errors.js';
@@ -41,7 +41,7 @@ export function agentPairingRoutes(app: FastifyInstance, c: Container): void {
     return pairing.statusFor(parseWith(IdParams, request.params).id, node);
   });
 
-  app.post('/api/pairing/requests/:id/code', async (request, reply) => {
+  const confirm = async (request: FastifyRequest, reply: FastifyReply) => {
     const node = nodeOf(request);
     if (!node) throw forbidden('Only a tailnet node can answer a pairing request');
     try {
@@ -50,7 +50,9 @@ export function agentPairingRoutes(app: FastifyInstance, c: Container): void {
       if (error instanceof AskRefused) return reply.code(error.status).send({ error: error.message });
       throw error;
     }
-  });
+  };
+  app.post('/api/pairing/requests/:id/confirm', confirm);
+  app.post('/api/pair/:id/confirm', confirm);
 
   app.get('/api/pairing/agents', () => ({ scopes: AGENT_SCOPES, pending: pairing.pending(), agents: pairing.grants() }));
   app.post('/api/pairing/requests/:id/approve', async (request) => {

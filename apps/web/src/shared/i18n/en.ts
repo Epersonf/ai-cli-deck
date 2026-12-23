@@ -818,6 +818,7 @@ export const en = {
   'ag.revoke': 'Revoke',
   'ag.node': 'Tailscale node',
   'ag.code': 'Send this code to the agent so it can connect',
+  'ag.waiting': 'Approved. Waiting for the agent to send this code.',
   'ag.scope.read': 'Read chats, sessions and git',
   'ag.scope.files': 'Read files',
   'ag.scope.send': 'Send messages and stop chats',

@@ -29,8 +29,14 @@ export function AgentPairingPanel() {
             <p><strong>{ask.name}</strong> — {t('ag.node')}: {ask.node.name} ({ask.node.ip})</p>
             <p className="hint">{t('ag.code')}</p>
             <p className="pair-code" data-testid="pair-code">{ask.code}</p>
-            <AgentScopeBoxes asked={ask.scopes} chosen={scopes} onChange={(next) => setChosen({ ...chosen, [ask.id]: next })} />
-            <button type="button" data-action="approve-agent" onClick={() => void act(() => api.approveAgent(ask.id, scopes))}>{t('ag.approve')}</button>
+            {ask.approvedScopes === null ? (
+              <>
+                <AgentScopeBoxes asked={ask.scopes} chosen={scopes} onChange={(next) => setChosen({ ...chosen, [ask.id]: next })} />
+                <button type="button" data-action="approve-agent" onClick={() => void act(() => api.approveAgent(ask.id, scopes))}>{t('ag.approve')}</button>
+              </>
+            ) : (
+              <p className="notice" data-testid="agent-waiting">{t('ag.waiting')}</p>
+            )}
             <button type="button" data-action="refuse-agent" onClick={() => void act(() => api.refuseAgent(ask.id))}>{t('ag.refuse')}</button>
           </div>
         );

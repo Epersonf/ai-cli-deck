@@ -7,7 +7,7 @@ import { usePairing } from './pairingStore';
 vi.mock('../../shared/api/endpoints', () => ({ api: { agentPairing: vi.fn() } }));
 
 const node = { id: 'n1', name: 'duet', ip: '100.64.0.9' };
-const ask = (id: string) => ({ id, node, name: 'Duet', scopes: ['read' as const], code: '482913', expiresAt: '2026-12-23T12:00:00Z' });
+const ask = (id: string) => ({ id, node, name: 'Duet', scopes: ['read' as const], code: '482913', approvedScopes: null, expiresAt: '2026-12-23T12:00:00Z' });
 const state = (...ids: string[]): AgentPairing => ({ scopes: ['read'], pending: ids.map(ask), agents: [] });
 
 describe('pairing store', () => {

@@ -21,7 +21,8 @@ describe('agent access', () => {
     const { access } = await setup(['read']);
     expect(access.decide(req('GET', '/api/chats', signed('nSTRANGER')))).toMatchObject({ allow: false, status: 403 });
     expect(access.decide(req('POST', '/api/pairing/requests', signed('nSTRANGER')))).toEqual({ allow: true });
-    expect(access.decide(req('POST', '/api/pairing/requests/abc-1/code', signed('nSTRANGER')))).toEqual({ allow: true });
+    expect(access.decide(req('POST', '/api/pairing/requests/abc-1/confirm', signed('nSTRANGER')))).toEqual({ allow: true });
+    expect(access.decide(req('POST', '/api/pair/abc-1/confirm', signed('nSTRANGER')))).toEqual({ allow: true });
   });
 
   it('refuses a missing scope and every unlisted route', async () => {

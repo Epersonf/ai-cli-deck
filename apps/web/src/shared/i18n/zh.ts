@@ -797,6 +797,7 @@ export const zh: Messages = {
   'ag.revoke': "Revoke",
   'ag.node': "Tailscale node",
   'ag.code': '把此代码发给代理以便其连接',
+  'ag.waiting': '已批准。等待代理发送此代码。',
   'ag.scope.read': "Read chats, sessions and git",
   'ag.scope.files': "Read files",
   'ag.scope.send': "Send messages and stop chats",

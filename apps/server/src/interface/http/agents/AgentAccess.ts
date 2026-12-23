@@ -7,7 +7,7 @@ import type { AgentDecision } from './AgentDecision.js';
 import { rememberAgent, rememberNode } from './agentOf.js';
 import { readNode } from './readNode.js';
 
-const PAIRING_ASK = /^(?:POST \/api\/pairing\/requests|GET \/api\/pairing\/requests\/[A-Za-z0-9._-]+|POST \/api\/pairing\/requests\/[A-Za-z0-9._-]+\/code)$/;
+const PAIRING_ASK = /^(?:POST \/api\/pairing\/requests|GET \/api\/pairing\/requests\/[A-Za-z0-9._-]+|POST \/api\/pairing\/requests\/[A-Za-z0-9._-]+\/confirm|POST \/api\/pair\/[A-Za-z0-9._-]+\/confirm)$/;
 const DENIED = { allow: false, status: 401, error: 'Missing or invalid access token' } as const;
 
 /**

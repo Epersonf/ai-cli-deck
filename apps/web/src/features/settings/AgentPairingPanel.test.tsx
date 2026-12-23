@@ -12,7 +12,7 @@ vi.mock('../../shared/api/endpoints', () => ({ api: { agentPairing: vi.fn(), app
 const node = { id: 'nABC', name: 'cloud-vm', ip: '100.64.0.9' };
 const state: AgentPairing = {
   scopes: ['read', 'files', 'send', 'create'],
-  pending: [{ id: 'req1', node, name: 'Duet', scopes: ['read', 'files'], code: '482913', expiresAt: '2026-12-23T12:00:00Z' }],
+  pending: [{ id: 'req1', node, name: 'Duet', scopes: ['read', 'files'], code: '482913', approvedScopes: null, expiresAt: '2026-12-23T12:00:00Z' }],
   agents: [{ node: { id: 'nOLD', name: 'old-vm', ip: '100.64.0.5' }, name: 'Other', scopes: ['read'], approvedAt: '2026-12-23T11:00:00Z' }],
 };
 
@@ -42,6 +42,15 @@ describe('agent pairing panel', () => {
 
   it('shows the six-digit code the owner passes to the agent', async () => {
     const host = await mount();
+    expect(host.querySelector('[data-testid="pair-code"]')?.textContent).toBe('482913');
+  });
+
+  it('after approval waits for the agent code instead of offering approve again', async () => {
+    const first = state.pending[0]!;
+    vi.mocked(api.agentPairing).mockResolvedValue({ ...state, pending: [{ ...first, approvedScopes: ['read'] }] });
+    const host = await mount();
+    expect(host.querySelector('[data-action="approve-agent"]')).toBeNull();
+    expect(host.querySelector('[data-testid="agent-waiting"]')).not.toBeNull();
     expect(host.querySelector('[data-testid="pair-code"]')?.textContent).toBe('482913');
   });
 

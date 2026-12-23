@@ -37,17 +37,33 @@ describe('agent pairing routes', () => {
     const { app, asNode } = await setup();
     const { requestId } = (await app.inject({ method: 'POST', url: '/api/pairing/requests', headers: asNode, payload: { name: 'd', scopes: ['read'] } })).json() as { requestId: string };
     expect((await app.inject({ method: 'POST', url: `/api/pairing/requests/${requestId}/approve`, payload: { scopes: ['read'] } })).json()).toEqual({ paired: false });
-    const wrong = await app.inject({ method: 'POST', url: `/api/pairing/requests/${requestId}/code`, headers: asNode, payload: { code: '000000' } });
+    const wrong = await app.inject({ method: 'POST', url: `/api/pairing/requests/${requestId}/confirm`, headers: asNode, payload: { code: '000000' } });
     expect(wrong.statusCode).toBe(403);
-    const right = await app.inject({ method: 'POST', url: `/api/pairing/requests/${requestId}/code`, headers: asNode, payload: { code: '482913' } });
+    const right = await app.inject({ method: 'POST', url: `/api/pairing/requests/${requestId}/confirm`, headers: asNode, payload: { code: '482913' } });
     expect(right.json()).toMatchObject({ status: 'approved', scopes: ['read'] });
     expect(((await app.inject('/api/pairing/agents')).json() as { agents: unknown[] }).agents).toHaveLength(1);
+  });
+
+  it('also answers on the short /api/pair/:id/confirm path', async () => {
+    const { app, asNode } = await setup();
+    const { requestId } = (await app.inject({ method: 'POST', url: '/api/pairing/requests', headers: asNode, payload: { name: 'd', scopes: ['read'] } })).json() as { requestId: string };
+    await app.inject({ method: 'POST', url: `/api/pairing/requests/${requestId}/approve`, payload: { scopes: ['read'] } });
+    const right = await app.inject({ method: 'POST', url: `/api/pair/${requestId}/confirm`, headers: asNode, payload: { code: '482913' } });
+    expect(right.json()).toMatchObject({ status: 'approved' });
+  });
+
+  it('tells the owner the request was approved and is waiting for the code', async () => {
+    const { app, asNode } = await setup();
+    const { requestId } = (await app.inject({ method: 'POST', url: '/api/pairing/requests', headers: asNode, payload: { name: 'd', scopes: ['read'] } })).json() as { requestId: string };
+    await app.inject({ method: 'POST', url: `/api/pairing/requests/${requestId}/approve`, payload: { scopes: ['read'] } });
+    const owner = (await app.inject('/api/pairing/agents')).json() as { pending: { approvedScopes: string[] | null }[] };
+    expect(owner.pending[0]?.approvedScopes).toEqual(['read']);
   });
 
   it('rejects a code that is not six digits', async () => {
     const { app, asNode } = await setup();
     const { requestId } = (await app.inject({ method: 'POST', url: '/api/pairing/requests', headers: asNode, payload: { name: 'd', scopes: [] } })).json() as { requestId: string };
-    const bad = await app.inject({ method: 'POST', url: `/api/pairing/requests/${requestId}/code`, headers: asNode, payload: { code: '12' } });
+    const bad = await app.inject({ method: 'POST', url: `/api/pairing/requests/${requestId}/confirm`, headers: asNode, payload: { code: '12' } });
     expect(bad.statusCode).toBe(400);
   });
 });
