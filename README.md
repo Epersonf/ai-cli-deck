@@ -321,3 +321,16 @@ Scopes (all denied by default): `read` (providers, chats, titles, sessions, even
 Identity: the Deck listens only on 127.0.0.1. The Tailscale helper runs whois on the real connection and signs the stable node ID, name and IP with a shared secret. The Deck trusts those headers only on loopback connections with the matching secret (constant-time compare), ignores anything the client sends (including `X-Forwarded-For`) and refuses `Tailscale-Funnel-Request`. Risk: a local process that knew the secret could forge an identity; the secret is generated per run and never exposed to chats.
 
 Grants live in `agent-clients.json` (mode 0600) outside workspaces; requests, approvals, revocations and every agent action go to `agent-audit.log`. A recycled client machine is a new node, so pairing must be redone. The Deck token (`x-deck-token`) stays as a documented alternative.
+
+### MCP for paired agents
+
+A paired agent can orchestrate the Deck through MCP, without reading its source: `POST https://DECK-HOST/api/agent-mcp` (stateless Streamable HTTP, over the tailnet, identified by its node like the REST routes). Every paired agent may connect; the tools it sees are the ones its scopes allow, and each tool and parameter describes itself:
+
+| Scope | Tools |
+| --- | --- |
+| `read` | `list_chats`, `get_chat` (events, paged), `get_chat_config`, `list_models` (profiles, models, efforts), `git_status`, `git_diff` |
+| `files` | `list_files`, `read_file` |
+| `send` | `send_message` (accepts `model` and `effort`), `stop_chat` |
+| `create` | `create_chat` (accepts `model` and `effort`; `instructions` also needs `send`) |
+
+There is no tool for secrets, the phone, memory, approvals, deleting or archiving, or the permission mode: a paired agent cannot change `config.mode`, neither through MCP nor through `POST /api/chats/:id/messages` (403). Files that hold secrets are refused by `read_file`, `git_diff` and the REST file and git routes. Every tool call is journaled in `agent-audit.log`.
