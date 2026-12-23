@@ -9,6 +9,8 @@ import type { Container } from '../container.js';
 import { mcpRoutes } from '../mcp/mcpRoute.js';
 import { aiClientApiRoutes } from './routes/aiClientApi.js';
 import { aiClientTokenRoutes } from './routes/aiClientTokens.js';
+import { aiClientLogRoute } from './routes/aiClientLog.js';
+import { HelperOutput } from '../../application/crash/HelperOutput.js';
 import { notifyActionRoutes } from './routes/notifyAction.js';
 import { notifyReplyRoutes } from './routes/notifyReply.js';
 import { eventsSocket } from '../ws/eventsSocket.js';
@@ -108,6 +110,7 @@ export async function createApp(c: Container): Promise<FastifyInstance> {
   mcpRoutes(app, c);
   aiClientApiRoutes(app, c);
   aiClientTokenRoutes(app, c);
+  aiClientLogRoute(app, new HelperOutput(process.env['DECK_TSNET_LOG'] ?? '/tmp/deck-tsnet.log'));
   clientPairingRoutes(app, c);
   agentRoutes(app, c);
   agentMemoryRoutes(app, c);

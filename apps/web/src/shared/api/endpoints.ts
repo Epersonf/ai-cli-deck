@@ -124,6 +124,7 @@ export const api = {
     stage: z.string().optional(),
     elapsedMs: z.number().nonnegative().optional(),
   }), 'GET', '/api/integrations/ai-client', undefined, { signal: AbortSignal.timeout(4000) }),
+  aiClientLog: () => request(z.object({ command: z.string(), lines: z.array(z.string()) }), 'GET', '/api/integrations/ai-client/log'),
   enableAiClientLink: () => request(z.object({
     state: AiClientStateSchema,
     url: z.string().nullable(),
@@ -177,7 +178,7 @@ export const api = {
       `${session(sessionId)}/images/${enc(imageId)}`,
     ),
   createSession: (body: CreateSessionBodyInput) =>
-    request(SessionSchema, 'POST', '/api/sessions', body),
+    request(SessionSchema, 'POST', '/api/sessions', body, { signal: AbortSignal.timeout(20000) }),
   openSide: (id: string) => request(SessionSchema, 'POST', `${session(id)}/side`, {}),
   renameSession: (id: string, name: string | null) =>
     request(SessionSchema, 'PATCH', session(id), { name }),

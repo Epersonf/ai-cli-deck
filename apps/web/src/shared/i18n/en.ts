@@ -806,6 +806,7 @@ export const en = {
   'ai.viewLog': "View log",
   'ai.logTitle': "Connection log",
   'ai.logEmpty': "No events recorded yet.",
+  'ai.terminalTitle': "Helper terminal",
   'ai.copyLink': "Copy link",
   'ai.linkCopied': "Link copied",
   'integrations.none': "No real integrations are currently available.",

@@ -7,7 +7,7 @@ import { getToken } from '../../shared/api/token';
 import { AIClientConnection } from './AIClientConnection';
 
 vi.mock('../../shared/api/endpoints', () => ({ api: {
-  aiClientStatus: vi.fn(), reconnectAiClientLink: vi.fn(), enableAiClientLink: vi.fn(), disableAiClientLink: vi.fn(),
+  aiClientStatus: vi.fn(), aiClientLog: vi.fn().mockResolvedValue({ command: '/opt/deck-tsnet', lines: [] }), reconnectAiClientLink: vi.fn(), enableAiClientLink: vi.fn(), disableAiClientLink: vi.fn(),
 } }));
 vi.mock('../../shared/api/token', () => ({ getToken: vi.fn() }));
 
@@ -42,6 +42,21 @@ describe('AI client settings', () => {
     expect(copied).toBe('current-deck-token');
     expect(host.textContent).not.toContain('current-deck-token');
     await act(async () => root.unmount());
+  });
+
+  it('keeps polling while the state stays starting until the link is ready', async () => {
+    vi.useFakeTimers();
+    const starting = { enabled: true, state: 'starting' as const, url: null, loginUrl: null, stage: 'helper-starting', elapsedMs: 1 };
+    vi.mocked(api.aiClientStatus)
+      .mockResolvedValueOnce(starting).mockResolvedValueOnce({ ...starting, elapsedMs: 2 }).mockResolvedValueOnce({ ...starting, elapsedMs: 3 })
+      .mockResolvedValue({ enabled: true, state: 'ready', url: 'https://deck.example.ts.net', loginUrl: null, stage: 'connected' });
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    await act(async () => root.render(<AIClientConnection />));
+    for (let step = 0; step < 4; step += 1) await act(async () => { await vi.advanceTimersByTimeAsync(1600); });
+    expect(host.querySelector('code')?.textContent).toBe('https://deck.example.ts.net');
+    await act(async () => root.unmount());
+    vi.useRealTimers();
   });
 
   it('shows connected with a copyable link and keeps log lines out of the main screen', async () => {

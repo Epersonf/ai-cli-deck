@@ -811,6 +811,7 @@ export const ru: Messages = {
   'ai.viewLog': "View log",
   'ai.logTitle': "Connection log",
   'ai.logEmpty': "No events recorded yet.",
+  'ai.terminalTitle': "Терминал помощника",
   'ai.copyLink': "Copy link",
   'ai.linkCopied': "Link copied",
   'integrations.none': "No real integrations are currently available.",

@@ -1,6 +1,7 @@
 import { useT } from '../../shared/i18n/store';
 import type { MessageKey } from '../../shared/i18n/en';
 import { ModalTitle } from '../../shared/ui/ModalTitle';
+import { HelperTerminalLog } from './HelperTerminalLog';
 
 export interface LogEntry {
   at: string;
@@ -29,6 +30,7 @@ export function AIClientLogDialog({ entries, onClose }: { entries: readonly LogE
             ))}
           </ol>
         )}
+        <HelperTerminalLog />
       </div>
     </div>
   );

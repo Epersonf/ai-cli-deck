@@ -822,6 +822,7 @@ export const pt: Messages = {
   'ai.viewLog': "Ver log",
   'ai.logTitle': "Log da conexão",
   'ai.logEmpty': "Nenhum evento registrado ainda.",
+  'ai.terminalTitle': "Terminal do helper",
   'ai.copyLink': "Copiar link",
   'ai.linkCopied': "Link copiado",
   'integrations.none': "Nenhuma integração real disponível no momento.",

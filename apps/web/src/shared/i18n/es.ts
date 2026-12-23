@@ -822,6 +822,7 @@ export const es: Messages = {
   'ai.viewLog': "View log",
   'ai.logTitle': "Connection log",
   'ai.logEmpty': "No events recorded yet.",
+  'ai.terminalTitle': "Terminal del helper",
   'ai.copyLink': "Copy link",
   'ai.linkCopied': "Link copied",
   'integrations.none': "No real integrations are currently available.",

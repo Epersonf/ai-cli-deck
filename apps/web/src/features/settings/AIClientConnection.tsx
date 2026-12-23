@@ -57,7 +57,7 @@ export function AIClientConnection() {
       });
     }, 1500);
     return () => window.clearTimeout(timer);
-  }, [status?.state, status?.stage, t]);
+  }, [status, t]);
 
   const enable = async () => {
     try { setStatus((current) => current ? { ...current, state: 'starting', enabled: true } : current); setStatus({ enabled: true, ...await api.enableAiClientLink() }); setError(''); }
