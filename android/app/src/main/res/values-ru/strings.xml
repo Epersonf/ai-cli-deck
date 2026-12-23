@@ -121,4 +121,14 @@
     <string name="cap_calendar">Календарь</string>
     <string name="cap_calendar_hint">Читать и добавлять события (каждое использование требует вашего нажатия «Разрешить»).</string>
     <string name="network_privacy_hint">Сервер Deck доступен только на этом телефоне. Для удалённого доступа включите частное подключение Tailscale в настройках Deck.</string>
+    <string name="section_child_process">Несколько чатов одновременно</string>
+    <string name="child_process_option">Disable child process restrictions</string>
+    <string name="child_process_why">Android завершает дочерние процессы приложения, когда их больше 32. Deck и каждый открытый чат считаются, поэтому несколько чатов одновременно могут уронить всё. Ограничение снимается в параметрах разработчика.</string>
+    <string name="child_process_steps">1. Откройте параметры разработчика (если их нет: Настройки > О телефоне > Сведения о ПО, затем 7 раз нажмите «Номер сборки»).\n2. Найдите «%1$s» (точная формулировка зависит от языка) и включите.\n3. Вернитесь сюда: состояние ниже должно показать, что ограничение снято. Проверьте ещё раз после перезагрузки телефона.</string>
+    <string name="child_process_open">Открыть параметры разработчика</string>
+    <string name="child_process_active">Ограничение АКТИВНО: чаты могут падать, когда работает несколько сразу. Выполните шаги выше.</string>
+    <string name="child_process_lifted">Ограничение снято: чаты будут падать реже.</string>
+    <string name="child_process_unknown">Не удалось прочитать состояние на этом телефоне (значение: %1$s). Если вы уже включили опцию, скорее всего всё в порядке.</string>
+    <string name="child_process_empty">пусто</string>
+    <string name="child_process_no_dev">Параметры разработчика пока недоступны: откройте «О телефоне» и 7 раз нажмите «Номер сборки».</string>
 </resources>

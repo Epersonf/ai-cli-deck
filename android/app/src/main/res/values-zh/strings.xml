@@ -121,4 +121,14 @@
     <string name="cap_calendar">日历</string>
     <string name="cap_calendar_hint">读取并添加日程（每次使用都需要你点按“允许”）。</string>
     <string name="network_privacy_hint">Deck 服务器仅在此手机上监听。若要远程访问，请在 Deck 设置中启用 Tailscale 专用连接。</string>
+    <string name="section_child_process">同时运行多个聊天</string>
+    <string name="child_process_option">Disable child process restrictions</string>
+    <string name="child_process_why">Android 会在应用的子进程超过 32 个时将其终止。Deck 和每个打开的聊天都会计入，因此同时运行多个聊天可能让全部崩溃。可在开发者选项中解除该限制。</string>
+    <string name="child_process_steps">1. 打开开发者选项（如果没有：设置 > 关于手机 > 软件信息，连续点按 7 次“版本号”）。\n2. 找到“%1$s”（具体文字因语言而异）并打开。\n3. 回到这里：下方状态应显示限制已解除。重启手机后请再检查一次。</string>
+    <string name="child_process_open">打开开发者选项</string>
+    <string name="child_process_active">限制已启用：同时运行多个聊天时可能掉线。请按上面的步骤操作。</string>
+    <string name="child_process_lifted">限制已解除：聊天不太容易掉线。</string>
+    <string name="child_process_unknown">无法在此手机上读取状态（读取值：%1$s）。如果你已打开该选项，通常没有问题。</string>
+    <string name="child_process_empty">空</string>
+    <string name="child_process_no_dev">开发者选项尚不可用：打开“关于手机”，连续点按 7 次“版本号”。</string>
 </resources>

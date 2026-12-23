@@ -23,6 +23,7 @@ class SettingsActivity : Activity() {
     private lateinit var auto: Switch
     private lateinit var verbose: Switch
     private lateinit var phone: PhoneAccessCard
+    private lateinit var childProcess: ChildProcessCard
 
     override fun attachBaseContext(base: Context) = super.attachBaseContext(Lang.wrap(base))
 
@@ -35,11 +36,18 @@ class SettingsActivity : Activity() {
         col.addView(Ui.heading(this, getString(R.string.section_settings), 22f))
         col.addView(networkCard())
         col.addView(behaviorCard())
+        childProcess = ChildProcessCard(this)
+        col.addView(childProcess.view)
         phone = PhoneAccessCard(this, env)
         col.addView(phone.view)
         col.addView(Ui.button(this, getString(R.string.setting_save), primary = true) { save() }
             .also { it.layoutParams = Ui.lp(top = 16) })
         setContentView(ScrollView(this).apply { addView(col) })
+    }
+
+    override fun onResume() {
+        super.onResume()
+        childProcess.refresh()
     }
 
     private fun networkCard(): LinearLayout {

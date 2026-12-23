@@ -121,4 +121,14 @@
     <string name="cap_calendar">Calendario</string>
     <string name="cap_calendar_hint">Leggere e aggiungere eventi (ogni uso richiede il tuo tocco su Consenti).</string>
     <string name="network_privacy_hint">Il server Deck ascolta solo su questo telefono. Attiva il collegamento privato Tailscale nelle impostazioni di Deck per l’accesso remoto.</string>
+    <string name="section_child_process">Più chat insieme</string>
+    <string name="child_process_option">Disable child process restrictions</string>
+    <string name="child_process_why">Android chiude i processi figli di un\'app oltre i 32. Il Deck e ogni chat aperta contano, quindi più chat insieme possono far cadere tutto. Il limite si toglie nelle Opzioni sviluppatore.</string>
+    <string name="child_process_steps">1. Apri le Opzioni sviluppatore (se mancano: Impostazioni > Informazioni sul telefono > Informazioni sul software, poi tocca 7 volte Numero build).\n2. Cerca «%1$s» (il testo esatto dipende dalla lingua) e attivala.\n3. Torna qui: lo stato qui sotto deve dire che la restrizione è tolta. Ricontrolla dopo aver riavviato il telefono.</string>
+    <string name="child_process_open">Apri Opzioni sviluppatore</string>
+    <string name="child_process_active">Restrizione ATTIVA: le chat possono cadere quando più girano insieme. Segui i passaggi sopra.</string>
+    <string name="child_process_lifted">Restrizione tolta: le chat cadono con minore probabilità.</string>
+    <string name="child_process_unknown">Impossibile leggere lo stato su questo telefono (lettura: %1$s). Se hai già attivato l\'opzione, probabilmente va bene.</string>
+    <string name="child_process_empty">vuoto</string>
+    <string name="child_process_no_dev">Le Opzioni sviluppatore non sono ancora disponibili: apri Informazioni sul telefono e tocca 7 volte Numero build.</string>
 </resources>

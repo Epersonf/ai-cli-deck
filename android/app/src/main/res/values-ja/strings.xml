@@ -121,4 +121,14 @@
     <string name="cap_calendar">カレンダー</string>
     <string name="cap_calendar_hint">予定の読み取りと追加（使うたびに「許可」のタップが必要）。</string>
     <string name="network_privacy_hint">Deck サーバーはこの端末上でのみ待ち受けます。リモートアクセスには Deck 設定で Tailscale のプライベート接続を有効にしてください。</string>
+    <string name="section_child_process">複数チャットの同時実行</string>
+    <string name="child_process_option">Disable child process restrictions</string>
+    <string name="child_process_why">Android はアプリの子プロセスが32を超えると停止します。Deck と開いている各チャットが数に入るため、複数のチャットを同時に動かすと全体が落ちることがあります。制限は開発者向けオプションで解除します。</string>
+    <string name="child_process_steps">1. 開発者向けオプションを開きます（表示されない場合：設定 > 端末情報 > ソフトウェア情報 で「ビルド番号」を7回タップ）。\n2. 「%1$s」（正確な表記は言語により異なります）を探してオンにします。\n3. ここに戻ると、下の状態に制限が解除されたと表示されるはずです。端末を再起動した後にもう一度確認してください。</string>
+    <string name="child_process_open">開発者向けオプションを開く</string>
+    <string name="child_process_active">制限が有効: 複数のチャットを同時に動かすと落ちることがあります。上の手順に従ってください。</string>
+    <string name="child_process_lifted">制限は解除されています: チャットが落ちにくくなります。</string>
+    <string name="child_process_unknown">この端末では状態を読み取れませんでした（読み取り値: %1$s）。すでにオプションをオンにしている場合は、おそらく問題ありません。</string>
+    <string name="child_process_empty">空</string>
+    <string name="child_process_no_dev">開発者向けオプションはまだ使えません。端末情報を開き、ビルド番号を7回タップしてください。</string>
 </resources>

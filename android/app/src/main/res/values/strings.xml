@@ -148,4 +148,14 @@
     <string name="upd_current">CLI Deck is up to date (%1$s).</string>
     <string name="upd_check_failed">Update check failed: %1$s</string>
     <string name="phone_ask_install">Install the CLI Deck APK at %1$s? Android will ask you to confirm again.</string>
+    <string name="section_child_process">Many chats at once</string>
+    <string name="child_process_option">Disable child process restrictions</string>
+    <string name="child_process_why">Android stops an app\'s child processes once there are more than 32. The Deck and every open chat count, so several chats at once can bring everything down. Lifting the limit is done in Developer options.</string>
+    <string name="child_process_steps">1. Open Developer options (if it is missing: Settings > About phone > Software information, then tap Build number 7 times).\n2. Find “%1$s” and turn it on.\n3. Come back here: the state below should say the restriction is lifted. Check again after restarting the phone.</string>
+    <string name="child_process_open">Open Developer options</string>
+    <string name="child_process_active">Restriction ACTIVE: chats may drop when several run at once. Follow the steps above.</string>
+    <string name="child_process_lifted">Restriction lifted: chats are less likely to drop.</string>
+    <string name="child_process_unknown">Could not read the state on this phone (reading: %1$s). If you already turned the option on, it is probably fine.</string>
+    <string name="child_process_empty">empty</string>
+    <string name="child_process_no_dev">Developer options are not available yet: open About phone and tap Build number 7 times.</string>
 </resources>

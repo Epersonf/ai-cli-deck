@@ -147,4 +147,14 @@
     <string name="upd_current">O CLI Deck está atualizado (%1$s).</string>
     <string name="upd_check_failed">Falha ao verificar atualizações: %1$s</string>
     <string name="phone_ask_install">Instalar o APK do CLI Deck em %1$s? O Android pedirá confirmação de novo.</string>
+    <string name="section_child_process">Vários chats ao mesmo tempo</string>
+    <string name="child_process_option">Desativar restrições de processo secundário</string>
+    <string name="child_process_why">O Android encerra os processos filhos de um app quando passam de 32. O Deck e cada chat aberto contam, então vários chats ao mesmo tempo podem derrubar tudo. Para liberar o limite, use as Opções do desenvolvedor.</string>
+    <string name="child_process_steps">1. Abra as Opções do desenvolvedor (se não aparecer: Configurações > Sobre o telefone > Informações do software e toque 7 vezes em Número da versão).\n2. Procure “%1$s” e ligue.\n3. Volte aqui: o estado abaixo deve indicar que a restrição foi liberada. Confira de novo depois de reiniciar o celular.</string>
+    <string name="child_process_open">Abrir Opções do desenvolvedor</string>
+    <string name="child_process_active">Restrição ATIVA: os chats podem cair quando vários rodam juntos. Siga o passo a passo acima.</string>
+    <string name="child_process_lifted">Restrição liberada: é menos provável que os chats caiam.</string>
+    <string name="child_process_unknown">Não consegui ler o estado neste celular (leitura: %1$s). Se você já ligou a opção, provavelmente está tudo certo.</string>
+    <string name="child_process_empty">vazio</string>
+    <string name="child_process_no_dev">As Opções do desenvolvedor ainda não estão disponíveis: abra Sobre o telefone e toque 7 vezes em Número da versão.</string>
 </resources>

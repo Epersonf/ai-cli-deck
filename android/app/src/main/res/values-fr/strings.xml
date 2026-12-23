@@ -121,4 +121,14 @@
     <string name="cap_calendar">Agenda</string>
     <string name="cap_calendar_hint">Lire et ajouter des événements (chaque usage exige votre appui sur Autoriser).</string>
     <string name="network_privacy_hint">Le serveur Deck écoute uniquement sur ce téléphone. Activez le lien privé Tailscale dans les paramètres de Deck pour l’accès distant.</string>
+    <string name="section_child_process">Plusieurs chats à la fois</string>
+    <string name="child_process_option">Disable child process restrictions</string>
+    <string name="child_process_why">Android arrête les processus enfants d\'une appli au-delà de 32. Le Deck et chaque chat ouvert comptent, donc plusieurs chats à la fois peuvent tout faire tomber. La limite se lève dans les Options pour les développeurs.</string>
+    <string name="child_process_steps">1. Ouvrez les Options pour les développeurs (si absentes : Paramètres > À propos du téléphone > Informations sur le logiciel, puis touchez 7 fois Numéro de build).\n2. Cherchez « %1$s » (le libellé exact dépend de la langue) et activez-la.\n3. Revenez ici : l\'état ci-dessous doit indiquer que la restriction est levée. Vérifiez à nouveau après un redémarrage du téléphone.</string>
+    <string name="child_process_open">Ouvrir les Options pour les développeurs</string>
+    <string name="child_process_active">Restriction ACTIVE : les chats peuvent tomber quand plusieurs tournent ensemble. Suivez les étapes ci-dessus.</string>
+    <string name="child_process_lifted">Restriction levée : les chats risquent moins de tomber.</string>
+    <string name="child_process_unknown">Impossible de lire l\'état sur ce téléphone (lecture : %1$s). Si vous avez déjà activé l\'option, tout va probablement bien.</string>
+    <string name="child_process_empty">vide</string>
+    <string name="child_process_no_dev">Les Options pour les développeurs ne sont pas encore disponibles : ouvrez À propos du téléphone et touchez 7 fois Numéro de build.</string>
 </resources>
