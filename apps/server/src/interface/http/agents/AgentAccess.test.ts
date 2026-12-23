@@ -60,4 +60,10 @@ describe('agent access', () => {
     expect(access.decide(req('POST', '/api/agent-mcp', signed('nSTRANGER')))).toMatchObject({ allow: false, status: 403 });
     expect(access.decide(req('GET', '/api/agent-mcp', signed('nPAIRED')))).toMatchObject({ allow: false, status: 403 });
   });
+
+  it('keeps secret files out of a git diff for a read-only agent too', async () => {
+    const { access } = await setup(['read']);
+    expect(access.decide(req('GET', '/api/chats/c1/git/diff?path=app/.env', signed('nPAIRED')))).toMatchObject({ allow: false, status: 403 });
+    expect(access.decide(req('GET', '/api/chats/c1/git/diff?path=src/a.ts', signed('nPAIRED')))).toEqual({ allow: true });
+  });
 });

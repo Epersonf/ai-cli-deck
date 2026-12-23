@@ -34,7 +34,7 @@ export class AgentAccess {
     // The MCP endpoint is open to every paired agent; the tools it offers are the ones its scopes allow.
     const mcp = route === `POST ${AGENT_MCP_PATH}`;
     if (!mcp && (scope === null || !grant.scopes.includes(scope))) return { allow: false, status: 403, error: 'Scope not granted' };
-    if (scope === 'files' && this.readsSecret(request)) return { allow: false, status: 403, error: 'Secret files are never readable by agents' };
+    if (scope !== null && this.readsSecret(request)) return { allow: false, status: 403, error: 'Secret files are never readable by agents' };
     if (!this.limiter.consume(`agent:${node.id}`)) return { allow: false, status: 429, error: 'Rate limit exceeded' };
     rememberAgent(request, grant);
     return { allow: true };
