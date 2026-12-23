@@ -96,7 +96,7 @@ export class TurnRunner {
   }
 
   finished(): void {
-    this.slot.drop();
+    this.slot.endTurn();
     this.current = null;
   }
 

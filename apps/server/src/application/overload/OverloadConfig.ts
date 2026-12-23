@@ -1,7 +1,7 @@
 import { DEFAULT_SCHEDULING_ALGORITHM } from '../SchedulingAlgorithm.js';
 import { DEFAULT_SCHEDULING_GRANULARITY } from '../SchedulingGranularity.js';
 import type { ChatOverloadSettings } from './ChatOverloadSettings.js';
-import { OVERLOAD_MESSAGES as M } from './overloadMessages.js';
+import { isWithin, stricter } from './isWithin.js';
 import { OVERLOAD_LIMITS as L } from './overloadLimits.js';
 import { OverloadFile } from './OverloadFile.js';
 import type { OverloadSettings } from './OverloadSettings.js';
@@ -31,7 +31,7 @@ export class OverloadConfig {
   chat(chatId: string): ChatOverloadSettings {
     const own = this.perChat.get(chatId) ?? {};
     const g = this.current;
-    return { maxConcurrentTurns: own.maxConcurrentTurns ?? 1, temperatureLimitC: own.temperatureLimitC ?? g.temperatureLimitC, memoryBudgetMiB: own.memoryBudgetMiB ?? g.memoryPerChatMiB, memoryLimitMiB: own.memoryLimitMiB ?? g.chatMemoryLimitMiB, cpuLimitPercent: own.cpuLimitPercent ?? g.chatCpuLimitPercent };
+    return { maxConcurrentTurns: own.maxConcurrentTurns ?? 1, temperatureLimitC: own.temperatureLimitC === undefined ? g.temperatureLimitC : own.temperatureLimitC, memoryBudgetMiB: own.memoryBudgetMiB === undefined ? g.memoryPerChatMiB : own.memoryBudgetMiB, memoryLimitMiB: own.memoryLimitMiB === undefined ? g.chatMemoryLimitMiB : own.memoryLimitMiB, cpuLimitPercent: own.cpuLimitPercent === undefined ? g.chatCpuLimitPercent : own.cpuLimitPercent };
   }
 
   audit(): ResourceAuditEntry[] { return this.changes.map((entry) => structuredClone(entry)); }
@@ -53,18 +53,18 @@ export class OverloadConfig {
     const next = { ...this.current, ...patch };
     validateOverloadSettings(next);
     const before = this.settings();
-    this.current = { ...next, temperatureLimitC: Math.round(next.temperatureLimitC * 10) / 10 };
+    this.current = { ...next, temperatureLimitC: next.temperatureLimitC === null ? null : Math.round(next.temperatureLimitC * 10) / 10 };
     this.normalize(actor);
     this.record(actor, 'global', 'global', before, this.settings());
     await this.save();
   }
 
   async updateChat(chatId: string, patch: Partial<ChatOverloadSettings>, actor: Actor): Promise<ChatOverloadSettings> {
-    if (!/^[A-Za-z0-9._-]{1,128}$/.test(chatId)) throw new Error(M.invalidChatId);
+    if (!/^[A-Za-z0-9._-]{1,128}$/.test(chatId)) throw new Error('Invalid chat id');
     const before = this.chat(chatId);
     const next = { ...before, ...validateChatPatch(patch) };
     const g = this.current;
-    if (next.maxConcurrentTurns > g.maxConcurrentChats || next.temperatureLimitC > g.temperatureLimitC || next.memoryBudgetMiB > g.memoryPerChatMiB || next.memoryLimitMiB > g.chatMemoryLimitMiB || next.cpuLimitPercent > g.chatCpuLimitPercent) throw new Error(M.chatAboveGeneral);
+    if (next.maxConcurrentTurns > g.maxConcurrentChats || !isWithin(next.temperatureLimitC, g.temperatureLimitC) || !isWithin(next.memoryBudgetMiB, g.memoryPerChatMiB) || !isWithin(next.memoryLimitMiB, g.chatMemoryLimitMiB) || !isWithin(next.cpuLimitPercent, g.chatCpuLimitPercent)) throw new Error('Chat limits cannot exceed the global limit');
     this.perChat.set(chatId, next);
     this.record(actor, 'chat', chatId, before, next);
     await this.save();
@@ -76,7 +76,7 @@ export class OverloadConfig {
     const g = this.current;
     for (const [chatId, value] of this.perChat) {
       const before = this.chat(chatId);
-      const next = { maxConcurrentTurns: Math.min(value.maxConcurrentTurns ?? 1, g.maxConcurrentChats), temperatureLimitC: Math.min(value.temperatureLimitC ?? g.temperatureLimitC, g.temperatureLimitC), memoryBudgetMiB: Math.min(value.memoryBudgetMiB ?? g.memoryPerChatMiB, g.memoryPerChatMiB), memoryLimitMiB: Math.min(value.memoryLimitMiB ?? g.chatMemoryLimitMiB, g.chatMemoryLimitMiB), cpuLimitPercent: Math.min(value.cpuLimitPercent ?? g.chatCpuLimitPercent, g.chatCpuLimitPercent) };
+      const next = { maxConcurrentTurns: Math.min(value.maxConcurrentTurns ?? 1, g.maxConcurrentChats), temperatureLimitC: stricter(before.temperatureLimitC, g.temperatureLimitC), memoryBudgetMiB: stricter(before.memoryBudgetMiB, g.memoryPerChatMiB), memoryLimitMiB: stricter(before.memoryLimitMiB, g.chatMemoryLimitMiB), cpuLimitPercent: stricter(before.cpuLimitPercent, g.chatCpuLimitPercent) };
       if (JSON.stringify(before) === JSON.stringify(next)) continue;
       this.perChat.set(chatId, next);
       if (actor) this.record(actor, 'chat', chatId, before, next);

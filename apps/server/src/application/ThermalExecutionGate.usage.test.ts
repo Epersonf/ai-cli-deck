@@ -10,8 +10,8 @@ describe('gate chat limits and granularity', () => {
     const gate = new ThermalExecutionGate(2, null, undefined, () => 32 * GIB);
     await gate.setSettings({ schedulingGranularity: 'command', chatMemoryLimitMiB: 1024, chatCpuLimitPercent: 60 }, 'external-ai-client');
     expect(gate.settings()).toMatchObject({ schedulingGranularity: 'command', chatMemoryLimitMiB: 1024, chatCpuLimitPercent: 60 });
-    await expect(gate.setSettings({ chatCpuLimitPercent: 1 }, 'deck-ui')).rejects.toThrow('limite de CPU');
-    await expect(gate.setSettings({ schedulingGranularity: 'nope' as never }, 'deck-ui')).rejects.toThrow('unidade do round-robin');
+    await expect(gate.setSettings({ chatCpuLimitPercent: 1 }, 'deck-ui')).rejects.toThrow('CPU limit');
+    await expect(gate.setSettings({ schedulingGranularity: 'nope' as never }, 'deck-ui')).rejects.toThrow('granularity');
   });
   it('a chat over its RAM limit waits instead of being stopped, and runs once it falls under', async () => {
     const gate = new ThermalExecutionGate(2, null, undefined, () => 32 * GIB);
@@ -34,7 +34,7 @@ describe('gate chat limits and granularity', () => {
     await gate.setSettings({ chatMemoryLimitMiB: 1024 }, 'deck-ui');
     await gate.setChatSettings('a', { memoryLimitMiB: 256 }, 'deck-ui');
     expect(gate.chatSettings('a').memoryLimitMiB).toBe(256);
-    await expect(gate.setChatSettings('a', { memoryLimitMiB: 2048 }, 'deck-ui')).rejects.toThrow('não podem passar');
+    await expect(gate.setChatSettings('a', { memoryLimitMiB: 2048 }, 'deck-ui')).rejects.toThrow('cannot exceed');
     let got = false;
     void gate.acquire(undefined, 'a').then(() => { got = true; });
     await flush();

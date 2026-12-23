@@ -7,14 +7,14 @@ export class HostLoad {
   cpuPercent: number | null = null;
   private sample: { total: number; idle: number; at: number } | null = null;
 
-  observeTemperature(value: number | null, limitC: number): void {
+  observeTemperature(value: number | null, limitC: number | null): void {
     this.temperatureC = value !== null && Number.isFinite(value) && value > 0 && value < 100 ? value : null;
     this.recheck(limitC);
   }
 
   /** Pauses at the limit and resumes one degree below it. */
-  recheck(limitC: number): void {
-    if (this.temperatureC === null) { this.hot = false; return; }
+  recheck(limitC: number | null): void {
+    if (this.temperatureC === null || limitC === null) { this.hot = false; return; }
     if (!this.hot && this.temperatureC >= limitC) this.hot = true;
     else if (this.hot && this.temperatureC <= limitC - 1) this.hot = false;
   }

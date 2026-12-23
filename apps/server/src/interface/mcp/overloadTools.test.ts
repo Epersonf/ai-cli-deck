@@ -28,7 +28,7 @@ describe('MCP overload controls', () => {
     };
     expect(status.settings.maxConcurrentChats).toBe(1);
     expect(status.queue).toMatchObject([{ chatId: 'chat-waiting' }]);
-    expect(status.queueReason).toBe('Aguardando uma vaga de concorrência (limite 1).');
+    expect(status.queueReason).toBe('Waiting for a concurrency slot (limit 1).');
 
     activeRelease();
     (await queued)();

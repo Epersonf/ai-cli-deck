@@ -6,7 +6,7 @@ interface EligibilityInput {
   activeForChat: number;
   temperatureC: number | null;
   availableMiB: number;
-  reserveMiB: number;
+  reserveMiB: number | null;
   used: ChatUsage | null;
 }
 
@@ -14,7 +14,7 @@ interface EligibilityInput {
 export function isEligible(input: EligibilityInput): boolean {
   const { chat, used } = input;
   if (input.activeForChat >= chat.maxConcurrentTurns) return false;
-  if (input.temperatureC !== null && input.temperatureC >= chat.temperatureLimitC) return false;
-  if (used && (used.memoryMiB >= chat.memoryLimitMiB || used.cpuPercent >= chat.cpuLimitPercent)) return false;
-  return input.availableMiB >= input.reserveMiB + chat.memoryBudgetMiB;
+  if (input.temperatureC !== null && chat.temperatureLimitC !== null && input.temperatureC >= chat.temperatureLimitC) return false;
+  if (used && ((chat.memoryLimitMiB !== null && used.memoryMiB >= chat.memoryLimitMiB) || (chat.cpuLimitPercent !== null && used.cpuPercent >= chat.cpuLimitPercent))) return false;
+  return input.availableMiB >= (input.reserveMiB ?? 0) + (chat.memoryBudgetMiB ?? 0);
 }

@@ -2,7 +2,7 @@ import type { OverloadSettings } from './OverloadSettings.js';
 
 export interface ThermalSnapshot {
   temperatureC: number | null;
-  thresholdC: number;
+  thresholdC: number | null;
   activeChats: number;
   queuedChats: number;
   queue: Array<{ chatId: string | null; position: number; queuedAt: string; waitingMs: number }>;

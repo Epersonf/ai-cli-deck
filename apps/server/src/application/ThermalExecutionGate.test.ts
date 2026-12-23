@@ -28,7 +28,7 @@ describe('chat resource gate', () => {
     const state = gate.snapshot();
     expect(state.maxConcurrentChats).toBe(10);
     expect(state.effectiveConcurrentChats).toBe(2);
-    expect(state.limitReason).toContain('Rodando 2 de 10 configurados');
+    expect(state.limitReason).toContain('Running 2 of the configured 10');
     const roomy = new ThermalExecutionGate(10, null, undefined, () => 32 * 1024 * 1024 * 1024).snapshot();
     expect(roomy).toMatchObject({ maxConcurrentChats: 10, effectiveConcurrentChats: 10, limitReason: null });
   });
@@ -50,7 +50,7 @@ describe('chat resource gate', () => {
     const gate = new ThermalExecutionGate(1, null, undefined, () => 4 * 1024 * 1024 * 1024);
     const active = await gate.acquire(undefined, 'chat-a');
     const waiting = gate.acquire(undefined, 'chat-b');
-    expect(gate.snapshot()).toMatchObject({ activeChats: 1, queuedChats: 1, queueReason: 'Aguardando uma vaga de concorrência (limite 1).' });
+    expect(gate.snapshot()).toMatchObject({ activeChats: 1, queuedChats: 1, queueReason: 'Waiting for a concurrency slot (limit 1).' });
     active();
     const release = await waiting;
     release();
@@ -163,7 +163,7 @@ describe('chat resource gate', () => {
     const waiting = gate.acquire(abort.signal);
     abort.abort();
     await expect(waiting).rejects.toThrow('cancelled');
-    await expect(gate.setThreshold(60)).rejects.toThrow('entre 35 e 50');
+    await expect(gate.setThreshold(60)).rejects.toThrow('between 35 and 50');
     await rm(dir, { recursive: true, force: true });
   });
 
@@ -172,7 +172,7 @@ describe('chat resource gate', () => {
     const gate = new ThermalExecutionGate(4, null, join(dir, 'overload.json'), () => 3_000_000_000);
     await gate.setSettings({ maxConcurrentChats: 3, temperatureLimitC: 41, memoryReserveMiB: 1200, memoryPerChatMiB: 700, cpuPausePercent: 90 }, 'external-ai-client');
     expect(gate.snapshot().settings).toMatchObject({ maxConcurrentChats: 3, temperatureLimitC: 41, memoryReserveMiB: 1200, memoryPerChatMiB: 700, cpuPausePercent: 90 });
-    await expect(gate.setSettings({ maxConcurrentChats: 99 }, 'deck-ui')).rejects.toThrow('entre 1 e 32');
+    await expect(gate.setSettings({ maxConcurrentChats: 99 }, 'deck-ui')).rejects.toThrow('between 1 and 32');
     const restored = new ThermalExecutionGate(4, null, join(dir, 'overload.json'), () => 3_000_000_000);
     await restored.restore();
     expect(restored.snapshot().settings.maxConcurrentChats).toBe(3);
@@ -184,7 +184,7 @@ describe('chat resource gate', () => {
   it('enforces per-chat settings under global ceilings and applies the chat temperature limit', async () => {
     const gate = new ThermalExecutionGate(3, null, undefined, () => 3_000_000_000);
     await gate.setSettings({ temperatureLimitC: 45, maxConcurrentChats: 3 }, 'deck-ui');
-    await expect(gate.setChatSettings('chat-a', { temperatureLimitC: 46 }, 'external-ai-client')).rejects.toThrow('não podem passar do limite geral');
+    await expect(gate.setChatSettings('chat-a', { temperatureLimitC: 46 }, 'external-ai-client')).rejects.toThrow('cannot exceed the global limit');
     await gate.setChatSettings('chat-a', { temperatureLimitC: 38, maxConcurrentTurns: 1, memoryBudgetMiB: 400 }, 'external-ai-client');
     gate.observeTemperature(39);
     let chatStarted = false;

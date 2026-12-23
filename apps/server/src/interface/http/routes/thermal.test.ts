@@ -91,3 +91,17 @@ describe('thermal resource settings', () => {
     expect(JSON.stringify(audit.json())).not.toContain('token-value');
   });
 });
+
+describe('removing limits over the API', () => {
+  it('answers 200, not 400, when temperature, memory and CPU limits are removed', async () => {
+    const server = Fastify();
+    servers.push(server);
+    registerErrorHandler(server);
+    const gate = new ThermalExecutionGate(1, null, undefined, () => 3_000_000_000);
+    thermalRoutes(server, gate);
+    const none = { temperatureLimitC: null, memoryReserveMiB: null, memoryPerChatMiB: null, cpuPausePercent: null, chatMemoryLimitMiB: null, chatCpuLimitPercent: null };
+    const response = await server.inject({ method: 'PUT', url: '/api/resources/performance', payload: { maxConcurrentChats: 1, ...none } });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({ thresholdC: null, maxConcurrentChats: 1, settings: none });
+  });
+});

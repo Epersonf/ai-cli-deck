@@ -20,6 +20,7 @@ export class TurnSlot {
 
   /** The slot arrived: hold it until `drop`. */
   hold(release?: () => void): void {
+    this.release?.();
     this.release = release ?? null;
     this.waiting = null;
   }
@@ -37,6 +38,12 @@ export class TurnSlot {
     if (!this.gate || !this.chatId) return spec;
     this.commands = new ChatCommandGate(this.gate, this.chatId, () => this.release !== null);
     return { ...spec, commandGate: this.commands };
+  }
+
+  /** The turn is over: any command still holding the gate (its end never reported) lets go. */
+  endTurn(): void {
+    this.drop();
+    this.commands?.releaseAll();
   }
 
   dropCommands(): void {
