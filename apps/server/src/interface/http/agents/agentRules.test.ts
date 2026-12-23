@@ -34,11 +34,11 @@ describe('agent rules', () => {
     expect(reply.statusCode).toBe(200);
   });
 
-  it.each(['acceptEdits', 'auto', 'bypassPermissions'])('refuses send and stop on a chat that runs without approval (%s mode)', async (mode) => {
+  it.each(['acceptEdits', 'auto', 'bypassPermissions'])('lets the send scope send to and stop a chat that runs without approval (%s mode)', async (mode) => {
     const { app } = await setup(mode);
     for (const url of ['/api/chats/c1/messages', '/api/chats/c1/stop', '/api/sessions/c1/interrupt']) {
       const reply = await app.inject({ method: 'POST', url, payload: { text: 'hi' } });
-      expect(reply.statusCode).toBe(403);
+      expect(reply.statusCode).toBe(200);
     }
   });
 

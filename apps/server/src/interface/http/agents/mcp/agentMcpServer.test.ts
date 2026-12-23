@@ -8,7 +8,7 @@ import { agentMcpServer } from './agentMcpServer.js';
 
 const session = { id: 'c1', provider: 'claude', cwd: '/work/app', status: 'idle', createdAt: 'x', lastMessageAt: null, name: 'Main', parentId: null, archivedAt: null, meta: {} };
 
-function fakeDeck() {
+function fakeDeck(mode: string) {
   const spies = {
     configure: vi.fn(), sendFromAgent: vi.fn().mockResolvedValue(undefined), interrupt: vi.fn(), record: vi.fn(),
     create: vi.fn().mockResolvedValue({ ...session, id: 'new1' }), read: vi.fn().mockResolvedValue({ content: 'hi' }),
@@ -16,7 +16,7 @@ function fakeDeck() {
   const deck = {
     sessions: {
       list: () => [session, { ...session, id: 'old', archivedAt: 'y' }], get: (id: string) => (id === 'c1' || id === 'new1' ? session : undefined),
-      snapshotEvents: async () => [{ t: 'user' }, { t: 'turn-start' }], config: () => ({ model: 'm', mode: 'plan', effort: 'low', autoCompact: null }),
+      snapshotEvents: async () => [{ t: 'user' }, { t: 'turn-start' }], config: () => ({ model: 'm', mode, effort: 'low', autoCompact: null }),
       configure: spies.configure, sendFromAgent: spies.sendFromAgent, interrupt: spies.interrupt, create: spies.create,
     },
     providers: { get: (id: string) => (id === 'claude' ? { id: 'claude', agent: 'claude' } : undefined), list: () => [{ id: 'claude', agent: 'claude' }] },
@@ -30,8 +30,8 @@ function fakeDeck() {
   return { deck, spies };
 }
 
-async function connect(scopes: AgentScope[]) {
-  const { deck, spies } = fakeDeck();
+async function connect(scopes: AgentScope[], mode = 'plan') {
+  const { deck, spies } = fakeDeck(mode);
   const grant: AgentGrant = { node: { id: 'n1', name: 'duet', ip: '100.64.0.9' }, name: 'Duet', scopes, approvedAt: 'x' };
   const server = agentMcpServer(deck, grant, () => ['/work']);
   const [near, far] = InMemoryTransport.createLinkedPair();
@@ -90,6 +90,14 @@ describe('MCP tools of a paired agent', () => {
     expect(spies.configure).toHaveBeenCalledWith('c1', { model: 'm2', effort: 'high' });
     expect(spies.sendFromAgent).toHaveBeenCalledWith('c1', 'run the tests', expect.objectContaining({ name: 'Duet' }));
     expect(spies.record).toHaveBeenCalledWith(expect.objectContaining({ kind: 'action', nodeId: 'n1', detail: expect.stringContaining('send_message') }));
+  });
+
+  it.each(['acceptEdits', 'auto', 'bypassPermissions'])('sends to and stops a chat that runs without approval (%s mode), like the REST routes', async (mode) => {
+    const { call, spies } = await connect(['send'], mode);
+    await call('send_message', { id: 'c1', text: 'go' });
+    await call('stop_chat', { id: 'c1' });
+    expect(spies.sendFromAgent).toHaveBeenCalledWith('c1', 'go', expect.anything());
+    expect(spies.interrupt).toHaveBeenCalledWith('c1');
   });
 
   it('cannot be made to change the permission mode through send_message', async () => {

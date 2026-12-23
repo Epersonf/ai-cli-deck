@@ -316,7 +316,7 @@ curl -X POST https://DECK-HOST/api/pairing/requests -H 'content-type: applicatio
   -d '{"name":"my agent","scopes":["read","send"]}'
 ```
 
-Scopes (all denied by default): `read` (providers, chats, titles, sessions, events, git status/diff), `files` (read files and tree; `.env`, keys and token files are always blocked), `send` (send a message, stop a chat; never a chat that runs without asking for approval), `create` (create a chat only in allowed folders, always in a mode that asks for approval). Approvals, performance limits and pairing management are never available to agents; unlisted routes are denied.
+Scopes (all denied by default): `read` (providers, chats, titles, sessions, events, git status/diff), `files` (read files and tree; `.env`, keys and token files are always blocked), `send` (send a message, stop a chat; any chat, including ones that run without asking for approval, by REST and MCP alike; the permission mode itself can never be changed by an agent), `create` (create a chat only in allowed folders, always in a mode that asks for approval). Approvals, performance limits and pairing management are never available to agents; unlisted routes are denied.
 
 Identity: the Deck listens only on 127.0.0.1. The Tailscale helper runs whois on the real connection and signs the stable node ID, name and IP with a shared secret. The Deck trusts those headers only on loopback connections with the matching secret (constant-time compare), ignores anything the client sends (including `X-Forwarded-For`) and refuses `Tailscale-Funnel-Request`. Risk: a local process that knew the secret could forge an identity; the secret is generated per run and never exposed to chats.
 
