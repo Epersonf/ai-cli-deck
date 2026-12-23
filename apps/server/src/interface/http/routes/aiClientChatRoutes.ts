@@ -1,7 +1,7 @@
 import { AGENT_EFFORTS, AGENT_MODES, CHAT_META } from '@deck/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { invalid, notFound } from '../../../domain/errors.js';
+import { forbidden, invalid, notFound } from '../../../domain/errors.js';
 import { aiClientChatState } from './aiClientChatState.js';
 import type { Container } from '../../container.js';
 import { agentOf } from '../agents/agentOf.js';
@@ -56,6 +56,7 @@ export function aiClientChatRoutes(app: FastifyInstance, c: Container): void {
   app.post('/api/chats/:id/messages', async (request, reply) => {
     const { id } = parseWith(IdParams, request.params);
     const { text, author, config } = parseWith(MessageBody, request.body);
+    if (agentOf(request) && config?.mode !== undefined) throw forbidden('A paired agent cannot change the permission mode of a chat');
     if (config) c.sessions.configure(id, toConfigPatch(config));
     await c.sessions.sendFromAgent(id, text, { sessionId: 'ai-client-integration', name: author, calledAt: new Date().toISOString() });
     return reply.code(202).send({ accepted: true, chatId: id, author });

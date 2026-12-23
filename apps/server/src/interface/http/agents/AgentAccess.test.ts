@@ -53,4 +53,11 @@ describe('agent access', () => {
     await pairing.revoke('nPAIRED');
     expect(access.decide(req('GET', '/api/chats', signed('nPAIRED')))).toMatchObject({ allow: false, status: 403 });
   });
+
+  it('lets any paired agent reach the MCP endpoint, whatever its scopes, and nobody else', async () => {
+    const { access } = await setup([]);
+    expect(access.decide(req('POST', '/api/agent-mcp', signed('nPAIRED')))).toEqual({ allow: true });
+    expect(access.decide(req('POST', '/api/agent-mcp', signed('nSTRANGER')))).toMatchObject({ allow: false, status: 403 });
+    expect(access.decide(req('GET', '/api/agent-mcp', signed('nPAIRED')))).toMatchObject({ allow: false, status: 403 });
+  });
 });

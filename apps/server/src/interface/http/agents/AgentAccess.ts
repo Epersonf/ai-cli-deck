@@ -4,6 +4,7 @@ import { ClientRateLimiter } from '../../../application/ClientRateLimiter.js';
 import { isSecretPath } from '../../../domain/agents/isSecretPath.js';
 import { scopeOfRoute } from '../../../domain/agents/scopeOfRoute.js';
 import type { AgentDecision } from './AgentDecision.js';
+import { AGENT_MCP_PATH } from './mcp/agentMcpPath.js';
 import { rememberAgent, rememberNode } from './agentOf.js';
 import { readNode } from './readNode.js';
 
@@ -30,7 +31,9 @@ export class AgentAccess {
     const grant = this.pairing.grantOf(node.id);
     if (!grant) return { allow: false, status: 403, error: 'This node is not paired' };
     const scope = scopeOfRoute(request.method, request.url);
-    if (scope === null || !grant.scopes.includes(scope)) return { allow: false, status: 403, error: 'Scope not granted' };
+    // The MCP endpoint is open to every paired agent; the tools it offers are the ones its scopes allow.
+    const mcp = route === `POST ${AGENT_MCP_PATH}`;
+    if (!mcp && (scope === null || !grant.scopes.includes(scope))) return { allow: false, status: 403, error: 'Scope not granted' };
     if (scope === 'files' && this.readsSecret(request)) return { allow: false, status: 403, error: 'Secret files are never readable by agents' };
     if (!this.limiter.consume(`agent:${node.id}`)) return { allow: false, status: 429, error: 'Rate limit exceeded' };
     rememberAgent(request, grant);
