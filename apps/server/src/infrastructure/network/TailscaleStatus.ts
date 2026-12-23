@@ -44,6 +44,11 @@ export class TailscaleStatus {
     } catch { /* No saved MagicDNS name yet. */ }
   }
 
+  /** The secret shared with the helper; it signs the node identity the helper attaches to tailnet requests. */
+  get helperSecret(): string {
+    return this.secret;
+  }
+
   /** This deck's MagicDNS name once the tailnet node is up (even before HTTPS is enabled). */
   get host(): string | null {
     return this.peerHost;

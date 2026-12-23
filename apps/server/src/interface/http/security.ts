@@ -27,8 +27,6 @@ const PROTECTED_PREFIXES = ['/api', '/ws'];
 const LOCAL_ONLY_PREFIXES = [MCP_PATH, AGENT_PATH];
 /** Reachable without a token (still origin/host checked): the login handshake itself. */
 const PUBLIC_PATHS = new Set(['/api/login', '/api/auth']);
-/** Open on the tailnet so an AI client with no token can ask to be paired (a code the person reads on the deck). */
-const PAIR_PATH = /^\/api\/pair(?:\/[A-Za-z0-9._-]+\/confirm)?$/;
 
 /**
  * The path a request means on this deck: a paired deck's app under `/peer/<id>/` is judged by what follows,
@@ -71,9 +69,14 @@ export function registerSecurity(app: FastifyInstance, options: SecurityOptions)
     const tailnetHost = loopbackBind && hosts.includes(hostname);
     const deckToken = request.headers[TOKEN_HEADER];
     const usingDeckToken = tailnetHost && options.isValidIntegrationToken?.(typeof deckToken === 'string' ? deckToken : undefined) === true;
-    const pairing = request.method === 'POST' && PAIR_PATH.test(url.split('?')[0] ?? url);
-    if (tailnetHost && !usingDeckToken && pairing) return;
-    if (tailnetHost && !usingDeckToken) return reply.code(401).send({ error: 'Missing or invalid access token' });
+    if (tailnetHost && !usingDeckToken) {
+      const decision = options.agents?.decide(request) ?? { allow: false, status: 401, error: 'Missing or invalid access token' } as const;
+      if (!decision.allow) return reply.code(decision.status).send({ error: decision.error });
+      const { host, origin } = request.headers;
+      if (!isAllowedHost(host, loopbackBind, hosts) || !(origin === undefined || isAllowedOrigin(origin, host, options.allowedOrigins))) return reply.code(403).send({ error: 'Origin or host not allowed' });
+      markClientRequest(request);
+      return;
+    }
     if (url.split('?')[0] === '/api/external/health' && request.method === 'GET') {
       if (!tailnetHost || !isAllowedHost(request.headers.host, loopbackBind, hosts)) return reply.code(403).send({ error: 'Origin or host not allowed' });
       if (request.headers.origin !== undefined && !isAllowedOrigin(request.headers.origin, request.headers.host, options.allowedOrigins)) return reply.code(403).send({ error: 'Origin or host not allowed' });

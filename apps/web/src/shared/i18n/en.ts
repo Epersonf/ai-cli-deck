@@ -810,6 +810,18 @@ export const en = {
   'ai.copyLink': "Copy link",
   'ai.linkCopied': "Link copied",
   'integrations.none': "No real integrations are currently available.",
+  'ag.title': 'Connected agents',
+  'ag.pending': 'Waiting for approval',
+  'ag.none': 'No agent connected.',
+  'ag.approve': 'Approve',
+  'ag.refuse': 'Refuse',
+  'ag.revoke': 'Revoke',
+  'ag.node': 'Tailscale node',
+  'ag.code': 'Send this code to the agent so it can connect',
+  'ag.scope.read': 'Read chats, sessions and git',
+  'ag.scope.files': 'Read files',
+  'ag.scope.send': 'Send messages and stop chats',
+  'ag.scope.create': 'Create chats (asks approval)',
 } as const;
 
 export type MessageKey = keyof typeof en;

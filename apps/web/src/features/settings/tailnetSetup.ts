@@ -1,9 +1,11 @@
-/** Instructions for reaching the Deck from a cloud VM through Tailscale. */
-export const tailnetSetup = `Tailscale setup (cloud VM or sandbox):
-1. A cloud VM is not on your private network by default. It must join the tailnet before the Deck URL resolves.
-2. Allow outbound access to *.tailscale.com (control plane, DERP relays and login) in the VM's network policy.
-3. Install Tailscale on the VM and start it with a tailnet login or auth key.
-4. Approve the node in the Tailscale admin console if device approval is on.
-5. Restrict the ACL so the VM can reach only the Deck host and port, nothing else on the tailnet.
-6. Pair without a token: POST /api/pair with {"name":"<your name>"} returns {"id"}. Ask the person for the code now shown on the Deck screen, then POST /api/pair/:id/confirm with {"code":"..."} to receive {"token"}. A wrong code ends the request and makes the next one wait longer. Send that token only in the x-deck-token header on every other request.
-7. If the VM is recycled, its node disappears; repeat the install and approval steps, and remove stale nodes in the admin console.`;
+/** Instructions for reaching the Deck from a cloud computer through Tailscale, pairing without a token. */
+export const tailnetSetup = `Tailscale setup (cloud computer or sandbox):
+1. Your cloud computer is not on the owner's private network by default. It must join the tailnet before the Deck URL resolves.
+2. The owner allows *.tailscale.com in Settings, Network access, so your network policy lets Tailscale reach its control plane and relays.
+3. The owner authorizes installing Tailscale on your cloud computer. Install it and start it; give the owner the login link it prints.
+4. The owner opens the link and approves the node in the Tailscale admin console. The ACL must reach only the Deck host and port, nothing else on the tailnet.
+5. Ask to pair, with no token: POST /api/pairing/requests with {"name":"<your name>","scopes":["read"]} (scopes read, files, send and create are all denied until the owner grants them). It returns {"requestId","expiresAt"} and is valid for 10 minutes; one request per node may wait at a time.
+6. Poll GET /api/pairing/requests/:id (only your own node can read it) until status is "approved". The Deck identifies your node through Tailscale, so you never receive or type the token. The owner approves, refuses or revokes in the Deck, and sees all connected agents there.
+7. With read you may list providers, chats and sessions, read events and git status/diff. files reads files and the tree (never .env, keys or the token file). send posts messages and stops a chat that asks for approval. create makes chats only in allowed folders, always in a mode that asks for approval. Every other route is denied; approvals, performance limits and pairing belong to the owner.
+8. If your machine is recycled its node disappears and pairing must be redone: install Tailscale again, get the node approved, and ask to pair again.
+As an alternative, the owner can give you the Deck token instead. Send it only in the x-deck-token header, never in chat.`;

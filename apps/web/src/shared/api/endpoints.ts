@@ -1,3 +1,4 @@
+import { AgentPairingSchema, type AgentScope } from '../../features/settings/agentPairing';
 import {
   ApprovalRequestSchema,
   AuthStatusSchema,
@@ -124,6 +125,10 @@ export const api = {
     stage: z.string().optional(),
     elapsedMs: z.number().nonnegative().optional(),
   }), 'GET', '/api/integrations/ai-client', undefined, { signal: AbortSignal.timeout(4000) }),
+  agentPairing: () => request(AgentPairingSchema, 'GET', '/api/pairing/agents'),
+  approveAgent: (id: string, scopes: AgentScope[]) => request(z.object({ paired: z.boolean() }), 'POST', `/api/pairing/requests/${encodeURIComponent(id)}/approve`, { scopes }),
+  refuseAgent: (id: string) => request(z.unknown(), 'POST', `/api/pairing/requests/${encodeURIComponent(id)}/refuse`, {}),
+  revokeAgent: (nodeId: string) => request(z.unknown(), 'DELETE', `/api/pairing/agents/${encodeURIComponent(nodeId)}`),
   aiClientLog: () => request(z.object({ command: z.string(), lines: z.array(z.string()) }), 'GET', '/api/integrations/ai-client/log'),
   enableAiClientLink: () => request(z.object({
     state: AiClientStateSchema,

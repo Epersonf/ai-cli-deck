@@ -301,3 +301,22 @@ Docs: [architecture](docs/architecture.md), [protocol](docs/protocol.md), [secur
 ## AI client integrations
 
 - [AI client and chat client integration](docs/ai-client-integration.md)
+
+## Pairing external AI agents (no token)
+
+An AI client on a cloud computer can join your tailnet and ask for access without ever seeing the Deck token.
+
+1. The agent calls `POST /api/pairing/requests` with `{"name": "...", "scopes": ["read"]}`. It gets a `requestId` valid for 10 minutes. One pending request per node, rate limited.
+2. The agent polls `GET /api/pairing/requests/:id` (only the same node can read it).
+3. The owner sees the Tailscale node name, IP, the name given and the scopes in Settings, AI client connection, and approves (scopes can be unticked) or refuses. Approved agents are listed there and can be revoked at once; open connections stop working immediately.
+
+```sh
+curl -X POST https://DECK-HOST/api/pairing/requests -H 'content-type: application/json' \
+  -d '{"name":"my agent","scopes":["read","send"]}'
+```
+
+Scopes (all denied by default): `read` (providers, chats, titles, sessions, events, git status/diff), `files` (read files and tree; `.env`, keys and token files are always blocked), `send` (send a message, stop a chat; never to chats that run without approval), `create` (create a chat only in allowed folders, always in a mode that asks for approval). Approvals, performance limits and pairing management are never available to agents; unlisted routes are denied.
+
+Identity: the Deck listens only on 127.0.0.1. The Tailscale helper runs whois on the real connection and signs the stable node ID, name and IP with a shared secret. The Deck trusts those headers only on loopback connections with the matching secret (constant-time compare), ignores anything the client sends (including `X-Forwarded-For`) and refuses `Tailscale-Funnel-Request`. Risk: a local process that knew the secret could forge an identity; the secret is generated per run and never exposed to chats.
+
+Grants live in `agent-clients.json` (mode 0600) outside workspaces; requests, approvals, revocations and every agent action go to `agent-audit.log`. A recycled client machine is a new node, so pairing must be redone. The Deck token (`x-deck-token`) stays as a documented alternative.

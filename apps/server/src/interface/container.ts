@@ -29,7 +29,8 @@ import type { SessionManager } from '../application/SessionManager.js';
 import type { WorkspaceService } from '../application/WorkspaceService.js';
 import type { GitReviewService } from '../application/GitReviewService.js';
 import type { NetworkService } from '../application/NetworkService.js';
-import type { ClientPairing } from '../application/ClientPairing.js';
+import type { AgentGate } from './http/agents/AgentDecision.js';
+import type { AgentPairing } from '../application/agents/AgentPairing.js';
 import type { PairingFlow } from '../application/PairingFlow.js';
 import type { PairingRequests } from '../application/PairingRequests.js';
 import type { EventBus } from '../domain/events.js';
@@ -53,16 +54,15 @@ import type { ExternalExecAudit } from '../application/ExternalExecAudit.js';
 import type { ExternalRuntimeEvents } from '../application/ExternalRuntimeEvents.js';
 import type { ChatUsageSampler } from '../application/usage/ChatUsageSampler.js';
 import type { ThermalExecutionGate } from '../application/ThermalExecutionGate.js';
-
 export interface SecurityOptions {
   bindHost: string;
   allowedHosts?: readonly string[] | (() => readonly string[]);
   isValidIntegrationToken?(provided: string | undefined): boolean;
+  agents?: AgentGate;
   /** `loopbackClient`: the request comes from this machine itself (exempt from login in OTP mode). */
   isValidToken(provided: string | undefined, loopbackClient: boolean): boolean;
   allowedOrigins: readonly string[];
 }
-
 /** Everything the transport layer needs, wired once in the composition root. */
 export interface Container {
   tailnet: TailscaleStatus;
@@ -136,7 +136,7 @@ export interface Container {
   network: NetworkService<unknown>;
   pairing: PairingFlow;
   pairingRequests: PairingRequests;
-  clientPairing: ClientPairing;
+  agentPairing: AgentPairing;
   /** Runs commands and reads terminals for agents (also a paired deck's, through a link). */
   machine: MachinePort;
   /** A device's API: a paired deck through its link, or this deck (null). What agents act through. */

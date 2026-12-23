@@ -1,6 +1,7 @@
 package main
 
 import (
+	"net/http"
 	"sync"
 	"time"
 
@@ -24,7 +25,11 @@ type manager struct {
 	stateDir     string
 	upstream     string
 	node         *tsnet.Server
-	stop         chan struct{}
+	// secret is shared with the deck server; it signs the node identity the proxy attaches to each request.
+	secret string
+	// whois resolves the node behind a request; nil uses Tailscale's own whois (tests replace it).
+	whois func(*http.Request) (nodeIdentity, bool)
+	stop  chan struct{}
 	// since is when the state last changed; the watchdog restarts a node stuck without being ready.
 	since      time.Time
 	stageSince time.Time

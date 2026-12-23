@@ -20,6 +20,12 @@ func (m *manager) proxy() http.Handler {
 			http.Error(w, "not found", http.StatusNotFound)
 			return
 		}
+		// Funnel would put the public internet in front of the deck: never served.
+		if r.Header.Get("Tailscale-Funnel-Request") != "" {
+			http.Error(w, "forbidden", http.StatusForbidden)
+			return
+		}
+		m.signIdentity(r)
 		proxy.ServeHTTP(w, r)
 	})
 }

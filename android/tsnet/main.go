@@ -18,6 +18,7 @@ func main() {
 	if peer := os.Getenv("DECK_TAILNET_PEER_UPSTREAM"); peer != "" {
 		manager.peerUpstream = peer
 	}
+	manager.secret = os.Getenv("DECK_TAILNET_SECRET")
 	manager.resume()
 	go manager.watch()
 	handler := guard(os.Getenv("DECK_TAILNET_SECRET"), manager.handler())

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { invalid, notFound } from '../../../domain/errors.js';
 import { aiClientChatState } from './aiClientChatState.js';
 import type { Container } from '../../container.js';
+import { agentOf } from '../agents/agentOf.js';
 import { parseWith } from '../errors.js';
 import { ChatParamsSchema, toConfigPatch } from '../../../application/chatParams.js';
 
@@ -43,6 +44,8 @@ export function aiClientChatRoutes(app: FastifyInstance, c: Container): void {
       chatId: null,
       parentId: null,
     }, body.model ? { meta: { [CHAT_META.model]: body.model } } : {});
+    // A chat made by a paired agent always asks the owner before it acts, whatever the profile's default mode.
+    if (agentOf(request)) c.sessions.configure(session.id, { mode: 'default' });
     request.log.info({ integration: 'ai-client', route: '/api/chats', chatId: session.id, outcome: 'created' }, 'AI client API call');
     return reply.code(201).send({ id: session.id, profile: providerId, agent: provider.agent, model: body.model ?? null, cwd: session.cwd, status: session.status });
   });
