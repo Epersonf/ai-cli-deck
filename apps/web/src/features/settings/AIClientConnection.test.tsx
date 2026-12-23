@@ -115,6 +115,21 @@ describe('AI client settings', () => {
     await act(async () => root.unmount());
   });
 
+  it('does not claim Tailscale is unavailable when the first status read fails, and recovers', async () => {
+    vi.useFakeTimers();
+    vi.mocked(api.aiClientStatus)
+      .mockRejectedValueOnce(new Error('signal timed out'))
+      .mockResolvedValue({ enabled: true, state: 'ready', url: 'https://deck.example.ts.net', loginUrl: null, stage: 'connected' });
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    await act(async () => root.render(<AIClientConnection />));
+    expect(host.textContent).not.toContain('unavailable');
+    await act(async () => { await vi.advanceTimersByTimeAsync(1600); });
+    expect(host.querySelector('code')?.textContent).toBe('https://deck.example.ts.net');
+    await act(async () => root.unmount());
+    vi.useRealTimers();
+  });
+
   it('keeps the confirmed link and never shows Failed when a later status read throws', async () => {
     vi.useFakeTimers();
     vi.mocked(api.aiClientStatus)

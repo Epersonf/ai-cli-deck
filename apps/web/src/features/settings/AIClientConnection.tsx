@@ -5,6 +5,7 @@ import { useT } from '../../shared/i18n/store';
 import type { MessageKey } from '../../shared/i18n/en';
 import { integrationPrompt } from './integrationPrompt';
 import { AIClientLogDialog, type LogEntry } from './AIClientLogDialog';
+import { AgentPairingPanel } from './AgentPairingPanel';
 import { connectionView } from './connectionView';
 
 type LinkStatus = {
@@ -29,7 +30,7 @@ export function AIClientConnection() {
   const delayed = (current: ClientStatus | null, cause: string): ClientStatus =>
     current && current.state !== 'unavailable'
       ? { ...current, stage: 'status-check-delayed', cause }
-      : { enabled: false, state: 'unavailable', url: current?.url ?? null, loginUrl: null, stage: 'helper-starting', cause, elapsedMs: 0 };
+      : { enabled: true, state: 'starting', url: current?.url ?? null, loginUrl: null, stage: 'status-check-delayed', cause, elapsedMs: 0 };
   const refresh = async () => {
     try { setStatus(await api.aiClientStatus()); setError(''); }
     catch (reason) {
@@ -123,6 +124,7 @@ export function AIClientConnection() {
         {ready && <button type="button" data-action="copy-current-token" onClick={() => void copyCurrentToken()}>{t('integrations.aiClient.copyCurrentToken')}</button>}
       </div>
       {error && <p className="hint error">{error}</p>}
+      {status?.enabled && <AgentPairingPanel />}
       {logOpen && <AIClientLogDialog entries={log} onClose={() => setLogOpen(false)} />}
     </section>
   );
