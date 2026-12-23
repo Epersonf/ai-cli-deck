@@ -2,6 +2,7 @@ import Fastify from 'fastify';
 import { describe, expect, it } from 'vitest';
 import type { AgentGrant } from '../../../domain/agents/AgentGrant.js';
 import type { Container } from '../../container.js';
+import { registerErrorHandler } from '../errors.js';
 import { rememberAgent } from './agentOf.js';
 import { agentRules } from './agentRules.js';
 
@@ -15,19 +16,30 @@ async function setup(mode: string) {
     resolveCwd: (cwd: string) => cwd,
   } as unknown as Container;
   const app = Fastify();
+  registerErrorHandler(app);
   app.addHook('onRequest', async (request) => rememberAgent(request, grant));
   agentRules(app, container, () => ['/work']);
   app.post('/api/chats/:id/messages', async () => ({ accepted: true }));
+  app.post('/api/chats/:id/stop', async () => ({ accepted: true }));
+  app.post('/api/sessions/:id/interrupt', async () => ({ accepted: true }));
   app.post('/api/chats', async () => ({ id: 'new' }));
   await app.ready();
   return { app, recorded };
 }
 
 describe('agent rules', () => {
-  it.each(['default', 'plan', 'acceptEdits', 'auto', 'bypassPermissions'])('lets the send scope reach a chat in %s mode', async (mode) => {
+  it.each(['default', 'plan'])('lets the send scope reach a chat that asks for approval (%s mode)', async (mode) => {
     const { app } = await setup(mode);
     const reply = await app.inject({ method: 'POST', url: '/api/chats/c1/messages', payload: { text: 'hi' } });
     expect(reply.statusCode).toBe(200);
+  });
+
+  it.each(['acceptEdits', 'auto', 'bypassPermissions'])('refuses send and stop on a chat that runs without approval (%s mode)', async (mode) => {
+    const { app } = await setup(mode);
+    for (const url of ['/api/chats/c1/messages', '/api/chats/c1/stop', '/api/sessions/c1/interrupt']) {
+      const reply = await app.inject({ method: 'POST', url, payload: { text: 'hi' } });
+      expect(reply.statusCode).toBe(403);
+    }
   });
 
   it('still keeps new chats inside the allowed folders', async () => {

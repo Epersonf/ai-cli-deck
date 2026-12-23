@@ -117,6 +117,7 @@ describe('background tasks', () => {
     const second = createHarness({ log: first.log, stored: first.store.saved });
     await second.sessions.restore();
     const events = (await second.sessions.snapshot(id)).events;
-    expect(events.at(-1)).toMatchObject({ t: 'task', id: 't1', state: 'stopped' });
+    // A restart that stopped tasks now resumes the chat, so its turn starts after the stopped marker.
+    expect(events.filter((event) => event.t === 'task').at(-1)).toMatchObject({ id: 't1', state: 'stopped' });
   });
 });

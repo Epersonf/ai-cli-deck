@@ -45,7 +45,7 @@ describe('GET /api/external/crashes', () => {
     expect(ok.statusCode).toBe(200);
     expect(ok.body).not.toContain('secret-token');
     const [entry] = (ok.json() as { entries: Record<string, unknown>[] }).entries;
-    expect(Object.keys(entry ?? {}).sort()).toEqual(['at', 'cause', 'exitCode', 'kind', 'memory', 'recentEvents', 'signal', 'temperatureC', 'uptimeSeconds', 'workingChats']);
+    expect(Object.keys(entry ?? {}).sort()).toEqual(['at', 'cause', 'exitCode', 'kind', 'memory', 'processes', 'recentEvents', 'signal', 'temperatureC', 'uptimeSeconds', 'workingChats']);
     expect(entry).toMatchObject({ exitCode: null, signal: null, temperatureC: null });
     await app.close();
     await rm(root, { recursive: true, force: true });
