@@ -1,48 +1,7 @@
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { describe, expect, it, vi } from 'vitest';
-import type { AgentGrant } from '../../../../domain/agents/AgentGrant.js';
+import { describe, expect, it } from 'vitest';
+import { connect } from './connectAgent.js';
 import type { AgentScope } from '../../../../domain/agents/AgentScope.js';
-import type { Container } from '../../../container.js';
-import { agentMcpServer } from './agentMcpServer.js';
-
-const session = { id: 'c1', provider: 'claude', cwd: '/work/app', status: 'idle', createdAt: 'x', lastMessageAt: null, name: 'Main', parentId: null, archivedAt: null, meta: {} };
-
-function fakeDeck(mode: string) {
-  const spies = {
-    configure: vi.fn(), sendFromAgent: vi.fn().mockResolvedValue(undefined), interrupt: vi.fn(), record: vi.fn(),
-    create: vi.fn().mockResolvedValue({ ...session, id: 'new1' }), read: vi.fn().mockResolvedValue({ content: 'hi' }),
-  };
-  const deck = {
-    sessions: {
-      list: () => [session, { ...session, id: 'old', archivedAt: 'y' }], get: (id: string) => (id === 'c1' || id === 'new1' ? session : undefined),
-      snapshotEvents: async () => [{ t: 'user' }, { t: 'turn-start' }], config: () => ({ model: 'm', mode, effort: 'low', autoCompact: null }),
-      configure: spies.configure, sendFromAgent: spies.sendFromAgent, interrupt: spies.interrupt, create: spies.create,
-    },
-    providers: { get: (id: string) => (id === 'claude' ? { id: 'claude', agent: 'claude' } : undefined), list: () => [{ id: 'claude', agent: 'claude' }] },
-    catalog: { refresh: async () => undefined, choices: () => [{ id: 'm1' }], current: () => 'm1' },
-    models: { defaultOf: () => null },
-    workspace: { tree: async () => [{ name: 'a.ts' }], read: spies.read },
-    gitReview: { review: async () => ({ files: [] }), diff: async () => ({ diff: '' }) },
-    agentPairing: { record: spies.record },
-    resolveCwd: (cwd: string) => cwd,
-  } as unknown as Container;
-  return { deck, spies };
-}
-
-async function connect(scopes: AgentScope[], mode = 'plan') {
-  const { deck, spies } = fakeDeck(mode);
-  const grant: AgentGrant = { node: { id: 'n1', name: 'duet', ip: '100.64.0.9' }, name: 'Duet', scopes, approvedAt: 'x' };
-  const server = agentMcpServer(deck, grant, () => ['/work']);
-  const [near, far] = InMemoryTransport.createLinkedPair();
-  const client = new Client({ name: 't', version: '1' });
-  await Promise.all([server.connect(far), client.connect(near)]);
-  const names = async () => (await client.listTools()).tools.map((tool) => tool.name).sort();
-  const call = (name: string, args: Record<string, unknown>) => client.callTool({ name, arguments: args });
-  return { client, names, call, spies };
-}
-
-const text = (result: unknown): string => ((result as { content: { text: string }[] }).content[0]?.text ?? '');
+import { text } from './toolText.js';
 
 describe('MCP tools of a paired agent', () => {
   it.each([
@@ -107,8 +66,33 @@ describe('MCP tools of a paired agent', () => {
 
   it('cannot be made to change the permission mode through send_message', async () => {
     const { call, spies } = await connect(['send']);
-    await call('send_message', { id: 'c1', text: 'x', mode: 'bypassPermissions' });
-    expect(spies.configure).not.toHaveBeenCalledWith('c1', expect.objectContaining({ mode: expect.anything() }));
+    const result = await call('send_message', { id: 'c1', text: 'x', mode: 'bypassPermissions' });
+    expect((result as { isError?: boolean }).isError).toBe(true);
+    expect(spies.configure).not.toHaveBeenCalled();
+    expect(spies.sendFromAgent).not.toHaveBeenCalled();
+  });
+
+  it('lets full access set the permission mode with a message, like the token', async () => {
+    const { call, spies } = await connect(['full']);
+    await call('send_message', { id: 'c1', text: 'x', mode: 'plan' });
+    expect(spies.configure).toHaveBeenCalledWith('c1', { mode: 'plan' });
+    expect(spies.sendFromAgent).toHaveBeenCalled();
+  });
+
+  it('lets full access create a chat in any folder, in the profile default mode unless it picks one', async () => {
+    const { call, spies } = await connect(['full']);
+    expect((await call('create_chat', { profile: 'claude', cwd: '/etc' }) as { isError?: boolean }).isError).toBeFalsy();
+    expect(spies.configure).not.toHaveBeenCalledWith('new1', expect.objectContaining({ mode: expect.anything() }));
+    await call('create_chat', { profile: 'claude', cwd: '/etc', mode: 'bypassPermissions', instructions: 'go' });
+    expect(spies.configure).toHaveBeenCalledWith('new1', { mode: 'bypassPermissions' });
+    expect(spies.sendFromAgent).toHaveBeenCalledWith('new1', 'go', expect.anything());
+  });
+
+  it('refuses a mode on create_chat without full access', async () => {
+    const { call, spies } = await connect(['create']);
+    const result = await call('create_chat', { profile: 'claude', cwd: '/work/app', mode: 'plan' });
+    expect((result as { isError?: boolean }).isError).toBe(true);
+    expect(spies.create).not.toHaveBeenCalled();
   });
 
   it('creates a chat in an allowed folder in the mode that asks, with model and effort', async () => {

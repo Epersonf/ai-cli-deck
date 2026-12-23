@@ -1,15 +1,16 @@
-import { EffortSchema } from '@deck/shared';
+import { EffortSchema, PermissionModeSchema } from '@deck/shared';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { notFound } from '../../../../domain/errors.js';
+import { forbidden, notFound } from '../../../../domain/errors.js';
 import { run, runAsync } from '../../../mcp/mcpResult.js';
 import type { AgentMcpContext } from './AgentMcpContext.js';
+import { hasFullAccess } from './hasFullAccess.js';
 import { audited } from './audited.js';
 import { agentOrigin } from './agentOrigin.js';
 
 const ID = z.string().min(1).max(128).describe('Chat ID, from list_chats');
 
-/** Talking to any chat, whatever its permission mode, and stopping its run. The permission mode itself is not the agent's to change. */
+/** Talking to any chat, whatever its permission mode, and stopping its run. Changing the permission mode needs full access. */
 export function registerSendTools(server: McpServer, ctx: AgentMcpContext): void {
   const { deck } = ctx;
   server.registerTool('send_message', {
@@ -19,11 +20,13 @@ export function registerSendTools(server: McpServer, ctx: AgentMcpContext): void
       text: z.string().min(1).max(20000).describe('The message or instruction to send'),
       model: z.string().min(1).max(200).optional().describe('Model ID from list_models, applied before this message and kept after it'),
       effort: EffortSchema.optional().describe('Reasoning effort (low, medium, high, xhigh or max), applied before this message and kept after it'),
+      mode: PermissionModeSchema.optional().describe('Permission mode of the chat from now on; only an agent with full access may set it'),
     },
-  }, audited(ctx, 'send_message', ({ id, text, model, effort }) => runAsync(async () => {
+  }, audited(ctx, 'send_message', ({ id, text, model, effort, mode }) => runAsync(async () => {
+    if (mode !== undefined && !hasFullAccess(ctx)) throw forbidden('Changing the permission mode of a chat needs full access');
     if (!deck.sessions.get(id)) throw notFound(`Chat ${id}`);
-    if (model !== undefined || effort !== undefined) {
-      deck.sessions.configure(id, { ...(model !== undefined && { model }), ...(effort !== undefined && { effort }) });
+    if (model !== undefined || effort !== undefined || mode !== undefined) {
+      deck.sessions.configure(id, { ...(model !== undefined && { model }), ...(effort !== undefined && { effort }), ...(mode !== undefined && { mode }) });
     }
     await deck.sessions.sendFromAgent(id, text, agentOrigin(ctx.grant));
     return { accepted: true, chatId: id };

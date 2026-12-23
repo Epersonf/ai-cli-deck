@@ -11,7 +11,7 @@ import { registerGitTools } from './registerGitTools.js';
 import { registerModelTool } from './registerModelTool.js';
 import { registerSendTools } from './registerSendTools.js';
 
-const INSTRUCTIONS = 'Orchestrate chats of this deck: list them, read their events, send messages, stop runs and create chats. You only see the tools your approved scopes allow. The permission mode of a chat is never yours to change.';
+const INSTRUCTIONS = 'Orchestrate chats of this deck: list them, read their events, send messages, stop runs and create chats. You only see the tools your approved scopes allow. Changing the permission mode of a chat, and creating chats outside the allowed folders, need full access.';
 
 /** The MCP server of one paired agent: only the tools its approved scopes allow, and never secrets, phone, memory or approvals. */
 export function agentMcpServer(deck: Container, grant: AgentGrant, folders: () => readonly string[]): McpServer {

@@ -335,7 +335,7 @@ What `full` adds to the four plain scopes, and what is sensitive in it:
 - **Browser and phone:** `POST /api/external/browser`; phone battery, device, memory, storage, sensors, network, audit, torch.
 - **Chats and resources:** delete and archive chats; read and change global and per-chat performance limits; `GET /api/external/crashes`, `GET /api/external/version`; read and change any chat's model, effort and mode.
 
-Still the owner's alone, for the token too: pairing, tags and their revocation, settings, login, the audit trail and the integration token. The MCP endpoint keeps its own limits (new chats only in allowed folders, in the mode that asks); a `full` agent that needs more uses the REST routes above. A `full` approval is journaled like the others (`agent-audit.log`) and every request of the agent is journaled with its route.
+Still the owner's alone, for the token too: pairing, tags and their revocation, settings, login, the audit trail and the integration token. The MCP endpoint has no limits for `full` either: `create_chat` accepts any folder and a `mode`, and `send_message` accepts a `mode`; without `full` both refuse a `mode` and `create_chat` keeps to the allowed folders and the mode that asks. A `full` approval is journaled like the others (`agent-audit.log`) and every request of the agent is journaled with its route.
 
 ### Pairing by Tailscale tag
 
@@ -369,4 +369,4 @@ A paired agent can orchestrate the Deck through MCP, without reading its source:
 | `send` | `send_message` (accepts `model` and `effort`), `stop_chat` |
 | `create` | `create_chat` (accepts `model` and `effort`; `instructions` also needs `send`) |
 
-There is no tool for secrets, the phone, memory, approvals, deleting or archiving, or the permission mode: a paired agent cannot change `config.mode`, neither through MCP nor through `POST /api/chats/:id/messages` (403). Files that hold secrets are refused by `read_file`, `git_diff` and the REST file and git routes. Every tool call is journaled in `agent-audit.log`.
+There is no tool for secrets, the phone, memory, approvals, deleting or archiving (the REST routes of `full` cover those). Without `full` a paired agent cannot change `config.mode`, neither through MCP nor through `POST /api/chats/:id/messages` (403). Files that hold secrets are refused by `read_file`, `git_diff` and the REST file and git routes. Every tool call is journaled in `agent-audit.log`.
