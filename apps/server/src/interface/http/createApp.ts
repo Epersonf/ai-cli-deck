@@ -53,6 +53,7 @@ import { externalSecretRoutes } from './routes/externalSecret.js';
 import { crashRoutes } from './routes/crashRoutes.js';
 import { embeddedRelease } from './routes/embeddedRelease.js';
 import { versionRoutes } from './routes/versionRoutes.js';
+import { installApkRoute } from './routes/installApkRoute.js';
 import { thermalRoutes } from './routes/thermal.js';
 
 async function serveStatic(app: FastifyInstance, dir: string): Promise<void> {
@@ -116,6 +117,7 @@ export async function createApp(c: Container): Promise<FastifyInstance> {
   externalSecretRoutes(app, { secretBroker: c.secretBroker, machine: c.machine, defaultCwd: homedir() });
   crashRoutes(app, c);
   versionRoutes(app, { gradlePath: fileURLToPath(new URL('../../../../../android/app/build.gradle.kts', import.meta.url)), currentCommit: async () => (await c.desktopUpdate?.check())?.current ?? null, embedded: embeddedRelease(process.env) });
+  installApkRoute(app, c);
   thermalRoutes(app, c.thermal, (id) => c.sessions.get(id) !== undefined, c.chatUsage);
   fileRoutes(app, c);
   profileBundleRoutes(app, c);
