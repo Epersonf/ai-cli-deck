@@ -29,6 +29,7 @@ import type { SessionManager } from '../application/SessionManager.js';
 import type { WorkspaceService } from '../application/WorkspaceService.js';
 import type { GitReviewService } from '../application/GitReviewService.js';
 import type { NetworkService } from '../application/NetworkService.js';
+import type { ClientPairing } from '../application/ClientPairing.js';
 import type { PairingFlow } from '../application/PairingFlow.js';
 import type { PairingRequests } from '../application/PairingRequests.js';
 import type { EventBus } from '../domain/events.js';
@@ -135,6 +136,7 @@ export interface Container {
   network: NetworkService<unknown>;
   pairing: PairingFlow;
   pairingRequests: PairingRequests;
+  clientPairing: ClientPairing;
   /** Runs commands and reads terminals for agents (also a paired deck's, through a link). */
   machine: MachinePort;
   /** A device's API: a paired deck through its link, or this deck (null). What agents act through. */

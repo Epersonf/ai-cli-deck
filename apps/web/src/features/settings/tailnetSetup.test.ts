@@ -17,6 +17,12 @@ describe('AI client Tailscale setup instructions', () => {
     expect(prompt).toContain('only the Deck');
   });
 
+  it('pairs by a code read on the Deck instead of asking for a token', () => {
+    expect(prompt).toContain('POST /api/pair');
+    expect(prompt).toContain('/api/pair/:id/confirm');
+    expect(prompt).toContain('code now shown on the Deck screen');
+  });
+
   it('requires the token header and warns about node loss on recycle', () => {
     expect(prompt).toContain('x-deck-token header');
     expect(prompt).toContain('recycled');

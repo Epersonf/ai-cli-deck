@@ -1,4 +1,5 @@
 /* eslint-disable max-lines -- this existing composition root wires the application services. */
+import { ClientPairing } from './application/ClientPairing.js';
 import { readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -210,6 +211,7 @@ export async function startServer(): Promise<FastifyInstance> {
     signIn: createSignIn(providers, profileWiring.profiles),
     voice: createVoice(paths.stateDir),
     ...network,
+    clientPairing: new ClientPairing(network.pairingRequests, () => auth.accessToken),
     machine: createMachine({ defaultCwd: config.defaultCwd ?? homedir() }),
     publicConfig: { defaultCwd: config.defaultCwd ?? homedir() },
     auth,

@@ -18,6 +18,7 @@ import { secretRequestRoutes } from './routes/secretRequest.js';
 import { agentRoutes } from './routes/agent.js';
 import { agentDeviceRoutes } from './routes/agentDevices.js';
 import { approvalRoutes } from './routes/approvals.js';
+import { clientPairingRoutes } from './routes/clientPairing.js';
 import { authRoutes } from './routes/auth.js';
 import { authOtpRoutes } from './routes/authOtp.js';
 import { chatRoutes } from './routes/chats.js';
@@ -107,6 +108,7 @@ export async function createApp(c: Container): Promise<FastifyInstance> {
   mcpRoutes(app, c);
   aiClientApiRoutes(app, c);
   aiClientTokenRoutes(app, c);
+  clientPairingRoutes(app, c);
   agentRoutes(app, c);
   agentMemoryRoutes(app, c);
   agentDeviceRoutes(app, c);
