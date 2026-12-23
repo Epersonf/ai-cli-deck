@@ -1,6 +1,7 @@
 import { CHAT_META, EffortSchema } from '@deck/shared';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { covers } from '../../../../domain/agents/covers.js';
 import { forbidden, notFound } from '../../../../domain/errors.js';
 import { runAsync } from '../../../mcp/mcpResult.js';
 import { folderAllowed } from '../folderAllowed.js';
@@ -21,7 +22,7 @@ export function registerCreateTool(server: McpServer, ctx: AgentMcpContext): voi
       instructions: z.string().min(1).max(20000).optional().describe('First message to send to the new chat; needs the send scope'),
     },
   }, audited(ctx, 'create_chat', ({ profile, cwd, model, effort, instructions }) => runAsync(async () => {
-    if (instructions !== undefined && !grant.scopes.includes('send')) throw forbidden('Starting a chat with instructions needs the send scope');
+    if (instructions !== undefined && !covers(grant.scopes, 'send')) throw forbidden('Starting a chat with instructions needs the send scope');
     if (!deck.providers.get(profile)) throw notFound(`Profile ${profile}`);
     const target = deck.resolveCwd(cwd);
     if (!folderAllowed(ctx.folders(), target)) throw forbidden('Agents may only create chats in the allowed folders');

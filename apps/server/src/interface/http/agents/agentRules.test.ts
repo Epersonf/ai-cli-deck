@@ -8,7 +8,7 @@ import { agentRules } from './agentRules.js';
 
 const grant: AgentGrant = { node: { id: 'n1', name: 'duet', ip: '100.64.0.9' }, name: 'Duet', scopes: ['send'], approvedAt: '2026-12-23T12:00:00Z' };
 
-async function setup(mode: string) {
+async function setup(mode: string, scopes: AgentGrant['scopes'] = ['send']) {
   const recorded: string[] = [];
   const container = {
     sessions: { snapshot: async () => ({ config: { mode } }) },
@@ -17,7 +17,7 @@ async function setup(mode: string) {
   } as unknown as Container;
   const app = Fastify();
   registerErrorHandler(app);
-  app.addHook('onRequest', async (request) => rememberAgent(request, grant));
+  app.addHook('onRequest', async (request) => rememberAgent(request, { ...grant, scopes }));
   agentRules(app, container, () => ['/work']);
   app.post('/api/chats/:id/messages', async () => ({ accepted: true }));
   app.post('/api/chats/:id/stop', async () => ({ accepted: true }));
@@ -48,5 +48,10 @@ describe('agent rules', () => {
     expect(outside.statusCode).toBeGreaterThanOrEqual(400);
     const inside = await app.inject({ method: 'POST', url: '/api/chats', payload: { cwd: '/work/app' } });
     expect(inside.statusCode).toBe(200);
+  });
+
+  it('lets full access create a chat in any folder, like the token', async () => {
+    const { app } = await setup('default', ['full']);
+    expect((await app.inject({ method: 'POST', url: '/api/chats', payload: { cwd: '/etc' } })).statusCode).toBe(200);
   });
 });

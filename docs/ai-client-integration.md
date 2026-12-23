@@ -76,3 +76,7 @@ The server keeps a persistent crash journal (`<state>/crash/crash-log.jsonl`) an
 - An installation or update stops the old deck without a clean shutdown, so it used to look like a crash. Each heartbeat now carries the installed release (`/opt/.deck-installed`, or `DECK_RELEASE_MARKER`); when the release changed between two runs, or Android reports `reason=PACKAGE_UPDATED`, the entry is `kind: update` with a cause naming both releases. A restart on the same release stays `crash`. The first restart after upgrading to a server that records the release is still a `crash`, because the earlier run recorded none.
 - `GET /api/external/crashes` returns `{ lastRestart, entries }` (newest first, up to 50), with `at`, `kind`, `cause`, `exitCode`, `signal`, `uptimeSeconds`, `memory`, `temperatureC`, `workingChats`, `recentEvents`.
 - Chats that were working when the server died resume by themselves with `continue` after the restart, once, and never twice in a row.
+
+## Paired agents and the token
+
+An agent on the tailnet can also pair by node or by Tailscale tag instead of holding the token (see the README, "Pairing external AI agents"). With the `full` scope it reaches exactly the routes described here, running commands on the phone included; the owner approves it explicitly and can revoke it at any time. Pairing, tags and settings are never reachable with either the token or `full`.

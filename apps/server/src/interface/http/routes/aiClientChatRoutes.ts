@@ -44,8 +44,8 @@ export function aiClientChatRoutes(app: FastifyInstance, c: Container): void {
       chatId: null,
       parentId: null,
     }, body.model ? { meta: { [CHAT_META.model]: body.model } } : {});
-    // A chat made by a paired agent always asks the owner before it acts, whatever the profile's default mode.
-    if (agentOf(request)) c.sessions.configure(session.id, { mode: 'default' });
+    // A chat made by a paired agent (without full access) always asks the owner before it acts, whatever the profile's default mode.
+    if (agentOf(request) && !agentOf(request)?.scopes.includes('full')) c.sessions.configure(session.id, { mode: 'default' });
     request.log.info({ integration: 'ai-client', route: '/api/chats', chatId: session.id, outcome: 'created' }, 'AI client API call');
     return reply.code(201).send({ id: session.id, profile: providerId, agent: provider.agent, model: body.model ?? null, cwd: session.cwd, status: session.status });
   });
@@ -56,7 +56,7 @@ export function aiClientChatRoutes(app: FastifyInstance, c: Container): void {
   app.post('/api/chats/:id/messages', async (request, reply) => {
     const { id } = parseWith(IdParams, request.params);
     const { text, author, config } = parseWith(MessageBody, request.body);
-    if (agentOf(request) && config?.mode !== undefined) throw forbidden('A paired agent cannot change the permission mode of a chat');
+    if (agentOf(request) && !agentOf(request)?.scopes.includes('full') && config?.mode !== undefined) throw forbidden('A paired agent cannot change the permission mode of a chat');
     if (config) c.sessions.configure(id, toConfigPatch(config));
     await c.sessions.sendFromAgent(id, text, { sessionId: 'ai-client-integration', name: author, calledAt: new Date().toISOString() });
     return reply.code(202).send({ accepted: true, chatId: id, author });

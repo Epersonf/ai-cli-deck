@@ -16,10 +16,10 @@ function tagSetup() {
   return { pairing, tags, access: new AgentAccess(pairing, () => SECRET, tags) };
 }
 
-async function setup(scopes: ('read' | 'files' | 'send' | 'create')[]) {
+async function setup(scopes: ('read' | 'files' | 'send' | 'create' | 'full')[]) {
   let n = 0;
   const pairing = new AgentPairing({ now: () => 0, newId: () => `r${n++}`, newCode: () => '123456', store: { load: async () => [], save: async () => undefined }, audit: { record: () => undefined } });
-  const ask = pairing.ask({ id: 'nPAIRED', name: 'vm', ip: '100.64.0.7' }, 'Duet', ['read', 'files', 'send', 'create']);
+  const ask = pairing.ask({ id: 'nPAIRED', name: 'vm', ip: '100.64.0.7' }, 'Duet', ['read', 'files', 'send', 'create', 'full']);
   pairing.choose(ask.id, scopes);
   await pairing.confirm(ask.id, { id: 'nPAIRED', name: 'vm', ip: '100.64.0.7' }, '123456');
   return { pairing, access: new AgentAccess(pairing, () => SECRET, new TagPairing({ now: () => 0, store: { load: async () => [], save: async () => undefined }, audit: { record: () => undefined } })) };
@@ -107,5 +107,33 @@ describe('agent access', () => {
     await tags.approve('tag:ai-client', ['read', 'files', 'send', 'create']);
     expect(access.decide(req('POST', '/api/pairing/tags', tagged('nVM', 'tag:ai-client')))).toMatchObject({ allow: false, status: 403 });
     expect(access.decide(req('DELETE', '/api/pairing/tags/tag%3Aai-client', tagged('nVM', 'tag:ai-client')))).toMatchObject({ allow: false, status: 403 });
+  });
+
+  it('lets full access reach everything the Deck token reaches, and nothing that is the owner\'s', async () => {
+    const { access } = await setup(['full']);
+    for (const [method, url] of [
+      ['POST', '/api/external/exec'], ['POST', '/api/approvals/a1/decision'], ['PATCH', '/api/chats/c1/config'],
+      ['GET', '/api/chats'], ['GET', '/api/files?path=a.ts'], ['POST', '/api/external/secret'], ['PUT', '/api/resources/performance'],
+    ] as const) expect(access.decide(req(method, url, signed('nPAIRED'))), `${method} ${url}`).toEqual({ allow: true });
+    for (const [method, url] of [
+      ['GET', '/api/pairing/agents'], ['POST', '/api/pairing/tags'], ['DELETE', '/api/pairing/agents/nPAIRED'], ['PUT', '/api/settings'],
+    ] as const) expect(access.decide(req(method, url, signed('nPAIRED'))), `${method} ${url}`).toMatchObject({ allow: false, status: 403 });
+  });
+
+  it('keeps command running out of a grant that has only the four plain scopes', async () => {
+    const { access } = await setup(['read', 'files', 'send', 'create']);
+    expect(access.decide(req('POST', '/api/external/exec', signed('nPAIRED')))).toMatchObject({ allow: false, error: 'Scope not granted' });
+    expect(access.decide(req('POST', '/api/approvals/a1/decision', signed('nPAIRED')))).toMatchObject({ allow: false });
+  });
+
+  it('does not hide secret files from full access, as it does not from the token', async () => {
+    const { access } = await setup(['full']);
+    expect(access.decide(req('GET', '/api/files?path=app/.env', signed('nPAIRED')))).toEqual({ allow: true });
+  });
+
+  it('gives a node full access through its tag too', async () => {
+    const { access, tags } = tagSetup();
+    await tags.approve('tag:ai-client', ['full']);
+    expect(access.decide(req('POST', '/api/external/exec', tagged('nVM', 'tag:ai-client')))).toEqual({ allow: true });
   });
 });

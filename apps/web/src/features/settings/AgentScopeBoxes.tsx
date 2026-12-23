@@ -1,6 +1,7 @@
 import { useT } from '../../shared/i18n/store';
 import type { MessageKey } from '../../shared/i18n/en';
 import { AGENT_SCOPES, type AgentScope } from './agentPairing';
+import { FullAccessNotice } from './FullAccessNotice';
 
 /** One checkbox per scope; the owner may untick what the agent asked for. */
 export function AgentScopeBoxes({ asked, chosen, onChange }: { asked: readonly AgentScope[]; chosen: readonly AgentScope[]; onChange: (scopes: AgentScope[]) => void }) {
@@ -14,6 +15,7 @@ export function AgentScopeBoxes({ asked, chosen, onChange }: { asked: readonly A
           {t(`ag.scope.${scope}` as MessageKey)}
         </label>
       ))}
+      <FullAccessNotice scopes={chosen} />
     </>
   );
 }

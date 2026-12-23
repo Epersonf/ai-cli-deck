@@ -316,11 +316,26 @@ curl -X POST https://DECK-HOST/api/pairing/requests -H 'content-type: applicatio
   -d '{"name":"my agent","scopes":["read","send"]}'
 ```
 
-Scopes (all denied by default): `read` (providers, chats, titles, sessions, events, git status/diff), `files` (read files and tree; `.env`, keys and token files are always blocked), `send` (send a message, stop a chat; any chat, including ones that run without asking for approval, by REST and MCP alike; the permission mode itself can never be changed by an agent), `create` (create a chat only in allowed folders, always in a mode that asks for approval). Approvals, performance limits and pairing management are never available to agents; unlisted routes are denied.
+Scopes (all denied by default): `read` (providers, chats, titles, sessions, events, git status/diff), `files` (read files and tree; `.env`, keys and token files are always blocked), `send` (send a message, stop a chat; any chat, including ones that run without asking for approval, by REST and MCP alike; the permission mode itself can never be changed by an agent), `create` (create a chat only in allowed folders, always in a mode that asks for approval). `full` (full access: exactly the routes the Deck token reaches, see below). Without `full`, approvals, performance limits, commands, the phone and pairing management are not available to agents; unlisted routes are denied.
 
 Identity: the Deck listens only on 127.0.0.1. The Tailscale helper runs whois on the real connection and signs the stable node ID, name and IP with a shared secret. The Deck trusts those headers only on loopback connections with the matching secret (constant-time compare), ignores anything the client sends (including `X-Forwarded-For`) and refuses `Tailscale-Funnel-Request`. Risk: a local process that knew the secret could forge an identity; the secret is generated per run and never exposed to chats.
 
 Grants live in `agent-clients.json` (mode 0600) outside workspaces; requests, approvals, revocations and every agent action go to `agent-audit.log`. A recycled client machine is a new node, so pairing must be redone. The Deck token (`x-deck-token`) stays as a documented alternative.
+
+### Full access (`full`): the token's power for a paired node
+
+The Deck token is only one way to authenticate; a paired node (or a node with an approved tag) may be given the same power. The scope `full` covers every route the token reaches and nothing more: both come from one table (`domain/agents/scopeOfRoute.ts`), the token reaching all of it and an agent the scopes it was approved for. **It includes running commands on the phone (`POST /api/external/exec`).** Never ticked by default: the approval card and the tag form show a warning when it is on, the connected list and the tag list mark it, and "Revoke" ends it on the next request (existing pairings keep only the scopes they have).
+
+What `full` adds to the four plain scopes, and what is sensitive in it:
+
+- **Commands and files on the phone:** `POST /api/external/exec` runs any shell command with the server's privileges and no per-command approval; `GET /api/external/exec/audit`; `POST /api/external/install-apk` and `POST /api/phone/install-apk` (Android still asks the person to confirm), `POST /api/phone/update-request`; reading any file, `.env` and keys included (the secret-file block of the plain scopes does not apply).
+- **Approvals:** `GET /api/approvals`, `POST /api/approvals/:id/decision` and `POST /api/chats/:id/permissions/:id/decision`: the agent can approve what chats ask to do, including its own requests.
+- **Permission mode:** `PATCH /api/chats/:id/config` and `config.mode` in a message (the plain scopes cannot change it); chats it creates are no longer forced to the mode that asks, and may be created in any folder.
+- **Secrets:** `POST /api/external/secret` asks you to type a value that goes into the environment of a command the agent chose, so that command can read it.
+- **Browser and phone:** `POST /api/external/browser`; phone battery, device, memory, storage, sensors, network, audit, torch.
+- **Chats and resources:** delete and archive chats; read and change global and per-chat performance limits; `GET /api/external/crashes`, `GET /api/external/version`; read and change any chat's model, effort and mode.
+
+Still the owner's alone, for the token too: pairing, tags and their revocation, settings, login, the audit trail and the integration token. The MCP endpoint keeps its own limits (new chats only in allowed folders, in the mode that asks); a `full` agent that needs more uses the REST routes above. A `full` approval is journaled like the others (`agent-audit.log`) and every request of the agent is journaled with its route.
 
 ### Pairing by Tailscale tag
 

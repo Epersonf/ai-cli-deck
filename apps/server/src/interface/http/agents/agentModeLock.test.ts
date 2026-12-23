@@ -8,13 +8,13 @@ import { rememberAgent } from './agentOf.js';
 
 const grant: AgentGrant = { node: { id: 'n1', name: 'duet', ip: '100.64.0.9' }, name: 'Duet', scopes: ['send'], approvedAt: 'x' };
 
-async function setup(paired: boolean) {
+async function setup(paired: boolean, scopes: AgentGrant['scopes'] = ['send']) {
   const configure = vi.fn();
   const sendFromAgent = vi.fn().mockResolvedValue(undefined);
   const container = { sessions: { configure, sendFromAgent } } as unknown as Container;
   const app = Fastify();
   registerErrorHandler(app);
-  app.addHook('onRequest', async (request) => { if (paired) rememberAgent(request, grant); });
+  app.addHook('onRequest', async (request) => { if (paired) rememberAgent(request, { ...grant, scopes }); });
   aiClientChatRoutes(app, container);
   await app.ready();
   return { app, configure, sendFromAgent };
@@ -35,6 +35,12 @@ describe('messages sent by a paired agent', () => {
     const { app, configure } = await setup(true);
     expect((await send(app, { model: 'm2', effort: 'high' })).statusCode).toBe(202);
     expect(configure).toHaveBeenCalledWith('c1', { model: 'm2', effort: 'high' });
+  });
+
+  it('may change it with full access, like a client that holds the deck token', async () => {
+    const { app, configure } = await setup(true, ['full']);
+    expect((await send(app, { mode: 'plan' })).statusCode).toBe(202);
+    expect(configure).toHaveBeenCalledWith('c1', { mode: 'plan' });
   });
 
   it('is not held back for a client that holds the deck token', async () => {

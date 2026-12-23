@@ -2,6 +2,7 @@ import type { FastifyRequest } from 'fastify';
 import type { AgentPairing } from '../../../application/agents/AgentPairing.js';
 import type { TagPairing } from '../../../application/agents/TagPairing.js';
 import type { AgentGrant } from '../../../domain/agents/AgentGrant.js';
+import { covers } from '../../../domain/agents/covers.js';
 import { AGENT_SCOPES } from '../../../domain/agents/agentScopes.js';
 import type { TailnetIdentity } from '../../../domain/agents/TailnetIdentity.js';
 import { ClientRateLimiter } from '../../../application/ClientRateLimiter.js';
@@ -37,8 +38,8 @@ export class AgentAccess {
     const scope = scopeOfRoute(request.method, request.url);
     // The MCP endpoint is open to every paired agent; the tools it offers are the ones its scopes allow.
     const mcp = route === `POST ${AGENT_MCP_PATH}`;
-    if (!mcp && (scope === null || !grant.scopes.includes(scope))) return { allow: false, status: 403, error: 'Scope not granted' };
-    if (scope !== null && this.readsSecret(request)) return { allow: false, status: 403, error: 'Secret files are never readable by agents' };
+    if (!mcp && (scope === null || !covers(grant.scopes, scope))) return { allow: false, status: 403, error: 'Scope not granted' };
+    if (scope !== null && !grant.scopes.includes('full') && this.readsSecret(request)) return { allow: false, status: 403, error: 'Secret files are never readable by agents' };
     if (!this.limiter.consume(`agent:${node.id}`)) return { allow: false, status: 429, error: 'Rate limit exceeded' };
     rememberAgent(request, grant);
     return { allow: true };

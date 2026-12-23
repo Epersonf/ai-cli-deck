@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const AGENT_SCOPES = ['read', 'files', 'send', 'create'] as const;
+export const AGENT_SCOPES = ['read', 'files', 'send', 'create', 'full'] as const;
 export type AgentScope = (typeof AGENT_SCOPES)[number];
 
 const NodeSchema = z.object({ id: z.string(), name: z.string(), ip: z.string() });

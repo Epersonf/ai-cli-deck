@@ -11,7 +11,7 @@ const CwdBody = z.object({ cwd: z.string().min(1).max(4000) });
 export function agentRules(app: FastifyInstance, c: Container, folders: () => readonly string[]): void {
   app.addHook('preHandler', async (request) => {
     const grant = agentOf(request);
-    if (!grant) return;
+    if (!grant || grant.scopes.includes('full')) return;
     const path = request.url.split('?')[0] ?? '';
     if (request.method === 'POST' && path === '/api/chats') {
       const { cwd } = CwdBody.parse(request.body);

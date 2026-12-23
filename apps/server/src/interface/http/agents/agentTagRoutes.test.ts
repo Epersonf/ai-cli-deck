@@ -20,7 +20,7 @@ describe('agent tag routes', () => {
     const approved = await app.inject({ method: 'POST', url: '/api/pairing/tags', payload: { tag: 'tag:ai-client', scopes: ['read', 'send'] } });
     expect(approved.statusCode).toBe(200);
     expect(approved.json()).toMatchObject({ tag: 'tag:ai-client', scopes: ['read', 'send'], nodes: [] });
-    expect((await app.inject('/api/pairing/tags')).json()).toMatchObject({ scopes: ['read', 'files', 'send', 'create'], tags: [{ tag: 'tag:ai-client' }] });
+    expect((await app.inject('/api/pairing/tags')).json()).toMatchObject({ scopes: ['read', 'files', 'send', 'create', 'full'], tags: [{ tag: 'tag:ai-client' }] });
   });
 
   it('refuses a name that is not a tag and an unknown scope', async () => {

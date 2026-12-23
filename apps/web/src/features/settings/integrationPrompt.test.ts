@@ -13,4 +13,11 @@ describe('AI client resource API instructions', () => {
     expect(prompt).toContain('hard safety ceilings');
     expect(prompt).not.toContain('x-deck-token:');
   });
+
+  it('says that a paired agent with full access reaches the same routes as the token', () => {
+    const prompt = integrationPrompt('https://deck.example.ts.net');
+    expect(prompt).toContain('full access');
+    expect(prompt).toContain('running commands on the phone');
+    expect(prompt).toContain('POST /api/pairing/requests');
+  });
 });

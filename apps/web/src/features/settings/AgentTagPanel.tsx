@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../shared/api/endpoints';
 import { useT } from '../../shared/i18n/store';
 import type { AgentScope } from './agentPairing';
+import { FullAccessNotice } from './FullAccessNotice';
 import { AgentTagDialog } from './AgentTagDialog';
 import type { AgentTag } from './agentTags';
 
@@ -33,6 +34,7 @@ export function AgentTagPanel() {
           <p>
             <strong>{item.tag}</strong>
             <small>{item.scopes.join(', ') || '—'}</small>
+            <FullAccessNotice scopes={item.scopes} />
             {item.nodes.map((node) => <small key={node.id}>{node.name} · {node.ip}</small>)}
           </p>
           <button type="button" data-action="revoke-tag" onClick={() => revoke(item.tag)}>{t('ag.revoke')}</button>

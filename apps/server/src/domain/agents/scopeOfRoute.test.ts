@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isSecretPath } from './isSecretPath.js';
+import { covers } from './covers.js';
 import { scopeOfRoute } from './scopeOfRoute.js';
 
 describe('agent route scopes', () => {
@@ -15,11 +16,32 @@ describe('agent route scopes', () => {
 
   it('denies every route that is not listed', () => {
     for (const [method, url] of [
-      ['POST', '/api/approvals/a1/decision'], ['GET', '/api/approvals'], ['PUT', '/api/resources/performance'],
-      ['PUT', '/api/chats/c1/resources'], ['GET', '/api/pairing/agents'], ['POST', '/api/pairing/agents/r1/approve'],
-      ['DELETE', '/api/chats/c1'], ['POST', '/api/external/exec'], ['POST', '/api/phone/torch'],
-      ['POST', '/api/chats/c1/permissions/p1/decision'], ['GET', '/api/chats/../approvals'],
+      ['GET', '/api/pairing/agents'], ['POST', '/api/pairing/agents/r1/approve'], ['PUT', '/api/pairing/requests/r1/scopes'],
+      ['POST', '/api/pairing/tags'], ['DELETE', '/api/pairing/tags/tag%3Aai'], ['GET', '/api/chats/../approvals'],
+      ['PUT', '/api/settings'], ['POST', '/api/login'], ['DELETE', '/api/pairing/agents/n1'], ['GET', '/api/agent-mcp'],
     ] as const) expect(scopeOfRoute(method, url), `${method} ${url}`).toBeNull();
+  });
+});
+
+describe('full access routes', () => {
+  it('maps what only the Deck token could do until now to the full scope', () => {
+    for (const [method, url] of [
+      ['POST', '/api/approvals/a1/decision'], ['GET', '/api/approvals'], ['PUT', '/api/resources/performance'],
+      ['PUT', '/api/chats/c1/resources'], ['DELETE', '/api/chats/c1'], ['POST', '/api/external/exec'],
+      ['POST', '/api/external/secret'], ['POST', '/api/external/browser'], ['POST', '/api/phone/torch'],
+      ['GET', '/api/phone/battery'], ['POST', '/api/chats/c1/permissions/p1/decision'], ['PATCH', '/api/chats/c1/config'],
+      ['PATCH', '/api/chats/c1/archive'], ['GET', '/api/chats/c1/git/review'], ['GET', '/api/providers/claude/models'],
+    ] as const) expect(scopeOfRoute(method, url), `${method} ${url}`).toBe('full');
+  });
+});
+
+describe('what a scope list covers', () => {
+  it('lets full access use every scope, and a plain scope only itself', () => {
+    expect(covers(['full'], 'files')).toBe(true);
+    expect(covers(['full'], 'full')).toBe(true);
+    expect(covers(['read', 'send'], 'send')).toBe(true);
+    expect(covers(['read', 'send'], 'full')).toBe(false);
+    expect(covers([], 'read')).toBe(false);
   });
 });
 
