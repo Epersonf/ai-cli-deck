@@ -801,7 +801,7 @@ export const zh: Messages = {
   'ag.scope.read': "Read chats, sessions and git",
   'ag.scope.files': "Read files",
   'ag.scope.send': "Send messages and stop chats",
-  'ag.scope.create': "Create chats (asks approval)",
+  'ag.scope.create': "Create chats (they run in automatic mode)",
   'ag.scope.full': "Full access (everything the Deck token can do)",
   'ag.full.warning': "Full access: can run commands on the phone, decide approvals, change chat modes, read files and secrets, and delete chats, exactly like someone holding the Deck token. Approve only an agent you trust.",
   'ag.tags.title': "Approved tags",
