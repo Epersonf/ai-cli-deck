@@ -823,7 +823,7 @@ export const ru: Messages = {
   'ag.revoke': "Revoke",
   'ag.node': "Tailscale node",
   'ag.code': 'Отправьте этот код агенту, чтобы он подключился',
-  'ag.waiting': 'Одобрено. Ждём, пока агент отправит этот код.',
+  'ag.copy': 'Копировать',
   'ag.scope.read': "Read chats, sessions and git",
   'ag.scope.files': "Read files",
   'ag.scope.send': "Send messages and stop chats",

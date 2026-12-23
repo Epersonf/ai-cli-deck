@@ -25,12 +25,19 @@ describe('agent pairing', () => {
     expect(setup().pairing.grantOf(node.id)).toBeNull();
   });
 
-  it('grants only the scopes the owner approves, never more than asked', async () => {
+  it('grants only the scopes the owner kept, never more than asked', async () => {
     const { pairing } = setup();
     const ask = pairing.ask(node, 'Claude Duet', ['read', 'files', 'send']);
+    pairing.choose(ask.id, ['read', 'create']);
     await pairing.confirm(ask.id, node, '123456');
-    await pairing.approve(ask.id, ['read', 'create']);
     expect(pairing.grantOf(node.id)?.scopes).toEqual(['read']);
+  });
+
+  it('grants what was asked when the owner kept every scope', async () => {
+    const { pairing } = setup();
+    const ask = pairing.ask(node, 'Claude Duet', ['read', 'send']);
+    await pairing.confirm(ask.id, node, '123456');
+    expect(pairing.grantOf(node.id)?.scopes).toEqual(['read', 'send']);
   });
 
   it('lets only the asking node follow its request', () => {
@@ -65,7 +72,6 @@ describe('agent pairing', () => {
     const { pairing, saved, audit } = setup();
     const ask = pairing.ask(node, 'x', ['read']);
     await pairing.confirm(ask.id, node, '123456');
-    await pairing.approve(ask.id, ['read']);
     expect(saved.at(-1)).toHaveLength(1);
     await pairing.revoke(node.id);
     expect(pairing.grantOf(node.id)).toBeNull();
@@ -80,17 +86,19 @@ describe('agent pairing', () => {
     expect(JSON.stringify(pairing.statusFor(ask.id, node))).not.toContain('123456');
   });
 
-  it('pairs only when the owner approved and the code came back, in either order', async () => {
+  it('pairs on the right code alone, without the owner pressing approve', async () => {
     const { pairing } = setup();
-    const first = pairing.ask(node, 'a', ['read']);
-    expect(await pairing.approve(first.id, ['read'])).toBeNull();
+    const ask = pairing.ask(node, 'a', ['read']);
     expect(pairing.grantOf(node.id)).toBeNull();
-    expect(await pairing.confirm(first.id, node, '123456')).toMatchObject({ status: 'approved', scopes: ['read'] });
+    expect(await pairing.confirm(ask.id, node, '123456')).toMatchObject({ status: 'approved', scopes: ['read'] });
     expect(pairing.grantOf(node.id)?.scopes).toEqual(['read']);
-    const second = pairing.ask(other, 'b', ['read']);
-    await pairing.confirm(second.id, other, '123456');
-    expect(pairing.grantOf(other.id)).toBeNull();
-    expect((await pairing.approve(second.id, ['read']))?.node.id).toBe(other.id);
+  });
+
+  it('lets the owner pair at once with approve, kept for later', async () => {
+    const { pairing } = setup();
+    const ask = pairing.ask(other, 'b', ['read', 'files']);
+    expect((await pairing.approve(ask.id, ['files'])).node.id).toBe(other.id);
+    expect(pairing.grantOf(other.id)?.scopes).toEqual(['files']);
   });
 
   it('refuses a wrong code and ends the request after five tries', async () => {

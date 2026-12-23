@@ -838,7 +838,7 @@ export const fr: Messages = {
   'ag.revoke': "Revoke",
   'ag.node': "Tailscale node",
   'ag.code': "Envoyez ce code à l'agent pour qu'il se connecte",
-  'ag.waiting': "Approuvé. En attente de l'envoi de ce code par l'agent.",
+  'ag.copy': 'Copier',
   'ag.scope.read': "Read chats, sessions and git",
   'ag.scope.files': "Read files",
   'ag.scope.send': "Send messages and stop chats",

@@ -56,9 +56,12 @@ export function agentPairingRoutes(app: FastifyInstance, c: Container): void {
 
   app.get('/api/pairing/agents', () => ({ scopes: AGENT_SCOPES, pending: pairing.pending(), agents: pairing.grants() }));
   app.post('/api/pairing/requests/:id/approve', async (request) => {
-    const grant = await pairing.approve(parseWith(IdParams, request.params).id, parseWith(ApproveBody, request.body).scopes);
-    return { paired: grant !== null };
+    await pairing.approve(parseWith(IdParams, request.params).id, parseWith(ApproveBody, request.body).scopes);
+    return { paired: true };
   });
+  /** The owner narrows what the agent asked for; the agent pairs when its code comes back. */
+  app.put('/api/pairing/requests/:id/scopes', (request) =>
+    pairing.choose(parseWith(IdParams, request.params).id, parseWith(ApproveBody, request.body).scopes));
   app.post('/api/pairing/requests/:id/refuse', async (request, reply) => {
     pairing.refuse(parseWith(IdParams, request.params).id);
     return reply.code(204).send();

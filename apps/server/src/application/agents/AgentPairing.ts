@@ -45,7 +45,7 @@ export class AgentPairing {
     const recent = (this.history.get(node.id) ?? []).filter((at) => at > this.d.now() - WINDOW_MS);
     if (recent.length >= MAX_ASKS_PER_WINDOW) throw new AskRefused(429, 'Too many pairing requests from this node; try later');
     this.history.set(node.id, [...recent, this.d.now()]);
-    const ask: AgentAsk = { id: this.d.newId(), node, name, scopes: AGENT_SCOPES.filter((scope) => scopes.includes(scope)), expiresAt: new Date(this.d.now() + TTL_MS).toISOString(), code: this.d.newCode(), wrongCodes: 0, codeConfirmed: false, approvedScopes: null };
+    const ask: AgentAsk = { id: this.d.newId(), node, name, scopes: AGENT_SCOPES.filter((scope) => scopes.includes(scope)), expiresAt: new Date(this.d.now() + TTL_MS).toISOString(), code: this.d.newCode(), wrongCodes: 0, approvedScopes: null };
     this.asks.set(ask.id, ask);
     this.d.audit.record({ kind: 'asked', nodeId: node.id, detail: `${name} asked for ${ask.scopes.join(',') || 'nothing'}` });
     return ask;
@@ -69,23 +69,32 @@ export class AgentPairing {
     return { status: done.outcome, scopes: done.scopes };
   }
 
-  /** The owner approved these scopes; the agent is paired once its code has also come back. */
-  async approve(id: string, scopes: readonly AgentScope[]): Promise<AgentGrant | null> {
+  /** The owner keeps only these scopes of what the agent asked for; the agent pairs when its code comes back. */
+  choose(id: string, scopes: readonly AgentScope[]): AgentAsk {
+    const ask = this.open(id);
+    ask.approvedScopes = ask.scopes.filter((scope) => scopes.includes(scope));
+    return ask;
+  }
+
+  /** The owner pairs the agent now, with these scopes, without waiting for its code. */
+  async approve(id: string, scopes: readonly AgentScope[]): Promise<AgentGrant> {
+    return this.pair(this.choose(id, scopes));
+  }
+
+  private open(id: string): AgentAsk {
     this.expire();
     const ask = this.asks.get(id);
     if (!ask) throw notFound('Pairing request');
-    ask.approvedScopes = ask.scopes.filter((scope) => scopes.includes(scope));
-    return ask.codeConfirmed ? this.pair(ask) : null;
+    return ask;
   }
 
-  /** The asking node proves it got the code from the owner. */
+  /** The asking node proves it got the code from the owner, and the right code pairs it. */
   async confirm(id: string, node: TailnetNode, code: string): Promise<AskOutcome> {
     this.expire();
     const ask = this.asks.get(id);
     if (!ask || ask.node.id !== node.id) throw notFound('Pairing request');
     if (!codeMatches(ask.code, code)) return this.wrongCode(ask);
-    ask.codeConfirmed = true;
-    if (ask.approvedScopes) await this.pair(ask);
+    await this.pair(ask);
     return this.statusFor(id, node);
   }
 
@@ -97,7 +106,7 @@ export class AgentPairing {
   }
 
   private async pair(ask: AgentAsk): Promise<AgentGrant> {
-    const approved = ask.approvedScopes ?? [];
+    const approved = ask.approvedScopes ?? ask.scopes;
     const grant: AgentGrant = { node: ask.node, name: ask.name, scopes: approved, approvedAt: new Date(this.d.now()).toISOString() };
     this.asks.delete(ask.id);
     this.ended.set(ask.id, { nodeId: ask.node.id, outcome: 'approved', scopes: approved });

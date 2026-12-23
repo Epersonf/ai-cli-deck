@@ -127,6 +127,7 @@ export const api = {
   }), 'GET', '/api/integrations/ai-client', undefined, { signal: AbortSignal.timeout(4000) }),
   agentPairing: () => request(AgentPairingSchema, 'GET', '/api/pairing/agents'),
   approveAgent: (id: string, scopes: AgentScope[]) => request(z.object({ paired: z.boolean() }), 'POST', `/api/pairing/requests/${encodeURIComponent(id)}/approve`, { scopes }),
+  setAgentScopes: (id: string, scopes: AgentScope[]) => request(z.unknown(), 'PUT', `/api/pairing/requests/${encodeURIComponent(id)}/scopes`, { scopes }),
   refuseAgent: (id: string) => request(z.unknown(), 'POST', `/api/pairing/requests/${encodeURIComponent(id)}/refuse`, {}),
   revokeAgent: (nodeId: string) => request(z.unknown(), 'DELETE', `/api/pairing/agents/${encodeURIComponent(nodeId)}`),
   aiClientLog: () => request(z.object({ command: z.string(), lines: z.array(z.string()) }), 'GET', '/api/integrations/ai-client/log'),

@@ -11,8 +11,8 @@ async function setup(scopes: ('read' | 'files' | 'send' | 'create')[]) {
   let n = 0;
   const pairing = new AgentPairing({ now: () => 0, newId: () => `r${n++}`, newCode: () => '123456', store: { load: async () => [], save: async () => undefined }, audit: { record: () => undefined } });
   const ask = pairing.ask({ id: 'nPAIRED', name: 'vm', ip: '100.64.0.7' }, 'Duet', ['read', 'files', 'send', 'create']);
+  pairing.choose(ask.id, scopes);
   await pairing.confirm(ask.id, { id: 'nPAIRED', name: 'vm', ip: '100.64.0.7' }, '123456');
-  await pairing.approve(ask.id, scopes);
   return { pairing, access: new AgentAccess(pairing, () => SECRET) };
 }
 

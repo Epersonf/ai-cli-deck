@@ -1,7 +1,7 @@
 import type { AgentScope } from './AgentScope.js';
 import type { TailnetNode } from './TailnetNode.js';
 
-/** A request to pair, waiting for the owner: it pairs once the owner approved it and its code came back. */
+/** A request to pair: the owner reads the code on the deck and tells it to the client; the right code pairs it. */
 export interface AgentAsk {
   id: string;
   node: TailnetNode;
@@ -11,6 +11,6 @@ export interface AgentAsk {
   /** Six digits shown only on the owner's screen; the owner passes them to the client. */
   code: string;
   wrongCodes: number;
-  codeConfirmed: boolean;
+  /** What the owner narrowed it to before the code came back; null keeps what the agent asked for. */
   approvedScopes: AgentScope[] | null;
 }
