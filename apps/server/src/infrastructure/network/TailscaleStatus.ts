@@ -3,7 +3,10 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import type { TailnetLinkStatus } from './TailnetLinkStatus.js';
-import type { SocksProxy } from './socks5.js';
+import { connect } from 'node:tls';
+import { socks5Connect, type SocksProxy } from './socks5.js';
+import { confirmLink } from './confirmLink.js';
+import { TailnetSelfCheck } from './TailnetSelfCheck.js';
 
 const MAGIC_DNS = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+ts\.net$/;
 
@@ -21,6 +24,11 @@ export class TailscaleStatus {
   private helperUnavailableSince: number | null = null;
   private lastStatus: TailnetLinkStatus | null = null;
   private pendingRead: Promise<TailnetLinkStatus> | null = null;
+  private readonly selfCheck = new TailnetSelfCheck(async (host) => {
+    const proxy = await this.socks();
+    if (!proxy) throw new Error('tailnet node has no SOCKS proxy yet');
+    return connect({ socket: await socks5Connect(proxy, host, 443, 4000), servername: host });
+  });
 
   constructor(
     private readonly controlUrl = 'http://127.0.0.1:7843',
@@ -71,7 +79,7 @@ export class TailscaleStatus {
 
   read(): Promise<TailnetLinkStatus> {
     if (this.pendingRead) return this.pendingRead;
-    const pending = this.readOnce().finally(() => {
+    const pending = this.readOnce().then((status) => confirmLink(status, this.hostname, (host) => this.selfCheck.answers(host))).finally(() => {
       if (this.pendingRead === pending) this.pendingRead = null;
     });
     this.pendingRead = pending;
