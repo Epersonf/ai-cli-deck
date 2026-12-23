@@ -7,22 +7,22 @@ import { run, runAsync } from './mcpResult.js';
 
 const globalSchema = z.object({
   maxConcurrentChats: z.number().int().min(1).max(32).optional(),
-  temperatureLimitC: z.number().min(35).max(50).optional(),
-  memoryReserveMiB: z.number().int().min(512).max(8192).optional(),
-  memoryPerChatMiB: z.number().int().min(128).max(2048).optional(),
-  cpuPausePercent: z.number().int().min(50).max(95).optional(),
+  temperatureLimitC: z.number().min(35).max(50).nullable().optional(),
+  memoryReserveMiB: z.number().int().min(512).max(8192).nullable().optional(),
+  memoryPerChatMiB: z.number().int().min(128).max(2048).nullable().optional(),
+  cpuPausePercent: z.number().int().min(50).max(95).nullable().optional(),
   schedulingAlgorithm: z.enum(SCHEDULING_ALGORITHMS).optional(),
   schedulingGranularity: z.enum(SCHEDULING_GRANULARITIES).optional(),
-  chatMemoryLimitMiB: z.number().int().min(128).max(16384).optional(),
-  chatCpuLimitPercent: z.number().int().min(5).max(100).optional(),
+  chatMemoryLimitMiB: z.number().int().min(128).max(16384).nullable().optional(),
+  chatCpuLimitPercent: z.number().int().min(5).max(100).nullable().optional(),
 }).strict();
 
 const chatSchema = z.object({
   maxConcurrentTurns: z.number().int().min(1).max(32).optional(),
-  temperatureLimitC: z.number().min(35).max(50).optional(),
-  memoryBudgetMiB: z.number().int().min(128).max(2048).optional(),
-  memoryLimitMiB: z.number().int().min(128).max(16384).optional(),
-  cpuLimitPercent: z.number().int().min(5).max(100).optional(),
+  temperatureLimitC: z.number().min(35).max(50).nullable().optional(),
+  memoryBudgetMiB: z.number().int().min(128).max(2048).nullable().optional(),
+  memoryLimitMiB: z.number().int().min(128).max(16384).nullable().optional(),
+  cpuLimitPercent: z.number().int().min(5).max(100).nullable().optional(),
 }).strict();
 
 /** Exposes authenticated resource controls for this MCP session and the global host ceiling. */

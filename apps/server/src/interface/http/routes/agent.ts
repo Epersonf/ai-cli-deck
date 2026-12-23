@@ -24,7 +24,7 @@ const WifiConnectBody = z.object({
 });
 const WifiEnableBody = z.object({ on: z.boolean() });
 const PhoneCallBody = z.object({
-  path: z.string().min(2).max(40),
+  path: z.string().min(2).max(500),
   args: z.record(z.string(), z.unknown()).optional(),
 });
 const FolderBody = z.object({

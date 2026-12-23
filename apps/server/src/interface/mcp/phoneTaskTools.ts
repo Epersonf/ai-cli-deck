@@ -48,7 +48,7 @@ export function registerPhoneAndTaskTools(
             'help',
             'call',
           ]),
-          path: z.string().max(40).optional(),
+          path: z.string().max(500).optional(),
           args: z.record(z.string(), z.string()).optional(),
           ssid: z.string().max(64).optional(),
           password: z.string().max(100).optional(),
