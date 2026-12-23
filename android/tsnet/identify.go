@@ -11,6 +11,8 @@ type nodeIdentity struct {
 	ID   string
 	Name string
 	IP   string
+	// Tags are the tailnet policy's tags on the node, as Tailscale reports them (never what the client says).
+	Tags []string
 }
 
 // identify asks Tailscale itself (whois on the real connection) which node this request came from.
@@ -34,7 +36,7 @@ func (m *manager) identify(r *http.Request) (nodeIdentity, bool) {
 	if err != nil || who == nil || who.Node == nil || who.Node.StableID == "" {
 		return nodeIdentity{}, false
 	}
-	identity := nodeIdentity{ID: string(who.Node.StableID), Name: who.Node.ComputedName}
+	identity := nodeIdentity{ID: string(who.Node.StableID), Name: who.Node.ComputedName, Tags: who.Node.Tags}
 	if len(who.Node.Addresses) > 0 {
 		identity.IP = who.Node.Addresses[0].Addr().String()
 	}

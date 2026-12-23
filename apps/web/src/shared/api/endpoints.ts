@@ -1,4 +1,5 @@
 import { AgentPairingSchema, type AgentScope } from '../../features/settings/agentPairing';
+import { AgentTagsSchema } from '../../features/settings/agentTags';
 import {
   ApprovalRequestSchema,
   AuthStatusSchema,
@@ -129,6 +130,9 @@ export const api = {
   approveAgent: (id: string, scopes: AgentScope[]) => request(z.object({ paired: z.boolean() }), 'POST', `/api/pairing/requests/${encodeURIComponent(id)}/approve`, { scopes }),
   setAgentScopes: (id: string, scopes: AgentScope[]) => request(z.unknown(), 'PUT', `/api/pairing/requests/${encodeURIComponent(id)}/scopes`, { scopes }),
   refuseAgent: (id: string) => request(z.unknown(), 'POST', `/api/pairing/requests/${encodeURIComponent(id)}/refuse`, {}),
+  agentTags: () => request(AgentTagsSchema, 'GET', '/api/pairing/tags'),
+  approveAgentTag: (tag: string, scopes: AgentScope[]) => request(z.unknown(), 'POST', '/api/pairing/tags', { tag, scopes }),
+  revokeAgentTag: (tag: string) => request(z.unknown(), 'DELETE', `/api/pairing/tags/${encodeURIComponent(tag)}`),
   revokeAgent: (nodeId: string) => request(z.unknown(), 'DELETE', `/api/pairing/agents/${encodeURIComponent(nodeId)}`),
   aiClientLog: () => request(z.object({ command: z.string(), lines: z.array(z.string()) }), 'GET', '/api/integrations/ai-client/log'),
   enableAiClientLink: () => request(z.object({

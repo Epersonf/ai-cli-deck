@@ -1,8 +1,10 @@
 /* eslint-disable max-lines -- this existing composition root wires the application services. */
 import { randomInt, randomUUID } from 'node:crypto';
 import { AgentPairing } from './application/agents/AgentPairing.js';
+import { TagPairing } from './application/agents/TagPairing.js';
 import { FileAgentAudit } from './infrastructure/agents/FileAgentAudit.js';
 import { JsonGrantStore } from './infrastructure/agents/JsonGrantStore.js';
+import { JsonTagGrantStore } from './infrastructure/agents/JsonTagGrantStore.js';
 import { AgentAccess } from './interface/http/agents/AgentAccess.js';
 import { readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -118,6 +120,8 @@ export async function startServer(): Promise<FastifyInstance> {
   const agentAudit = new FileAgentAudit(join(paths.configDir, 'agent-audit.log'));
   const agentPairing = new AgentPairing({ now: () => Date.now(), newId: randomUUID, newCode: () => String(randomInt(0, 1_000_000)).padStart(6, '0'), store: new JsonGrantStore(join(paths.configDir, 'agent-clients.json')), audit: agentAudit });
   await agentPairing.restore();
+  const tagPairing = new TagPairing({ now: () => Date.now(), store: new JsonTagGrantStore(join(paths.configDir, 'agent-tags.json')), audit: agentAudit });
+  await tagPairing.restore();
   const launcher = new AgentLauncher({
     providers,
     briefingStore: new FileBriefingStore(join(paths.stateDir, 'briefings')),
@@ -221,6 +225,7 @@ export async function startServer(): Promise<FastifyInstance> {
     voice: createVoice(paths.stateDir),
     ...network,
     agentPairing,
+    tagPairing,
     machine: createMachine({ defaultCwd: config.defaultCwd ?? homedir() }),
     publicConfig: { defaultCwd: config.defaultCwd ?? homedir() },
     auth,
@@ -231,7 +236,7 @@ export async function startServer(): Promise<FastifyInstance> {
       allowedHosts: () => tailnet.allowedHostname ? [tailnet.allowedHostname] : config.allowedHosts,
       allowedOrigins: config.allowedOrigins,
       isValidToken: (token, local) => auth.isValidToken(token, local) || isPeerToken(token),
-      agents: new AgentAccess(agentPairing, () => tailnet.helperSecret),
+      agents: new AgentAccess(agentPairing, () => tailnet.helperSecret, tagPairing),
       isValidIntegrationToken: (token) => auth.accessToken !== null && auth.isValidToken(token, false),
     },
     staticDir: paths.staticDir ?? join(appRoot, 'apps', 'web', 'dist'),

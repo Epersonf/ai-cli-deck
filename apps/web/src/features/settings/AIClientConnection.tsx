@@ -6,6 +6,7 @@ import type { MessageKey } from '../../shared/i18n/en';
 import { integrationPrompt } from './integrationPrompt';
 import { AIClientLogDialog, type LogEntry } from './AIClientLogDialog';
 import { AgentPairingPanel } from './AgentPairingPanel';
+import { AgentTagPanel } from './AgentTagPanel';
 import { connectionView } from './connectionView';
 
 type LinkStatus = {
@@ -125,6 +126,7 @@ export function AIClientConnection() {
       </div>
       {error && <p className="hint error">{error}</p>}
       {status?.enabled && <AgentPairingPanel />}
+      {status?.enabled && <AgentTagPanel />}
       {logOpen && <AIClientLogDialog entries={log} onClose={() => setLogOpen(false)} />}
     </section>
   );

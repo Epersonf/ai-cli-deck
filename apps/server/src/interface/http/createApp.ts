@@ -21,6 +21,7 @@ import { agentRoutes } from './routes/agent.js';
 import { agentDeviceRoutes } from './routes/agentDevices.js';
 import { approvalRoutes } from './routes/approvals.js';
 import { agentPairingRoutes } from './agents/agentPairingRoutes.js';
+import { agentTagRoutes } from './agents/agentTagRoutes.js';
 import { agentRules } from './agents/agentRules.js';
 import { agentMcpRoute } from './agents/mcp/agentMcpRoute.js';
 import { authRoutes } from './routes/auth.js';
@@ -114,6 +115,7 @@ export async function createApp(c: Container): Promise<FastifyInstance> {
   aiClientTokenRoutes(app, c);
   aiClientLogRoute(app, new HelperOutput(process.env['DECK_TSNET_LOG'] ?? '/tmp/deck-tsnet.log'));
   agentPairingRoutes(app, c);
+  agentTagRoutes(app, c);
   const agentFolders = (): string[] => (c.publicConfig.defaultCwd ? [c.publicConfig.defaultCwd] : []);
   agentRules(app, c, agentFolders);
   agentMcpRoute(app, c, agentFolders);

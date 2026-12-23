@@ -53,3 +53,28 @@ func TestProxyRefusesFunnelRequests(t *testing.T) {
 		t.Fatalf("funnel request returned %d, want 403", response.Code)
 	}
 }
+
+func TestProxySignsTheTagsTailscaleReports(t *testing.T) {
+	var seen http.Header
+	m, proxy := newTestProxy(t, &seen)
+	m.whois = func(*http.Request) (nodeIdentity, bool) {
+		return nodeIdentity{ID: "nREAL", Name: "vm", IP: "100.64.0.7", Tags: []string{"tag:ai-client", "tag:other"}}, true
+	}
+	request := httptest.NewRequest("GET", "/api/chats", nil)
+	request.Header.Set("X-Deck-Node-Tags", "tag:admin")
+	proxy.ServeHTTP(httptest.NewRecorder(), request)
+	if seen.Get("X-Deck-Node-Tags") != "tag:ai-client,tag:other" {
+		t.Fatalf("tags not signed from whois: %v", seen)
+	}
+}
+
+func TestProxyDropsForgedTagsWhenTheNodeHasNone(t *testing.T) {
+	var seen http.Header
+	_, proxy := newTestProxy(t, &seen)
+	request := httptest.NewRequest("GET", "/api/chats", nil)
+	request.Header.Set("X-Deck-Node-Tags", "tag:admin")
+	proxy.ServeHTTP(httptest.NewRecorder(), request)
+	if seen.Get("X-Deck-Node-Tags") != "" {
+		t.Fatalf("forged tags reached the deck: %v", seen)
+	}
+}

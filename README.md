@@ -322,6 +322,27 @@ Identity: the Deck listens only on 127.0.0.1. The Tailscale helper runs whois on
 
 Grants live in `agent-clients.json` (mode 0600) outside workspaces; requests, approvals, revocations and every agent action go to `agent-audit.log`. A recycled client machine is a new node, so pairing must be redone. The Deck token (`x-deck-token`) stays as a documented alternative.
 
+### Pairing by Tailscale tag
+
+Besides pairing one node at a time, the owner can approve a Tailscale tag once (Settings, AI client, "Approve a tag"): every node that carries it (for example `tag:ai-client`, for Claude, ChatGPT or any other agent) is paired with the scopes approved for the tag, with no request or code of its own. Each node that used the tag is listed by name and IP, and "Revoke" on the tag ends access for all of them on their next request. Pairing by node keeps working; a node that has both gets the scopes of both.
+
+The tag is never taken from the client: the helper asks Tailscale itself (whois on the real connection) for the node's tags and signs them in `X-Deck-Node-Tags` together with the identity headers; anything a client sends under that name is dropped. Removing the tag in Tailscale ends access at once too. Owner routes (`/api/pairing/tags`) are in no agent scope. Tags live in `agent-tags.json` (mode 0600); approvals and revocations go to `agent-audit.log`.
+
+Tailscale policy (admin console, Access controls). Only an admin can put the tag on a node, and a node with the tag reaches the Deck and nothing else (`DECK_TAILNET_IP` is the Deck node's `100.x` address; the Deck listens on 443):
+
+```json
+{
+  "tagOwners": { "tag:ai-client": ["autogroup:admin"] },
+  "hosts": { "deck": "DECK_TAILNET_IP" },
+  "acls": [
+    { "action": "accept", "src": ["autogroup:member"], "dst": ["*:*"] },
+    { "action": "accept", "src": ["tag:ai-client"], "dst": ["deck:443"] }
+  ]
+}
+```
+
+The first rule keeps your own devices working (`autogroup:member` does not include tagged nodes, so replace the default allow-all rule with it); the second is the line for agents. Give the tag only to nodes you approve (an auth key created with the tag, or `tailscale up --advertise-tags=tag:ai-client`, which `tagOwners` allows only for admins).
+
 ### MCP for paired agents
 
 A paired agent can orchestrate the Deck through MCP, without reading its source: `POST https://DECK-HOST/api/agent-mcp` (stateless Streamable HTTP, over the tailnet, identified by its node like the REST routes). Every paired agent may connect; the tools it sees are the ones its scopes allow, and each tool and parameter describes itself:

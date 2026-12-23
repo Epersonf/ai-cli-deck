@@ -823,6 +823,11 @@ export const en = {
   'ag.scope.files': 'Read files',
   'ag.scope.send': 'Send messages and stop chats',
   'ag.scope.create': 'Create chats (asks approval)',
+  'ag.tags.title': 'Approved tags',
+  'ag.tags.none': 'No tag approved.',
+  'ag.tags.add': 'Approve a tag',
+  'ag.tags.name': 'Tailscale tag',
+  'ag.tags.hint': 'Every node that Tailscale confirms with this tag is paired with these scopes.',
 } as const;
 
 export type MessageKey = keyof typeof en;

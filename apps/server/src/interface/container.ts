@@ -31,6 +31,7 @@ import type { GitReviewService } from '../application/GitReviewService.js';
 import type { NetworkService } from '../application/NetworkService.js';
 import type { AgentGate } from './http/agents/AgentDecision.js';
 import type { AgentPairing } from '../application/agents/AgentPairing.js';
+import type { TagPairing } from '../application/agents/TagPairing.js';
 import type { PairingFlow } from '../application/PairingFlow.js';
 import type { PairingRequests } from '../application/PairingRequests.js';
 import type { EventBus } from '../domain/events.js';
@@ -137,6 +138,8 @@ export interface Container {
   pairing: PairingFlow;
   pairingRequests: PairingRequests;
   agentPairing: AgentPairing;
+  /** Tailscale tags the owner approved once; the nodes that carry them are paired with those scopes. */
+  tagPairing: TagPairing;
   /** Runs commands and reads terminals for agents (also a paired deck's, through a link). */
   machine: MachinePort;
   /** A device's API: a paired deck through its link, or this deck (null). What agents act through. */

@@ -1,0 +1,46 @@
+import { useCallback, useEffect, useState } from 'react';
+import { api } from '../../shared/api/endpoints';
+import { useT } from '../../shared/i18n/store';
+import type { AgentScope } from './agentPairing';
+import { AgentTagDialog } from './AgentTagDialog';
+import type { AgentTag } from './agentTags';
+
+/** The Tailscale tags approved once (each node that used one is listed by name) and the button that approves another. */
+export function AgentTagPanel() {
+  const t = useT();
+  const [tags, setTags] = useState<AgentTag[]>([]);
+  const [adding, setAdding] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(async (): Promise<void> => {
+    try { setTags((await api.agentTags()).tags); } catch { /* the list keeps what it had */ }
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+  const approve = async (tag: string, scopes: AgentScope[]): Promise<void> => {
+    await api.approveAgentTag(tag, scopes);
+    await load();
+  };
+  const revoke = (tag: string): void => {
+    const before = tags;
+    setTags(before.filter((item) => item.tag !== tag));
+    api.revokeAgentTag(tag).catch((reason: unknown) => { setTags(before); setError(reason instanceof Error ? reason.message : 'Failed'); });
+  };
+  return (
+    <section className="setting agent-pairing" data-testid="agent-tags">
+      <h3>{t('ag.tags.title')}</h3>
+      {tags.length === 0 && <p className="hint">{t('ag.tags.none')}</p>}
+      {tags.map((item) => (
+        <div key={item.tag} className="pair-agent" data-testid="agent-tag">
+          <p>
+            <strong>{item.tag}</strong>
+            <small>{item.scopes.join(', ') || '—'}</small>
+            {item.nodes.map((node) => <small key={node.id}>{node.name} · {node.ip}</small>)}
+          </p>
+          <button type="button" data-action="revoke-tag" onClick={() => revoke(item.tag)}>{t('ag.revoke')}</button>
+        </div>
+      ))}
+      <button type="button" data-action="add-tag" onClick={() => setAdding(true)}>{t('ag.tags.add')}</button>
+      {error !== null && <p className="notice error">{error}</p>}
+      {adding && <AgentTagDialog onSave={approve} onClose={() => setAdding(false)} />}
+    </section>
+  );
+}
