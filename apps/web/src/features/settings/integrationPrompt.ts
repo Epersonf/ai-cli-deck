@@ -1,7 +1,10 @@
+import { tailnetSetup } from './tailnetSetup';
+
 /** Builds generic client instructions without exposing the current Deck token. */
 export function integrationPrompt(url: string): string {
   return `Connect to ai-cli-deck as an additional AI client.
 Private Deck URL: ${url}
+${tailnetSetup}
 Use the current Deck access token only in the x-deck-token header. Never ask for it in chat or repeat it in responses.
 Use only these Deck APIs:
 GET /api/providers, GET /api/chats, GET /api/chats/titles, and GET /api/sessions to find agents, profiles, and chats. Search titles in the returned list.
