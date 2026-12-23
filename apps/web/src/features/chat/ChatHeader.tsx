@@ -23,6 +23,7 @@ import { HeaderPopover } from './HeaderPopover';
 import { sessionLabel } from '../sessions/sessionLabel';
 import { useProfiles } from '../sessions/profilesStore';
 import { ChatLimitsDialog } from './ChatLimitsDialog';
+import { reportFailure } from '../sessions/reportFailure';
 
 interface Props {
   session: Session;
@@ -129,7 +130,7 @@ export const ChatHeader = memo(function ChatHeader({ session, online, tasks, usa
                     void useSessions
                       .getState()
                       .archive(session.id, session.archivedAt === null)
-                      .catch(() => undefined),
+                      .catch(reportFailure),
                 },
                 { label: t('side.menu'), onSelect: openSide },
                 {

@@ -6,6 +6,7 @@ import { useLayout } from './features/layout/layoutStore';
 import { Splitter } from './features/layout/Splitter';
 import { SidePane } from './features/side/SidePane';
 import { useSessions, type View } from './features/sessions/sessionsStore';
+import { mountedSessions } from './mountedSessions';
 import { useT } from './shared/i18n/store';
 import { Gear } from './shared/ui/Gear';
 import { CloseIcon } from './shared/ui/ToolIcons';
@@ -19,8 +20,9 @@ interface Props {
   onProfile(): void;
 }
 
-export function Workspace({ sessions, activeId, wide, hasProfile, onNew, onProfile }: Props) {
+export function Workspace({ sessions: all, activeId, wide, hasProfile, onNew, onProfile }: Props) {
   const t = useT();
+  const sessions = mountedSessions(all, activeId);
   const root = useRef<HTMLElement>(null);
   const view = useSessions((s) => s.view);
   const { layout, patch } = useLayout();
@@ -78,7 +80,7 @@ export function Workspace({ sessions, activeId, wide, hasProfile, onNew, onProfi
       {children.map((child) => (
         <SidePane key={child.id} child={child} parentActive={child.parentId === activeId} />
       ))}
-      {sessions.length === 0 && (
+      {all.length === 0 && (
         <div className="welcome">
           <Gear size={96} teeth={14} className="spin" />
           <h1>Deck</h1>

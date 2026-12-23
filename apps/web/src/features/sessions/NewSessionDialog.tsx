@@ -116,7 +116,7 @@ export function NewSessionDialog({ defaultCwd, profileId, onProfile, onClose }: 
               busy || provider === '' || missing || choices(providers, profileId).length === 0
             }
           >
-            {t('newSession.start')}
+            {busy ? t('common.loading') : t('newSession.start')}
           </button>
           <button type="button" onClick={onClose}>
             {t('common.cancel')}

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useApprovals } from './features/approvals/approvalsStore';
 import { useChatTitles } from './features/sessions/chatTitlesStore';
+import { usePairing } from './features/settings/pairingStore';
 import { useNetwork } from './features/devices/networkStore';
 import { useSessions } from './features/sessions/sessionsStore';
 import { PEER_ID } from './shared/api/base';
@@ -39,5 +40,6 @@ export function useBackgroundPolling(locked: boolean): void {
     () => (locked ? idle : useApprovals.getState().refresh()),
     live ? LIVE_RECHECK_MS : 3000,
   );
+  usePolling(() => (locked ? idle : usePairing.getState().refresh()), 4000);
   usePolling(() => (locked ? idle : useChatTitles.getState().refresh()), 20_000);
 }

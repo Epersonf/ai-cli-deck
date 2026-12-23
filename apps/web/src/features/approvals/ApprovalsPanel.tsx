@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useT } from '../../shared/i18n/store';
 import { useSessions } from '../sessions/sessionsStore';
+import { AgentPairingPanel } from '../settings/AgentPairingPanel';
+import { usePairing } from '../settings/pairingStore';
 import { MemoryApproval } from './MemoryApproval';
 import { useApprovals } from './approvalsStore';
 
@@ -8,6 +10,7 @@ export function ApprovalsPanel() {
   const t = useT();
   const { pending, open, setOpen, decide } = useApprovals();
   const sessions = useSessions((s) => s.sessions);
+  const asking = usePairing((s) => s.state.pending.length);
   const [error, setError] = useState<string | null>(null);
   if (!open) return null;
 
@@ -20,7 +23,8 @@ export function ApprovalsPanel() {
     <div className="modal-backdrop" onClick={() => setOpen(false)}>
       <div className="modal" onClick={(event) => event.stopPropagation()}>
         <h2>{t('approvals.title')}</h2>
-        {pending.length === 0 && <p className="empty">{t('approvals.none')}</p>}
+        {asking > 0 && <AgentPairingPanel />}
+        {pending.length === 0 && asking === 0 && <p className="empty">{t('approvals.none')}</p>}
         {pending.map((request) => {
           const session = sessions.find((s) => s.id === request.sessionId);
           return (

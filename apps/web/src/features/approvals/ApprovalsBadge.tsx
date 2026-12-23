@@ -1,10 +1,11 @@
 import { Bell } from '../../shared/ui/Bell';
 import { useT } from '../../shared/i18n/store';
+import { usePairing } from '../settings/pairingStore';
 import { useApprovals } from './approvalsStore';
 
 export function ApprovalsBadge() {
   const t = useT();
-  const count = useApprovals((s) => s.pending.length);
+  const count = useApprovals((s) => s.pending.length) + usePairing((s) => s.state.pending.length);
   const setOpen = useApprovals((s) => s.setOpen);
   return (
     <button

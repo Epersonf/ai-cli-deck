@@ -4,6 +4,7 @@ import { useConfirm } from '../confirm/confirmStore';
 import { useProfiles } from './profilesStore';
 import { sessionLabel } from './sessionLabel';
 import { useSessions } from './sessionsStore';
+import { reportFailure } from './reportFailure';
 
 /** Asks (with the app's own dialog), then stops a session. */
 export function useCloseSession(): (session: Session) => void {
@@ -21,7 +22,7 @@ export function useCloseSession(): (session: Session) => void {
         void useSessions
           .getState()
           .remove(session.id)
-          .catch(() => undefined);
+          .catch(reportFailure);
       },
     });
 }

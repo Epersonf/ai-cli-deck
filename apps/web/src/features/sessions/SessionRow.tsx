@@ -11,6 +11,7 @@ import { useSessionRowSelection } from './useSessionRowSelection';
 import { useCloseSession } from './useCloseSession';
 import { useSessions } from './sessionsStore';
 import { ForkIcon } from '../../shared/ui/GlyphIcons';
+import { reportFailure } from './reportFailure';
 
 interface Props {
   session: Session;
@@ -124,7 +125,7 @@ export function SessionRow({ session, index, active, onPick, selectionOrder }: P
               void useSessions
                 .getState()
                 .archive(session.id, session.archivedAt === null)
-                .catch(() => undefined),
+                .catch(reportFailure),
           },
           { label: t('tabs.closeAria'), danger: true, onSelect: () => close(session) },
         ]}

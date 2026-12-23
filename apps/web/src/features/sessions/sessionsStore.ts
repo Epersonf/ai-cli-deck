@@ -48,6 +48,10 @@ export const useSessions = create<SessionsState>()((set, get) => ({
   },
   async archive(id, archived) {
     get().upsert(await api.archiveSession(id, archived));
+    const { sessions, activeId } = get();
+    if (archived && activeId === id) {
+      set({ activeId: sessions.find((s) => s.parentId === null && s.archivedAt === null)?.id ?? null });
+    }
   },
   async setFolder(id, path) {
     get().upsert(await api.setSessionFolder(id, path));

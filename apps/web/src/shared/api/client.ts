@@ -30,6 +30,9 @@ async function failure(response: Response): Promise<ApiError> {
   return new ApiError(response.status, message, data);
 }
 
+/** No call waits forever: a server that never answers becomes an error the screen can show. */
+export const REQUEST_TIMEOUT_MS = 60_000;
+
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 /** Sends a request to the deck this page shows and validates the response against `schema`. */
@@ -55,9 +58,18 @@ async function send<T>(
   const token = getToken();
   if (token !== null) headers[TOKEN_HEADER] = token;
   if (body !== undefined) headers['content-type'] = 'application/json';
-  const init: RequestInit = { ...options, method, headers };
+  const limit = new AbortController();
+  const timer = window.setTimeout(() => limit.abort(new DOMException('Request timed out', 'TimeoutError')), REQUEST_TIMEOUT_MS);
+  const init: RequestInit = { method, headers, signal: options?.signal ?? limit.signal };
   if (body !== undefined) init.body = JSON.stringify(body);
-  const response = await fetch(path, init);
+  try {
+    return await receive(schema, path, await fetch(path, init));
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+async function receive<T>(schema: z.ZodType<T>, path: string, response: Response): Promise<T> {
   if (!response.ok) {
     const error = await failure(response);
     // A wrong one-time code also answers 401 (with `triesLeft`), but that is not a lost session.
