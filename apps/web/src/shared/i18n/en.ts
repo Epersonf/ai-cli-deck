@@ -828,6 +828,7 @@ export const en = {
   'ag.tags.title': 'Approved tags',
   'ag.tags.none': 'No tag approved.',
   'ag.tags.add': 'Approve a tag',
+  'ag.tags.edit': 'Edit permissions',
   'ag.tags.name': 'Tailscale tag',
   'ag.tags.hint': 'Every node that Tailscale confirms with this tag is paired with these scopes.',
 } as const;

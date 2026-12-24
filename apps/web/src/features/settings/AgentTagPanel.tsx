@@ -38,7 +38,7 @@ export function AgentTagPanel() {
             <small>{item.scopes.join(', ') || '—'}</small>
             <FullAccessNotice scopes={item.scopes} />
             {item.nodes.map((node) => <small key={node.id}>{node.name} · {node.ip}</small>)}
-            <button type="button" data-action="edit-tag" onClick={() => setEditing(item)}>{t('common.edit')}</button>
+            <button type="button" data-action="edit-tag" onClick={() => setEditing(item)}>{t('ag.tags.edit')}</button>
           </div>
           <RevokeButton action="revoke-tag" onRevoke={() => revoke(item.tag)} />
         </div>

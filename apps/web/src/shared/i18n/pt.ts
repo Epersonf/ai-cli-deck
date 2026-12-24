@@ -844,6 +844,7 @@ export const pt: Messages = {
   'ag.tags.title': "Tags aprovadas",
   'ag.tags.none': "Nenhuma tag aprovada.",
   'ag.tags.add': "Aprovar uma tag",
+  'ag.tags.edit': 'Editar permissões',
   'ag.tags.name': "Tag do Tailscale",
   'ag.tags.hint': "Todo nó que o Tailscale confirmar com esta tag é pareado com estes escopos.",
 };
