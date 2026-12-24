@@ -1,4 +1,6 @@
 import type { PluginContext, PluginHooks } from '../../domain/providerPlugin.js';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { agentGuide } from '../../infrastructure/providers/agentGuide.js';
 import { opencodeAccounts, opencodeAuth } from './auth.js';
 import { opencodeDriver } from './engine/opencodeDriver.js';
@@ -11,7 +13,8 @@ export default function create(ctx: PluginContext): PluginHooks {
   return {
     installed: async () => ctx.resolve('opencode') !== null || binary() !== 'opencode',
     install: async () => {
-      const result = await ctx.run(['npm', 'install', '-g', '@opencode/cli']);
+      const prefix = join(homedir(), '.opencode');
+      const result = await ctx.run(['npm', 'install', '-g', '--prefix', prefix, '@opencode/cli']);
       return {
         ok: result.code === 0 && (ctx.resolve('opencode') !== null || binary() !== 'opencode'),
         output: result.output,
