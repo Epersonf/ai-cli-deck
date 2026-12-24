@@ -13,6 +13,8 @@ const sandboxPolicy = (mode: AgentConfig['mode'], spec: AgentSpec): Json =>
       ? { type: 'dangerFullAccess' }
       : { type: 'workspaceWrite' };
 
+const approvalPolicy = (mode: AgentConfig['mode']): string => mode === 'default' ? 'on-request' : 'never';
+
 const sandboxModeForSpec = (mode: AgentConfig['mode'], spec: AgentSpec): string =>
   mode === 'default' && isProot(spec.env) ? 'danger-full-access' : sandboxMode(mode);
 
@@ -31,7 +33,7 @@ export async function openCodexThread(
     cwd: spec.cwd,
     developerInstructions: spec.guide,
     sandbox: sandboxModeForSpec(config.mode, spec),
-    approvalPolicy: 'never',
+    approvalPolicy: approvalPolicy(config.mode),
   };
   if (config.model) params['model'] = config.model;
   if (spec.resumeId) params['threadId'] = spec.resumeId;
@@ -53,7 +55,7 @@ export function codexAppServerTurnParams(
     threadId,
     cwd: spec.cwd,
     input: codexAppServerInput(input),
-    approvalPolicy: 'never',
+    approvalPolicy: approvalPolicy(config.mode),
     sandboxPolicy: sandboxPolicy(config.mode, spec),
     ...(config.model ? { model: config.model } : {}),
     ...(config.effort ? { effort: config.effort } : {}),

@@ -67,6 +67,8 @@ describe('continuing a saved Codex thread', () => {
     await connection.startTurn(config, { id: 'u2', text: 'next', images: [] });
     expect(server.calls.map((c) => c.method)).toEqual(['thread/resume', 'turn/start']);
     expect(server.calls[0]?.params).toMatchObject({ threadId: 'old-thread' });
+    expect(server.calls[0]?.params).toMatchObject({ approvalPolicy: 'on-request' });
+    expect(server.calls[1]?.params).toMatchObject({ approvalPolicy: 'on-request' });
     expect(opened).toEqual(['old-thread']);
   });
 

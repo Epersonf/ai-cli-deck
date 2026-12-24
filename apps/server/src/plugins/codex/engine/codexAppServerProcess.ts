@@ -34,6 +34,7 @@ export class CodexAppServerProcess {
     private readonly spec: AgentSpec,
     private readonly notification: (message: Json) => void,
     private readonly exited: (error: Error) => void,
+    private readonly serverRequest?: (method: string, params: Json) => Promise<Json>,
   ) {}
 
   start(): Promise<void> {
@@ -136,7 +137,14 @@ export class CodexAppServerProcess {
       return;
     }
     if (id !== undefined && typeof message['method'] === 'string') {
-      void this.write({ id, error: { code: -32601, message: 'Request is not supported by AI CLI Deck' } });
+      const method = message['method'];
+      const params = obj(message['params']) ?? {};
+      if (this.serverRequest) {
+        void this.serverRequest(method, params).then(
+          (result) => this.write({ id, result }),
+          (error: unknown) => this.write({ id, error: { code: -32000, message: error instanceof Error ? error.message : String(error) } }),
+        );
+      } else void this.write({ id, error: { code: -32601, message: 'Request is not supported by AI CLI Deck' } });
       return;
     }
     this.notification(message);

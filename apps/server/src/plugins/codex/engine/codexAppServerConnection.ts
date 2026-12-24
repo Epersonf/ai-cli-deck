@@ -15,7 +15,11 @@ export class CodexAppServerConnection {
     private readonly threadOpened: (id: string) => void,
     notification: (message: Json) => void,
     exited: (error: Error) => void,
-    private readonly options: { server?: AppServer; recovered?: () => void } = {},
+    private readonly options: {
+      server?: AppServer;
+      recovered?: () => void;
+      serverRequest?: (method: string, params: Json) => Promise<Json>;
+    } = {},
   ) {
     // A saved thread is not loaded in a new app-server process until it is resumed (or forked).
     this.threadId = null;
@@ -28,6 +32,7 @@ export class CodexAppServerConnection {
           notification(message);
         },
         exited,
+        options.serverRequest,
       );
   }
 

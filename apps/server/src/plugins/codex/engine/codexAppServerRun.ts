@@ -1,4 +1,4 @@
-import type { AgentConfig, AgentRun, AgentSink, AgentSpec, UserInput } from '../../../domain/agent.js';
+import type { AgentConfig, AgentRun, AgentSink, AgentSpec, PermissionAnswer, UserInput } from '../../../domain/agent.js';
 import { CodexAppServerConnection } from './codexAppServerConnection.js';
 import { CodexAppServerSteering } from './codexAppServerSteering.js';
 import { CodexAppServerRunControl } from './codexAppServerRunControl.js';
@@ -10,6 +10,7 @@ import {
 } from './codexAppServerMap.js';
 import { friendlyError, newCodexState } from './codexMap.js';
 import type { Json } from './codexJson.js';
+import { CodexAppServerApproval } from './CodexAppServerApproval.js';
 
 const THREAD_RECREATED = {
   t: 'notice',
@@ -24,9 +25,11 @@ export class CodexAppServerRun implements AgentRun {
   private config: AgentConfig;
   private readonly steering: CodexAppServerSteering;
   private readonly control: CodexAppServerRunControl;
+  private readonly approvals: CodexAppServerApproval;
 
   constructor(private readonly spec: AgentSpec, private readonly sink: AgentSink) {
     this.connection = null;
+    this.approvals = new CodexAppServerApproval(sink);
     this.steering = new CodexAppServerSteering(sink);
     this.control = new CodexAppServerRunControl(
       () => this.turn !== null,
@@ -99,7 +102,10 @@ export class CodexAppServerRun implements AgentRun {
       (id) => this.sink.chatId(id),
       (message) => this.receive(message),
       (error) => this.exited(error),
-      { recovered: () => this.sink.event(THREAD_RECREATED) },
+      {
+        recovered: () => this.sink.event(THREAD_RECREATED),
+        serverRequest: (method, params) => this.approvals.request(method, params),
+      },
     );
     return this.connection;
   }
@@ -156,7 +162,9 @@ export class CodexAppServerRun implements AgentRun {
     this.control.restartForConfigChange(this.turn !== null);
   }
 
-  answer(): void {}
+  answer(permissionId: string, answer: PermissionAnswer): void {
+    this.approvals.answer(permissionId, answer);
+  }
   stopTask(): void {}
 
   close(): void {
