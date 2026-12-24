@@ -37,6 +37,6 @@ describe('POST /api/external/install-apk', () => {
     expect((await post(await app(null), '/sdcard/Download/deck.apk')).statusCode).toBe(403);
   });
   it('is inside the external client scope', () => {
-    expect(aiClientScope('POST', '/api/external/install-apk')).toBe(true);
+    expect(aiClientScope('POST', '/api/external/install-apk', '/api/external/install-apk')).toBe(true);
   });
 });

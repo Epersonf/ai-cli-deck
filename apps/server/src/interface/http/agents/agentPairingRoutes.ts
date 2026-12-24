@@ -17,7 +17,7 @@ const VALID_FOR_SECONDS = 600;
 
 /**
  * An external agent asks to pair (the node comes from Tailscale, never from the body) and the owner decides.
- * The owner routes sit behind the normal login and are not in any agent scope, so no agent can reach them.
+ * Owner management routes require full access; narrow agent scopes cannot reach them.
  */
 export function agentPairingRoutes(app: FastifyInstance, c: Container): void {
   const { agentPairing: pairing } = c;

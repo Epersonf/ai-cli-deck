@@ -30,6 +30,9 @@ async function app(allowedHosts: readonly string[] | (() => readonly string[]) =
   server.put('/api/chats/chat-one/resources', () => ({ ok: true }));
   server.post('/api/chats/open', () => ({ opened: true }));
   server.get('/api/chats/fail', () => { throw new Error('private detail'); });
+  server.get('/api/profiles', () => []);
+  server.post('/api/pairing/tags', () => ({ approved: true }));
+  server.put('/api/settings', () => ({ saved: true }));
   await server.ready();
   return server;
 }
@@ -47,6 +50,9 @@ describe('AI client API security', () => {
     expect((await allowed.inject({ url: '/api/chats', headers: scopedHeaders })).statusCode).toBe(200);
     expect((await allowed.inject({ url: '/api/chats', headers: { ...scopedHeaders, origin: 'https://phone.example-tailnet.ts.net' } })).statusCode).toBe(200);
     expect((await allowed.inject({ url: '/api/chats/titles', headers: scopedHeaders })).statusCode).toBe(200);
+    expect((await allowed.inject({ url: '/api/profiles', headers: scopedHeaders })).statusCode).toBe(200);
+    expect((await allowed.inject({ method: 'POST', url: '/api/pairing/tags', headers: scopedHeaders, payload: {} })).statusCode).toBe(200);
+    expect((await allowed.inject({ method: 'PUT', url: '/api/settings', headers: scopedHeaders, payload: {} })).statusCode).toBe(200);
     expect((await allowed.inject({ url: '/api/sessions', headers: scopedHeaders })).statusCode).toBe(200);
     expect((await allowed.inject({ url: '/api/phone/audit', headers: scopedHeaders })).statusCode).toBe(200);
     expect((await allowed.inject({ url: '/api/phone/audit', headers: { host: 'phone.example-tailnet.ts.net' } })).statusCode).toBe(401);
@@ -61,12 +67,12 @@ describe('AI client API security', () => {
     expect((await allowed.inject({ method: 'PUT', url: '/api/chats/chat-one/resources', headers: { ...scopedHeaders, 'x-deck-token': 'wrong' }, payload: {} })).statusCode).toBe(401);
     expect((await allowed.inject({ url: '/api/resources/performance', headers: { host: 'phone.example-tailnet.ts.net' } })).statusCode).toBe(401);
     expect((await allowed.inject({ url: '/api/resources/performance', headers: { ...scopedHeaders, host: 'other.example-tailnet.ts.net' } })).statusCode).toBe(403);
-    expect((await allowed.inject({ method: 'POST', url: '/api/chats/open', headers: scopedHeaders })).statusCode).toBe(403);
+    expect((await allowed.inject({ method: 'POST', url: '/api/chats/open', headers: scopedHeaders })).statusCode).toBe(200);
     const failed = await allowed.inject({ url: '/api/chats/fail', headers: scopedHeaders });
     expect(failed.statusCode).toBe(500);
     expect(failed.json()).toEqual({ error: 'Request failed' });
     expect((await server.inject({ url: '/api/chats', headers })).statusCode).toBe(403);
-  });
+  }, 15000);
 
   it('rejects missing or invalid Deck tokens on MagicDNS', async () => {
     const server = await app(['phone.example-tailnet.ts.net']);
@@ -90,7 +96,7 @@ describe('AI client API security', () => {
     const headers = { 'x-deck-token': 'deck-token', host: 'phone.example-tailnet.ts.net' };
     expect((await server.inject({ url: '/api/chats', headers })).statusCode).toBe(200);
     expect((await server.inject({ url: '/api/chats', headers: { ...headers, host: 'other.example-tailnet.ts.net' } })).statusCode).toBe(403);
-    expect((await server.inject({ method: 'POST', url: '/api/chats/open', headers })).statusCode).toBe(403);
+    expect((await server.inject({ method: 'POST', url: '/api/chats/open', headers })).statusCode).toBe(200);
   });
 
   it('reads a dynamic MagicDNS allowlist on every request', async () => {

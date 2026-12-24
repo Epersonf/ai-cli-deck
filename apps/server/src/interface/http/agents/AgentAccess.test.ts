@@ -6,7 +6,7 @@ import { AgentAccess } from './AgentAccess.js';
 
 const SECRET = 'helper-secret';
 const signed = (id: string) => ({ 'x-deck-tailnet-secret': SECRET, 'x-deck-node-id': id, 'x-deck-node-name': 'vm', 'x-deck-node-ip': '100.64.0.7' });
-const req = (method: string, url: string, headers: Record<string, string>, ip = '127.0.0.1') => ({ method, url, headers, ip, query: Object.fromEntries(new URL(url, 'http://x').searchParams) }) as unknown as FastifyRequest;
+const req = (method: string, url: string, headers: Record<string, string>, ip = '127.0.0.1') => ({ method, url, headers, ip, routeOptions: { url: url.split('?')[0] }, log: { info: () => undefined }, query: Object.fromEntries(new URL(url, 'http://x').searchParams) }) as unknown as FastifyRequest;
 
 const tagged = (id: string, tags: string) => ({ ...signed(id), 'x-deck-node-tags': tags });
 
@@ -109,15 +109,15 @@ describe('agent access', () => {
     expect(access.decide(req('DELETE', '/api/pairing/tags/tag%3Aai-client', tagged('nVM', 'tag:ai-client')))).toMatchObject({ allow: false, status: 403 });
   });
 
-  it('lets full access reach everything the Deck token reaches, and nothing that is the owner\'s', async () => {
+  it('lets full access use owner, login, profile, future API and socket routes', async () => {
     const { access } = await setup(['full']);
     for (const [method, url] of [
       ['POST', '/api/external/exec'], ['POST', '/api/approvals/a1/decision'], ['PATCH', '/api/chats/c1/config'],
       ['GET', '/api/chats'], ['GET', '/api/files?path=a.ts'], ['POST', '/api/external/secret'], ['PUT', '/api/resources/performance'],
+      ['GET', '/api/profiles'], ['POST', '/api/pairing/tags'], ['PUT', '/api/settings'], ['POST', '/api/providers/claude/login'],
+      ['GET', '/api/future-owner-route'], ['GET', '/ws/events'],
     ] as const) expect(access.decide(req(method, url, signed('nPAIRED'))), `${method} ${url}`).toEqual({ allow: true });
-    for (const [method, url] of [
-      ['GET', '/api/pairing/agents'], ['POST', '/api/pairing/tags'], ['DELETE', '/api/pairing/agents/nPAIRED'], ['PUT', '/api/settings'],
-    ] as const) expect(access.decide(req(method, url, signed('nPAIRED'))), `${method} ${url}`).toMatchObject({ allow: false, status: 403 });
+    expect(access.decide(req('GET', '/outside', signed('nPAIRED')))).toMatchObject({ allow: false, status: 403 });
   });
 
   it('keeps command running out of a grant that has only the four plain scopes', async () => {

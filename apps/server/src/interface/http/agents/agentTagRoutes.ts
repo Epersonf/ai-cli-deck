@@ -9,7 +9,7 @@ const TagParams = z.object({ tag: z.string().min(1).max(80) });
 
 /**
  * The owner approves a Tailscale tag once and every node that carries it is paired with those scopes. These routes
- * sit behind the normal login and are in no agent scope, so a tagged agent cannot widen its own access.
+ * require full access, so agents with narrower scopes cannot widen their own access.
  */
 export function agentTagRoutes(app: FastifyInstance, c: Container): void {
   const { tagPairing: tags } = c;

@@ -14,7 +14,7 @@ describe('agent route scopes', () => {
     expect(scopeOfRoute('POST', '/api/chats')).toBe('create');
   });
 
-  it('denies every route that is not listed', () => {
+  it('leaves owner and new routes outside the narrow scopes', () => {
     for (const [method, url] of [
       ['GET', '/api/pairing/agents'], ['POST', '/api/pairing/agents/r1/approve'], ['PUT', '/api/pairing/requests/r1/scopes'],
       ['POST', '/api/pairing/tags'], ['DELETE', '/api/pairing/tags/tag%3Aai'], ['GET', '/api/chats/../approvals'],
@@ -24,14 +24,14 @@ describe('agent route scopes', () => {
 });
 
 describe('full access routes', () => {
-  it('maps what only the Deck token could do until now to the full scope', () => {
+  it('keeps narrow scopes explicit while full access is resolved by authentication', () => {
     for (const [method, url] of [
       ['POST', '/api/approvals/a1/decision'], ['GET', '/api/approvals'], ['PUT', '/api/resources/performance'],
       ['PUT', '/api/chats/c1/resources'], ['DELETE', '/api/chats/c1'], ['POST', '/api/external/exec'],
       ['POST', '/api/external/secret'], ['POST', '/api/external/browser'], ['POST', '/api/phone/torch'],
       ['GET', '/api/phone/battery'], ['POST', '/api/chats/c1/permissions/p1/decision'], ['PATCH', '/api/chats/c1/config'],
       ['PATCH', '/api/chats/c1/archive'], ['GET', '/api/chats/c1/git/review'], ['GET', '/api/providers/claude/models'],
-    ] as const) expect(scopeOfRoute(method, url), `${method} ${url}`).toBe('full');
+    ] as const) expect(scopeOfRoute(method, url), `${method} ${url}`).toBeNull();
   });
 });
 

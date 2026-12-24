@@ -840,7 +840,7 @@ export const pt: Messages = {
   'ag.scope.send': "Enviar mensagens e parar chats",
   'ag.scope.create': "Criar chats (rodam em modo automático)",
   'ag.scope.full': "Acesso total (tudo que o token do Deck pode)",
-  'ag.full.warning': "Acesso total: pode rodar comandos no aparelho, decidir aprovações, mudar o modo dos chats, ler arquivos e segredos e apagar chats, exatamente como quem tem o token do Deck. Aprove só um agente em que você confia.",
+  'ag.full.warning': "Acesso total: pode fazer tudo que uma pessoa autenticada no Deck pode fazer, incluindo perfis, pareamento e aprovação de agentes, tags, login, senha e configurações, chats, arquivos, aprovações, comandos no aparelho e segredos. Ainda é preciso fornecer credenciais para iniciar uma sessão. Aprove só um agente em que você confia.",
   'ag.tags.title': "Tags aprovadas",
   'ag.tags.none': "Nenhuma tag aprovada.",
   'ag.tags.add': "Aprovar uma tag",

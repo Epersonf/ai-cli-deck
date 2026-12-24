@@ -79,4 +79,4 @@ The server keeps a persistent crash journal (`<state>/crash/crash-log.jsonl`) an
 
 ## Paired agents and the token
 
-An agent on the tailnet can also pair by node or by Tailscale tag instead of holding the token (see the README, "Pairing external AI agents"). With the `full` scope it reaches exactly the routes described here, running commands on the phone included; the owner approves it explicitly and can revoke it at any time. Pairing, tags and settings are never reachable with either the token or `full`.
+An agent on the tailnet can also pair by node or by Tailscale tag instead of holding the token (see the README, "Pairing external AI agents"). With `full`, it can do everything available to an authenticated Deck UI user: all authenticated API and WebSocket routes, including profiles, pairing approval, tags, login/password management, settings and terminal access. The warning appears before approval. Narrower scopes remain limited to their explicit route sets. Agent requests remain in the audit log.

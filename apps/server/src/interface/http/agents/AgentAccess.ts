@@ -28,7 +28,10 @@ export class AgentAccess {
   decide(request: FastifyRequest): AgentDecision {
     const node = readNode(request.headers, request.ip, this.secret());
     if (!node) return DENIED;
-    const route = `${request.method} ${request.url.split('?')[0] ?? request.url}`;
+    const pathname = request.url.split('?')[0] ?? request.url;
+    const routePath = request.routeOptions.url;
+    if (routePath === undefined || routePath === '*' || (!routePath.startsWith('/api/') && !routePath.startsWith('/ws/'))) return { allow: false, status: 403, error: 'Scope not granted' };
+    const route = `${request.method} ${pathname}`;
     if (PAIRING_ASK.test(route)) {
       rememberNode(request, node);
       return { allow: true };
@@ -38,7 +41,8 @@ export class AgentAccess {
     const scope = scopeOfRoute(request.method, request.url);
     // The MCP endpoint is open to every paired agent; the tools it offers are the ones its scopes allow.
     const mcp = route === `POST ${AGENT_MCP_PATH}`;
-    if (!mcp && (scope === null || !covers(grant.scopes, scope))) return { allow: false, status: 403, error: 'Scope not granted' };
+    const full = grant.scopes.includes('full');
+    if (!mcp && !full && (scope === null || !covers(grant.scopes, scope))) return { allow: false, status: 403, error: 'Scope not granted' };
     if (scope !== null && !grant.scopes.includes('full') && this.readsSecret(request)) return { allow: false, status: 403, error: 'Secret files are never readable by agents' };
     if (!this.limiter.consume(`agent:${node.id}`)) return { allow: false, status: 429, error: 'Rate limit exceeded' };
     rememberAgent(request, grant);

@@ -12,6 +12,7 @@ import { isLoopbackHost } from '../../infrastructure/config/bind.js';
 import { ClientRateLimiter } from '../../application/ClientRateLimiter.js';
 import { aiClientScope } from './aiClientScope.js';
 import { isClientRequest, markClientRequest } from './clientRequest.js';
+import { agentOf } from './agents/agentOf.js';
 import type { SecurityOptions } from '../container.js';
 import {
   isAllowedHost,
@@ -90,7 +91,7 @@ export function registerSecurity(app: FastifyInstance, options: SecurityOptions)
         !isAllowedHost(host, loopbackBind, hosts) ||
         !(origin === undefined || isAllowedOrigin(origin, host, options.allowedOrigins))
       ) return reply.code(403).send({ error: 'Origin or host not allowed' });
-      if (!aiClientScope(request.method, url)) return reply.code(403).send({ error: 'Request not allowed' });
+      if (!aiClientScope(request.method, url, request.routeOptions.url)) return reply.code(403).send({ error: 'Request not allowed' });
       const key = createHash('sha256').update(String(deckToken)).digest('hex');
       if (!clientLimiter.consume(key)) return reply.code(429).send({ error: 'Rate limit exceeded' });
       markClientRequest(request);
@@ -118,6 +119,8 @@ export function registerSecurity(app: FastifyInstance, options: SecurityOptions)
     }
   });
   app.addHook('onResponse', async (request, reply) => {
+    const agent = agentOf(request);
+    if (agent) request.log.info({ integration: 'paired-agent', nodeId: agent.node.id, method: request.method, route: request.url.split('?')[0], statusCode: reply.statusCode }, 'Paired agent API call');
     if (!isClientRequest(request)) return;
     request.log.info({
       integration: 'ai-client', method: request.method, route: request.url.split('?')[0], chatId: chatId(request.url),
