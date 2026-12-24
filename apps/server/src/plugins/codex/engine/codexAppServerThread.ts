@@ -6,12 +6,19 @@ import type { AppServer } from './AppServer.js';
 const sandboxMode = (mode: AgentConfig['mode']): string =>
   mode === 'plan' ? 'read-only' : mode === 'bypassPermissions' ? 'danger-full-access' : 'workspace-write';
 
-const sandboxPolicy = (mode: AgentConfig['mode']): Json =>
+const sandboxPolicy = (mode: AgentConfig['mode'], spec: AgentSpec): Json =>
   mode === 'plan'
     ? { type: 'readOnly' }
-    : mode === 'bypassPermissions'
+    : sandboxModeForSpec(mode, spec) === 'danger-full-access'
       ? { type: 'dangerFullAccess' }
       : { type: 'workspaceWrite' };
+
+const sandboxModeForSpec = (mode: AgentConfig['mode'], spec: AgentSpec): string =>
+  mode === 'default' && isProot(spec.env) ? 'danger-full-access' : sandboxMode(mode);
+
+function isProot(env: Record<string, string>): boolean {
+  return env['ANDROID_ROOT'] !== undefined || env['PREFIX']?.includes('/com.termux/') === true;
+}
 
 /** Creates, resumes, or forks one thread using the profile and briefing already chosen by Deck. */
 export async function openCodexThread(
@@ -23,7 +30,7 @@ export async function openCodexThread(
   const params: Json = {
     cwd: spec.cwd,
     developerInstructions: spec.guide,
-    sandbox: sandboxMode(config.mode),
+    sandbox: sandboxModeForSpec(config.mode, spec),
     approvalPolicy: 'never',
   };
   if (config.model) params['model'] = config.model;
@@ -47,7 +54,7 @@ export function codexAppServerTurnParams(
     cwd: spec.cwd,
     input: codexAppServerInput(input),
     approvalPolicy: 'never',
-    sandboxPolicy: sandboxPolicy(config.mode),
+    sandboxPolicy: sandboxPolicy(config.mode, spec),
     ...(config.model ? { model: config.model } : {}),
     ...(config.effort ? { effort: config.effort } : {}),
     clientUserMessageId: input.id,

@@ -53,6 +53,14 @@ const text = (server: FakeServer): string =>
   JSON.stringify(server.calls.find((c) => c.method === 'turn/start')?.params);
 
 describe('continuing a saved Codex thread', () => {
+  it('uses full access in Android proot for thread start and turn', async () => {
+    const server = new FakeServer(null);
+    const { connection } = connect(server, spec({ resumeId: null, env: { ANDROID_ROOT: '/system' } }));
+    await connection.startTurn(config, { id: 'u1', text: 'start', images: [] });
+    expect(server.calls[0]?.params).toMatchObject({ sandbox: 'danger-full-access' });
+    expect(server.calls[1]?.params).toMatchObject({ sandboxPolicy: { type: 'dangerFullAccess' } });
+  });
+
   it('loads it into the new app-server process before the first turn', async () => {
     const server = new FakeServer(null);
     const { connection, opened } = connect(server, spec());
