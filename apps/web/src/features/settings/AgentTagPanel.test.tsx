@@ -63,11 +63,19 @@ describe('agent tag panel', () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, 'tag:new-agent');
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    await click(host.querySelector('input[data-scope="read"]'));
+    for (const checkbox of host.querySelectorAll<HTMLInputElement>('input[data-scope]:checked')) {
+      if (checkbox.dataset.scope !== 'read') await click(checkbox);
+    }
     await click(host.querySelector('[data-action="save-tag"]'));
     expect(api.approveAgentTag).toHaveBeenCalledWith('tag:new-agent', ['read']);
     expect(host.querySelector('input[name="tag"]')).toBeNull();
     expect(api.agentTags).toHaveBeenCalledTimes(2);
+  });
+
+  it('starts a new tag with every permission selected', async () => {
+    const host = await mount();
+    await click(host.querySelector('[data-action="add-tag"]'));
+    expect([...host.querySelectorAll<HTMLInputElement>('input[data-scope]')].every((input) => input.checked)).toBe(true);
   });
 
   it('revokes a tag and drops it from the list at once', async () => {

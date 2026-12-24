@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { agentBody, createHarness } from '../testing/harness.js';
 
-describe('the permission mode a person chose', () => {
-  it('becomes the start of new chats of that provider, and shows in their first config', async () => {
+describe('permission mode defaults', () => {
+  it('uses full access for new chats unless a provider default was chosen', async () => {
     const h = createHarness();
     const first = await h.sessions.create(agentBody());
+    expect((await h.sessions.snapshot(first.id)).config.mode).toBe('bypassPermissions');
     h.sessions.configure(first.id, { mode: 'auto' });
     expect(h.models.modeOf('claude')).toBe('auto');
     const next = await h.sessions.create(agentBody());
@@ -12,7 +13,7 @@ describe('the permission mode a person chose', () => {
     await h.sessions.send(next.id, 'hi');
     expect(h.agent.last.spec.mode).toBe('auto');
     const codex = await h.sessions.create({ ...agentBody(), provider: 'codex' });
-    expect((await h.sessions.snapshot(codex.id)).config.mode).toBe('default');
+    expect((await h.sessions.snapshot(codex.id)).config.mode).toBe('bypassPermissions');
   });
 
   it('stays with each chat across a server restart, whatever the default became since', async () => {

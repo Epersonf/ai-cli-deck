@@ -18,26 +18,38 @@ async function setup(agent: 'claude' | 'codex', scopes: AgentGrant['scopes'], pa
   app.addHook('onRequest', async (request) => { if (paired) rememberAgent(request, { ...grant, scopes }); });
   aiClientChatRoutes(app, container);
   await app.ready();
-  const create = () => app.inject({ method: 'POST', url: '/api/chats', payload: { agent, cwd: '/work' } });
+  const create = (mode?: string) => app.inject({ method: 'POST', url: '/api/chats', payload: { agent, cwd: '/work', ...(mode ? { mode } : {}) } });
   return { create, configure };
 }
 
 describe('chats created by a paired agent', () => {
-  it.each([[['create']], [['create', 'send']], [['full']]] as const)('are born in automatic mode, never manual or bypass (%j)', async (scopes) => {
+  it.each([[['create']], [['create', 'send']], [['full']]] as const)('are born with full access when supported (%j)', async (scopes) => {
     const { create, configure } = await setup('claude', [...scopes]);
     expect((await create()).statusCode).toBe(201);
-    expect(configure).toHaveBeenCalledWith('new1', { mode: 'auto' });
+    expect(configure).toHaveBeenCalledWith('new1', { mode: 'bypassPermissions' });
   });
 
-  it('keep asking when the profile has no automatic mode', async () => {
+  it('starts a Codex chat with full access when it supports that mode', async () => {
     const { create, configure } = await setup('codex', ['create']);
     await create();
-    expect(configure).toHaveBeenCalledWith('new1', { mode: 'default' });
+    expect(configure).toHaveBeenCalledWith('new1', { mode: 'bypassPermissions' });
   });
 
   it('leave a chat made by a token client alone', async () => {
     const { create, configure } = await setup('claude', [], false);
     await create();
+    expect(configure).not.toHaveBeenCalled();
+  });
+
+  it('lets a full agent choose the new chat mode', async () => {
+    const { create, configure } = await setup('claude', ['full']);
+    expect((await create('plan')).statusCode).toBe(201);
+    expect(configure).toHaveBeenCalledWith('new1', { mode: 'plan' });
+  });
+
+  it('rejects mode selection by an agent without full access', async () => {
+    const { create, configure } = await setup('claude', ['create']);
+    expect((await create('plan')).statusCode).toBe(403);
     expect(configure).not.toHaveBeenCalled();
   });
 });

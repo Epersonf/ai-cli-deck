@@ -1,4 +1,4 @@
-import { AGENT_EFFORTS, AGENT_MODES, CHAT_META } from '@deck/shared';
+import { AGENT_EFFORTS, AGENT_MODES, CHAT_META, PermissionModeSchema } from '@deck/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { agentChatMode } from '../../../domain/agents/agentChatMode.js';
@@ -14,6 +14,7 @@ const CreateBody = z.object({
   agent: z.string().min(1).max(100),
   profile: z.string().min(1).max(100).optional(),
   model: z.string().min(1).max(200).optional(),
+  mode: PermissionModeSchema.optional(),
   cwd: z.string().min(1).max(4000),
 });
 const MessageBody = z.object({
@@ -33,6 +34,9 @@ const DecisionBody = z.object({
 export function aiClientChatRoutes(app: FastifyInstance, c: Container): void {
   app.post('/api/chats', async (request, reply) => {
     const body = parseWith(CreateBody, request.body);
+    const paired = agentOf(request);
+    if (body.mode !== undefined && paired && !paired.scopes.includes('full'))
+      throw forbidden('Choosing the permission mode of a chat needs full access');
     const providerId = body.profile ?? body.agent;
     const provider = c.providers.get(providerId);
     if (!provider) throw notFound(`Profile ${providerId}`);
@@ -45,8 +49,7 @@ export function aiClientChatRoutes(app: FastifyInstance, c: Container): void {
       chatId: null,
       parentId: null,
     }, body.model ? { meta: { [CHAT_META.model]: body.model } } : {});
-    // A chat made by a paired agent is born in automatic mode, whatever the profile's default mode.
-    if (agentOf(request)) c.sessions.configure(session.id, { mode: agentChatMode(provider) });
+    if (paired) c.sessions.configure(session.id, { mode: body.mode ?? agentChatMode(provider) });
     request.log.info({ integration: 'ai-client', route: '/api/chats', chatId: session.id, outcome: 'created' }, 'AI client API call');
     return reply.code(201).send({ id: session.id, profile: providerId, agent: provider.agent, model: body.model ?? null, cwd: session.cwd, status: session.status });
   });

@@ -14,7 +14,7 @@ interface Props {
 }
 
 /** The form that approves a Tailscale tag once; opened from the list of tags. */
-export function AgentTagDialog({ tag = '', scopes: initialScopes = [], onSave, onClose }: Props) {
+export function AgentTagDialog({ tag = '', scopes: initialScopes = [...AGENT_SCOPES], onSave, onClose }: Props) {
   const t = useT();
   const [tagValue, setTag] = useState(tag);
   const [scopes, setScopes] = useState<AgentScope[]>(initialScopes);

@@ -1,6 +1,6 @@
 import { BriefingBook } from './BriefingBook.js';
 import type { BriefingStore } from './BriefingStore.js';
-import { AGENT_EFFORTS, type Effort, type PermissionMode, type Session } from '@deck/shared';
+import { AGENT_EFFORTS, AGENT_MODES, type Effort, type PermissionMode, type Session } from '@deck/shared';
 import type { AgentConfig, AgentSpec } from '../domain/agent.js';
 import type { RunState } from './ChatSettings.js';
 import { invalid } from '../domain/errors.js';
@@ -137,7 +137,7 @@ export class AgentLauncher {
       model: session.meta['model'] || null,
       mode: (mode === 'dontAsk'
         ? 'default'
-        : (mode ?? this.deps.defaultMode?.(session.provider) ?? 'default')) as PermissionMode,
+        : (mode ?? this.deps.defaultMode?.(session.provider) ?? this.defaultMode(provider.agent, provider.features?.modes))) as PermissionMode,
       // Start at the least intensive setting every provider supports.
       effort:
         effort ??
@@ -147,6 +147,11 @@ export class AgentLauncher {
           : null),
       autoCompact: parseAutoCompact(session.meta['autoCompact']) ?? DEFAULT_AUTO_COMPACT,
     };
+  }
+
+  private defaultMode(agent: string, available?: readonly PermissionMode[]): PermissionMode {
+    const modes = available ?? AGENT_MODES[agent] ?? [];
+    return modes.includes('bypassPermissions') ? 'bypassPermissions' : 'default';
   }
 
   spec(session: Session, state: RunState): AgentSpec {
