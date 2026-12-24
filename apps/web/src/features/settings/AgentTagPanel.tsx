@@ -12,6 +12,7 @@ export function AgentTagPanel() {
   const t = useT();
   const [tags, setTags] = useState<AgentTag[]>([]);
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<AgentTag | null>(null);
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(async (): Promise<void> => {
     try { setTags((await api.agentTags()).tags); } catch { /* the list keeps what it had */ }
@@ -37,6 +38,7 @@ export function AgentTagPanel() {
             <small>{item.scopes.join(', ') || '—'}</small>
             <FullAccessNotice scopes={item.scopes} />
             {item.nodes.map((node) => <small key={node.id}>{node.name} · {node.ip}</small>)}
+            <button type="button" data-action="edit-tag" onClick={() => setEditing(item)}>{t('common.edit')}</button>
           </div>
           <RevokeButton action="revoke-tag" onRevoke={() => revoke(item.tag)} />
         </div>
@@ -44,6 +46,7 @@ export function AgentTagPanel() {
       <button type="button" data-action="add-tag" onClick={() => setAdding(true)}>{t('ag.tags.add')}</button>
       {error !== null && <p className="notice error">{error}</p>}
       {adding && <AgentTagDialog onSave={approve} onClose={() => setAdding(false)} />}
+      {editing && <AgentTagDialog tag={editing.tag} scopes={[...editing.scopes]} onSave={approve} onClose={() => setEditing(null)} />}
     </section>
   );
 }

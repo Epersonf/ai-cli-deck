@@ -45,6 +45,16 @@ describe('agent tag panel', () => {
     expect(host.querySelector('input[name="tag"]')).not.toBeNull();
   });
 
+  it('opens an existing tag with its scopes and saves the edited ACL', async () => {
+    const host = await mount();
+    await click(host.querySelector('[data-action="edit-tag"]'));
+    expect((host.querySelector('input[name="tag"]') as HTMLInputElement).value).toBe('tag:ai-client');
+    expect((host.querySelector('input[data-scope="read"]') as HTMLInputElement).checked).toBe(true);
+    await click(host.querySelector('input[data-scope="files"]'));
+    await click(host.querySelector('[data-action="save-tag"]'));
+    expect(api.approveAgentTag).toHaveBeenCalledWith('tag:ai-client', ['read', 'send', 'files']);
+  });
+
   it('approves a tag with the ticked scopes, closes the form and shows the new list', async () => {
     const host = await mount();
     await click(host.querySelector('[data-action="add-tag"]'));
