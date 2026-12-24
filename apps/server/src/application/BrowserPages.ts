@@ -4,6 +4,9 @@ import type { BrowserEngine, PageDriver } from './browserTypes.js';
 export class BrowserPages {
   private readonly pages = new Map<string, Promise<PageDriver>>();
 
+  /** Last web address of each session, to bring a replacement page back to it. */
+  private readonly lastUrls = new Map<string, string>();
+
   constructor(
     private readonly engine: BrowserEngine,
     private readonly ensureInstalled: () => Promise<void>,
@@ -30,17 +33,36 @@ export class BrowserPages {
         if (cached === page) this.pages.delete(key);
       });
     });
+    const last = this.lastUrls.get(key);
+    if (last !== undefined) {
+      // Never hand out a blank page in place of the lost one; if the address cannot load, say so.
+      try {
+        await page.goto(last);
+      } catch (e) {
+        this.lastUrls.delete(key);
+        await page.close().catch(() => undefined);
+        throw e;
+      }
+    }
     return page;
+  }
+
+  private async on<T>(key: string, job: (page: PageDriver) => Promise<T>): Promise<T> {
+    const page = await this.page(key);
+    const result = await job(page);
+    const url = page.url();
+    if (/^https?:/.test(url)) this.lastUrls.set(key, url);
+    return result;
   }
 
   /** Runs `job` on the page; one that turns out to be closed is replaced once and the job retried. */
   async run<T>(key: string, job: (page: PageDriver) => Promise<T>): Promise<T> {
     try {
-      return await job(await this.page(key));
+      return await this.on(key, job);
     } catch (e) {
       if (!/closed|disconnected|crashed/i.test(e instanceof Error ? e.message : '')) throw e;
       this.pages.delete(key);
-      return job(await this.page(key));
+      return this.on(key, job);
     }
   }
 
@@ -48,6 +70,7 @@ export class BrowserPages {
   async close(key: string): Promise<void> {
     const page = this.pages.get(key);
     this.pages.delete(key);
+    this.lastUrls.delete(key);
     await (await page?.catch(() => undefined))?.close().catch(() => undefined);
   }
 

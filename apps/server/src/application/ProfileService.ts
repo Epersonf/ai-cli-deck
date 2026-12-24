@@ -78,7 +78,7 @@ export class ProfileService {
       await this.sync();
       const taken = [...this.deps.reservedIds(), ...this.profiles.map((p) => p.id)];
       const profile: Profile = {
-        label: body.label,
+        label: this.freeLabel(body.label),
         base: body.base,
         values,
         id: profileIdFor(body.label, taken),
@@ -90,6 +90,14 @@ export class ProfileService {
       this.profiles = next;
       return profile;
     });
+  }
+
+  /** Two entries with one name cannot be told apart, so a repeated name (built-ins included) gets a number. */
+  private freeLabel(label: string): string {
+    const used = new Set([...this.deps.reservedIds(), ...this.profiles.map((p) => p.label.toLowerCase())]);
+    let next = label;
+    for (let n = 2; used.has(next.toLowerCase()); n += 1) next = `${label} ${n}`;
+    return next;
   }
 
   setSecret(id: string, secret: string): Promise<void> {
