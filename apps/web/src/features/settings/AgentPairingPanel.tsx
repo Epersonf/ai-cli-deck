@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useT } from '../../shared/i18n/store';
 import { FullAccessNotice } from './FullAccessNotice';
+import { RevokeButton } from './RevokeButton';
 import { PairRequest } from './PairRequest';
 import { usePairing } from './pairingStore';
 
@@ -19,8 +20,8 @@ export function AgentPairingPanel() {
       {state.agents.length === 0 && state.pending.length === 0 && <p className="hint">{t('ag.none')}</p>}
       {state.agents.map((agent) => (
         <div key={agent.node.id} className="pair-agent" data-testid="agent-connected">
-          <p><strong>{agent.name}</strong><small>{agent.node.name} · {agent.node.ip} · {agent.scopes.join(', ') || '—'}</small><FullAccessNotice scopes={agent.scopes} /></p>
-          <button type="button" data-action="revoke-agent" onClick={() => void usePairing.getState().revoke(agent.node.id).catch(fail)}>{t('ag.revoke')}</button>
+          <div className="pair-info"><strong>{agent.name}</strong><small>{agent.node.name} · {agent.node.ip} · {agent.scopes.join(', ') || '—'}</small><FullAccessNotice scopes={agent.scopes} /></div>
+          <RevokeButton action="revoke-agent" onRevoke={() => void usePairing.getState().revoke(agent.node.id).catch(fail)} />
         </div>
       ))}
       {error !== null && <p className="notice error">{error}</p>}

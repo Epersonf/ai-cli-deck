@@ -3,6 +3,7 @@ import { api } from '../../shared/api/endpoints';
 import { useT } from '../../shared/i18n/store';
 import type { AgentScope } from './agentPairing';
 import { FullAccessNotice } from './FullAccessNotice';
+import { RevokeButton } from './RevokeButton';
 import { AgentTagDialog } from './AgentTagDialog';
 import type { AgentTag } from './agentTags';
 
@@ -31,13 +32,13 @@ export function AgentTagPanel() {
       {tags.length === 0 && <p className="hint">{t('ag.tags.none')}</p>}
       {tags.map((item) => (
         <div key={item.tag} className="pair-agent" data-testid="agent-tag">
-          <p>
+          <div className="pair-info">
             <strong>{item.tag}</strong>
             <small>{item.scopes.join(', ') || '—'}</small>
             <FullAccessNotice scopes={item.scopes} />
             {item.nodes.map((node) => <small key={node.id}>{node.name} · {node.ip}</small>)}
-          </p>
-          <button type="button" data-action="revoke-tag" onClick={() => revoke(item.tag)}>{t('ag.revoke')}</button>
+          </div>
+          <RevokeButton action="revoke-tag" onRevoke={() => revoke(item.tag)} />
         </div>
       ))}
       <button type="button" data-action="add-tag" onClick={() => setAdding(true)}>{t('ag.tags.add')}</button>

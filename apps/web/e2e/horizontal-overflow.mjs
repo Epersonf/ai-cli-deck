@@ -33,6 +33,12 @@ async function inspectViewport(browser, width, height) {
       await route.fulfill({ json: { enabled: true, state: 'ready', url: `https://${'long-hostname'.repeat(8)}.ts.net`, loginUrl: null } });
     } else if (pathname === '/api/providers') {
       await route.fulfill({ json: [{ id: 'claude', label: 'Claude', status: 'ready', hint: null, canInstall: false, setupId: 'claude', profile: false, agent: 'claude', keyState: 'none', signIn: 'account' }] });
+    } else if (pathname === '/api/pairing/agents') {
+      const node = { id: 'nOLD', name: 'cloud-vm-with-a-long-name', ip: '100.64.0.7' };
+      await route.fulfill({ json: { scopes: ['read', 'full'], pending: [], agents: [{ node, name: 'Agent', scopes: ['read', 'full'], approvedAt: '2026-12-23T11:00:00Z' }] } });
+    } else if (pathname === '/api/pairing/tags') {
+      const node = { id: 'nVM', name: 'cloud-vm', ip: '100.64.0.7', firstSeenAt: '2026-12-23T11:30:00Z' };
+      await route.fulfill({ json: { scopes: ['read', 'full'], tags: [{ tag: 'tag:ai-client', scopes: ['read', 'full'], approvedAt: '2026-12-23T11:00:00Z', nodes: [node] }] } });
     } else if (pathname === '/api/sessions' || pathname === '/api/network/peers' || pathname === '/api/templates') {
       await route.fulfill({ json: [] });
     } else {
@@ -45,6 +51,29 @@ async function inspectViewport(browser, width, height) {
     await page.screenshot({ path: `/tmp/deck-overflow-${width}.png` });
     throw new Error(`No app controls at ${width}px; ${pageErrors.join('; ')}; ${serverOutput.slice(-3000)}`);
   }
+  /** Fails when a button's own label wraps onto several lines or a row control is too small to tap. */
+  const checkNoWrap = async (label) => {
+    const broken = await page.evaluate(() => [...document.querySelectorAll('.modal button')]
+      .filter((button) => button.getBoundingClientRect().width > 0)
+      .flatMap((button) => {
+        const box = button.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(button);
+        const lines = new Set([...range.getClientRects()].filter((rect) => rect.width > 0 && !button.querySelector('svg')).map((rect) => Math.round(rect.top))).size;
+        const name = button.getAttribute('aria-label') || button.textContent.trim().slice(0, 30);
+        const problems = [];
+        if (lines > 1) problems.push(`${name}: label wraps in ${lines} lines`);
+        if (button.matches('.pair-agent button') && (box.width < 40 || box.height < 40)) problems.push(`${name}: touch target ${box.width}x${box.height}`);
+        return problems;
+      }));
+    assert.ok(await page.locator('.pair-agent button').count() >= 2, `${label}: revoke rows not shown`);
+    assert.deepEqual(broken, [], `${label}: wrapped or tiny controls`);
+    const notices = await page.evaluate(() => [...document.querySelectorAll('.pair-agent .notice')].map((notice) => ({
+      notice: Math.round(notice.getBoundingClientRect().width),
+      row: Math.round(notice.closest('.pair-agent').getBoundingClientRect().width),
+    })));
+    for (const item of notices) assert.ok(item.notice >= item.row * 0.6, `${label}: notice squeezed ${JSON.stringify(item)}`);
+  };
   const check = async (label) => {
     const dimensions = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
@@ -83,6 +112,7 @@ async function inspectViewport(browser, width, height) {
     if (label.source === 'integrations') {
       await page.locator('.modal [data-action="prompt-client"]').waitFor({ state: 'visible' });
       await check('integration address');
+      await checkNoWrap('integration lists');
     }
     if (label.source === 'mcp') {
       await page.locator('.modal').getByRole('button', { name: /add a server/i }).click();
