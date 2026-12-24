@@ -3,6 +3,25 @@ import { PortAllocator } from './PortAllocator.js';
 import { filterEntries } from './filterEntries.js';
 
 describe('PortAllocator', () => {
+  it('keeps creation fast by continuing after its last free port', async () => {
+    const checks: number[] = [];
+    const ports = new PortAllocator({ min: 4100, max: 4102 }, (port) => {
+      checks.push(port);
+      return Promise.resolve(port !== 4100);
+    });
+    expect(await ports.allocate()).toBe(4101);
+    expect(await ports.allocate()).toBe(4102);
+    expect(checks).toEqual([4100, 4101, 4102]);
+  });
+
+  it('reserves ports while checking them so simultaneous chats stay distinct', async () => {
+    const ports = new PortAllocator({ min: 4200, max: 4202 }, async () => {
+      await Promise.resolve();
+      return true;
+    });
+    expect(await Promise.all([ports.allocate(), ports.allocate(), ports.allocate()])).toEqual([4200, 4201, 4202]);
+  });
+
   it('skips busy and reserved ports and exhausts the range', async () => {
     const busy = new Set([4100]);
     const ports = new PortAllocator({ min: 4100, max: 4102 }, (p) => Promise.resolve(!busy.has(p)));
