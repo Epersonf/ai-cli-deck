@@ -4,8 +4,13 @@ import { tailnetSetup } from './tailnetSetup';
 export function integrationPrompt(url: string): string {
   return `Connect to ai-cli-deck as an additional AI client.
 Private Deck URL: ${url}
+Three ways to authenticate; weigh them and pick one for your own client:
+- Token: best if your client can store secrets securely (for example Muse). The owner puts the Deck token in that store.
+- Node pairing: you hold no Deck token; each machine asks to pair and the owner approves it in the Deck (steps 5 and 6 below). A new machine means pairing again.
+- Tailscale tag: you hold no Deck token; the owner approves the tag once and every node carrying it gets the same scopes. Best for clients without secure secret storage whose machines get recycled (for example Claude Duet).
+Either way a cloud client must first reach the tailnet.
 ${tailnetSetup}
-Use the current Deck access token only in the x-deck-token header. Never ask for it in chat or repeat it in responses.
+If you chose the token, use it only in the x-deck-token header. Never ask for it in chat or repeat it in responses.
 Use only these Deck APIs:
 GET /api/providers, GET /api/chats, GET /api/chats/titles, and GET /api/sessions to find agents, profiles, and chats. Search titles in the returned list.
 POST /api/chats with {"agent":"...","profile":"...","model":"...","cwd":"..."} to create a chat.
@@ -20,6 +25,6 @@ POST /api/sessions/:id/interrupt stops a live chat run through its provider. MCP
 GET /api/external/crashes returns why the server last restarted (cause, exit code, signal, memory, temperature, chats that were working) plus the crash log; chats that were working resume by themselves after a restart.
 POST /api/phone/update-request asks the paired Android app to open its update screen. Android still requires the person's confirmation before installing an APK.
 PATCH /api/chats/:id/archive with {"archived":true|false} to archive or restore; DELETE /api/chats/:id deletes a chat. Do either only when asked.
-Instead of the token, an agent on this tailnet can pair by its node or by a Tailscale tag (POST /api/pairing/requests, the owner passes the code; or the owner approves the tag once). Its scopes are read, files, send, create and full: full access is the same routes as this token, including running commands on the phone, deciding approvals, changing a chat's mode and secrets, and the owner can revoke it at any time. Every chat a paired agent creates is born in automatic mode (never manual). Pairing, tags and settings stay the owner's.
-Send file edits and commands through Deck chats, never through a separate execution path. Poll in bounded intervals and report completion, errors, and pending approvals.`;
+Instead of the token, an agent on this tailnet can pair by its node or by a Tailscale tag (POST /api/pairing/requests, the owner passes the code; or the owner approves the tag once). Its scopes are read, files, send, create and full: full access is the same routes as this token, including running commands on the phone, deciding approvals, changing a chat's mode and secrets, and the owner can revoke it at any time. Every chat a paired agent creates is born in automatic mode (never manual).
+With full access, run short mechanical commands (builds, checks, small fixes) with POST /api/external/exec {"command":"..."} to save tokens, and use a Deck chat for long code work. Without it, send file edits and commands through Deck chats. Poll in bounded intervals, restart chats that stop before finishing, and report completion, errors, and pending approvals.`;
 }
