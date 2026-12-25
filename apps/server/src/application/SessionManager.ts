@@ -64,12 +64,13 @@ export class SessionManager extends SessionChats {
 
   readonly list = (): Session[] => this.reg.list();
   readonly get = (id: string): Session | undefined => this.reg.get(id);
+  readonly allocateServerPort = (): Promise<number> => this.deps.ports.allocate();
 
   async create(body: CreateSessionBody, options: CreateOptions = {}): Promise<Session> {
-    const { system, ports } = this.deps;
+    const { system } = this.deps;
     const parentId = body.parentId ? this.reg.rootOf(body.parentId) : null;
     const cwd = await existingDir(system, body.cwd, false);
-    const session = newSession({ ...body, parentId }, cwd, await ports.allocate(), {
+    const session = newSession({ ...body, parentId }, cwd, {
       id: system.newId(),
       now: system.now(),
     });
@@ -85,7 +86,6 @@ export class SessionManager extends SessionChats {
       this.reg.runtimes.set(session.id, { session, chat: this.runtimes.make(session, from) });
     } catch (error) {
       this.deps.launcher.forget(session.id);
-      ports.release(session.port);
       throw error;
     }
     await this.reg.persist();
@@ -95,11 +95,8 @@ export class SessionManager extends SessionChats {
 
   /** After a server restart: every saved session is back, idle, with its conversation on disk. */
   async restore(onResumed: (id: string) => void = () => undefined): Promise<void> {
-    let recovered = false;
     for (const saved of await this.deps.store.load()) {
-      this.deps.ports.reserve(saved.port);
       const cwd = await recoverDirectory(saved.cwd, this.deps.system);
-      recovered ||= cwd !== saved.cwd;
       const session: Session = { ...saved, cwd, status: 'idle' };
       const from = {
         chatId: session.meta[CHAT_META.chat] ?? null,
@@ -107,7 +104,7 @@ export class SessionManager extends SessionChats {
       };
       this.reg.runtimes.set(session.id, { session, chat: this.runtimes.make(session, from) });
     }
-    if (recovered) await this.reg.persist();
+    await this.reg.persist();
     await Promise.all(
       [...this.reg.runtimes.values()]
         .filter((r) => r.session.meta[CHAT_META.retry])
@@ -128,7 +125,6 @@ export class SessionManager extends SessionChats {
     this.deps.launcher.forget(id);
     this.deps.usageHistoryStore?.remove(id);
     this.deps.queueStore?.remove(id);
-    this.deps.ports.release(runtime.session.port);
     this.reg.runtimes.delete(id);
     this.deps.bus.publish({ kind: 'removed', sessionId: id });
     await this.reg.persist();

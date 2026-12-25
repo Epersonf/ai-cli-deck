@@ -9,7 +9,6 @@ import type { LoginSupport } from './signin.js';
 export interface ProviderContext {
   sessionId: string;
   cwd: string;
-  port: number;
   mcpUrl: string;
   /** The briefing about the deck for the agent (mentions the phone only when phone access is on). */
   guide: string;

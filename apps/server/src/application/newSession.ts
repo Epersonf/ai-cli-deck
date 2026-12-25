@@ -9,7 +9,6 @@ interface Origin {
 export function newSession(
   body: Pick<CreateSessionBody, 'provider' | 'useWorktree'> & { parentId?: string | null },
   cwd: string,
-  port: number,
   from: Origin,
 ): Session {
   return {
@@ -19,7 +18,6 @@ export function newSession(
     status: 'idle',
     createdAt: from.now.toISOString(),
     lastMessageAt: null,
-    port,
     worktree: { enabled: body.useWorktree, path: null, branch: null },
     sharedCwdWith: [],
     name: null,

@@ -83,7 +83,6 @@ export class AgentLauncher {
     return {
       sessionId: session.id,
       cwd: session.cwd,
-      port: session.port,
       mcpUrl: `${this.deps.mcpBaseUrl}/${session.id}`,
       guide: this.briefing(session, fresh),
     };
@@ -107,11 +106,10 @@ export class AgentLauncher {
   }
 
   private env(session: Session, ctx: ProviderContext, own: Record<string, string>) {
-    return {
+    const env: Record<string, string> = {
       ...this.deps.baseEnv,
       ...utf8Locale(this.deps.baseEnv),
       ...own,
-      PORT: String(session.port),
       ...this.pathEntry(session.provider),
       DECK_URL: this.deps.deckUrl,
       DECK_SESSION_ID: session.id,
@@ -119,6 +117,8 @@ export class AgentLauncher {
       ...(this.deps.browserHarnessBin?.() ? { BROWSER_USE_HEADLESS: '1' } : {}),
       ...(this.dieting(session) ? { ENABLE_TOOL_SEARCH: 'true' } : {}),
     };
+    delete env['PORT'];
+    return env;
   }
 
   private dieting(session: Session): boolean {

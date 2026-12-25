@@ -27,7 +27,7 @@ async function execute(command: Command, env: NodeJS.ProcessEnv): Promise<string
     throw new Error('Not inside an ai-cli-deck session (DECK_URL / DECK_SESSION_ID are not set).');
   switch (command.name) {
     case 'port':
-      return env['PORT'] ?? show(await call(deck, 'GET', '/whoami'));
+      return String(((await call(deck, 'POST', '/port')) as { port: number }).port);
     case 'whoami':
       return show(await call(deck, 'GET', '/whoami'));
     case 'sessions':

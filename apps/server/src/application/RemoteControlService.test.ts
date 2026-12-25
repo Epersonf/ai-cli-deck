@@ -19,7 +19,6 @@ function make(saved: string[] = []) {
     launcher,
     store,
     directory: '/work',
-    port: 1,
   });
   return { service, launcher, store, stop };
 }

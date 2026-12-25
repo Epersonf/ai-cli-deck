@@ -22,14 +22,43 @@ describe('PortAllocator', () => {
     expect(await Promise.all([ports.allocate(), ports.allocate(), ports.allocate()])).toEqual([4200, 4201, 4202]);
   });
 
-  it('skips busy and reserved ports and exhausts the range', async () => {
+  it('skips busy ports and exhausts the range until a short lease expires', async () => {
     const busy = new Set([4100]);
-    const ports = new PortAllocator({ min: 4100, max: 4102 }, (p) => Promise.resolve(!busy.has(p)));
-    ports.reserve(4101);
-    expect(await ports.allocate()).toBe(4102);
-    await expect(ports.allocate()).rejects.toThrow('No free preview port');
-    ports.release(4101);
+    let now = 100;
+    const ports = new PortAllocator(
+      { min: 4100, max: 4102 },
+      (p) => Promise.resolve(!busy.has(p)),
+      () => now,
+      20,
+    );
     expect(await ports.allocate()).toBe(4101);
+    expect(await ports.allocate()).toBe(4102);
+    await expect(ports.allocate()).rejects.toThrow('No free server port');
+    now += 20;
+    expect(await ports.allocate()).toBe(4101);
+  });
+
+  it('does not return a lease that expires while checking the port', async () => {
+    let now = 0;
+    let finishCheck: ((free: boolean) => void) | undefined;
+    let checks = 0;
+    const ports = new PortAllocator(
+      { min: 4200, max: 4201 },
+      () => {
+        checks += 1;
+        return checks === 1
+          ? new Promise<boolean>((resolve) => { finishCheck = resolve; })
+          : Promise.resolve(true);
+      },
+      () => now,
+      10,
+    );
+    const pending = ports.allocate();
+    now = 10;
+    if (!finishCheck) throw new Error('Port availability check did not start');
+    finishCheck(true);
+
+    expect(await pending).toBe(4201);
   });
 });
 

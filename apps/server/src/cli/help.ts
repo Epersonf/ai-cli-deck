@@ -23,7 +23,7 @@ Commands:
                            The deck's notes for every chat and for this profile (global writes and imports need approval)
   skill list|read <name>   List enabled skills or load one on demand
   meta [get|set|del ...]   Notes kept with this terminal (no argument: list them)
-  port                     Print this session's PORT (use it for dev servers)
+  port                     Reserve a free server port when needed
   preview                  Capture the current headless browser page in chat
   worktree "<reason>"      Ask the user to create a git worktree (needs approval)
   folder <path> ["<reason>"]

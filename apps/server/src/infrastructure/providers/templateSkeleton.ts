@@ -57,7 +57,6 @@ export const TEMPLATE_SKELETON = `{
 
   // Placeholders usable in env values and apiKey.label:
   //   {home}            this profile's own folder
-  //   {port}            the PORT assigned to the session (dev servers should listen on it)
   //   {cwd}             the folder of the session
   //   {field.<key>}     what was typed for a field; {field.<key>.host} the host of a url field
   //   {mcpUrl}          address of the deck's MCP server for this session
