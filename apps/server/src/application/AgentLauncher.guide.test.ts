@@ -24,7 +24,7 @@ async function setup() {
     mcpBaseUrl: 'http://127.0.0.1:1/mcp',
     deckUrl: 'http://127.0.0.1:1',
     binDir: null,
-    baseEnv: {},
+    baseEnv: { PORT: '4100' },
     pairedDevices: () => devices,
     memoryBriefing: () => notes,
   });
@@ -45,6 +45,7 @@ describe('the briefing at the start of every request', () => {
     change({ devices: ['PC'], notes: 'Memory: use tabs' });
     expect(launcher.spec(session, state('chat-1')).guide).toBe(first);
     expect(launcher.envFor(session)['DECK_SESSION_ID']).toBe(session.id);
+    expect(launcher.envFor(session)).not.toHaveProperty('PORT');
     expect(launcher.spec(session, state('chat-1')).guide).toBe(first);
   });
 

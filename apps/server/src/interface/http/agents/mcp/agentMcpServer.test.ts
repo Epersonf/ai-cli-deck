@@ -6,7 +6,7 @@ import { text } from './toolText.js';
 describe('MCP tools of a paired agent', () => {
   it.each([
     [[], []],
-    [['read'], ['get_chat', 'get_chat_config', 'git_diff', 'git_status', 'list_chats', 'list_models']],
+    [['read'], ['get_chat', 'get_chat_config', 'get_server_log', 'git_diff', 'git_status', 'list_chats', 'list_models']],
     [['files'], ['list_files', 'read_file']],
     [['send'], ['send_message', 'stop_chat']],
     [['create'], ['create_chat']],
@@ -46,6 +46,24 @@ describe('MCP tools of a paired agent', () => {
     expect(parsed.models).toHaveLength(1);
     expect(parsed.efforts.length).toBeGreaterThan(0);
     expect(parsed.modes).toBeUndefined();
+  });
+
+  it('lets a paired read agent inspect recent server errors and audits the read', async () => {
+    const { call, spies } = await connect(['read']);
+    const entries = JSON.parse(text(await call('get_server_log', { limit: 5 }))) as unknown[];
+    expect(entries).toEqual([
+      {
+        at: '2026-12-25T00:00:00.000Z',
+        method: 'GET',
+        path: '/api/chats/c1',
+        status: 500,
+        message: 'database connection refused',
+      },
+    ]);
+    expect(spies.serverLog).toHaveBeenCalledWith(5);
+    expect(spies.record).toHaveBeenCalledWith(
+      expect.objectContaining({ detail: 'mcp get_server_log' }),
+    );
   });
 
   it('sends a message with the model and effort applied first, attributed to the agent, and audits it', async () => {

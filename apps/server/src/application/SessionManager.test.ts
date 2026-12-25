@@ -16,6 +16,7 @@ describe('a chat session', () => {
     const h = createHarness();
     const session = await h.sessions.create(agentBody());
     expect(session).toMatchObject({ status: 'idle', provider: 'claude', cwd: '/work' });
+    expect(session).not.toHaveProperty('port');
     expect(h.agent.runs).toHaveLength(0);
     await h.sessions.send(session.id, 'hello');
     expect(h.agent.last.sent[0]?.text).toBe('hello');
@@ -23,8 +24,8 @@ describe('a chat session', () => {
     expect(h.agent.last.spec.env).toMatchObject({
       DECK_SESSION_ID: session.id,
       DECK_URL: 'http://127.0.0.1:7842',
-      PORT: String(session.port),
     });
+    expect(h.agent.last.spec.env).not.toHaveProperty('PORT');
     expect(h.agent.last.spec.mcpUrl).toBe(`http://127.0.0.1:7842/mcp/${session.id}`);
   });
 
@@ -143,15 +144,24 @@ describe('a chat session', () => {
     expect(events[5]).toMatchObject({ t: 'user', text: 'continue' });
   });
 
-  it('removes a session with its conversation and frees its port', async () => {
+  it('removes a session with its conversation without owning a server port', async () => {
     const h = createHarness();
-    const { id, port } = await h.sessions.create(agentBody());
+    const { id } = await h.sessions.create(agentBody());
     await h.sessions.send(id, 'hi');
     await h.sessions.remove(id);
     expect(h.sessions.get(id)).toBeUndefined();
     expect(h.agent.last.closed).toBe(true);
     expect(h.log.logs.has(id)).toBe(false);
-    expect((await h.sessions.create(agentBody())).port).toBe(port);
+    expect((await h.sessions.create(agentBody())).id).not.toBe(id);
+  });
+
+  it('creates more sessions than the configured server port range', async () => {
+    const h = createHarness();
+    const sessions = await Promise.all(
+      Array.from({ length: 11 }, () => h.sessions.create(agentBody())),
+    );
+    expect(sessions).toHaveLength(11);
+    expect(sessions.every((session) => !('port' in session))).toBe(true);
   });
 
   it('rejects a folder that does not exist', async () => {

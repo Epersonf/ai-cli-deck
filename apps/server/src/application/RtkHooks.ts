@@ -66,7 +66,7 @@ export class RtkHooks {
 
   private profileHome(id: string, target: Target): Record<string, string> {
     const name = target === 'claude' ? 'CLAUDE_CONFIG_DIR' : target === 'codex' ? 'CODEX_HOME' : null;
-    const context: ProviderContext = { sessionId: '', cwd: '', port: 0, mcpUrl: '', guide: '' };
+    const context: ProviderContext = { sessionId: '', cwd: '', mcpUrl: '', guide: '' };
     const home = name ? this.deps.providers.get(id)?.shellEnv?.(context)?.[name] : undefined;
     return home && name ? { [name]: home } : {};
   }

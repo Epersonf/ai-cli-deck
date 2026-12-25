@@ -6,6 +6,7 @@ const session = { id: 'c1', provider: 'claude', cwd: '/work/app', status: 'idle'
 export function fakeDeck(mode: string) {
   const spies = {
     configure: vi.fn(), sendFromAgent: vi.fn().mockResolvedValue(undefined), interrupt: vi.fn(), record: vi.fn(),
+    serverLog: vi.fn(() => [{ at: '2026-12-25T00:00:00.000Z', method: 'GET', path: '/api/chats/c1', status: 500, message: 'database connection refused' }]),
     create: vi.fn().mockResolvedValue({ ...session, id: 'new1' }), read: vi.fn().mockResolvedValue({ content: 'hi' }),
   };
   const deck = {
@@ -20,6 +21,7 @@ export function fakeDeck(mode: string) {
     workspace: { tree: async () => [{ name: 'a.ts' }], read: spies.read },
     gitReview: { review: async () => ({ files: [] }), diff: async () => ({ diff: '' }) },
     agentPairing: { record: spies.record },
+    serverErrors: { read: spies.serverLog },
     resolveCwd: (cwd: string) => cwd,
   } as unknown as Container;
   return { deck, spies };

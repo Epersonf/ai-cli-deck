@@ -27,6 +27,7 @@ import type { WebhookService } from '../application/webhook/WebhookService.js';
 import type { ChatService } from '../application/ChatService.js';
 import type { BrowserService } from '../application/BrowserService.js';
 import type { SessionManager } from '../application/SessionManager.js';
+import type { ServerErrorLog } from '../application/ServerErrorLog.js';
 import type { WorkspaceService } from '../application/WorkspaceService.js';
 import type { GitReviewService } from '../application/GitReviewService.js';
 import type { NetworkService } from '../application/NetworkService.js';
@@ -73,6 +74,7 @@ export interface Container {
   externalExecAudit: ExternalExecAudit;
   externalRuntimeEvents: ExternalRuntimeEvents;
   crashJournal: CrashJournal;
+  serverErrors: ServerErrorLog;
   thermal: ThermalExecutionGate;
   chatUsage?: ChatUsageSampler;
   sessions: SessionManager;

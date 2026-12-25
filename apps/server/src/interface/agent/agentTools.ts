@@ -44,9 +44,12 @@ export function createAgentTools(deps: AgentDeps, sessionId: string, originName?
     storageUsage: storage ? (path = '/', limit = 100) => storage.list(path, limit) : undefined,
 
     whoami: () => {
-      const { id, provider, cwd, port, worktree, status } = self();
-      return { id, provider, cwd, port, worktree, status };
+      const { id, provider, cwd, worktree, status } = self();
+      return { id, provider, cwd, worktree, status };
     },
+
+    /** Reserves one free server port briefly for this agent to start a local server. */
+    serverPort: () => (self(), deps.sessions.allocateServerPort()),
 
     /** Lists sessions for this profile without exposing credentials or environment. */
     listSessions: () => {

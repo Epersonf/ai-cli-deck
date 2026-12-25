@@ -83,7 +83,7 @@ function logLevel(): string {
 
 export async function createApp(c: Container): Promise<FastifyInstance> {
   const app = Fastify({ logger: { level: logLevel(), redact: ['req.headers.authorization'] } });
-  registerErrorHandler(app);
+  registerErrorHandler(app, c.serverErrors);
   registerSecurity(app, c.security);
   slowListingHook(app, new ListingWatch((line) => c.crashJournal.note(line)));
   await app.register(fastifyWebsocket);

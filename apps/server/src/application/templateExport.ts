@@ -25,7 +25,7 @@ const NOTES: ReadonlyArray<readonly [keyof ProfileTemplate, string]> = [
 ];
 
 const PLACEHOLDERS = `  // Placeholders usable in env values and apiKey.label:
-  //   {home} {port} {cwd} {field.<key>} {field.<key>.host} {mcpUrl}`;
+  //   {home} {cwd} {field.<key>} {field.<key>.host} {mcpUrl}`;
 
 const indent = (json: string): string => json.split('\n').join('\n  ');
 

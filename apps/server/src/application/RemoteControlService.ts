@@ -14,7 +14,6 @@ export interface RemoteControlDeps {
   launcher: RemoteControlLauncher;
   store: RemoteControlStore;
   directory: string;
-  port: number;
 }
 
 /** Keeps one `claude remote-control` running for each official Claude profile that has it checked. */
@@ -68,8 +67,8 @@ export class RemoteControlService {
   private start(id: string): void {
     const provider = this.deps.providers.get(id);
     if (!provider) return;
-    const { directory, port, launcher } = this.deps;
-    const context = { sessionId: 'remote-control', cwd: directory, port, mcpUrl: '', guide: '' };
+    const { directory, launcher } = this.deps;
+    const context = { sessionId: 'remote-control', cwd: directory, mcpUrl: '', guide: '' };
     const { env } = provider.buildAgent(context);
     this.errors.delete(id);
     const process = launcher.start({ id, name: provider.label, directory, env }, (reason) => {

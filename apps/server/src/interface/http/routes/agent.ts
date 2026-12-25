@@ -43,6 +43,7 @@ export function agentRoutes(app: FastifyInstance, c: Container): void {
   const base = `${AGENT_PATH}/:sessionId`;
 
   app.get(`${base}/whoami`, (request) => tools(request.params).whoami());
+  app.post(`${base}/port`, async (request) => ({ port: await tools(request.params).serverPort() }));
   app.get(`${base}/sessions`, (request) => tools(request.params).listSessions());
   app.post(`${base}/message`, async (request) => {
     const { text, origin } = parseWith(ChatMessageBody, request.body);

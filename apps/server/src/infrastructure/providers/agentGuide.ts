@@ -37,7 +37,7 @@ export function agentGuide(options: { phone: boolean; devices?: readonly string[
       : []),
     'Memory is a required source of user preferences and project facts for every task. Before acting, check the memory notes included below and follow relevant ones; when notes may have changed or are missing, run `clideck memory list` and read relevant notes with `clideck memory read <id>` (MCP: memory). This instruction applies to every CLI and every task.',
     'To save something worth remembering across chats (a preference, a convention, a fact about their setup), run `clideck memory write --title "<short title>" --body "<text>" [--folder "Work/Notes"]` (MCP: memory); writing the same title again updates it, and `--scope global` asks the user to approve. `clideck memory profiles` / `import --from <profile>` ask the user to copy notes from another profile. New conversations receive updated notes in their briefing.',
-    'Start dev servers on $PORT so sessions do not collide.',
+    'When you need a dev server, run `clideck port` immediately before starting it and use the returned port. The reservation expires shortly; sessions do not have fixed ports.',
   ].join(' ');
 }
 

@@ -1,10 +1,11 @@
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { HELP } from './help.js';
 import { installSlashCommands } from './install.js';
 import { parseArgs } from './parse.js';
+import { run } from './run.js';
 import { SLASH_FILES } from './slashCommands.js';
 
 const command = (...argv: string[]) => {
@@ -105,5 +106,34 @@ describe('help and slash commands', () => {
     expect((await installSlashCommands(home, false)).every((l) => l.startsWith('kept'))).toBe(true);
     expect((await installSlashCommands(home, true)).every((l) => l.startsWith('wrote'))).toBe(true);
     expect(SLASH_FILES).toHaveLength(2);
+  });
+});
+
+describe('clideck port', () => {
+  it('asks the deck for a short server port reservation even when PORT is inherited', async () => {
+    const request = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ port: 4142 }),
+    });
+    const output = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    vi.stubGlobal('fetch', request);
+
+    try {
+      await expect(
+        run(['port'], {
+          DECK_URL: 'http://127.0.0.1:7842',
+          DECK_SESSION_ID: 'session-1',
+          PORT: '4100',
+        }),
+      ).resolves.toBe(0);
+      expect(request).toHaveBeenCalledWith(
+        'http://127.0.0.1:7842/agent/session-1/port',
+        expect.objectContaining({ method: 'POST' }),
+      );
+      expect(output).toHaveBeenCalledWith('4142');
+    } finally {
+      output.mockRestore();
+      vi.unstubAllGlobals();
+    }
   });
 });

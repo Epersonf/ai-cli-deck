@@ -3,7 +3,7 @@ export function codexGuide(options: { phone: boolean; devices: readonly string[]
   return [
     'You run inside ai-cli-deck. Use `clideck help` for commands; equivalent tools are on MCP server deck.',
     'First turn: `clideck title "<3-6 word topic>"`; rename only when the topic changes.',
-    'Use the browser tools to browse headless Chromium and post screenshots in chat; start dev servers on $PORT.',
+    'Use the browser tools to browse headless Chromium and post screenshots in chat. When you need a dev server, run `clideck port` immediately before starting it and use the returned port.',
     '`clideck task run "<command>"` runs background work; `task list|log|stop` manages it.',
     '`clideck sessions` lists chats. `clideck worktree "<reason>"` requests an approved worktree; never create one yourself.',
     '`clideck folder <path>` requests a new base folder when working elsewhere; cd yourself.',

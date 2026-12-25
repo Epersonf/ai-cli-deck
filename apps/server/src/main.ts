@@ -16,6 +16,7 @@ import { homedir } from 'node:os';
 import type { FastifyInstance } from 'fastify';
 import { MCP_PATH, SETUP_SPECS } from '@deck/shared';
 import { PortAllocator } from './application/PortAllocator.js';
+import { ServerErrorLog } from './application/ServerErrorLog.js';
 import { AgentLauncher } from './application/AgentLauncher.js';
 import { SessionManager } from './application/SessionManager.js';
 import { EventBus } from './domain/events.js';
@@ -161,7 +162,6 @@ export async function startServer(): Promise<FastifyInstance> {
     launcher: new ClaudeRemoteLauncher(),
     store: new JsonRemoteControlStore(join(paths.stateDir, 'remote-control.json')),
     directory: config.defaultCwd ?? homedir(),
-    port: config.port,
   });
   await remoteControl.load();
   const recent: string[] = [];
@@ -204,6 +204,7 @@ export async function startServer(): Promise<FastifyInstance> {
     externalExecAudit,
     externalRuntimeEvents,
     crashJournal,
+    serverErrors: new ServerErrorLog(),
     tailnet,
     sessions,
     webhook,

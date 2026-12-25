@@ -10,7 +10,7 @@ import { runPluginCommand, startPluginLogin } from './process.js';
 /** Profile keys enter agent processes, not installer commands. */
 export function pluginContext(profile: Profile, home: string, provider: Provider): PluginContext {
   const base = stringEnv();
-  const context = { sessionId: '', cwd: home, port: 0, mcpUrl: '', guide: '' };
+  const context = { sessionId: '', cwd: home, mcpUrl: '', guide: '' };
   const agentEnv = (): Record<string, string> => ({ ...base, ...provider.buildAgent(context).env });
   const loginEnv = (): Record<string, string> => ({ ...base, ...(provider.login?.env() ?? {}) });
   const statusEnv = (): Record<string, string> => (provider.login?.own() ? loginEnv() : base);

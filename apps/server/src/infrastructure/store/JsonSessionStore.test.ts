@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Session } from '@deck/shared';
@@ -12,7 +12,6 @@ const session = (id: string): Session => ({
   status: 'idle',
   createdAt: '2026-01-01T00:00:00.000Z',
   lastMessageAt: null,
-  port: 4100,
   worktree: { enabled: false, path: null, branch: null },
   sharedCwdWith: [],
   name: null,
@@ -37,5 +36,16 @@ describe('the saved session list', () => {
     const store = new JsonSessionStore(join(dir, 'sessions.json'));
     await store.save([session('a'), { ...session('b'), treeParentId: 'a' }]);
     expect((await store.load()).map((s) => s.treeParentId)).toEqual([null, 'a']);
+  });
+
+  it('loads old sessions.json records and drops their legacy fixed port', async () => {
+    const store = new JsonSessionStore(join(dir, 'sessions.json'));
+    await writeFile(join(dir, 'sessions.json'), JSON.stringify([{ ...session('a'), port: 4100 }]));
+    const [loaded] = await store.load();
+    expect(loaded?.id).toBe('a');
+    expect(loaded).not.toHaveProperty('port');
+    if (!loaded) throw new Error('Legacy session was not loaded');
+    await store.save([loaded]);
+    expect(await readFile(join(dir, 'sessions.json'), 'utf8')).not.toContain('"port"');
   });
 });

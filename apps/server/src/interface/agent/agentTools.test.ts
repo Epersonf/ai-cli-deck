@@ -30,7 +30,7 @@ describe('agent tools', () => {
 
   it('describes the calling session', async () => {
     const { tools, a } = await setup();
-    expect(tools.whoami()).toMatchObject({ id: a.id, cwd: '/work', port: a.port });
+    expect(tools.whoami()).toMatchObject({ id: a.id, cwd: '/work' });
   });
 
   it('only proposes a worktree and never runs git', async () => {

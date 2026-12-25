@@ -14,7 +14,6 @@ function varsFor(
 ): Record<string, string> {
   return {
     home,
-    port: String(ctx.port),
     cwd: ctx.cwd,
     mcpUrl: ctx.mcpUrl,
     ...fieldVars(template, profile.values),
