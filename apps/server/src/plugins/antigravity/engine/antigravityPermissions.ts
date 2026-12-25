@@ -29,17 +29,14 @@ export class AntigravityPermissions {
     const options = jsonList(params['options']);
     const id = `${this.prefix}:permission:${String(message['id'])}`;
     const mode = this.mode();
-    if (mode === 'acceptEdits' || mode === 'bypassPermissions') {
-      const kind = str(call['kind']);
-      const allow = mode === 'bypassPermissions' || kind === 'edit';
-      const option = options.find((item) =>
-        allow ? item['kind'] === 'allow_once' : item['kind'] === 'reject_once',
-      );
+    // Accept edits covers file edits only: anything else still asks the person.
+    if (mode === 'bypassPermissions' || (mode === 'acceptEdits' && str(call['kind']) === 'edit')) {
+      const option = options.find((item) => item['kind'] === 'allow_once');
       if (option) {
         this.rpc()?.respond(message['id'], {
           outcome: { outcome: 'selected', optionId: option['optionId'] },
         });
-        this.sink.event({ t: 'permission-done', id, allowed: allow });
+        this.sink.event({ t: 'permission-done', id, allowed: true });
         return;
       }
     }

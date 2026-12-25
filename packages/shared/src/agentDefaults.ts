@@ -4,7 +4,7 @@ import { EffortSchema, type AgentKind, type Effort, type PermissionMode } from '
 export const AGENT_MODES: Record<AgentKind, readonly PermissionMode[]> = {
   claude: ['auto', 'default', 'acceptEdits', 'plan', 'bypassPermissions'],
   codex: ['plan', 'default', 'bypassPermissions'],
-  antigravity: ['default', 'acceptEdits', 'plan'],
+  antigravity: ['default', 'acceptEdits', 'plan', 'bypassPermissions'],
   grok: ['default', 'acceptEdits', 'bypassPermissions'],
   opencode: ['default', 'acceptEdits', 'plan'],
 };

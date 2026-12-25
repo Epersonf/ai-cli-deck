@@ -22,7 +22,9 @@ export class AntigravityConfig {
   }
 
   async apply(rpc: AntigravityRpc, sessionId: string, desired: AgentConfig): Promise<void> {
-    const mode = desired.mode === 'acceptEdits' ? 'accept-edits' : desired.mode;
+    // agy has no full-access mode: the deck approves every request itself (AntigravityPermissions).
+    const autoEdits = desired.mode === 'acceptEdits' || desired.mode === 'bypassPermissions';
+    const mode = autoEdits ? 'accept-edits' : desired.mode;
     if (this.applied?.mode !== desired.mode) {
       if (!['default', 'accept-edits', 'plan'].includes(mode))
         throw new Error(`Antigravity does not support permission mode ${desired.mode}`);

@@ -77,7 +77,7 @@
   "machine": false,
   "tests": ["**/*.test.ts"],
   "features": {
-    "modes": ["default", "acceptEdits", "plan"],
+    "modes": ["default", "acceptEdits", "plan", "bypassPermissions"],
     "efforts": ["low", "medium", "high", "xhigh", "max"],
     "compaction": "none",
     "autoCompactThreshold": false,
