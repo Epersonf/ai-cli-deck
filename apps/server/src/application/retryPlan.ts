@@ -18,7 +18,8 @@ export function retryPlan(
     }
   const future = times.filter((time) => Number.isFinite(time) && time > now);
   const estimated = future.length === 0;
-  const delay = Math.min(60_000 * 2 ** attempt, 15 * 60_000);
+  // A refused request costs nothing, so a fixed half hour finds the quota soon after it returns.
+  const delay = hint.unattended ? 30 * 60_000 : Math.min(60_000 * 2 ** attempt, 15 * 60_000);
   const at = estimated ? now + delay : Math.max(...future) + 1500;
   return { retryAt: new Date(at + Math.floor(Math.random() * 1000)).toISOString(), estimated };
 }

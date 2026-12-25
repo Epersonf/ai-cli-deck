@@ -5,7 +5,7 @@ import { RetryTask } from './RetryTask.js';
 import { RetryTimer } from './RetryTimer.js';
 import { retryPlan } from './retryPlan.js';
 
-/** Waiting is opt-in per task; no model requests are made while the timer is waiting. */
+/** Waiting is opt-in per task, except for free quotas that return on their own; no model requests are made while the timer is waiting. */
 export class ChatRetry {
   private value: State | null;
   private readonly task: RetryTask;
@@ -68,8 +68,9 @@ export class ChatRetry {
     const sourceId = this.task.capture();
     if (!sourceId) return false;
     this.d.runner.release(true);
-    const waiting = this.armed && this.attempt < 5;
-    if (!waiting) this.armed = false;
+    // 48 half hours cover a full daily quota window.
+    const waiting = hint.unattended ? this.attempt < 48 : this.armed && this.attempt < 5;
+    this.armed = waiting;
     this.value = {
       id: this.d.uuid(),
       sourceId,

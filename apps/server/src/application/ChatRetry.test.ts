@@ -60,6 +60,24 @@ describe('waiting and continuing an interrupted task', () => {
     expect(restored.agent.last.spec.resumeId).toBe('saved-thread');
   });
 
+  it('keeps trying a free quota every half hour without asking', async () => {
+    const h = createHarness();
+    const { id } = await h.sessions.create(agentBody());
+    await h.sessions.send(id, 'translate');
+    h.agent.last.sink.chatId('saved-thread');
+    h.agent.last.sink.event({
+      t: 'turn-end',
+      error: 'Internal error: Free usage limit reached. Subscribe to OpenCode Go to keep going.',
+      costUsd: null,
+      durationMs: null,
+    });
+    expect((await h.sessions.settings(id)).retry?.status).toBe('waiting');
+    await vi.advanceTimersByTimeAsync(29 * 60_000);
+    expect(h.agent.runs).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(60_000 + 2_000);
+    expect(h.agent.runs).toHaveLength(2);
+  });
+
   it('does not offer a wait for billing, authentication, context or arbitrary task errors', async () => {
     const h = createHarness();
     const { id } = await h.sessions.create(agentBody());

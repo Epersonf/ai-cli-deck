@@ -59,8 +59,15 @@ export const MessageRow = memo(function MessageRow({
       );
     case 'thinking':
       return (
-        <details className="msg thinking">
-          <summary>{block.streaming ? t('chat.thinkingNow') : t('chat.thinking')}</summary>
+        <details className="msg thinking" open={openToolId === block.id}>
+          <summary
+            onClick={(event) => {
+              event.preventDefault();
+              toggleTool(block.id);
+            }}
+          >
+            {block.streaming ? t('chat.thinkingNow') : t('chat.thinking')}
+          </summary>
           <p>{block.text}</p>
         </details>
       );

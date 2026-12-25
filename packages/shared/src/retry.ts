@@ -4,6 +4,8 @@ import { z } from 'zod';
 export const RetryHintSchema = z.object({
   kind: z.enum(['usage', 'rate', 'overloaded']),
   retryAt: z.string().datetime().nullable(),
+  /** The quota returns on its own without saying when: keep trying without asking the person. */
+  unattended: z.boolean().optional(),
 });
 export type RetryHint = z.infer<typeof RetryHintSchema>;
 
@@ -16,6 +18,6 @@ export const ChatRetrySchema = z.object({
   status: z.enum(['offered', 'waiting']),
   retryAt: z.string().datetime(),
   estimated: z.boolean(),
-  attempt: z.number().int().min(0).max(5),
+  attempt: z.number().int().min(0).max(48),
 });
 export type ChatRetry = z.infer<typeof ChatRetrySchema>;

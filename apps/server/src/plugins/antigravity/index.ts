@@ -2,6 +2,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { PluginContext, PluginHooks } from '../../domain/providerPlugin.js';
 import { antigravityDriver } from './engine/antigravityDriver.js';
+import { antigravityLimits } from './antigravityLimits.js';
 import { antigravityModels } from './antigravityModels.js';
 import { antigravityAuth } from './auth.js';
 import { agentGuide } from '../../infrastructure/providers/agentGuide.js';
@@ -49,6 +50,7 @@ export default function create(ctx: PluginContext): PluginHooks {
       if (result.code !== 0) throw new Error(result.output || 'Antigravity sign-out failed');
     },
     discoverModels: () => antigravityModels({ ...ctx.env(), DECK_ANTIGRAVITY_BIN: binary() }),
+    discoverLimits: () => antigravityLimits({ ...ctx.env(), DECK_ANTIGRAVITY_BIN: binary() }),
     driver: antigravityDriver,
     guide: agentGuide,
   };
