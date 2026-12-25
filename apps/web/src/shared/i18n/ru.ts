@@ -160,6 +160,7 @@ export const ru: Messages = {
   'approvals.none': 'Нечего одобрять.',
   'approvals.worktree': 'Создать git worktree',
   'approvals.folder': 'Сменить папку сеанса',
+  'approvals.mcp': 'Добавить MCP-сервер',
   'approvals.folderDetail': '{provider} в {cwd} → {path}',
   'approvals.approve': 'Одобрить',
   'approvals.reject': 'Отклонить',

@@ -4,6 +4,8 @@ import { covers } from '../../../../domain/agents/covers.js';
 import type { AgentGrant } from '../../../../domain/agents/AgentGrant.js';
 import type { Container } from '../../../container.js';
 import type { AgentMcpContext } from './AgentMcpContext.js';
+import { hasFullAccess } from './hasFullAccess.js';
+import { registerAddMcpTool } from './registerAddMcpTool.js';
 import { registerChatReadTools } from './registerChatReadTools.js';
 import { registerCreateTool } from './registerCreateTool.js';
 import { registerFileTools } from './registerFileTools.js';
@@ -27,6 +29,7 @@ export function agentMcpServer(deck: Container, grant: AgentGrant, folders: () =
   if (covers(grant.scopes, 'files')) registerFileTools(server, ctx);
   if (covers(grant.scopes, 'send')) registerSendTools(server, ctx);
   if (covers(grant.scopes, 'create')) registerCreateTool(server, ctx);
+  if (hasFullAccess(ctx)) registerAddMcpTool(server, ctx);
   if (grant.scopes.length === 0) {
     // An agent without scopes still gets a valid, empty tool list instead of "method not found".
     server.server.registerCapabilities({ tools: {} });

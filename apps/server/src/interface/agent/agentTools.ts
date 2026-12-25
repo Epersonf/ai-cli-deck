@@ -1,3 +1,6 @@
+import type { McpServer } from '@deck/shared';
+import { McpAdditions } from '../../application/McpAdditions.js';
+import { mcpRequestedByUser } from '../../application/mcpRequestedByUser.js';
 import { isApkPath } from './isApkPath.js';
 import type { PhoneReading } from './phoneReadings.js';
 import { forbidden, invalid, notFound } from '../../domain/errors.js';
@@ -115,6 +118,16 @@ export function createAgentTools(deps: AgentDeps, sessionId: string, originName?
     mcpList: () => deps.mcpServers.list(self().provider),
     /** Loads the profile's current MCP servers into this chat now: no new chat needed. */
     mcpReload: () => deps.sessions.reloadMcp(sessionId, deps.mcpServers.sdk(self().provider)),
+
+    /** Adds at once when the person's own message named the server; otherwise asks them first. */
+    mcpAdd: async (server: McpServer, reason: string) => {
+      if (mcpRequestedByUser(await deps.sessions.snapshotEvents(sessionId), server)) {
+        await new McpAdditions(deps.mcpServers, deps.sessions).add(sessionId, server);
+        return { status: 'added' as const };
+      }
+      const request = deps.approvals.proposeMcp(sessionId, server, reason);
+      return { status: 'pending' as const, requestId: request.id };
+    },
 
     proposeWorktree: (reason: string) => {
       const request = deps.approvals.propose(self().id, reason);

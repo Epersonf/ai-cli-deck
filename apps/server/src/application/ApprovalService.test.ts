@@ -110,3 +110,24 @@ describe('ApprovalService folder flow', () => {
     expect(h.sessions.get(id)?.cwd).toBe('/work');
   });
 });
+
+describe('ApprovalService MCP flow', () => {
+  it('adds the server, secrets included, only after approval', async () => {
+    const h = createHarness();
+    const added: unknown[] = [];
+    const approvals = new ApprovalService({
+      sessions: h.sessions,
+      worktrees: { add: () => Promise.resolve() },
+      system: h.system,
+      bus: h.bus,
+      mcp: { add: (_, server) => Promise.resolve(void added.push(server)) },
+    });
+    const { id } = await h.sessions.create(agentBody('/work', false));
+    const server = { type: 'http' as const, name: 'x', url: 'https://a.test', headers: { k: 'v' } };
+    const request = approvals.proposeMcp(id, server, 'why');
+    expect(request.mcp).toMatchObject({ target: 'https://a.test', secrets: ['k'] });
+    expect(added).toHaveLength(0);
+    await approvals.decide(request.id, 'approve');
+    expect(added).toEqual([server]);
+  });
+});

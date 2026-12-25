@@ -1,4 +1,5 @@
-import type { ApprovalDecision, ApprovalRequest, MemoryRequest, Session } from '@deck/shared';
+import type { ApprovalDecision, ApprovalRequest, McpServer, MemoryRequest, Session } from '@deck/shared';
+import { describeMcpServer } from './McpServers.js';
 import { existingDir } from './cwd.js';
 import { conflict, forbidden, notFound } from '../domain/errors.js';
 import type { EventBus } from '../domain/events.js';
@@ -18,6 +19,8 @@ export interface ApprovalDeps {
   bus: EventBus;
   /** Does what an approved memory request asks (copy notes, write a global note). */
   memory?: { apply(request: MemoryRequest): Promise<void> };
+  /** Adds an approved MCP server. */
+  mcp?: { add(sessionId: string, server: McpServer): Promise<void> };
 }
 
 /** Siblings of the repo folder, so the worktree never nests inside the repo it came from. */
@@ -33,7 +36,27 @@ export function worktreePathFor(cwd: string, sessionId: string): string {
 export class ApprovalService {
   private readonly requests = new Map<string, ApprovalRequest>();
 
+  /** Servers waiting for approval: kept here so their secrets never travel with the request. */
+  private readonly servers = new Map<string, McpServer>();
+
   constructor(private readonly deps: ApprovalDeps) {}
+
+  /** An agent asks to add an MCP server; nothing changes until the person approves. */
+  proposeMcp(sessionId: string, server: McpServer, reason: string): ApprovalRequest {
+    if (!this.deps.sessions.get(sessionId)) throw notFound(`Session ${sessionId}`);
+    const id = this.deps.system.newId();
+    this.servers.set(id, server);
+    return this.save({
+      id,
+      sessionId,
+      kind: 'mcp',
+      reason,
+      status: 'pending',
+      createdAt: this.deps.system.now().toISOString(),
+      resultPath: null,
+      mcp: describeMcpServer(server),
+    });
+  }
 
   propose(sessionId: string, reason: string): ApprovalRequest {
     const session = this.deps.sessions.get(sessionId);
@@ -109,6 +132,13 @@ export class ApprovalService {
     const request = this.get(id);
     if (request.status !== 'pending') throw conflict(`Request already ${request.status}`);
     if (decision === 'reject') return this.save({ ...request, status: 'rejected' });
+    if (request.kind === 'mcp') {
+      const server = this.servers.get(id);
+      if (!server || !this.deps.mcp) throw notFound(`MCP server of request ${id}`);
+      await this.deps.mcp.add(request.sessionId, server);
+      this.servers.delete(id);
+      return this.save({ ...request, status: 'approved' });
+    }
     if (request.kind === 'memory' && request.memory && this.deps.memory) {
       await this.deps.memory.apply(request.memory);
       return this.save({ ...request, status: 'approved' });

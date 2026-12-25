@@ -161,6 +161,7 @@ export const ja: Messages = {
   'approvals.none': '承認するものはありません。',
   'approvals.worktree': 'git worktree を作成',
   'approvals.folder': 'セッションのフォルダを変更',
+  'approvals.mcp': 'MCP サーバーを追加',
   'approvals.folderDetail': '{provider}（{cwd}）→ {path}',
   'approvals.approve': '承認',
   'approvals.reject': '却下',

@@ -161,6 +161,7 @@ export const en = {
   'approvals.none': 'Nothing to approve.',
   'approvals.worktree': 'Create a git worktree',
   'approvals.folder': 'Change the session folder',
+  'approvals.mcp': 'Add an MCP server',
   'approvals.folderDetail': '{provider} in {cwd} → {path}',
   'approvals.approve': 'Approve',
   'approvals.reject': 'Reject',

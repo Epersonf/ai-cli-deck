@@ -211,6 +211,7 @@ export async function startServer(): Promise<FastifyInstance> {
     phone,
     ...chatServices({ sessions, providers, system }),
     ...liveServices({
+      mcpServers: profileWiring.mcpServers,
       worktrees: git,
       system,
       sessions,

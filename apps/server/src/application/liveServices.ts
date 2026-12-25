@@ -15,6 +15,8 @@ import { ChatViewers } from './ChatViewers.js';
 import { ReplyLinks } from './ReplyLinks.js';
 import { TurnNotifier } from './TurnNotifier.js';
 import { WakeSignal } from './WakeSignal.js';
+import { McpAdditions } from './McpAdditions.js';
+import type { McpServers } from './McpServers.js';
 import type { TaskService } from './TaskService.js';
 import type { SessionManager } from './SessionManager.js';
 
@@ -28,6 +30,7 @@ export function liveServices(deps: {
   port: number;
   memory: MemoryService;
   providers: ProviderRegistry;
+  mcpServers: McpServers;
 }): {
   approvals: ApprovalService;
   approvalNotifier: ApprovalNotifier;
@@ -44,6 +47,7 @@ export function liveServices(deps: {
     system: deps.system,
     bus: deps.bus,
     memory: { apply: (request) => applyMemoryRequest(deps.memory, request) },
+    mcp: new McpAdditions(deps.mcpServers, deps.sessions),
   });
   const label = chatLabel(deps.sessions);
   const settle = new ChatSettle(deps.bus);

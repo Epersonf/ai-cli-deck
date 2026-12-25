@@ -3,6 +3,7 @@ import { useT } from '../../shared/i18n/store';
 import { useSessions } from '../sessions/sessionsStore';
 import { AgentPairingPanel } from '../settings/AgentPairingPanel';
 import { usePairing } from '../settings/pairingStore';
+import { McpApproval } from './McpApproval';
 import { MemoryApproval } from './MemoryApproval';
 import { useApprovals } from './approvalsStore';
 
@@ -33,12 +34,17 @@ export function ApprovalsPanel() {
                 <MemoryApproval request={request.memory} />
               ) : (
                 <h3>
-                  {request.kind === 'folder' ? t('approvals.folder') : t('approvals.worktree')}
+                  {request.kind === 'mcp'
+                    ? t('approvals.mcp')
+                    : request.kind === 'folder'
+                      ? t('approvals.folder')
+                      : t('approvals.worktree')}
                 </h3>
               )}
               <p>{request.reason}</p>
+              {request.mcp && <McpApproval server={request.mcp} />}
               <p className="hint">
-                {request.kind === 'memory'
+                {request.kind === 'memory' || request.kind === 'mcp'
                   ? ''
                   : request.kind === 'folder'
                     ? t('approvals.folderDetail', {

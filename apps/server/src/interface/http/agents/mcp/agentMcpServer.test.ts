@@ -16,7 +16,8 @@ describe('MCP tools of a paired agent', () => {
 
   it('offers every tool to a grant with full access', async () => {
     const { names } = await connect(['full']);
-    expect(await names()).toEqual(await (await connect(['read', 'files', 'send', 'create'])).names());
+    const scoped = await (await connect(['read', 'files', 'send', 'create'])).names();
+    expect([...(await names())].sort()).toEqual([...scoped, 'add_mcp_server'].sort());
   });
 
   it('never offers secrets, phone, memory, approvals, deleting or changing the permission mode', async () => {

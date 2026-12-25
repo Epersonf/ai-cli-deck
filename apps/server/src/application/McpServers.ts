@@ -49,7 +49,7 @@ export class McpServers {
   }
 
   async list(profile: string): Promise<McpServerView[]> {
-    return (await this.load(profile)).map(view);
+    return (await this.load(profile)).map(describeMcpServer);
   }
 
   /** Adds a server, or replaces the one with the same name. */
@@ -92,7 +92,7 @@ export class McpServers {
   }
 }
 
-const view = (server: McpServer): McpServerView =>
+export const describeMcpServer = (server: McpServer): McpServerView =>
   server.type === 'stdio'
     ? {
         name: server.name,

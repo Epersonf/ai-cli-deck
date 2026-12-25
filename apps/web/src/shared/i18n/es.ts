@@ -163,6 +163,7 @@ export const es: Messages = {
   'approvals.none': 'Nada que aprobar.',
   'approvals.worktree': 'Crear un git worktree',
   'approvals.folder': 'Cambiar la carpeta de la sesión',
+  'approvals.mcp': 'Añadir un servidor MCP',
   'approvals.folderDetail': '{provider} en {cwd} → {path}',
   'approvals.approve': 'Aprobar',
   'approvals.reject': 'Rechazar',

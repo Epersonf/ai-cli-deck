@@ -156,6 +156,7 @@ export const zh: Messages = {
   'approvals.none': '没有需要审批的内容。',
   'approvals.worktree': '创建 git worktree',
   'approvals.folder': '更改会话文件夹',
+  'approvals.mcp': '添加 MCP 服务器',
   'approvals.folderDetail': '{provider}（{cwd}）→ {path}',
   'approvals.approve': '批准',
   'approvals.reject': '拒绝',
