@@ -58,7 +58,19 @@ export const META_LIMITS = {
 export const ProviderStatusSchema = z.enum(['ready', 'missing']);
 export type ProviderStatus = z.infer<typeof ProviderStatusSchema>;
 
+export const RemoteControlInfoSchema = z.object({
+  enabled: z.boolean(),
+  /** Folder Remote Control opens; enabling it also trusts this folder for Claude. */
+  directory: z.string(),
+  error: z.string().nullable(),
+});
+export type RemoteControlInfo = z.infer<typeof RemoteControlInfoSchema>;
+
+export const SetRemoteControlBodySchema = z.object({ enabled: z.boolean() });
+
 export const ProviderInfoSchema = z.object({
+  /** Present only for profiles of the official Claude provider. */
+  remoteControl: RemoteControlInfoSchema.optional(),
   id: z.string(),
   label: z.string(),
   /** missing = the agent's CLI is not installed. */

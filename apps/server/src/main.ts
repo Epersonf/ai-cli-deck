@@ -1,3 +1,6 @@
+import { RemoteControlService } from './application/RemoteControlService.js';
+import { ClaudeRemoteLauncher } from './infrastructure/remoteControl/ClaudeRemoteLauncher.js';
+import { JsonRemoteControlStore } from './infrastructure/remoteControl/JsonRemoteControlStore.js';
 /* eslint-disable max-lines -- this existing composition root wires the application services. */
 import { randomInt, randomUUID } from 'node:crypto';
 import { AgentPairing } from './application/agents/AgentPairing.js';
@@ -152,6 +155,15 @@ export async function startServer(): Promise<FastifyInstance> {
     system,
     bus,
   });
+  const remoteControl = new RemoteControlService({
+    providers,
+    profiles: profileWiring.profiles,
+    launcher: new ClaudeRemoteLauncher(),
+    store: new JsonRemoteControlStore(join(paths.stateDir, 'remote-control.json')),
+    directory: config.defaultCwd ?? homedir(),
+    port: config.port,
+  });
+  await remoteControl.load();
   const recent: string[] = [];
   bus.subscribe((event) => {
     recent.push(`${new Date().toISOString()} ${event.kind}${'sessionId' in event ? ` ${event.sessionId}` : ''}`);
@@ -215,6 +227,7 @@ export async function startServer(): Promise<FastifyInstance> {
     bus,
     providerStatus: (id) => statusResolver.resolve(id),
     ...profileWiring,
+    remoteControl,
     tasks,
     models: kept.models,
     catalog: kept.catalog,
@@ -253,7 +266,7 @@ export async function startServer(): Promise<FastifyInstance> {
         }
       : {}),
   });
-  app.addHook('onClose', async () => { thermal.close(); chatUsage.stop(); crashJournal.stop(); await luaPlugins.close(); });
+  app.addHook('onClose', async () => { remoteControl.close(); thermal.close(); chatUsage.stop(); crashJournal.stop(); await luaPlugins.close(); });
   await listen(app, {
     host: config.host,
     port: config.port,

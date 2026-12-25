@@ -33,6 +33,7 @@ export function sessionRoutes(app: FastifyInstance, c: Container): void {
         id: provider.id,
         label: provider.label,
         profile: c.profiles.has(provider.id),
+        remoteControl: c.remoteControl.info(provider.id),
         agent: provider.agent,
         keyState: provider.keyState?.() ?? 'none',
         signIn: provider.signIn ?? 'account',
@@ -116,7 +117,9 @@ export function sessionRoutes(app: FastifyInstance, c: Container): void {
   app.delete('/api/profiles/:id', async (request) => {
     const { id } = parseWith(IdParams, request.params);
     const { force } = parseWith(ForceQuery, request.query);
-    return removeProfile(c, id, force === '1');
+    const removed = await removeProfile(c, id, force === '1');
+    await c.remoteControl.forget(id);
+    return removed;
   });
 
   // Replaces the profile's API key (never read back: only its state is shown).

@@ -46,6 +46,24 @@ export function useProfileActions(group: SessionGroup, onNewSession: () => void)
           ),
     });
 
+  const remoteControl = useProfiles((s) => s.providers.find((p) => p.id === group.id)?.remoteControl);
+  const apply = (enabled: boolean): void =>
+    void api
+      .setRemoteControl(group.id, enabled)
+      .catch(() => undefined)
+      .then(refresh);
+  const toggleRemoteControl = (): void => {
+    if (!remoteControl) return;
+    if (remoteControl.enabled) return apply(false);
+    ask({
+      title: t('profile.remoteControl'),
+      message: t('profile.remoteControlBody', { directory: remoteControl.directory }),
+      confirmLabel: t('profile.remoteControlConfirm'),
+      cancelLabel: t('confirm.keep'),
+      onConfirm: () => apply(true),
+    });
+  };
+
   const items: MenuItem[] = [
     { label: t('profile.newTerminal'), icon: <PlusIcon size={16} />, onSelect: onNewSession },
   ];
@@ -71,6 +89,12 @@ export function useProfileActions(group: SessionGroup, onNewSession: () => void)
     items.splice(1, 0, {
       label: t('devices.sendProfile'),
       onSelect: () => useSendProfile.getState().open({ id: group.id, label: group.label }),
+    });
+  if (remoteControl && !PEER_ID)
+    items.splice(1, 0, {
+      label: t('profile.remoteControl'),
+      checked: remoteControl.enabled,
+      onSelect: toggleRemoteControl,
     });
   return { items, editing, name, setName, submit, cancel: () => setEditing(false) };
 }

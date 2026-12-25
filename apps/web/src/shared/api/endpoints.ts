@@ -117,6 +117,8 @@ export const api = {
   setAgentTools: (settings: z.infer<typeof AgentToolsSettingsSchema>) =>
     request(AgentToolsStatusSchema, 'PUT', '/api/agent-tools', settings),
   providers: () => request(z.array(ProviderInfoSchema), 'GET', '/api/providers'),
+  setRemoteControl: (id: string, enabled: boolean) =>
+    request(z.undefined(), 'PUT', `/api/providers/${id}/remote-control`, { enabled }),
   aiClientStatus: () => request(z.object({
     enabled: z.boolean(),
     state: AiClientStateSchema,

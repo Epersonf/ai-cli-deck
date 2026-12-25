@@ -8,6 +8,8 @@ export interface MenuItem {
   danger?: boolean;
   /** Shown greyed out and not clickable; `hint` says why. */
   disabled?: boolean;
+  /** Present for an on/off entry: drawn as a checkbox. */
+  checked?: boolean;
   hint?: string;
   onSelect(): void;
 }
@@ -77,13 +79,15 @@ export function KebabMenu({ items }: Props) {
               <button
                 key={item.label}
                 type="button"
-                role="menuitem"
+                role={item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
+                aria-checked={item.checked}
                 className={item.danger ? 'danger' : undefined}
                 disabled={item.disabled}
                 title={item.disabled ? item.hint : undefined}
                 onClick={() => (close(), item.onSelect())}
               >
                 {item.icon}
+                {item.checked !== undefined && <span aria-hidden>{item.checked ? '\u2611' : '\u2610'}</span>}
                 {item.label}
               </button>
             ))}

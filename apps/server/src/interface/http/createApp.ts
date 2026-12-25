@@ -43,6 +43,7 @@ import { templateRoutes } from './routes/templates.js';
 import { fsDirRoutes } from './routes/fsDirs.js';
 import { signInRoutes } from './routes/signin.js';
 import { sessionRoutes } from './routes/sessions.js';
+import { remoteControlRoutes } from './routes/remoteControl.js';
 import { rawRoutes } from './routes/raw.js';
 import { uploadRoutes } from './routes/upload.js';
 import { voiceRoutes } from './routes/voice.js';
@@ -89,6 +90,7 @@ export async function createApp(c: Container): Promise<FastifyInstance> {
   authRoutes(app, c);
   authOtpRoutes(app, c);
   sessionRoutes(app, c);
+  remoteControlRoutes(app, c);
   agentToolsRoutes(app, c);
   webhookRoutes(app, c);
   mcpServerRoutes(app, c);

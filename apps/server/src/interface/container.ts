@@ -1,3 +1,4 @@
+import type { RemoteControlService } from '../application/RemoteControlService.js';
 import type { CrashJournal } from '../application/crash/CrashJournal.js';
 import type { ProviderPlugins } from '../infrastructure/plugins/registry.js';
 import type { PublicConfig } from '@deck/shared';
@@ -66,6 +67,7 @@ export interface SecurityOptions {
 }
 /** Everything the transport layer needs, wired once in the composition root. */
 export interface Container {
+  remoteControl: RemoteControlService;
   tailnet: TailscaleStatus;
   externalExec: ExternalCommandRunner;
   externalExecAudit: ExternalExecAudit;
