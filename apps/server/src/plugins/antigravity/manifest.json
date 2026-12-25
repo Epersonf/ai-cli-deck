@@ -79,8 +79,8 @@
   "features": {
     "modes": ["default", "acceptEdits", "plan", "bypassPermissions"],
     "efforts": ["low", "medium", "high", "xhigh", "max"],
-    "compaction": "none",
-    "autoCompactThreshold": false,
+    "compaction": "message",
+    "autoCompactThreshold": true,
     "cacheIdleRiskMs": null
   }
 }

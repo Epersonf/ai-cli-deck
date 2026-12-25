@@ -13,14 +13,14 @@ export function autoCompactOptions(
   defaultLabel: string,
   offLabel: string,
 ): { id: string; label: string }[] {
-  if (config.features?.autoCompactThreshold === false || config.agent === 'antigravity')
+  if (config.features?.autoCompactThreshold === false)
     return [{ id: '', label: defaultLabel }];
   const current = typeof config.autoCompact === 'number' ? [config.autoCompact] : [];
   const steps = [...new Set([...STEPS, ...current])].sort((a, b) => a - b);
   return [
     { id: '', label: defaultLabel },
     ...steps.map((n) => ({ id: String(n), label: tokens(n) })),
-    // Codex has no way to turn it off: only Claude Code does.
-    ...(config.agent === 'claude' ? [{ id: 'off', label: offLabel }] : []),
+    // Codex has no way to turn it off.
+    ...(config.agent === 'codex' ? [] : [{ id: 'off', label: offLabel }]),
   ];
 }

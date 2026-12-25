@@ -1,3 +1,4 @@
+import { AutoCompactTrigger } from './AutoCompactTrigger.js';
 import type { ChatConfig, ChatEvent, ChatMessageOrigin, ChatUsage, ImageInput } from '@deck/shared';
 import type { AgentConfig, PermissionAnswer } from '../domain/agent.js';
 import { invalid } from '../domain/errors.js';
@@ -22,6 +23,8 @@ export class ChatRuntime {
   private readonly tuning: ChatTuning;
   private readonly runner: TurnRunner;
   private busyNow = false;
+  private closing = false;
+  private readonly autoCompact = new AutoCompactTrigger();
   private readonly compaction: ChatCompaction;
   private readonly retry: ChatRetry;
   private readonly sender: ChatSender;
@@ -150,18 +153,31 @@ export class ChatRuntime {
   }
 
   close(): void {
+    this.closing = true;
     this.retry.cancel(false);
     this.compaction.close();
     this.queue.drain(); // closing: nothing waiting goes out when the answer ends
     this.runner.close();
     this.book.dropPartials();
     this.setBusy(false);
+    this.closing = false;
   }
   private setBusy(busy: boolean, force = false): void {
     if (!force && busy === this.busyNow) return;
     this.busyNow = busy;
     this.deps.busy(busy);
     this.deps.bus.publish({ kind: 'busy', sessionId: this.deps.id, busy });
-    if (!busy) void this.queue.flush().catch(() => undefined);
+    if (!busy) this.idle();
+  }
+  private idle(): void {
+    const flush = () => void this.queue.flush().catch(() => undefined);
+    const compacting = !this.closing && this.autoCompact.idle({
+      kind: this.deps.info.agent,
+      limit: this.settings.view().autoCompact,
+      used: this.usage().contextTokens,
+      compact: () => this.compaction.compact(),
+      failed: flush,
+    });
+    if (!compacting) flush();
   }
 }

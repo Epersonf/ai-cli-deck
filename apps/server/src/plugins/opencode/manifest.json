@@ -40,7 +40,7 @@
     "modes": ["default", "acceptEdits", "plan"],
     "efforts": ["low", "medium", "high", "xhigh", "max"],
     "compaction": "native",
-    "autoCompactThreshold": false,
+    "autoCompactThreshold": true,
     "cacheIdleRiskMs": null
   }
 }
