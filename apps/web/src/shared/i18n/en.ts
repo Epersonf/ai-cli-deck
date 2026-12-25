@@ -826,7 +826,7 @@ export const en = {
   'ag.scope.read': 'Read chats, sessions and git',
   'ag.scope.files': 'Read files',
   'ag.scope.send': 'Send messages and stop chats',
-  'ag.scope.create': 'Create chats (they run in automatic mode)',
+  'ag.scope.create': 'Create chats (they run with full access)',
   'ag.scope.full': 'Full access (everything the Deck token can do)',
   'ag.full.warning': 'Full access: can do everything available to a signed-in Deck user, including profiles, pairing and approving agents, tags, login, password and settings, chats, files, approvals, phone commands and secrets. Login credentials are still required to start a session. Approve only an agent you trust.',
   'ag.tags.title': 'Approved tags',

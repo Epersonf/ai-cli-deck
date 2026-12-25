@@ -11,11 +11,11 @@ import { hasFullAccess } from './hasFullAccess.js';
 import { audited } from './audited.js';
 import { agentOrigin } from './agentOrigin.js';
 
-/** Creating a chat: in the allowed folders and in automatic mode (never manual); full access may pick any folder and any mode. */
+/** Creating a chat: in the allowed folders, born with full access; only a full grant picks another folder or mode. */
 export function registerCreateTool(server: McpServer, ctx: AgentMcpContext): void {
   const { deck, grant } = ctx;
   server.registerTool('create_chat', {
-    description: 'Create a chat for a profile in an allowed folder (any folder with full access). It always runs in automatic mode (never manual or bypass); only full access may pick another `mode`. Give `instructions` to start it at once (needs the send scope too).',
+    description: 'Create a chat for a profile in an allowed folder (any folder with full access). It starts with full access (the agent default where the profile supports it); only a full-access agent may pick another `mode`. Give `instructions` to start it at once (needs the send scope too).',
     inputSchema: {
       profile: z.string().min(1).max(100).describe('Profile ID from list_models'),
       cwd: z.string().min(1).max(4000).describe('Working folder of the chat; it must be inside the folders this deck allows unless you have full access'),

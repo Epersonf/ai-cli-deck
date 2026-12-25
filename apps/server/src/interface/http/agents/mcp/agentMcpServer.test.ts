@@ -98,10 +98,10 @@ describe('MCP tools of a paired agent', () => {
     expect(spies.sendFromAgent).toHaveBeenCalled();
   });
 
-  it('lets full access create a chat in any folder, in automatic mode unless it picks another', async () => {
+  it('lets full access create a chat in any folder, with full access unless it picks another', async () => {
     const { call, spies } = await connect(['full']);
     expect((await call('create_chat', { profile: 'claude', cwd: '/etc' }) as { isError?: boolean }).isError).toBeFalsy();
-    expect(spies.configure).toHaveBeenCalledWith('new1', { mode: 'auto' });
+    expect(spies.configure).toHaveBeenCalledWith('new1', { mode: 'bypassPermissions' });
     await call('create_chat', { profile: 'claude', cwd: '/etc', mode: 'bypassPermissions', instructions: 'go' });
     expect(spies.configure).toHaveBeenCalledWith('new1', { mode: 'bypassPermissions' });
     expect(spies.sendFromAgent).toHaveBeenCalledWith('new1', 'go', expect.anything());
@@ -114,11 +114,11 @@ describe('MCP tools of a paired agent', () => {
     expect(spies.create).not.toHaveBeenCalled();
   });
 
-  it('creates a chat in an allowed folder in automatic mode, with model and effort', async () => {
+  it('creates a chat in an allowed folder with full access, with model and effort', async () => {
     const { call, spies } = await connect(['create']);
     const result = await call('create_chat', { profile: 'claude', cwd: '/work/app', model: 'm2', effort: 'low' });
     expect(JSON.parse(text(result))).toMatchObject({ id: 'new1' });
-    expect(spies.configure).toHaveBeenCalledWith('new1', { mode: 'auto', model: 'm2', effort: 'low' });
+    expect(spies.configure).toHaveBeenCalledWith('new1', { mode: 'bypassPermissions', model: 'm2', effort: 'low' });
   });
 
   it('refuses a chat outside the allowed folders', async () => {
