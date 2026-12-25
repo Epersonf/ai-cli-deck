@@ -73,6 +73,7 @@ export function NewSessionDialog({ defaultCwd, profileId, onProfile, onClose }: 
           providers={choices(providers, profileId)}
           value={provider}
           onChange={setProvider}
+          onInstalled={() => void refreshProviders()}
         />
         {providers.length === 0 && (
           <div className="hint">
