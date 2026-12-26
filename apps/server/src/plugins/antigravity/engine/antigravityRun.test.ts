@@ -44,6 +44,33 @@ describe('official Antigravity ACP lifecycle', () => {
     expect(t.ended()).toBe(0);
   });
 
+  it('passes OAuth MCP headers to ACP sessions without putting them in the server URL', async () => {
+    const t = await setup(
+      { DECK_MCP_EPI_HEADER_0: 'Bearer test-only-access-value' },
+      {
+        mcpServers: {
+          epi: {
+            type: 'http',
+            url: 'https://mcp.example.test/mcp',
+            envHeaders: { Authorization: 'DECK_MCP_EPI_HEADER_0' },
+          },
+        },
+      },
+    );
+    t.run.send(input());
+    await t.done();
+    const session = (await t.calls()).find((call) => call.method === 'session/new');
+    expect(session?.params?.mcpServers).toEqual([
+      {
+        type: 'http',
+        name: 'epi',
+        url: 'https://mcp.example.test/mcp',
+        headers: [{ name: 'Authorization', value: 'Bearer test-only-access-value' }],
+      },
+      { type: 'http', name: 'deck', url: 'http://localhost:1/mcp/session', headers: [] },
+    ]);
+  });
+
   it.each([false, true])(
     'resumes saved sessions and suppresses replayed history (load=%s)',
     async (load) => {

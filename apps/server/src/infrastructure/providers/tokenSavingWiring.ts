@@ -6,9 +6,11 @@ import { runRtkCommand } from '../machine/runRtkCommand.js';
 import { runInstallCommand } from '../machine/runInstallCommand.js';
 import { AgentToolsService } from '../../application/AgentToolsService.js';
 import { McpServers } from '../../application/McpServers.js';
+import { McpOAuthService } from '../../application/McpOAuthService.js';
 import { createProfileService } from './profileWiring.js';
 import type { ProviderStatusResolver } from './status.js';
 import { JsonTokenSavingStore } from '../store/JsonTokenSavingStore.js';
+import { SqliteMcpOAuthStore } from '../store/SqliteMcpOAuthStore.js';
 
 /** Connects the global RTK setting to provider profile registration and restores it from disk. */
 export async function tokenSavingWiring(deps: {
@@ -47,6 +49,12 @@ export async function tokenSavingWiring(deps: {
   await agentTools.restore();
   const mcpServers = new McpServers(join(deps.stateDir, 'mcp'));
   await mcpServers.restore();
+  const mcpOAuthStore = await SqliteMcpOAuthStore.open(
+    join(deps.stateDir, 'mcp-oauth.sqlite'),
+    join(deps.stateDir, 'mcp-oauth.key'),
+  );
+  const mcpOAuth = new McpOAuthService(mcpServers, mcpOAuthStore);
+  mcpOAuth.start();
   /** What the agent launcher asks of these services (RTK, Graphify, Caveman, tool diet, custom MCP). */
   const launcherHooks = {
     tokenSavingBin: (providerId: string) => tokenSaving.binFor(providerId),
@@ -54,7 +62,8 @@ export async function tokenSavingWiring(deps: {
     browserHarnessBin: () => agentTools.browserHarnessBin(),
     agentToolsBriefing: (offerGraphify: boolean) => agentTools.briefing(offerGraphify),
     toolDiet: () => agentTools.toolDiet(),
-    mcpServers: (providerId: string) => mcpServers.sdk(providerId),
+    mcpServers: (providerId: string) => mcpOAuth.sdk(providerId),
+    mcpEnvironment: (providerId: string) => mcpOAuth.agentEnvironment(providerId),
   };
-  return { ...profiles, tokenSaving, agentTools, mcpServers, launcherHooks };
+  return { ...profiles, tokenSaving, agentTools, mcpServers, mcpOAuth, launcherHooks };
 }

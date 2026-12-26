@@ -4,6 +4,7 @@ import { mcpApi } from '../../shared/api/mcpApi';
 import { useT } from '../../shared/i18n/store';
 import { ModalTitle } from '../../shared/ui/ModalTitle';
 import { mcpBody, type McpForm } from './mcpForm';
+import { McpOAuthBrowser } from './McpOAuthBrowser';
 
 interface Props {
   profile: string;
@@ -19,14 +20,44 @@ export function McpAddDialog({ profile, onSaved, onClose }: Props) {
   const t = useT();
   const [form, setForm] = useState<McpForm>(EMPTY);
   const [error, setError] = useState<string | null>(null);
+  const [authorization, setAuthorization] = useState<{ url: string; code?: string } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
   const stdio = form.type === 'stdio';
 
   const save = (): void => {
+    if (saved) return;
     setError(null);
+    setAuthorization(null);
+    setSaving(true);
+    const browser = new McpOAuthBrowser();
+    const popup = form.type === 'http' ? browser.open() : null;
+    const body = mcpBody(form);
     mcpApi
-      .put(profile, mcpBody(form))
-      .then((servers) => (onSaved(servers), onClose()))
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : 'failed'));
+      .put(profile, body)
+      .then(async (servers) => {
+        if (body.type !== 'http') {
+          onSaved(servers);
+          onClose();
+          return;
+        }
+        try {
+          const login = await browser.login(profile, body.name, popup);
+          const authState = login.status === 'pending' ? 'pending' : login.status;
+          onSaved(servers.map((server) => server.name === body.name ? { ...server, authState } : server));
+          if (login.status === 'pending') {
+            setSaved(true);
+            setAuthorization({ url: login.authorizationUrl, ...(login.userCode ? { code: login.userCode } : {}) });
+            return;
+          }
+          onClose();
+        } catch (e: unknown) {
+          onSaved(servers);
+          setError(e instanceof Error ? e.message : 'failed');
+        }
+      })
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : 'failed'))
+      .finally(() => setSaving(false));
   };
 
   return (
@@ -66,7 +97,13 @@ export function McpAddDialog({ profile, onSaved, onClose }: Props) {
           onChange={(event) => setForm({ ...form, pairs: event.target.value })}
         />
         {error && <p className="hint error">{error}</p>}
-        <button type="submit" className="primary" disabled={form.name === '' || form.target === ''}>
+        {authorization && (
+          <p className="hint">
+            <a href={authorization.url} target="_blank" rel="noreferrer">{t('mcp.openLogin')}</a>
+            {authorization.code && <> · {t('mcp.userCode')}: {authorization.code}</>}
+          </p>
+        )}
+        <button type="submit" className="primary" disabled={saved || saving || form.name === '' || form.target === ''}>
           {t('mcp.addButton')}
         </button>
       </form>

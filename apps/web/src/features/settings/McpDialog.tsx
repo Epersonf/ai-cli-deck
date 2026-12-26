@@ -5,6 +5,7 @@ import { useT } from '../../shared/i18n/store';
 import { ModalTitle } from '../../shared/ui/ModalTitle';
 import { useProfiles } from '../sessions/profilesStore';
 import { McpAddDialog } from './McpAddDialog';
+import { McpOAuthButton } from './McpOAuthButton';
 
 const message = (e: unknown): string => (e instanceof Error ? e.message : 'failed');
 
@@ -12,7 +13,7 @@ const message = (e: unknown): string => (e instanceof Error ? e.message : 'faile
 export function McpDialog({ onClose }: { onClose(): void }) {
   const t = useT();
   const providers = useProfiles((s) => s.providers);
-  const profiles = useMemo(() => providers.filter((p) => p.agent === 'claude'), [providers]);
+  const profiles = useMemo(() => providers.filter((p) => ['claude', 'codex', 'opencode', 'antigravity'].includes(p.agent)), [providers]);
   const [profile, setProfile] = useState<string | null>(null);
   const current = profile ?? profiles[0]?.id ?? null;
   const [servers, setServers] = useState<McpServerView[]>([]);
@@ -23,6 +24,20 @@ export function McpDialog({ onClose }: { onClose(): void }) {
     if (!current) return;
     mcpApi.list(current).then(setServers).catch((e: unknown) => setError(message(e)));
   }, [current]);
+
+  useEffect(() => {
+    const pending = servers.filter((server) => server.authState === 'pending');
+    if (!current || pending.length === 0) return;
+    const timer = setInterval(() => {
+      void Promise.all(pending.map((server) =>
+        mcpApi.status(current, server.name).then(({ status }) => ({ name: server.name, status })),
+      )).then((updates) => setServers((known) => known.map((server) => {
+        const update = updates.find((item) => item.name === server.name);
+        return update ? { ...server, authState: update.status } : server;
+      }))).catch((e: unknown) => setError(message(e)));
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [current, servers]);
 
   const run = (job: Promise<McpServerView[]>, done?: () => void): void => {
     setError(null);
@@ -60,7 +75,20 @@ export function McpDialog({ onClose }: { onClose(): void }) {
               <div>
                 <strong>{server.name}</strong> <small>{server.type}</small>
                 <p className="hint">{server.target}</p>
+                {server.authState === 'required' && <p className="hint">{t('mcp.loginRequired')}</p>}
+                {server.authState === 'pending' && <p className="hint">{t('mcp.loginPending')}</p>}
+                {server.authState === 'authenticated' && <p className="hint">{t('mcp.authenticated')}</p>}
               </div>
+              {server.type === 'http' && (
+                <McpOAuthButton
+                  profile={current ?? ''}
+                  name={server.name}
+                  label={t(server.authState === 'none' ? 'mcp.login' : 'mcp.loginAgain')}
+                  authState={server.authState}
+                  onState={(authState) => setServers((known) => known.map((item) => item.name === server.name ? { ...item, authState } : item))}
+                  onError={(e) => setError(message(e))}
+                />
+              )}
               <button
                 type="button"
                 onClick={() => current && run(mcpApi.remove(current, server.name))}

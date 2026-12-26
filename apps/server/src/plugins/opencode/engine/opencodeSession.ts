@@ -2,6 +2,7 @@ import type { AgentSink, AgentSpec, UserInput } from '../../../domain/agent.js';
 import { obj, str, type Json } from '../../codex/engine/codexJson.js';
 import { OpenCodeConfig } from './opencodeConfig.js';
 import { OpenCodeRpc } from './opencodeRpc.js';
+import { McpAgentServers } from '../../mcpAgentServers.js';
 
 /** One OpenCode ACP process hosts a resumable, provider-configured conversation. */
 export class OpenCodeSession {
@@ -50,7 +51,7 @@ export class OpenCodeSession {
       cwd: this.spec.cwd,
       mcpServers:
         obj(this.capabilities['mcpCapabilities'])?.['http'] === true
-          ? [{ type: 'http', name: 'deck', url: this.spec.mcpUrl, headers: [] }]
+          ? [...new McpAgentServers(this.spec).http(), { type: 'http', name: 'deck', url: this.spec.mcpUrl, headers: [] }]
           : [],
     };
     let response: Json;

@@ -31,6 +31,7 @@ async function app(allowedHosts: readonly string[] | (() => readonly string[]) =
   server.post('/api/chats/open', () => ({ opened: true }));
   server.get('/api/chats/fail', () => { throw new Error('private detail'); });
   server.get('/api/profiles', () => []);
+  server.get('/api/profiles/profile-one/mcp/epi/oauth/callback', () => ({ completed: true }));
   server.post('/api/pairing/tags', () => ({ approved: true }));
   server.put('/api/settings', () => ({ saved: true }));
   await server.ready();
@@ -119,5 +120,15 @@ describe('AI client API security', () => {
     const server = await app();
     const response = await server.inject({ method: 'POST', url: '/api/chats/open', headers: { 'x-deck-token': 'deck-token' } });
     expect(response.statusCode).toBe(200);
+  });
+
+  it('allows only the PKCE-validated OAuth callback without a Deck token', async () => {
+    const server = await app();
+    expect((await server.inject({
+      url: '/api/profiles/profile-one/mcp/epi/oauth/callback?code=opaque&state=bound',
+    })).statusCode).toBe(200);
+    expect((await server.inject({
+      url: '/api/profiles/profile-one/mcp/epi/oauth/status',
+    })).statusCode).toBe(401);
   });
 });

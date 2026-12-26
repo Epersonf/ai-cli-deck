@@ -7,7 +7,7 @@ import { useProfiles } from '../sessions/profilesStore';
 import { McpDialog } from './McpDialog';
 
 vi.mock('../../shared/api/mcpApi', () => ({
-  mcpApi: { list: vi.fn(), put: vi.fn(), remove: vi.fn() },
+  mcpApi: { list: vi.fn(), put: vi.fn(), remove: vi.fn(), login: vi.fn(), status: vi.fn() },
 }));
 
 const claude = { id: 'claude', label: 'Claude Code', agent: 'claude' };
@@ -18,7 +18,7 @@ describe('the MCP servers dialog', () => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     useProfiles.setState({ providers: [claude, codex] as never });
     vi.mocked(mcpApi.list).mockResolvedValue([
-      { name: 'notes', type: 'http', target: 'https://n.dev/mcp', secrets: ['Authorization'] },
+      { name: 'notes', type: 'http', target: 'https://n.dev/mcp', secrets: ['Authorization'], authState: 'none' },
     ]);
   });
 
@@ -48,5 +48,16 @@ describe('the MCP servers dialog', () => {
     const open = [...host.querySelectorAll('button')].find((b) => b.textContent === 'Add a server');
     await act(async () => open?.click());
     expect(host.querySelector('form')).not.toBeNull();
+  });
+
+  it('shows a login-needed status and a button to sign in again', async () => {
+    vi.mocked(mcpApi.list).mockResolvedValue([
+      { name: 'notes', type: 'http', target: 'https://n.dev/mcp', secrets: [], authState: 'required' },
+    ]);
+    const host = document.createElement('div');
+    document.body.append(host);
+    await act(async () => createRoot(host).render(<McpDialog onClose={() => undefined} />));
+    expect(host.textContent).toContain('Needs login');
+    expect([...host.querySelectorAll('button')].some((button) => button.textContent === 'Sign in again')).toBe(true);
   });
 });

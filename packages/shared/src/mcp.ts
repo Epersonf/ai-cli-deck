@@ -40,10 +40,18 @@ export const McpServerViewSchema = z.object({
   target: z.string(),
   /** Names of the headers or environment variables set (their values stay on the server). */
   secrets: z.array(z.string()),
+  authState: z.enum(['none', 'required', 'pending', 'authenticated']).default('none'),
 });
 export type McpServerView = z.infer<typeof McpServerViewSchema>;
 
 export const McpServerListSchema = z.array(McpServerViewSchema);
+export const McpOAuthLoginSchema = z.discriminatedUnion('status', [
+  z.object({ status: z.enum(['none', 'authenticated']) }),
+  z.object({ status: z.literal('pending'), authorizationUrl: z.string().url(), userCode: z.string().optional() }),
+]);
+export const McpOAuthStatusSchema = z.object({
+  status: z.enum(['none', 'required', 'pending', 'authenticated']),
+});
 
 export const IntegrationStateSchema = z.enum([
   'configured',

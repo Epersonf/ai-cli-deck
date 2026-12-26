@@ -41,6 +41,8 @@ export interface LauncherDeps {
   toolDiet?(): boolean;
   /** The custom MCP servers of a profile (SDK config, by name). */
   mcpServers?(providerId: string): Record<string, unknown>;
+  /** Secret HTTP headers for custom MCPs; values go only to the child process environment. */
+  mcpEnvironment?(providerId: string): Record<string, string>;
 }
 
 /** Turns a session record into what its agent needs to run: engine, folder and environment. */
@@ -110,6 +112,7 @@ export class AgentLauncher {
       ...this.deps.baseEnv,
       ...utf8Locale(this.deps.baseEnv),
       ...own,
+      ...this.deps.mcpEnvironment?.(session.provider),
       ...this.pathEntry(session.provider),
       DECK_URL: this.deps.deckUrl,
       DECK_SESSION_ID: session.id,

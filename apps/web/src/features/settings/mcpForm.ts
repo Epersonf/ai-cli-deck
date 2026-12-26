@@ -26,7 +26,7 @@ export interface McpForm {
 }
 
 export function mcpBody(form: McpForm): McpServerInput {
-  const name = form.name.trim();
+  const name = form.name.trim().toLowerCase();
   const pairs = parsePairs(form.pairs);
   if (form.type !== 'stdio') return { type: form.type, name, url: form.target.trim(), headers: pairs };
   const [command = '', ...args] = parseArgs(form.target);

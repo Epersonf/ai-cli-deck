@@ -1,5 +1,6 @@
 import type { PermissionMode } from '@deck/shared';
 import type { AgentSpec } from '../../../domain/agent.js';
+import { CodexMcpConfig } from './codexMcpConfig.js';
 
 const SANDBOX: Record<PermissionMode, string> = {
   default: 'workspace-write',
@@ -40,6 +41,7 @@ export function codexConfigArgs(spec: AgentSpec): string[] {
   if (spec.effort) config['model_reasoning_effort'] = toml(spec.effort);
   if (typeof spec.autoCompact === 'number')
     config['model_auto_compact_token_limit'] = String(spec.autoCompact);
+  Object.assign(config, new CodexMcpConfig(spec.mcpServers ?? {}).values());
   for (const [key, value] of Object.entries(config)) args.push('-c', `${key}=${value}`);
   return args;
 }

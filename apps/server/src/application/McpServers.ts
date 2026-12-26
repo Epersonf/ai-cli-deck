@@ -8,7 +8,7 @@ const FileSchema = z.array(McpServerSchema);
 
 /** The shape the Claude SDK takes for one server. */
 export type McpSdkConfig =
-  | { type: 'http' | 'sse'; url: string; headers?: Record<string, string> }
+  | { type: 'http' | 'sse'; url: string; headers?: Record<string, string>; envHeaders?: Record<string, string> }
   | { type?: 'stdio'; command: string; args?: string[]; env?: Record<string, string> };
 
 /** The custom MCP servers of each profile, kept in the profile's own file (it may hold tokens: owner-only). */
@@ -50,6 +50,10 @@ export class McpServers {
 
   async list(profile: string): Promise<McpServerView[]> {
     return (await this.load(profile)).map(describeMcpServer);
+  }
+
+  async get(profile: string, name: string): Promise<McpServer | null> {
+    return (await this.load(profile)).find((server) => server.name === name) ?? null;
   }
 
   /** Adds a server, or replaces the one with the same name. */
@@ -99,12 +103,14 @@ export const describeMcpServer = (server: McpServer): McpServerView =>
         type: 'stdio',
         target: [server.command, ...server.args].join(' '),
         secrets: Object.keys(server.env),
+        authState: 'none',
       }
     : {
         name: server.name,
         type: server.type,
         target: server.url,
         secrets: Object.keys(server.headers),
+        authState: 'none',
       };
 
 function toSdk(server: McpServer): McpSdkConfig {

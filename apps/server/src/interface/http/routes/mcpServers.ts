@@ -16,7 +16,10 @@ export function mcpServerRoutes(app: FastifyInstance, c: Container): void {
     return id;
   };
 
-  app.get('/api/profiles/:id/mcp', (request) => c.mcpServers.list(profile(request.params)));
+  app.get('/api/profiles/:id/mcp', (request) => {
+    const id = profile(request.params);
+    return c.mcpOAuth?.list(id) ?? c.mcpServers.list(id);
+  });
   app.get('/api/profiles/:id/integrations', async (request): Promise<ActiveIntegration[]> => {
     const id = profile(request.params);
     const servers = await c.mcpServers.list(id);
@@ -47,6 +50,33 @@ export function mcpServerRoutes(app: FastifyInstance, c: Container): void {
   );
   app.delete('/api/profiles/:id/mcp/:name', (request) => {
     const { name } = parseWith(NameParams, request.params);
-    return c.mcpServers.remove(profile(request.params), name);
+    const id = profile(request.params);
+    return c.mcpServers.remove(id, name).then(async (servers) => {
+      await c.mcpOAuth?.remove(id, name);
+      return c.mcpOAuth ? c.mcpOAuth.list(id) : servers;
+    });
+  });
+  app.post('/api/profiles/:id/mcp/:name/login', async (request) => {
+    const { name } = parseWith(NameParams, request.params);
+    if (!c.mcpOAuth) throw new Error('MCP OAuth is unavailable');
+    const id = profile(request.params);
+    const host = request.headers.host;
+    if (!host) throw new Error('MCP OAuth callback host is unavailable');
+    const redirectUri = new URL(`/api/profiles/${encodeURIComponent(id)}/mcp/${encodeURIComponent(name)}/oauth/callback`, `${request.protocol}://${host}`).toString();
+    return c.mcpOAuth.login(id, name, redirectUri);
+  });
+  app.get('/api/profiles/:id/mcp/:name/oauth/status', async (request) => {
+    const { name } = parseWith(NameParams, request.params);
+    const id = profile(request.params);
+    if (!c.mcpOAuth) return { status: 'none' };
+    return { status: await c.mcpOAuth.status(id, name) };
+  });
+  app.get('/api/profiles/:id/mcp/:name/oauth/callback', { logLevel: 'silent' }, async (request, reply) => {
+    const { name } = parseWith(NameParams, request.params);
+    const id = profile(request.params);
+    const query = z.object({ code: z.string().min(1), state: z.string().min(1) }).safeParse(request.query);
+    if (!query.success || !c.mcpOAuth) return reply.code(400).type('text/plain').send('OAuth authorization could not be completed.');
+    await c.mcpOAuth.callback(id, name, query.data.code, query.data.state);
+    return reply.type('text/html').send('<!doctype html><title>Login complete</title><p>Login complete. You can close this tab.</p>');
   });
 }

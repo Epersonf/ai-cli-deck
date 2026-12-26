@@ -61,4 +61,20 @@ describe('Codex exec arguments', () => {
     const resume = codexArgs({ ...spec, fork: false }, 'new-thread');
     expect(fork.slice(3)).toEqual(resume.slice(3));
   });
+  it('passes protected MCP headers through environment references, not process arguments', () => {
+    const args = codexArgs({
+      ...spec,
+      env: { DECK_MCP_EPI_HEADER_0: 'Bearer test-only-access-value' },
+      mcpServers: {
+        epi: {
+          type: 'http',
+          url: 'https://mcp.example.test/mcp',
+          envHeaders: { Authorization: 'DECK_MCP_EPI_HEADER_0' },
+        },
+      },
+    }, null);
+    expect(args).toContain('mcp_servers.epi.url="https://mcp.example.test/mcp"');
+    expect(args).toContain('mcp_servers.epi.env_http_headers={ "Authorization" = "DECK_MCP_EPI_HEADER_0" }');
+    expect(args.join(' ')).not.toContain('test-only-access-value');
+  });
 });

@@ -28,6 +28,7 @@ const PROTECTED_PREFIXES = ['/api', '/ws'];
 const LOCAL_ONLY_PREFIXES = [MCP_PATH, AGENT_PATH];
 /** Reachable without a token (still origin/host checked): the login handshake itself. */
 const PUBLIC_PATHS = new Set(['/api/login', '/api/auth']);
+const PUBLIC_OAUTH_CALLBACK = /^\/api\/profiles\/[A-Za-z0-9._-]+\/mcp\/[a-z][a-z0-9_]{0,39}\/oauth\/callback$/;
 
 /**
  * The path a request means on this deck: a paired deck's app under `/peer/<id>/` is judged by what follows,
@@ -113,7 +114,8 @@ export function registerSecurity(app: FastifyInstance, options: SecurityOptions)
     ) {
       return reply.code(403).send({ error: 'Origin or host not allowed' });
     }
-    if (PUBLIC_PATHS.has(path.split('?')[0] ?? path)) return;
+    const route = path.split('?')[0] ?? path;
+    if (PUBLIC_PATHS.has(route) || PUBLIC_OAUTH_CALLBACK.test(route)) return;
     if (!options.isValidToken(readToken(request), isLocalClient(request))) {
       return reply.code(401).send({ error: 'Missing or invalid access token' });
     }

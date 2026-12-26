@@ -3,6 +3,7 @@ import { AntigravityRpc } from './antigravityRpc.js';
 import { AntigravityConfig } from './antigravityConfig.js';
 import { jsonList } from './antigravityMap.js';
 import { obj, str, type Json } from '../../codex/engine/codexJson.js';
+import { McpAgentServers } from '../../mcpAgentServers.js';
 
 /** Negotiate the official CLI's ACP capabilities and restore its saved conversation. */
 export class AntigravitySession {
@@ -54,7 +55,7 @@ export class AntigravitySession {
     const sessions = obj(this.capabilities['sessionCapabilities']);
     const params: Json = { cwd: this.spec.cwd, mcpServers: [] };
     if (obj(this.capabilities['mcpCapabilities'])?.['http'] === true)
-      params['mcpServers'] = [{ type: 'http', name: 'deck', url: this.spec.mcpUrl, headers: [] }];
+      params['mcpServers'] = [...new McpAgentServers(this.spec).http(), { type: 'http', name: 'deck', url: this.spec.mcpUrl, headers: [] }];
     if (sessions?.['systemPrompt']) {
       params['systemPrompt'] = {
         mode: 'append',

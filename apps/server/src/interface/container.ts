@@ -46,6 +46,7 @@ import type { ProfileBundles } from '../infrastructure/providers/profileBundle.j
 import type { TokenSavingService } from '../application/TokenSavingService.js';
 import type { AgentToolsService } from '../application/AgentToolsService.js';
 import type { McpServers } from '../application/McpServers.js';
+import type { McpOAuthService } from '../application/McpOAuthService.js';
 import type { DesktopUpdateService } from '../application/DesktopUpdateService.js';
 import type { LuaPlugins } from '../application/LuaPlugins.js';
 import type { SecretBroker } from '../application/SecretBroker.js';
@@ -126,6 +127,7 @@ export interface Container {
   agentTools: AgentToolsService;
   /** The custom MCP servers of each profile. */
   mcpServers: McpServers;
+  mcpOAuth?: McpOAuthService;
   /** What the agents' memory tool works with. */
   memoryAccess: AgentMemoryDeps;
   /** The default model of each provider, and the last that answered. */

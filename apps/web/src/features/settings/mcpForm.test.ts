@@ -26,4 +26,7 @@ describe('the MCP form', () => {
       env: { A: '1' },
     });
   });
+  it('normalizes server names to lowercase', () => {
+    expect(mcpBody({ name: 'Team_MCP', type: 'http', target: 'https://x.dev/mcp', pairs: '' }).name).toBe('team_mcp');
+  });
 });

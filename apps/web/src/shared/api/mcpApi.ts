@@ -1,4 +1,4 @@
-import { McpServerListSchema, type McpServerInput } from '@deck/shared';
+import { McpOAuthLoginSchema, McpOAuthStatusSchema, McpServerListSchema, type McpServerInput } from '@deck/shared';
 import { request } from './client';
 
 const base = (profile: string): string => `/api/profiles/${encodeURIComponent(profile)}/mcp`;
@@ -10,4 +10,8 @@ export const mcpApi = {
     request(McpServerListSchema, 'PUT', base(profile), server),
   remove: (profile: string, name: string) =>
     request(McpServerListSchema, 'DELETE', `${base(profile)}/${encodeURIComponent(name)}`),
+  login: (profile: string, name: string) =>
+    request(McpOAuthLoginSchema, 'POST', `${base(profile)}/${encodeURIComponent(name)}/login`, {}),
+  status: (profile: string, name: string) =>
+    request(McpOAuthStatusSchema, 'GET', `${base(profile)}/${encodeURIComponent(name)}/oauth/status`),
 };

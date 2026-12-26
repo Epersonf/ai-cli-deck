@@ -653,11 +653,11 @@ export const ja: Messages = {
     'CDP 経由で Chrome を操作する Browser Harness スキルを追加します。',
   'agentTools.browserHarnessInstalling': 'Browser Use と headless Chromium をダウンロード中…',
   'mcp.title': 'MCP サーバー',
-  'mcp.settingsHint': 'Claude プロファイルに独自の MCP サーバーを追加します。',
+  'mcp.settingsHint': 'エージェントのプロファイルに MCP サーバーを追加します。',
   'mcp.open': 'MCP サーバーを管理',
   'mcp.hint':
-    'Claude プロファイルのカスタム MCP サーバー。プロファイルの各チャットはこれらを使って始まります。',
-  'mcp.noProfile': 'Claude プロファイルがまだありません。',
+    'エージェントのプロファイル用カスタム MCP サーバー。新しいチャットはこれらを使って始まります。',
+  'mcp.noProfile': '対応するエージェントのプロファイルがありません。',
   'mcp.profile': 'プロファイル',
   'mcp.none': 'このプロファイルにカスタム MCP サーバーはありません。',
   'mcp.remove': '削除',
@@ -671,6 +671,13 @@ export const ja: Messages = {
   'mcp.addButton': '追加',
   'mcp.reloadHint':
     'すでに開いているチャットは、MCP サーバーの再読み込みを頼むと変更を取り込みます。',
+  'mcp.loginRequired': 'ログインが必要です',
+  'mcp.login': 'ログイン',
+  'mcp.loginPending': '認証を待っています',
+  'mcp.authenticated': 'ログイン済み',
+  'mcp.loginAgain': '再ログイン',
+  'mcp.openLogin': '認証ページを開く',
+  'mcp.userCode': 'コード',
   'agentTools.graphify': 'Graphify: コードの知識グラフ',
   'agentTools.graphifyHint':
     'ローカルの依存ソースから Graphify をインストールします。必要なときにチャットでグラフ作成を依頼してください。索引作成には時間とトークンがかかることがあります。',

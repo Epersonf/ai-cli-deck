@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mcpApi } from '../../shared/api/mcpApi';
 import { McpAddDialog } from './McpAddDialog';
 
-vi.mock('../../shared/api/mcpApi', () => ({ mcpApi: { put: vi.fn() } }));
+vi.mock('../../shared/api/mcpApi', () => ({ mcpApi: { put: vi.fn(), login: vi.fn() } }));
 
 const type = async (el: Element | null, value: string) =>
   act(async () => {
@@ -20,8 +20,10 @@ describe('the add MCP server dialog', () => {
   });
 
   it('saves the server for the profile, hands back the new list and closes', async () => {
-    const saved = [{ name: 'notes', type: 'http', target: 'https://n.dev/mcp', secrets: [] }];
+    const saved = [{ name: 'notes', type: 'http', target: 'https://n.dev/mcp', secrets: [], authState: 'none' }];
     vi.mocked(mcpApi.put).mockResolvedValue(saved as never);
+    vi.mocked(mcpApi.login).mockResolvedValue({ status: 'none' });
+    vi.spyOn(window, 'open').mockReturnValue(null);
     const onSaved = vi.fn();
     const onClose = vi.fn();
     const host = document.createElement('div');
@@ -36,6 +38,7 @@ describe('the add MCP server dialog', () => {
     await type(inputs[1] ?? null, 'https://n.dev/mcp');
     await act(async () => submit?.click());
     expect(mcpApi.put).toHaveBeenCalledWith('claude', expect.objectContaining({ name: 'notes' }));
+    expect(mcpApi.login).toHaveBeenCalledWith('claude', 'notes');
     expect(onSaved).toHaveBeenCalledWith(saved);
     expect(onClose).toHaveBeenCalled();
   });

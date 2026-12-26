@@ -660,11 +660,11 @@ export const es: Messages = {
     'Añade la skill Browser Harness para navegar con Chrome mediante CDP.',
   'agentTools.browserHarnessInstalling': 'Descargando Browser Use y Chromium sin interfaz…',
   'mcp.title': 'Servidores MCP',
-  'mcp.settingsHint': 'Añade tus propios servidores MCP a un perfil de Claude.',
+  'mcp.settingsHint': 'Añade servidores MCP a un perfil de agente.',
   'mcp.open': 'Gestionar servidores MCP',
   'mcp.hint':
-    'Servidores MCP personalizados de un perfil de Claude. Cada chat del perfil empieza con ellos.',
-  'mcp.noProfile': 'Aún no hay perfil de Claude.',
+    'Servidores MCP personalizados de un perfil de agente. Los chats nuevos empiezan con ellos.',
+  'mcp.noProfile': 'Aún no hay perfil de agente compatible.',
   'mcp.profile': 'Perfil',
   'mcp.none': 'Este perfil no tiene servidores MCP personalizados.',
   'mcp.remove': 'Quitar',
@@ -678,6 +678,13 @@ export const es: Messages = {
   'mcp.addButton': 'Añadir',
   'mcp.reloadHint':
     'Un chat ya abierto carga los cambios cuando le pides que recargue sus servidores MCP.',
+  'mcp.loginRequired': 'Necesita iniciar sesión',
+  'mcp.login': 'Iniciar sesión',
+  'mcp.loginPending': 'Esperando autorización',
+  'mcp.authenticated': 'Conectado',
+  'mcp.loginAgain': 'Iniciar sesión de nuevo',
+  'mcp.openLogin': 'Abrir página de autorización',
+  'mcp.userCode': 'Código',
   'agentTools.graphify': 'Graphify: grafos del código',
   'agentTools.graphifyHint':
     'Instala Graphify desde la dependencia local. Pide a un chat que cree un grafo cuando sea útil; indexar puede llevar tiempo y tokens.',

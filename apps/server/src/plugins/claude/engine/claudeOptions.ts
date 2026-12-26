@@ -1,6 +1,7 @@
 import type { AutoCompact } from '@deck/shared';
 import type { AgentSpec } from '../../../domain/agent.js';
 import type { QueryLike } from './claudeDriver.js';
+import { McpAgentServers } from '../../mcpAgentServers.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -83,7 +84,14 @@ export function claudeOptions(
       excludeDynamicSections: true,
       ...(spec.guide ? { append: spec.guide } : {}),
     },
-    mcpServers: { ...spec.mcpServers, deck: { type: 'http', url: spec.mcpUrl } },
+    mcpServers: {
+      ...new McpAgentServers(spec).claude(),
+      ...Object.fromEntries(Object.entries(spec.mcpServers ?? {}).filter(([, server]) => {
+        const config = server as Record<string, unknown>;
+        return config['type'] === 'stdio';
+      })),
+      deck: { type: 'http', url: spec.mcpUrl },
+    },
     settingSources: ['user', 'project', 'local'],
     permissionMode: claudeMode(spec.mode),
     ...(isRoot() ? {} : { allowDangerouslySkipPermissions: true }),
