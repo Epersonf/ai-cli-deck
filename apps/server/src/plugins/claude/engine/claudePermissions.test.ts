@@ -22,4 +22,15 @@ describe('ClaudePermissions', () => {
     void permissions.ask('mcp__deck__enable_graphify', {}, { signal });
     expect(events.map((e) => e.t)).toEqual(['permission']);
   });
+
+  it('allows tools without asking when permissions are skipped', async () => {
+    const events: { t: string }[] = [];
+    const sink = { event: (e: { t: string }) => events.push(e) } as unknown as AgentSink;
+    const permissions = new ClaudePermissions(sink, () => true);
+    const reply = await permissions.ask('Bash', { command: 'ls' }, { signal });
+    expect(reply).toMatchObject({ behavior: 'allow' });
+    expect(events).toEqual([]);
+    void permissions.ask('AskUserQuestion', {}, { signal });
+    expect(events.map((e) => e.t)).toEqual(['permission']);
+  });
 });

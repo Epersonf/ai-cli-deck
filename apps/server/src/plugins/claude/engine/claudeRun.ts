@@ -28,6 +28,7 @@ export class ClaudeRun implements AgentRun {
   private readonly abort = new AbortController();
   private readonly state = newMapState();
   private query: QueryLike | null = null;
+  private mode: AgentSpec['mode'];
   private turn = false;
   /** Closes the run when idle, but never while background tasks (a dev server...) still run in it. */
   private readonly idle = new IdleTimer(
@@ -48,7 +49,8 @@ export class ClaudeRun implements AgentRun {
     private readonly sink: AgentSink,
     private readonly queryFn: QueryFn,
   ) {
-    this.permissions = new ClaudePermissions(sink);
+    this.mode = spec.mode;
+    this.permissions = new ClaudePermissions(sink, () => this.mode === 'bypassPermissions');
     this.out = {
       ...sink,
       event: (e) => sink.event(e.t === 'turn-end' && this.interrupted ? { ...e, error: null } : e),
@@ -130,7 +132,10 @@ export class ClaudeRun implements AgentRun {
     const q = this.query;
     if (patch.model !== undefined)
       void q?.setModel(patch.model ?? undefined).catch(() => undefined);
-    if (patch.mode) void q?.setPermissionMode(claudeMode(patch.mode)).catch(() => undefined);
+    if (patch.mode) {
+      this.mode = patch.mode;
+      void q?.setPermissionMode(claudeMode(patch.mode)).catch(() => undefined);
+    }
     if (patch.autoCompact !== undefined) applyAutoCompact(q, patch.autoCompact);
   }
 

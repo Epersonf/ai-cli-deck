@@ -15,12 +15,18 @@ interface AskOptions {
 
 const COLLABORATOR_TOOLS = new Set(['Agent', 'Task']);
 const READ_ONLY_TOOLS = new Set(['mcp__deck__load_skill']);
+/** Questions meant for the person: asked even when permissions are skipped. */
+const ALWAYS_ASKS = new Set(['AskUserQuestion', 'ExitPlanMode']);
 
 /** The questions the SDK asks before using a tool: each becomes a `permission` step the person answers. */
 export class ClaudePermissions {
   private readonly waiting = new Map<string, Waiting>();
 
-  constructor(private readonly sink: AgentSink) {}
+  constructor(
+    private readonly sink: AgentSink,
+    /** "Allow everything": as root Claude Code runs in acceptEdits and still asks, so the deck answers. */
+    private readonly skips: () => boolean = () => false,
+  ) {}
 
   /** The `canUseTool` callback. */
   readonly ask = (
@@ -32,6 +38,8 @@ export class ClaudePermissions {
     if (COLLABORATOR_TOOLS.has(tool))
       return Promise.resolve({ behavior: 'allow', updatedInput: input });
     if (READ_ONLY_TOOLS.has(tool))
+      return Promise.resolve({ behavior: 'allow', updatedInput: input });
+    if (this.skips() && !ALWAYS_ASKS.has(tool))
       return Promise.resolve({ behavior: 'allow', updatedInput: input });
     return new Promise((resolve) => {
       const id = randomUUID();
