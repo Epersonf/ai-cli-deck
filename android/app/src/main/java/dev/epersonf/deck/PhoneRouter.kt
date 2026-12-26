@@ -21,6 +21,7 @@ class PhoneRouter(ctx: Context, private val env: Env) {
     private val install = PhoneInstall(ctx, env, AndroidAppUpdater(ctx), api)
     private val sensors = PhoneSensors(ctx) { File(env.rootfs, "root/inbox").also { it.mkdirs() } }
     private val high = PhoneHigh(ctx)
+    private val clock = PhoneClock(ctx)
     private val notifyTimes = ArrayDeque<Long>()
     private val changes = setOf("/wifi/connect", "/wifi/enable", "/bluetooth/on", "/bluetooth/off")
 
@@ -41,6 +42,8 @@ class PhoneRouter(ctx: Context, private val env: Env) {
             ok(dispatch(cap.id, path.removePrefix(cap.paths.first()).trim('/'), json)).also { recordAudit(path, "ok") }
         } catch (e: SecurityException) {
             fail("403 Forbidden", "Android permission missing: grant it in the settings of CLI Deck (${e.message})").also { recordAudit(path, "permission-denied") }
+        } catch (e: IllegalArgumentException) {
+            fail("400 Bad Request", e.message ?: "bad request").also { recordAudit(path, "failed") }
         } catch (e: IllegalStateException) {
             fail("409 Conflict", e.message ?: "failed").also { recordAudit(path, "failed") }
         } catch (e: Exception) {
@@ -94,6 +97,7 @@ class PhoneRouter(ctx: Context, private val env: Env) {
         "volume" -> low.volume(sub.ifEmpty { "get" }, json)
         "brightness" -> low.brightness(sub.ifEmpty { "get" }, json)
         "tts" -> low.speak(json)
+        "clock" -> clock.handle(sub, json)
         "wifi" -> wifiRequest(sub, json)
         "location" -> sensors.location()
         "camera" -> sensors.photo(json)

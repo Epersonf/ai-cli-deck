@@ -131,4 +131,7 @@
     <string name="child_process_unknown">この端末では状態を読み取れませんでした（読み取り値: %1$s）。すでにオプションをオンにしている場合は、おそらく問題ありません。</string>
     <string name="child_process_empty">空</string>
     <string name="child_process_no_dev">開発者向けオプションはまだ使えません。端末情報を開き、ビルド番号を7回タップしてください。</string>
+    <string name="cap_clock">時計</string>
+    <string name="cap_clock_hint">時計アプリにアラームとタイマーを設定します。</string>
+    <string name="phone_clock_tap">タップして時計に送る</string>
 </resources>

@@ -20,6 +20,12 @@ export function phoneRoutes(app: FastifyInstance, c: Container): void {
     return phone().request('POST', '/torch', { on }, 15_000);
   });
 
+  app.post('/api/phone/clock/:action', async (request) => {
+    const { action } = parseWith(z.object({ action: z.enum(['alarm', 'timer', 'show', 'dismiss']) }), request.params);
+    const args = parseWith(z.record(z.string(), z.union([z.string(), z.number()])), request.body ?? {});
+    return phone().request('POST', `/clock/${action}`, args, 15_000);
+  });
+
   app.post('/api/phone/install-apk', async (request) => {
     const { path } = parseWith(z.object({ path: z.string().min(1).max(500) }), request.body);
     if (!/^\/(?:sdcard|root)\/.+\.apk$/.test(path) || path.includes('..')) throw invalid('Path must be an .apk under /sdcard or /root');

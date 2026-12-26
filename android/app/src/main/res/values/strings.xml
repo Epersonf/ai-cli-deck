@@ -158,4 +158,7 @@
     <string name="child_process_unknown">Could not read the state on this phone (reading: %1$s). If you already turned the option on, it is probably fine.</string>
     <string name="child_process_empty">empty</string>
     <string name="child_process_no_dev">Developer options are not available yet: open About phone and tap Build number 7 times.</string>
+    <string name="cap_clock">Clock</string>
+    <string name="cap_clock_hint">Set alarms and timers in your clock app.</string>
+    <string name="phone_clock_tap">Tap to send to the clock</string>
 </resources>

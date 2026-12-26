@@ -32,6 +32,8 @@ object PhoneCaps {
             "volume get | volume set --stream music|ring|alarm --percent N"),
         Cap("brightness", Risk.LOW, R.string.cap_brightness, R.string.cap_brightness_hint, listOf("/brightness"),
             "brightness get | brightness set --percent N", special = true),
+        Cap("clock", Risk.LOW, R.string.cap_clock, R.string.cap_clock_hint, listOf("/clock"),
+            "call clock alarm --hour 7 --minute 30 [--days mon,tue] [--label T] | call clock timer --minutes 10 [--label T] | call clock dismiss [--hour 7 --minute 30] | call clock show"),
         Cap("tts", Risk.LOW, R.string.cap_tts, R.string.cap_tts_hint, listOf("/tts"), "tts --text T   (speaks aloud)"),
         Cap("share", Risk.LOW, R.string.cap_share, R.string.cap_share_hint, emptyList(),
             "(no command: what the user shares from other apps arrives in /root/inbox)"),

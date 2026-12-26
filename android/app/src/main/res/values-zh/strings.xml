@@ -131,4 +131,7 @@
     <string name="child_process_unknown">无法在此手机上读取状态（读取值：%1$s）。如果你已打开该选项，通常没有问题。</string>
     <string name="child_process_empty">空</string>
     <string name="child_process_no_dev">开发者选项尚不可用：打开“关于手机”，连续点按 7 次“版本号”。</string>
+    <string name="cap_clock">时钟</string>
+    <string name="cap_clock_hint">在时钟应用中设置闹钟和计时器。</string>
+    <string name="phone_clock_tap">点按发送到时钟</string>
 </resources>

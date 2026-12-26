@@ -131,4 +131,7 @@
     <string name="child_process_unknown">Impossibile leggere lo stato su questo telefono (lettura: %1$s). Se hai già attivato l\'opzione, probabilmente va bene.</string>
     <string name="child_process_empty">vuoto</string>
     <string name="child_process_no_dev">Le Opzioni sviluppatore non sono ancora disponibili: apri Informazioni sul telefono e tocca 7 volte Numero build.</string>
+    <string name="cap_clock">Orologio</string>
+    <string name="cap_clock_hint">Crea sveglie e timer nell’app Orologio.</string>
+    <string name="phone_clock_tap">Tocca per inviare all’orologio</string>
 </resources>
