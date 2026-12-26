@@ -33,4 +33,11 @@ describe('AI client Tailscale setup instructions', () => {
     expect(prompt).toContain('x-deck-token');
     expect(prompt).toContain('alternative');
   });
+
+  it('forbids two sessions on the same identity and requires checking the lock before blaming the Deck', () => {
+    expect(prompt).toContain('Never run two sessions with the same saved state');
+    expect(prompt).toContain('take a lock');
+    expect(prompt).toContain('release it');
+    expect(prompt).toContain('check the lock before concluding that the Deck is frozen');
+  });
 });
