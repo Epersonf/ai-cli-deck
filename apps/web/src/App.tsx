@@ -12,6 +12,7 @@ import { SendProfileHost } from './features/devices/SendProfileHost';
 import { useNetwork } from './features/devices/networkStore';
 import { PEER_ID } from './shared/api/base';
 import { ForkHost } from './features/sessions/ForkDialog';
+import { IntegrationHost } from './features/integration/IntegrationDialog';
 import { MemoryHost } from './features/memory/MemoryDialog';
 import { ToastHost } from './shared/ui/toast';
 import { SignInHost } from './features/signin/SignInDialog';
@@ -182,6 +183,7 @@ export function App() {
       <ApprovalsPanel />
       <SecretRequestDialog />
       <ForkHost />
+      <IntegrationHost />
       <SignInHost />
       <ToastHost />
       <MemoryHost onSettings={() => setDialog('settings')} />

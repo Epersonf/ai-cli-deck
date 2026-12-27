@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { INTEGRATION_GUIDE } from '@deck/shared';
 import { covers } from '../../../../domain/agents/covers.js';
 import type { AgentGrant } from '../../../../domain/agents/AgentGrant.js';
 import type { Container } from '../../../container.js';
@@ -15,10 +16,11 @@ import { registerServerLogTool } from './registerServerLogTool.js';
 import { registerSendTools } from './registerSendTools.js';
 
 const INSTRUCTIONS = 'Orchestrate chats of this deck: list them, read their events and recent server errors, send messages, stop runs and create chats. You only see the tools your approved scopes allow. Changing the permission mode of a chat, and creating chats outside the allowed folders, need full access.';
+const GUIDE = `${INSTRUCTIONS}\n\n${INTEGRATION_GUIDE}`;
 
 /** The MCP server of one paired agent: only the tools its approved scopes allow, and never secrets, phone, memory or approvals. */
 export function agentMcpServer(deck: Container, grant: AgentGrant, folders: () => readonly string[]): McpServer {
-  const server = new McpServer({ name: 'deck-agent', version: '1.0.0' }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: 'deck-agent', version: '1.0.0' }, { instructions: GUIDE });
   const ctx: AgentMcpContext = { deck, grant, folders };
   if (covers(grant.scopes, 'read')) {
     registerChatReadTools(server, ctx);

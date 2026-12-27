@@ -1,3 +1,4 @@
+import { INTEGRATION_GUIDE } from '@deck/shared';
 import { tailnetSetup } from './tailnetSetup';
 
 /** Builds generic client instructions without exposing the current Deck token. */
@@ -26,5 +27,8 @@ GET /api/external/crashes returns why the server last restarted (cause, exit cod
 POST /api/phone/update-request asks the paired Android app to open its update screen. Android still requires the person's confirmation before installing an APK.
 PATCH /api/chats/:id/archive with {"archived":true|false} to archive or restore; DELETE /api/chats/:id deletes a chat. Do either only when asked.
 Instead of the token, an agent on this tailnet can pair by its node or by a Tailscale tag (POST /api/pairing/requests, the owner passes the code; or the owner approves the tag once). Its scopes are read, files, send, create and full: full access is the same routes as this token, including running commands on the phone, deciding approvals, changing a chat's mode and secrets, and the owner can revoke it at any time. Every chat a paired agent creates is born in automatic mode (never manual).
-With full access, run short mechanical commands (builds, checks, small fixes) with POST /api/external/exec {"command":"..."} to save tokens, and use a Deck chat for long code work. Without it, send file edits and commands through Deck chats. Poll in bounded intervals, restart chats that stop before finishing, and report completion, errors, and pending approvals.`;
+With full access, run short mechanical commands (builds, checks, small fixes) with POST /api/external/exec {"command":"..."} to save tokens, and use a Deck chat for long code work. Without it, send file edits and commands through Deck chats. Poll in bounded intervals, restart chats that stop before finishing, and report completion, errors, and pending approvals.
+Integration chats
+${INTEGRATION_GUIDE}
+HTTP: POST /api/chats {"agent":"integration","title":"..."}; GET /api/chats?agent=integration; GET /api/chats/:id/events?after=N; POST /api/chats/:id/messages {"text":"...","author":"your name","replyTo":"message id, optional"} (the author counts only with the token; a paired node is named by its approved grant; replyTo also works on agent chats); PATCH /api/chats/:id/title {"title":"..."}; PATCH /api/chats/:id/archive; DELETE /api/chats/:id.`;
 }

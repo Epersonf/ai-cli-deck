@@ -4,6 +4,7 @@ import { forbidden } from '../../../domain/errors.js';
 import type { Container } from '../../container.js';
 import { agentOf } from './agentOf.js';
 import { folderAllowed } from './folderAllowed.js';
+import { IntegrationCreateSchema } from '../../integration/IntegrationCreateSchema.js';
 
 const CwdBody = z.object({ cwd: z.string().min(1).max(4000) });
 
@@ -13,7 +14,7 @@ export function agentRules(app: FastifyInstance, c: Container, folders: () => re
     const grant = agentOf(request);
     if (!grant || grant.scopes.includes('full')) return;
     const path = request.url.split('?')[0] ?? '';
-    if (request.method === 'POST' && path === '/api/chats') {
+    if (request.method === 'POST' && path === '/api/chats' && !IntegrationCreateSchema.safeParse(request.body).success) {
       const { cwd } = CwdBody.parse(request.body);
       const target = c.resolveCwd(cwd);
       if (!folderAllowed(folders(), target)) throw forbidden('Agents may only create chats in the allowed folders');

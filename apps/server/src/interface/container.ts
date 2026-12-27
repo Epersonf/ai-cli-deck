@@ -27,6 +27,7 @@ import type { WebhookService } from '../application/webhook/WebhookService.js';
 import type { ChatService } from '../application/ChatService.js';
 import type { BrowserService } from '../application/BrowserService.js';
 import type { SessionManager } from '../application/SessionManager.js';
+import type { IntegrationChats } from '../application/IntegrationChats.js';
 import type { ServerErrorLog } from '../application/ServerErrorLog.js';
 import type { WorkspaceService } from '../application/WorkspaceService.js';
 import type { GitReviewService } from '../application/GitReviewService.js';
@@ -79,6 +80,8 @@ export interface Container {
   thermal: ThermalExecutionGate;
   chatUsage?: ChatUsageSampler;
   sessions: SessionManager;
+  /** Chats between integrated clients; no agent runs in them. */
+  integration?: IntegrationChats;
   chats: ChatService;
   chatActions: ChatActions;
   /** What agents do with the other chats: list, read, start, message, archive. */

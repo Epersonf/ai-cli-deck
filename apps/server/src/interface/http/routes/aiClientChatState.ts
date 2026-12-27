@@ -10,9 +10,10 @@ const EventsQuery = z.object({
 
 /** Returns a bounded event page with status so AI client can poll without replaying the full chat. */
 export async function aiClientChatState(c: Container, id: string, rawQuery: unknown) {
+  const { after, limit } = parseWith(EventsQuery, rawQuery);
+  if (c.integration?.owns(id)) return c.integration.page(id, after, limit);
   const session = c.sessions.get(id);
   if (!session) throw notFound(`Chat ${id}`);
-  const { after, limit } = parseWith(EventsQuery, rawQuery);
   const all = await c.sessions.snapshotEvents(id);
   const start = after ?? Math.max(0, all.length - limit);
   const events = all.slice(start, start + limit);

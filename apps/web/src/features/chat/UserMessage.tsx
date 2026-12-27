@@ -3,14 +3,14 @@ import { useT } from '../../shared/i18n/store';
 import { PencilIcon } from '../../shared/ui/Icons';
 import type { Attachment } from './blocks';
 import { retryPending, sendChat } from './connection';
-import type { ClientMessage } from '@deck/shared';
+import { PEER_PATH, type ClientMessage } from '@deck/shared';
 import { FileIcon } from '../../shared/ui/ShapeIcons';
 import type { MessageOrigin } from './blockTypes';
 import { messageTime } from './messageTime';
 import { useSessions } from '../sessions/sessionsStore';
 import { PEER_ID } from '../../shared/api/base';
-import { PEER_PATH } from '@deck/shared';
 import { useNetwork } from '../devices/networkStore';
+import { QuotedText } from '../reply/QuotedText';
 
 interface Props {
   sessionId: string;
@@ -108,7 +108,7 @@ export function UserMessage({
             ))}
           </div>
         )}
-        <p className="user-text">{text}</p>
+        <QuotedText text={text} />
         <div className="message-meta">
           {pending && <span className="hint">{t('chat.sending')}</span>}
           {failed && retryMessage && id.startsWith('pending-') && (

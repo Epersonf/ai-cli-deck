@@ -9,6 +9,7 @@ import { QuestionCard } from './QuestionCard';
 import { ToolCard } from './ToolCard';
 import { UserMessage } from './UserMessage';
 import { messageTime } from './messageTime';
+import { MessageActions } from '../reply/MessageActions';
 
 const seconds = (ms: number): string =>
   ms < 10_000 ? `${(ms / 1000).toFixed(1)}s` : `${Math.round(ms / 1000)}s`;
@@ -33,6 +34,7 @@ export const MessageRow = memo(function MessageRow({
   switch (block.kind) {
     case 'user':
       return (
+        <MessageActions chatId={sessionId} id={block.id} author={block.origin?.name ?? t('reply.user')} text={block.text}>
         <UserMessage
           sessionId={sessionId}
           id={block.id}
@@ -45,9 +47,11 @@ export const MessageRow = memo(function MessageRow({
           failed={block.failed ?? false}
           {...(block.retryMessage ? { retryMessage: block.retryMessage } : {})}
         />
+        </MessageActions>
       );
     case 'text':
       return (
+        <MessageActions chatId={sessionId} id={block.id} author={t('reply.assistant')} text={block.text}>
         <div className={`msg assistant${block.streaming ? ' streaming' : ''}`}>
           <Markdown text={block.text} />
           {block.at && messageTime(block.at) && (
@@ -56,6 +60,7 @@ export const MessageRow = memo(function MessageRow({
             </time>
           )}
         </div>
+        </MessageActions>
       );
     case 'thinking':
       return (

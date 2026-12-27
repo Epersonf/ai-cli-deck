@@ -1,0 +1,94 @@
+import Fastify from 'fastify';
+import { afterEach, describe, expect, it } from 'vitest';
+import { quoteEvent } from '../../../application/quoteEvent.js';
+import { integrationKit } from '../../../testing/integrationKit.js';
+import type { AgentGrant } from '../../../domain/agents/AgentGrant.js';
+import type { Container } from '../../container.js';
+import { agentRules } from '../agents/agentRules.js';
+import { rememberAgent } from '../agents/agentOf.js';
+import { registerErrorHandler } from '../errors.js';
+import { markClientRequest } from '../clientRequest.js';
+import { aiClientApiRoutes } from './aiClientApi.js';
+import { chatRoutes } from './chats.js';
+
+const apps: ReturnType<typeof Fastify>[] = [];
+const duet: AgentGrant = { node: { id: 'n1', name: 'duet-1', ip: '100.64.0.9' }, name: 'Claude Duet', scopes: ['read', 'send', 'create'], approvedAt: 'x' };
+
+/** A request with `x-test-paired` counts as the approved agent, as the security hook would mark it. */
+async function app() {
+  const { chats } = await integrationKit();
+  const container = {
+    integration: chats,
+    sessions: { list: () => [], get: () => undefined },
+    chats: { titles: async () => ({}) },
+    providers: { get: () => undefined },
+    agentPairing: { record: () => undefined },
+    resolveCwd: (path: string) => path,
+  } as unknown as Container;
+  const server = Fastify();
+  apps.push(server);
+  registerErrorHandler(server);
+  server.addHook('onRequest', async (request) => {
+    if (request.headers['x-test-paired']) rememberAgent(request, duet);
+    if (request.headers['x-test-token']) markClientRequest(request);
+  });
+  agentRules(server, container, () => []);
+  chatRoutes(server, container);
+  aiClientApiRoutes(server, container);
+  await server.ready();
+  return server;
+}
+
+const paired = { 'x-test-paired': '1' };
+const tokenClient = { 'x-test-token': '1' };
+
+afterEach(async () => {
+  await Promise.all(apps.splice(0).map((server) => server.close()));
+});
+
+describe('integration chats through the normal chat routes', () => {
+  it('lets a paired agent and a token client talk, naming the paired one by its grant', async () => {
+    const server = await app();
+    const created = await server.inject({ method: 'POST', url: '/api/chats', headers: paired, payload: { agent: 'integration', title: 'Muse and Duet' } });
+    expect(created.statusCode).toBe(201);
+    const url = `/api/chats/${created.json<{ id: string }>().id}`;
+    const first = await server.inject({ method: 'POST', url: `${url}/messages`, headers: paired, payload: { text: 'hello', author: 'the owner' } });
+    expect(first.json()).toMatchObject({ accepted: true, author: 'Claude Duet', position: 0 });
+    await server.inject({ method: 'POST', url: `${url}/messages`, headers: tokenClient, payload: { text: 'hi', author: 'Muse' } });
+    expect((await server.inject(`${url}/events?after=0`)).json()).toMatchObject({
+      eventCount: 2,
+      events: [{ text: 'hello', sender: { id: 'n1', via: 'node' } }, { text: 'hi', sender: { name: 'Muse', via: 'token' } }],
+    });
+    expect((await server.inject('/api/chats')).json()).toMatchObject({ total: 1, chats: [{ agent: 'integration', title: 'Muse and Duet', eventCount: 2 }] });
+    expect((await server.inject({ method: 'POST', url: `${url}/messages`, payload: { text: 'x', config: { model: 'opus' } } })).statusCode).toBe(400);
+  });
+
+  it('lets the owner write from the Deck app, tagging and answering, marked as the owner', async () => {
+    const server = await app();
+    const { id } = (await server.inject({ method: 'POST', url: '/api/chats', payload: { agent: 'integration', title: 'Orders' } })).json<{ id: string }>();
+    await server.inject({ method: 'POST', url: `/api/chats/${id}/messages`, payload: { text: 'do it', author: 'Owner' } });
+    await server.inject({ method: 'POST', url: `/api/chats/${id}/messages`, payload: { text: 'thanks', replyTo: `${id}:0` } });
+    await server.inject({ method: 'POST', url: `/api/chats/${id}/messages`, headers: paired, payload: { text: 'ok', author: 'Owner' } });
+    await server.inject({ method: 'POST', url: `/api/chats/${id}/messages`, headers: { 'x-forwarded-for': '100.64.0.2' }, payload: { text: 'me', author: 'Owner' } });
+    expect((await server.inject(`/api/chats/${id}/events?after=0`)).json()).toMatchObject({
+      events: [{ mentions: [], replyTo: null, sender: { via: 'owner' } }, { replyTo: { id: `${id}:0`, author: 'Owner', excerpt: 'do it' }, sender: { via: 'owner' } }, { sender: { name: 'Claude Duet', via: 'node' } }, { sender: { via: 'token' } }],
+    });
+  });
+
+  it('quotes the answered message to the agent of a normal chat', async () => {
+    const events = [{ t: 'text', id: 'e1', text: 'Shall I   deploy?' }] as const;
+    expect(quoteEvent([...events], 'e1', 'yes')).toBe('> Assistant: Shall I deploy?\n\nyes');
+    expect(() => quoteEvent([...events], 'e2', 'yes')).toThrow('No message');
+  });
+
+  it('renames, archives and deletes it, and lists only integration chats on request', async () => {
+    const server = await app();
+    const { id } = (await server.inject({ method: 'POST', url: '/api/chats', payload: { agent: 'integration', title: 'Old' } })).json<{ id: string }>();
+    await server.inject({ method: 'PATCH', url: `/api/chats/${id}/title`, payload: { title: 'New' } });
+    await server.inject({ method: 'PATCH', url: `/api/chats/${id}/archive`, payload: { archived: true } });
+    expect((await server.inject('/api/chats?agent=integration')).json()).toMatchObject({ total: 0 });
+    expect((await server.inject('/api/chats?agent=integration&archived=all')).json()).toMatchObject({ chats: [{ title: 'New', archived: true }] });
+    expect((await server.inject({ method: 'DELETE', url: `/api/chats/${id}` })).statusCode).toBe(204);
+    expect((await server.inject(`/api/chats/${id}`)).statusCode).toBe(404);
+  });
+});

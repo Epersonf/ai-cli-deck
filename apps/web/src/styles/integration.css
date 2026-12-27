@@ -1,0 +1,81 @@
+.integration-divider {
+  width: 100%;
+  margin: 4px 0 8px;
+  border: 0;
+  border-top: 1px solid var(--brass-lo);
+}
+.integration-section {
+  display: flex;
+  flex-direction: column;
+}
+.integration-messages {
+  max-height: 60vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.integration-messages li + li {
+  margin-top: 10px;
+}
+.integration-sender {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--amber);
+  font-size: 12px;
+}
+.integration-sender :is(small, time) {
+  color: var(--muted);
+  font-size: 11px;
+}
+.integration-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+.integration-composer textarea {
+  resize: vertical;
+}
+.mention-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+/* The wrapper that listens for a held finger must not change how the message is laid out. */
+.message-target {
+  display: contents;
+}
+@media (pointer: coarse) {
+  .message-target .bubble,
+  .message-target > .assistant,
+  .message-target > .integration-message {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+.message-quote {
+  margin: 0 0 6px;
+  padding: 2px 8px;
+  border-left: 3px solid var(--amber);
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.reply-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-left: 3px solid var(--amber);
+  font-size: 12px;
+}
+.reply-banner span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -8,6 +8,10 @@ import type { Container } from '../../container.js';
 import { agentOf } from '../agents/agentOf.js';
 import { parseWith } from '../errors.js';
 import { ChatParamsSchema, toConfigPatch } from '../../../application/chatParams.js';
+import { quoteEvent } from '../../../application/quoteEvent.js';
+import { createIntegrationChat } from '../../integration/createIntegrationChat.js';
+import { IntegrationCreateSchema } from '../../integration/IntegrationCreateSchema.js';
+import { integrationSender } from '../../integration/integrationSender.js';
 
 const IdParams = z.object({ id: z.string().min(1).max(128) });
 const CreateBody = z.object({
@@ -20,6 +24,8 @@ const CreateBody = z.object({
 const MessageBody = z.object({
   text: z.string().min(1).max(20000),
   author: z.string().trim().min(1).max(40).default('AI client'),
+  /** The id of the message this one answers. */
+  replyTo: z.string().min(1).max(200).optional(),
   /** Agent parameters applied just before this message; they stay on the chat until changed. */
   config: ChatParamsSchema.optional(),
 });
@@ -33,6 +39,8 @@ const DecisionBody = z.object({
 /** AI client chat operations; every action delegates to the deck's existing session services. */
 export function aiClientChatRoutes(app: FastifyInstance, c: Container): void {
   app.post('/api/chats', async (request, reply) => {
+    const integration = IntegrationCreateSchema.safeParse(request.body);
+    if (integration.success && c.integration) return reply.code(201).send(await createIntegrationChat(c.integration, integration.data.title));
     const body = parseWith(CreateBody, request.body);
     const paired = agentOf(request);
     if (body.mode !== undefined && paired && !paired.scopes.includes('full'))
@@ -59,10 +67,16 @@ export function aiClientChatRoutes(app: FastifyInstance, c: Container): void {
 
   app.post('/api/chats/:id/messages', async (request, reply) => {
     const { id } = parseWith(IdParams, request.params);
-    const { text, author, config } = parseWith(MessageBody, request.body);
+    const { text, author, config, replyTo } = parseWith(MessageBody, request.body);
+    if (c.integration?.owns(id)) {
+      if (config) throw invalid('An integration chat has no agent to configure');
+      const message = await c.integration.post(id, integrationSender(request, author), text, replyTo);
+      return reply.code(202).send({ accepted: true, chatId: id, author: message.sender.name, position: message.position });
+    }
     if (agentOf(request) && !agentOf(request)?.scopes.includes('full') && config?.mode !== undefined) throw forbidden('A paired agent cannot change the permission mode of a chat');
+    const sent = replyTo === undefined ? text : quoteEvent(await c.sessions.snapshotEvents(id), replyTo, text);
     if (config) c.sessions.configure(id, toConfigPatch(config));
-    await c.sessions.sendFromAgent(id, text, { sessionId: 'ai-client-integration', name: author, calledAt: new Date().toISOString() });
+    await c.sessions.sendFromAgent(id, sent, { sessionId: 'ai-client-integration', name: author, calledAt: new Date().toISOString() });
     return reply.code(202).send({ accepted: true, chatId: id, author });
   });
 
@@ -109,12 +123,14 @@ export function aiClientChatRoutes(app: FastifyInstance, c: Container): void {
 
   app.delete('/api/chats/:id', async (request, reply) => {
     const { id } = parseWith(IdParams, request.params);
-    await c.sessions.remove(id);
+    if (c.integration?.owns(id)) await c.integration.remove(id);
+    else await c.sessions.remove(id);
     return reply.code(204).send();
   });
   app.patch('/api/chats/:id/archive', async (request) => {
     const { id } = parseWith(IdParams, request.params);
     const { archived } = parseWith(z.object({ archived: z.boolean() }), request.body);
+    if (c.integration?.owns(id)) return { id, archived: (await c.integration.archive(id, archived)).archivedAt !== null, keptActive: [] };
     const session = await c.sessions.archive(id, archived);
     return { id, archived: session.archivedAt !== null, keptActive: archived ? c.sessions.workingChildren(id) : [] };
   });

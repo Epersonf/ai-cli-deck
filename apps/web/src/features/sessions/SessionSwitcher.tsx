@@ -14,6 +14,10 @@ import { useSessions } from './sessionsStore';
 import { ArchivedChats } from './ArchivedChats';
 import { SessionSelectionToolbar } from './SessionSelectionToolbar';
 import { useSessionSelection } from './sessionSelectionStore';
+import { INTEGRATION_AGENT } from '@deck/shared';
+import { IntegrationSection } from '../integration/IntegrationSection';
+import { IntegrationView } from '../integration/IntegrationView';
+import { useIntegration } from '../integration/integrationStore';
 
 interface Props {
   wide: boolean;
@@ -47,8 +51,9 @@ export function SessionSwitcher({ wide, onNew, onProfile, onClose }: Props) {
   const [showArchived, setShowArchived] = useState(false);
   // A profile that was deleted while open drops back to the list.
   const open = visibleGroups.find((g) => g.id === openId) ?? null;
+  const integration = openId === INTEGRATION_AGENT;
   useAndroidBack(() => {
-    if (!open) return false;
+    if (!open && !integration) return false;
     setOpenId(null);
     return true;
   }, 1);
@@ -97,6 +102,14 @@ export function SessionSwitcher({ wide, onNew, onProfile, onClose }: Props) {
             onNewSession={() => newIn(open.id)}
             onPick={(session) => pick(session.id)}
           />
+        ) : integration ? (
+          <IntegrationView
+            onBack={() => setOpenId(null)}
+            onPick={(id) => {
+              useIntegration.getState().open(id);
+              if (!wide) close();
+            }}
+          />
         ) : (
           <>
             <button type="button" className="primary" onClick={() => (close(), onProfile())}>
@@ -119,6 +132,7 @@ export function SessionSwitcher({ wide, onNew, onProfile, onClose }: Props) {
               onNewSession={newIn}
               onPick={(session) => pick(session.id)}
             />
+            <IntegrationSection onOpen={() => (clearSelection(), setOpenId(INTEGRATION_AGENT))} />
             <PeerShortcuts />
           </>
         )}

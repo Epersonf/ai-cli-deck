@@ -30,6 +30,9 @@ import { useDraftText } from './useDraftText';
 import { useShortcuts } from './useShortcuts';
 import { withShellOutput } from './shellOutput';
 import { TextareaSizer } from './TextareaSizer';
+import { quoteReply } from '@deck/shared';
+import { ReplyBanner } from '../reply/ReplyBanner';
+import { useReply } from '../reply/replyStore';
 
 const MAX_HEIGHT = 220;
 const textareaSizer = new TextareaSizer(
@@ -93,7 +96,7 @@ export const Composer = memo(function Composer({ sessionId, busy, visible }: Pro
     cacheSend.request(() => {
       askNotifyPermission();
       // While an answer is being written the server holds the message in the chat's queue.
-      const body = withShellOutput(sessionId, text.trim());
+      const body = quoteReply(useReply.getState().byId[sessionId] ?? null, withShellOutput(sessionId, text.trim()));
       const outgoing = {
         type: 'send',
         text: body,
@@ -110,6 +113,7 @@ export const Composer = memo(function Composer({ sessionId, busy, visible }: Pro
           files.items.map(({ mediaType, name }) => ({ mediaType, name: name ?? null })),
           outgoing,
         );
+      useReply.getState().clear(sessionId);
       shortcuts.sentNow();
       setText('');
       files.clear();
@@ -165,6 +169,7 @@ export const Composer = memo(function Composer({ sessionId, busy, visible }: Pro
       {asking && (
         <StopQueueDialog sessionId={sessionId} items={queued} onDone={() => setAsking(false)} />
       )}
+      <ReplyBanner chatId={sessionId} />
       <Attachments items={files.items} tooBig={files.tooBig} onRemove={files.remove} />
       <ComposerRow
         sessionId={sessionId}

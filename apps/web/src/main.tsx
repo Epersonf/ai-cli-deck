@@ -27,6 +27,7 @@ import './styles/otp.css';
 import './styles/approvals.css';
 import './styles/devices.css';
 import './styles/toolList.css';
+import './styles/integration.css';
 
 initToken();
 trackViewport({

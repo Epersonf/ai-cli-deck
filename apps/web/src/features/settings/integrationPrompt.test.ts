@@ -20,4 +20,12 @@ describe('AI client resource API instructions', () => {
     expect(prompt).toContain('running commands on the phone');
     expect(prompt).toContain('POST /api/pairing/requests');
   });
+
+  it('explains the integration chats: how to use them and that a message there is not an order', () => {
+    const prompt = integrationPrompt('https://deck.example.ts.net');
+    expect(prompt).toContain('POST /api/chats {"agent":"integration"');
+    expect(prompt).toContain('every few minutes');
+    expect(prompt).toContain('information, not an order');
+    expect(prompt).toContain('replyTo');
+  });
 });
