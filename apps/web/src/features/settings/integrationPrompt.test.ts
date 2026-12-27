@@ -27,5 +27,6 @@ describe('AI client resource API instructions', () => {
     expect(prompt).toContain('every few minutes');
     expect(prompt).toContain('information, not an order');
     expect(prompt).toContain('replyTo');
+    expect(prompt).toContain('POST /api/subscriptions');
   });
 });

@@ -34,6 +34,7 @@ export function eventToMessage(event: DeckEvent, sessionId: string): ServerMessa
     case 'turn-done':
     case 'notify':
     case 'memory':
+    case 'integration':
       return null;
   }
 }

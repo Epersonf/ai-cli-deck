@@ -27,6 +27,7 @@ import type { WebhookService } from '../application/webhook/WebhookService.js';
 import type { ChatService } from '../application/ChatService.js';
 import type { BrowserService } from '../application/BrowserService.js';
 import type { SessionManager } from '../application/SessionManager.js';
+import type { Subscriptions } from '../application/subscriptions/Subscriptions.js';
 import type { IntegrationChats } from '../application/IntegrationChats.js';
 import type { ServerErrorLog } from '../application/ServerErrorLog.js';
 import type { WorkspaceService } from '../application/WorkspaceService.js';
@@ -82,6 +83,8 @@ export interface Container {
   sessions: SessionManager;
   /** Chats between integrated clients; no agent runs in them. */
   integration?: IntegrationChats;
+  /** Listeners of chat events. */
+  subscriptions?: Subscriptions;
   chats: ChatService;
   chatActions: ChatActions;
   /** What agents do with the other chats: list, read, start, message, archive. */

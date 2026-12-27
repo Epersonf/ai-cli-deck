@@ -1,6 +1,9 @@
 import type { ApprovalRequest, ChatConfig, ChatEvent, ChatUsage, Session } from '@deck/shared';
+import type { ChatSignal } from './subscription/ChatSignal.js';
 
 export type DeckEvent =
+  /** Something happened in a chat between integrated clients. */
+  | { kind: 'integration'; signal: ChatSignal }
   | { kind: 'session'; session: Session }
   | { kind: 'chat'; sessionId: string; event: ChatEvent }
   | { kind: 'delta'; sessionId: string; id: string; part: 'text' | 'thinking'; text: string }

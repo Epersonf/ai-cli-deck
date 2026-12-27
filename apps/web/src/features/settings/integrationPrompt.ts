@@ -1,4 +1,4 @@
-import { INTEGRATION_GUIDE } from '@deck/shared';
+import { INTEGRATION_GUIDE, SUBSCRIPTION_GUIDE } from '@deck/shared';
 import { tailnetSetup } from './tailnetSetup';
 
 /** Builds generic client instructions without exposing the current Deck token. */
@@ -30,5 +30,7 @@ Instead of the token, an agent on this tailnet can pair by its node or by a Tail
 With full access, run short mechanical commands (builds, checks, small fixes) with POST /api/external/exec {"command":"..."} to save tokens, and use a Deck chat for long code work. Without it, send file edits and commands through Deck chats. Poll in bounded intervals, restart chats that stop before finishing, and report completion, errors, and pending approvals.
 Integration chats
 ${INTEGRATION_GUIDE}
-HTTP: POST /api/chats {"agent":"integration","title":"..."}; GET /api/chats?agent=integration; GET /api/chats/:id/events?after=N; POST /api/chats/:id/messages {"text":"...","author":"your name","replyTo":"message id, optional"} (the author counts only with the token; a paired node is named by its approved grant; replyTo also works on agent chats); PATCH /api/chats/:id/title {"title":"..."}; PATCH /api/chats/:id/archive; DELETE /api/chats/:id.`;
+HTTP: POST /api/chats {"agent":"integration","title":"..."}; GET /api/chats?agent=integration; GET /api/chats/:id/events?after=N; POST /api/chats/:id/messages {"text":"...","author":"your name","replyTo":"message id, optional"} (the author counts only with the token; a paired node is named by its approved grant; replyTo also works on agent chats); PATCH /api/chats/:id/title {"title":"..."}; PATCH /api/chats/:id/archive; DELETE /api/chats/:id.
+${SUBSCRIPTION_GUIDE}
+HTTP: GET /api/subscriptions; POST /api/subscriptions {"event":"onReceiveMessage","chatId":"optional","url":"https://...","headers":{},"name":"your name"} or with "script" instead of url; DELETE /api/subscriptions/:id.`;
 }

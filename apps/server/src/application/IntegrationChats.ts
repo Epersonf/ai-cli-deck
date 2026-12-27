@@ -2,10 +2,12 @@ import {
   INTEGRATION_AGENT,
   INTEGRATION_LIMITS,
   excerptOf,
+  type ChatEventName,
   type IntegrationChat,
   type IntegrationMessage,
   type IntegrationSender,
 } from '@deck/shared';
+import type { ChatSignal } from '../domain/subscription/ChatSignal.js';
 import type { IntegrationChatStore } from '../domain/integration/IntegrationChatStore.js';
 import { conflict, invalid, notFound, unavailable } from '../domain/errors.js';
 import { mentionsIn } from '../domain/integration/mentionsIn.js';
@@ -19,6 +21,8 @@ interface Deps {
   now(): number;
   /** The names of the clients the owner integrated with this deck. */
   members?(): string[];
+  /** Observers of what happens in these chats. */
+  publish?(signal: ChatSignal): void;
 }
 
 /** Chats between integrated clients: messages are kept and read, and no agent is ever started. */
@@ -58,24 +62,28 @@ export class IntegrationChats {
       messageCount: 0,
     };
     await this.d.store.save(chat);
+    this.emit('onCreate', chat);
     return chat;
   }
 
   async rename(id: string, title: string): Promise<IntegrationChat> {
     const chat = { ...this.get(id), title: this.title(title) };
     await this.d.store.save(chat);
+    this.emit('onRename', chat);
     return chat;
   }
 
   async archive(id: string, archived: boolean): Promise<IntegrationChat> {
     const chat = { ...this.get(id), archivedAt: archived ? this.time() : null };
     await this.d.store.save(chat);
+    this.emit(archived ? 'onArchive' : 'onRestore', chat);
     return chat;
   }
 
   async remove(id: string): Promise<void> {
-    this.get(id);
+    const chat = this.get(id);
     await this.d.store.remove(id);
+    this.emit('onDelete', chat);
   }
 
   async post(id: string, sender: IntegrationSender, text: string, replyTo?: string): Promise<IntegrationMessage> {
@@ -89,6 +97,7 @@ export class IntegrationChats {
     const position = chat.messageCount;
     const message: IntegrationMessage = { t: 'user', id: `${id}:${position}`, position, text, at, sender, mentions: mentionsIn(text, this.members()), replyTo: replied };
     await this.d.store.append({ ...chat, lastMessageAt: at, messageCount: position + 1 }, message);
+    this.emit('onReceiveMessage', chat, { messageId: message.id, sender: sender.name, mentions: message.mentions, message: text });
     return message;
   }
 
@@ -99,6 +108,10 @@ export class IntegrationChats {
     const events = this.d.store.messages(id, start, limit);
     const nextAfter = start + events.length;
     return { id, profile: INTEGRATION_AGENT, agent: INTEGRATION_AGENT, status: 'idle' as const, members: this.members(), eventCount: messageCount, events, nextAfter, hasMore: nextAfter < messageCount };
+  }
+
+  private emit(event: ChatEventName, { id, title }: IntegrationChat, extra: Partial<ChatSignal> = {}): void {
+    this.d.publish?.({ event, chatId: id, title, ...extra });
   }
 
   private quoted(chatId: string, messageId: string) {

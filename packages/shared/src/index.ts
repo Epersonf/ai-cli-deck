@@ -37,3 +37,4 @@ export * from './integration.js';
 export * from './reply/excerptOf.js';
 export * from './reply/quoteReply.js';
 export * from './reply/splitQuote.js';
+export * from './subscription.js';

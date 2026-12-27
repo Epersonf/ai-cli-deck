@@ -9,6 +9,9 @@ const RULES: ReadonlyArray<readonly [AgentScope, RegExp]> = [
   ['send', new RegExp(`^POST /api/chats/${ID}/(?:messages|stop)$`)],
   ['send', new RegExp(`^POST /api/sessions/${ID}/interrupt$`)],
   ['create', /^POST \/api\/chats$/],
+  // Listening to events tells no more than reading the chats; a script or an internal address needs full access.
+  ['read', /^(?:GET|POST) \/api\/subscriptions$/],
+  ['read', new RegExp(`^DELETE /api/subscriptions/${ID}$`)],
 ];
 
 /**

@@ -13,6 +13,7 @@ import { useNetwork } from './features/devices/networkStore';
 import { PEER_ID } from './shared/api/base';
 import { ForkHost } from './features/sessions/ForkDialog';
 import { IntegrationHost } from './features/integration/IntegrationDialog';
+import { SubscriptionsHost } from './features/subscriptions/SubscriptionsDialog';
 import { MemoryHost } from './features/memory/MemoryDialog';
 import { ToastHost } from './shared/ui/toast';
 import { SignInHost } from './features/signin/SignInDialog';
@@ -184,6 +185,7 @@ export function App() {
       <SecretRequestDialog />
       <ForkHost />
       <IntegrationHost />
+      <SubscriptionsHost />
       <SignInHost />
       <ToastHost />
       <MemoryHost onSettings={() => setDialog('settings')} />

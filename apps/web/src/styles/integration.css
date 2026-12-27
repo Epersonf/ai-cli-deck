@@ -79,3 +79,20 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.subscription-list {
+  max-height: 55vh;
+  margin: 8px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.subscription-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 0;
+  border-top: 1px solid var(--brass-lo);
+}
+.subscription-list code {
+  overflow-wrap: anywhere;
+}

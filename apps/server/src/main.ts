@@ -41,6 +41,11 @@ import { FileChatLog } from './infrastructure/store/FileChatLog.js';
 import { SqliteExternalExecAudit } from './infrastructure/store/SqliteExternalExecAudit.js';
 import { SqliteIntegrationChatStore } from './infrastructure/store/SqliteIntegrationChatStore.js';
 import { IntegrationChats } from './application/IntegrationChats.js';
+import { Subscriptions } from './application/subscriptions/Subscriptions.js';
+import { ChatEventHub } from './application/subscriptions/ChatEventHub.js';
+import { SqliteSubscriptionStore } from './infrastructure/store/SqliteSubscriptionStore.js';
+import { chatLabel } from './application/chatLabel.js';
+import { SUBSCRIPTION_LIMITS } from '@deck/shared';
 import { ExternalCommandRunner } from './application/ExternalCommandRunner.js';
 import { ExternalRuntimeEvents } from './application/ExternalRuntimeEvents.js';
 import { createSignIn } from './infrastructure/signin/signInWiring.js';
@@ -198,8 +203,23 @@ export async function startServer(): Promise<FastifyInstance> {
   startWakeSignal(bus, tasks);
   const webhook = await createWebhook({ stateDir: paths.stateDir, bus, sessions });
   const externalExecAudit = await SqliteExternalExecAudit.open(join(paths.stateDir, 'external-exec-audit.sqlite'));
-  const integration = new IntegrationChats({ store: await SqliteIntegrationChatStore.open(join(paths.stateDir, 'integration-chats.sqlite')), newId: randomUUID, now: () => Date.now(), members: () => [...agentPairing.grants().map((grant) => grant.name), ...tagPairing.tags().flatMap((tag) => tag.nodes.map((node) => node.name))] });
+  const integration = new IntegrationChats({ publish: (signal) => bus.publish({ kind: 'integration', signal }), store: await SqliteIntegrationChatStore.open(join(paths.stateDir, 'integration-chats.sqlite')), newId: randomUUID, now: () => Date.now(), members: () => agentPairing.grants().map((grant) => grant.name) });
   const externalExec = new ExternalCommandRunner(externalExecAudit, config.defaultCwd ?? homedir(), defaultShell(process.env, process.platform));
+  const subscriptions = new Subscriptions({
+    store: await SqliteSubscriptionStore.open(join(paths.stateDir, 'subscriptions.sqlite'), join(paths.configDir, 'subscriptions.key')),
+    newId: randomUUID,
+    now: () => Date.now(),
+    chatExists: (id) => (integration.owns(id) ? integration.list().some((chat) => chat.id === id) : sessions.get(id) !== undefined),
+    accessOf: (nodeId) => {
+      const scopes = [...(agentPairing.grantOf(nodeId)?.scopes ?? []), ...tagPairing.tags().filter((tag) => tag.nodes.some((node) => node.id === nodeId)).flatMap((tag) => tag.scopes)];
+      return scopes.includes('full') ? 'full' : scopes.includes('read') ? 'scoped' : 'none';
+    },
+    runScript: async (script, env) => {
+      const result = await externalExec.run({ command: script, timeoutSec: SUBSCRIPTION_LIMITS.scriptSeconds }, env);
+      return result.exitCode === 0 ? null : result.timedOut ? 'Timed out' : `Exit code ${String(result.exitCode)}`;
+    },
+  });
+  new ChatEventHub({ bus, sessions, label: chatLabel(sessions), dispatch: (signal) => subscriptions.dispatch(signal) }).start();
   const app = await createApp({
     thermal,
     chatUsage,
@@ -211,6 +231,7 @@ export async function startServer(): Promise<FastifyInstance> {
     tailnet,
     sessions,
     integration,
+    subscriptions,
     webhook,
     phone,
     ...chatServices({ sessions, providers, system }),

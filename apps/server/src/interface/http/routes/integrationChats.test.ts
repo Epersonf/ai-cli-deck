@@ -10,6 +10,9 @@ import { registerErrorHandler } from '../errors.js';
 import { markClientRequest } from '../clientRequest.js';
 import { aiClientApiRoutes } from './aiClientApi.js';
 import { chatRoutes } from './chats.js';
+import { subscriptionRoutes } from './subscriptions.js';
+import { subscriptionKit } from '../../../testing/subscriptionKit.js';
+import { scopeOfRoute } from '../../../domain/agents/scopeOfRoute.js';
 
 const apps: ReturnType<typeof Fastify>[] = [];
 const duet: AgentGrant = { node: { id: 'n1', name: 'duet-1', ip: '100.64.0.9' }, name: 'Claude Duet', scopes: ['read', 'send', 'create'], approvedAt: 'x' };
@@ -17,7 +20,9 @@ const duet: AgentGrant = { node: { id: 'n1', name: 'duet-1', ip: '100.64.0.9' },
 /** A request with `x-test-paired` counts as the approved agent, as the security hook would mark it. */
 async function app() {
   const { chats } = await integrationKit();
+  const { subscriptions } = await subscriptionKit('scoped');
   const container = {
+    subscriptions,
     integration: chats,
     sessions: { list: () => [], get: () => undefined },
     chats: { titles: async () => ({}) },
@@ -35,6 +40,7 @@ async function app() {
   agentRules(server, container, () => []);
   chatRoutes(server, container);
   aiClientApiRoutes(server, container);
+  subscriptionRoutes(server, container);
   await server.ready();
   return server;
 }
@@ -90,5 +96,16 @@ describe('integration chats through the normal chat routes', () => {
     expect((await server.inject('/api/chats?agent=integration&archived=all')).json()).toMatchObject({ chats: [{ title: 'New', archived: true }] });
     expect((await server.inject({ method: 'DELETE', url: `/api/chats/${id}` })).statusCode).toBe(204);
     expect((await server.inject(`/api/chats/${id}`)).statusCode).toBe(404);
+  });
+
+  it('adds, lists and removes subscriptions over HTTP, with scripts only for full access', async () => {
+    const server = await app();
+    const scoped = await server.inject({ method: 'POST', url: '/api/subscriptions', headers: paired, payload: { event: 'onFinish', script: 'x' } });
+    expect(scoped.statusCode).toBe(403);
+    const made = await server.inject({ method: 'POST', url: '/api/subscriptions', payload: { event: 'onFinish', script: 'x' } });
+    expect(made.statusCode).toBe(201);
+    expect((await server.inject('/api/subscriptions')).json()).toMatchObject({ subscriptions: [{ event: 'onFinish', kind: 'script', target: 'x' }] });
+    expect((await server.inject({ method: 'DELETE', url: `/api/subscriptions/${made.json<{ id: string }>().id}` })).statusCode).toBe(204);
+    expect(scopeOfRoute('POST', '/api/subscriptions')).toBe('read');
   });
 });

@@ -10,6 +10,7 @@ import { McpDialog } from './McpDialog';
 import { PasswordDialog } from './PasswordDialog';
 import { TemplatesDialog } from './TemplatesDialog';
 import { useMemory } from '../memory/memoryStore';
+import { useSubscriptions } from '../subscriptions/subscriptionsStore';
 import { DevicesDialog } from '../devices/DevicesDialog';
 import { IntegrationsDialog } from './IntegrationsDialog';
 import { ResourcesDialog } from './ResourcesDialog';
@@ -48,6 +49,9 @@ export function SettingsDialog({ onClose }: { onClose(): void }) {
           <p className="hint">{t('integrations.hint')}</p>
           <button type="button" onClick={() => setIntegrationsOpen(true)}>
             {t('integrations.open')}
+          </button>
+          <button type="button" onClick={() => (onClose(), useSubscriptions.getState().show())}>
+            {t('subscriptions.title')}
           </button>
         </div>
         <div className="setting">
