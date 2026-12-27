@@ -721,6 +721,8 @@ export const fr: Messages = {
   'switcher.holdToSelect': 'Maintenir appuyé pour sélectionner',
   'switcher.archived': 'Archived',
   'integration.title': 'Intégration',
+  'integration.general': 'Général',
+  'integration.archived': 'Ce groupe est archivé.',
   'integration.hint': 'Messages entre vous et les clients intégrés. Tapez @ pour en mentionner un. Aucun agent ne tourne ici.',
   'reply.reply': 'Répondre',
   'reply.copy': 'Copier',

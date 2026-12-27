@@ -45,8 +45,9 @@ export class SqliteIntegrationChatStore implements IntegrationChatStore {
     return this.file.save();
   }
 
-  append(chat: IntegrationChat, { position, text, at, sender, mentions, replyTo }: IntegrationMessage): Promise<void> {
+  append(chat: IntegrationChat, { position, text, at, sender, mentions, replyTo }: IntegrationMessage, oldestKept: number): Promise<void> {
     this.file.run('INSERT INTO integration_messages VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', [chat.id, position, text, at, sender.id, sender.name, sender.via, JSON.stringify(mentions), replyTo && JSON.stringify(replyTo)]);
+    this.file.run('DELETE FROM integration_messages WHERE chat_id = ? AND position < ?', [chat.id, oldestKept]);
     this.upsert(chat);
     return this.file.save();
   }

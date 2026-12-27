@@ -7,6 +7,7 @@ import { useReply } from '../reply/replyStore';
 import { IntegrationComposer } from './IntegrationComposer';
 
 vi.mock('../../shared/api/integrationApi', () => ({ integrationApi: { send: vi.fn(async () => undefined) } }));
+vi.mock('../chat/MicButton', () => ({ MicButton: () => null }));
 
 const type = async (field: HTMLTextAreaElement | null, value: string, event: string) => act(async () => {
   Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), 'value')?.set?.call(field, value);
@@ -18,15 +19,14 @@ describe('the owner writing in an integration chat', () => {
 
   it('tags a client picked after @, answers the held message and clears the field', async () => {
     const sent = vi.fn();
-    // A form only submits when it is in the document.
     const host = document.body.appendChild(document.createElement('div'));
     const root = createRoot(host);
     await act(async () => root.render(<IntegrationComposer chatId="integration-1" members={['Muse']} onSent={sent} />));
     await act(async () => useReply.getState().start('integration-1', 'integration-1:0', 'Muse', 'ready?'));
     await type(host.querySelector('textarea'), 'open the PR @mu', 'input');
-    await act(async () => host.querySelector<HTMLButtonElement>('.mention-list button')?.click());
+    await act(async () => void host.querySelector('.suggest-list li')?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })));
     expect(host.querySelector('textarea')?.value).toBe('open the PR @Muse ');
-    await act(async () => host.querySelector<HTMLButtonElement>('button[type="submit"]')?.click());
+    await act(async () => host.querySelector<HTMLButtonElement>('button.send')?.click());
     expect(integrationApi.send).toHaveBeenCalledWith('integration-1', 'open the PR @Muse', 'integration-1:0');
     expect(useReply.getState().byId['integration-1']).toBeUndefined();
     expect(sent).toHaveBeenCalledOnce();

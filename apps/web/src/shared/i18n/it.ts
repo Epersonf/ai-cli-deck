@@ -716,6 +716,8 @@ export const it: Messages = {
   'switcher.holdToSelect': 'Tieni premuto per selezionare',
   'switcher.archived': 'Archived',
   'integration.title': 'Integrazione',
+  'integration.general': 'Generale',
+  'integration.archived': 'Questo gruppo è archiviato.',
   'integration.hint': 'Messaggi tra te e i client integrati. Scrivi @ per taggarne uno. Qui non gira nessun agente.',
   'reply.reply': 'Rispondi',
   'reply.copy': 'Copia',

@@ -1,4 +1,6 @@
 import {
+  GENERAL_CHAT_ID,
+  GENERAL_CHAT_TITLE,
   INTEGRATION_AGENT,
   INTEGRATION_LIMITS,
   excerptOf,
@@ -36,8 +38,15 @@ export class IntegrationChats {
     return id.startsWith(PREFIX);
   }
 
+  /** The general group first, then the latest active. */
   list(): IntegrationChat[] {
-    return this.d.store.chats();
+    return this.d.store.chats().sort((a, b) => Number(b.id === GENERAL_CHAT_ID) - Number(a.id === GENERAL_CHAT_ID));
+  }
+
+  /** Creates the general group when the deck has none yet. */
+  async ensureGeneral(): Promise<void> {
+    if (this.d.store.chat(GENERAL_CHAT_ID)) return;
+    await this.d.store.save(this.blank(GENERAL_CHAT_ID, GENERAL_CHAT_TITLE));
   }
 
   get(id: string): IntegrationChat {
@@ -53,20 +62,14 @@ export class IntegrationChats {
 
   async create(title: string): Promise<IntegrationChat> {
     if (this.list().length >= INTEGRATION_LIMITS.chats) throw conflict('Too many integration chats: delete one first');
-    const chat: IntegrationChat = {
-      id: `${PREFIX}${this.d.newId()}`,
-      title: this.title(title),
-      createdAt: this.time(),
-      lastMessageAt: null,
-      archivedAt: null,
-      messageCount: 0,
-    };
+    const chat = this.blank(`${PREFIX}${this.d.newId()}`, this.title(title));
     await this.d.store.save(chat);
     this.emit('onCreate', chat);
     return chat;
   }
 
   async rename(id: string, title: string): Promise<IntegrationChat> {
+    this.keepGeneral(id);
     const chat = { ...this.get(id), title: this.title(title) };
     await this.d.store.save(chat);
     this.emit('onRename', chat);
@@ -74,6 +77,7 @@ export class IntegrationChats {
   }
 
   async archive(id: string, archived: boolean): Promise<IntegrationChat> {
+    this.keepGeneral(id);
     const chat = { ...this.get(id), archivedAt: archived ? this.time() : null };
     await this.d.store.save(chat);
     this.emit(archived ? 'onArchive' : 'onRestore', chat);
@@ -81,6 +85,7 @@ export class IntegrationChats {
   }
 
   async remove(id: string): Promise<void> {
+    this.keepGeneral(id);
     const chat = this.get(id);
     await this.d.store.remove(id);
     this.emit('onDelete', chat);
@@ -90,13 +95,13 @@ export class IntegrationChats {
     const chat = this.get(id);
     if (chat.archivedAt !== null) throw conflict('This integration chat is archived');
     if (text.length === 0 || text.length > INTEGRATION_LIMITS.text) throw invalid(`A message takes 1 to ${INTEGRATION_LIMITS.text} characters`);
-    if (chat.messageCount >= INTEGRATION_LIMITS.messages) throw conflict('This integration chat is full: create another one');
     const replied = replyTo === undefined ? null : this.quoted(id, replyTo);
     if (!this.limiter.consume(sender.id, this.d.now())) throw unavailable('Too many messages, wait a minute');
     const at = this.time();
     const position = chat.messageCount;
     const message: IntegrationMessage = { t: 'user', id: `${id}:${position}`, position, text, at, sender, mentions: mentionsIn(text, this.members()), replyTo: replied };
-    await this.d.store.append({ ...chat, lastMessageAt: at, messageCount: position + 1 }, message);
+    // Only the latest messages are kept, so a group never fills up.
+    await this.d.store.append({ ...chat, lastMessageAt: at, messageCount: position + 1 }, message, position + 1 - INTEGRATION_LIMITS.messages);
     this.emit('onReceiveMessage', chat, { messageId: message.id, sender: sender.name, mentions: message.mentions, message: text });
     return message;
   }
@@ -106,7 +111,8 @@ export class IntegrationChats {
     const { messageCount } = this.get(id);
     const start = after ?? Math.max(0, messageCount - limit);
     const events = this.d.store.messages(id, start, limit);
-    const nextAfter = start + events.length;
+    const last = events[events.length - 1];
+    const nextAfter = last ? last.position + 1 : start;
     return { id, profile: INTEGRATION_AGENT, agent: INTEGRATION_AGENT, status: 'idle' as const, members: this.members(), eventCount: messageCount, events, nextAfter, hasMore: nextAfter < messageCount };
   }
 
@@ -119,6 +125,14 @@ export class IntegrationChats {
     const [found] = Number.isInteger(position) && messageId === `${chatId}:${position}` ? this.d.store.messages(chatId, position, 1) : [];
     if (found?.id !== messageId) throw invalid(`No message ${messageId} in this chat`);
     return { id: messageId, author: found.sender.name, excerpt: excerptOf(found.text) };
+  }
+
+  private keepGeneral(id: string): void {
+    if (id === GENERAL_CHAT_ID) throw conflict('The general group is always there');
+  }
+
+  private blank(id: string, title: string): IntegrationChat {
+    return { id, title, createdAt: this.time(), lastMessageAt: null, archivedAt: null, messageCount: 0 };
   }
 
   private title(value: string): string {

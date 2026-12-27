@@ -1,4 +1,4 @@
-import { INTEGRATION_LIMITS, type IntegrationSender } from '@deck/shared';
+import { GENERAL_CHAT_ID, INTEGRATION_LIMITS, type IntegrationSender } from '@deck/shared';
 import { describe, expect, it } from 'vitest';
 import { integrationKit } from '../testing/integrationKit.js';
 
@@ -52,4 +52,25 @@ describe('integration chats', () => {
     expect(chats.page(id, 1, 1)).toMatchObject({ members: ['Muse'], events: [{ mentions: ['Muse'] }] });
     await expect(chats.post(id, muse, 'x', 'integration-other:0')).rejects.toThrow('No message');
   });
+
+  it('always has the general group, listed first, that cannot be renamed, archived or deleted', async () => {
+    let clock = 0;
+    const { chats } = await integrationKit(() => (clock += 1000));
+    await chats.ensureGeneral();
+    await chats.ensureGeneral();
+    const themed = await chats.create('Release');
+    await chats.post(themed.id, muse, 'newer than the general group');
+    expect(chats.list().map((chat) => chat.id)).toEqual([GENERAL_CHAT_ID, themed.id]);
+    await expect(chats.rename(GENERAL_CHAT_ID, 'x')).rejects.toThrow('always there');
+    await expect(chats.archive(GENERAL_CHAT_ID, true)).rejects.toThrow('always there');
+    await expect(chats.remove(GENERAL_CHAT_ID)).rejects.toThrow('always there');
+  });
+
+  it('keeps only the latest messages, so a group never fills up', async () => {
+    let clock = 0;
+    const { chats } = await integrationKit(() => (clock += 60_000));
+    const { id } = await chats.create('Long');
+    for (let sent = 0; sent <= INTEGRATION_LIMITS.messages; sent += 1) await chats.post(id, muse, `message ${sent}`);
+    expect(chats.page(id, 0, 1)).toMatchObject({ eventCount: INTEGRATION_LIMITS.messages + 1, nextAfter: 2, hasMore: true, events: [{ position: 1 }] });
+  }, 60_000);
 });

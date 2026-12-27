@@ -12,7 +12,6 @@ import { SendProfileHost } from './features/devices/SendProfileHost';
 import { useNetwork } from './features/devices/networkStore';
 import { PEER_ID } from './shared/api/base';
 import { ForkHost } from './features/sessions/ForkDialog';
-import { IntegrationHost } from './features/integration/IntegrationDialog';
 import { SubscriptionsHost } from './features/subscriptions/SubscriptionsDialog';
 import { MemoryHost } from './features/memory/MemoryDialog';
 import { ToastHost } from './shared/ui/toast';
@@ -38,7 +37,7 @@ import { SecretRequestDialog } from './features/secrets/SecretRequestDialog';
 type Dialog = 'new' | 'settings' | 'switcher' | 'profile' | null;
 
 export function App() {
-  const { sessions, activeId, view, select, setView } = useSessions();
+  const { sessions, activeId, groupId, view, select, setView } = useSessions();
   const { layout, patch } = useLayout();
   const profiles = useProfiles((s) => s.providers);
   const [config, setConfig] = useState<PublicConfig | null>(null);
@@ -66,7 +65,7 @@ export function App() {
     }
   }, []);
 
-  useChatNotifications(sessions, activeId, view, select);
+  useChatNotifications(sessions, groupId === null ? activeId : null, view, select);
 
   // A paired deck's app is signed in through this deck: a refusal means this deck wants its login.
   useEffect(
@@ -103,7 +102,7 @@ export function App() {
       setDialog(null);
       return true;
     }
-    if (activeId === null) return false;
+    if (activeId === null && groupId === null) return false;
     // Files / changes: Back returns to the default chat tab first, then opens the menu.
     if (view !== 'chat') {
       setView('chat');
@@ -148,7 +147,7 @@ export function App() {
           onProfile={() => setDialog('profile')}
         />
       </div>
-      {!wide && sessions.length > 0 && (
+      {!wide && sessions.length > 0 && groupId === null && (
         <PaneTabs
           views={['chat', 'files']}
           active={view}
@@ -184,7 +183,6 @@ export function App() {
       <ApprovalsPanel />
       <SecretRequestDialog />
       <ForkHost />
-      <IntegrationHost />
       <SubscriptionsHost />
       <SignInHost />
       <ToastHost />

@@ -709,6 +709,8 @@ export const ja: Messages = {
   'switcher.holdToSelect': '長押しして選択',
   'switcher.archived': 'Archived',
   'integration.title': '連携',
+  'integration.general': '全体',
+  'integration.archived': 'このグループはアーカイブされています。',
   'integration.hint': 'あなたと連携クライアントのメッセージです。@ で相手を指定できます。ここではエージェントは動きません。',
   'reply.reply': '返信',
   'reply.copy': 'コピー',

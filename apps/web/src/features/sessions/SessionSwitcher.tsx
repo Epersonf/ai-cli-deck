@@ -17,7 +17,6 @@ import { useSessionSelection } from './sessionSelectionStore';
 import { INTEGRATION_AGENT } from '@deck/shared';
 import { IntegrationSection } from '../integration/IntegrationSection';
 import { IntegrationView } from '../integration/IntegrationView';
-import { useIntegration } from '../integration/integrationStore';
 
 interface Props {
   wide: boolean;
@@ -46,6 +45,7 @@ export function SessionSwitcher({ wide, onNew, onProfile, onClose }: Props) {
   // Reopening the drawer lands on the profile of the terminal you are in; "back" shows all profiles.
   usePolling(() => useTasks.getState().refresh(), 4000); // tasks change while the drawer is open
   const [openId, setOpenId] = useState<string | null>(() => {
+    if (useSessions.getState().groupId !== null) return INTEGRATION_AGENT;
     return sessions.find((s) => s.id === activeId)?.provider ?? null;
   });
   const [showArchived, setShowArchived] = useState(false);
@@ -106,7 +106,7 @@ export function SessionSwitcher({ wide, onNew, onProfile, onClose }: Props) {
           <IntegrationView
             onBack={() => setOpenId(null)}
             onPick={(id) => {
-              useIntegration.getState().open(id);
+              useSessions.getState().openGroup(id);
               if (!wide) close();
             }}
           />

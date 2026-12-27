@@ -8,6 +8,7 @@ export interface IntegrationChatStore {
   /** The names of the clients that ever wrote. */
   senders(): string[];
   save(chat: IntegrationChat): Promise<void>;
-  append(chat: IntegrationChat, message: IntegrationMessage): Promise<void>;
+  /** Adds a message and drops those before position `oldestKept`. */
+  append(chat: IntegrationChat, message: IntegrationMessage, oldestKept: number): Promise<void>;
   remove(id: string): Promise<void>;
 }

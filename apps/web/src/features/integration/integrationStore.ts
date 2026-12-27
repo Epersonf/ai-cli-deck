@@ -1,13 +1,10 @@
 import { create } from 'zustand';
 import { integrationApi, type IntegrationEntry } from '../../shared/api/integrationApi';
+import { useSessions } from '../sessions/sessionsStore';
 
 interface IntegrationState {
   chats: IntegrationEntry[];
-  /** The chat being read, or null. */
-  openId: string | null;
   refresh(): Promise<void>;
-  open(id: string): void;
-  close(): void;
   rename(id: string, title: string): Promise<void>;
   archive(id: string, archived: boolean): Promise<void>;
   remove(id: string): Promise<void>;
@@ -15,12 +12,9 @@ interface IntegrationState {
 
 export const useIntegration = create<IntegrationState>()((set, get) => ({
   chats: [],
-  openId: null,
   async refresh() {
     set({ chats: (await integrationApi.list()).chats });
   },
-  open: (openId) => set({ openId }),
-  close: () => set({ openId: null }),
   async rename(id, title) {
     await integrationApi.rename(id, title);
     await get().refresh();
@@ -31,7 +25,7 @@ export const useIntegration = create<IntegrationState>()((set, get) => ({
   },
   async remove(id) {
     await integrationApi.remove(id);
-    if (get().openId === id) set({ openId: null });
+    if (useSessions.getState().groupId === id) useSessions.getState().closeGroup();
     await get().refresh();
   },
 }));

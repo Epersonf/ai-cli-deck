@@ -720,6 +720,8 @@ export const pt: Messages = {
   'switcher.holdToSelect': 'Toque longo para selecionar',
   'switcher.archived': 'Arquivados',
   'integration.title': 'Integração',
+  'integration.general': 'Geral',
+  'integration.archived': 'Este grupo está arquivado.',
   'integration.hint': 'Mensagens entre você e os clientes integrados. Digite @ para marcar um. Nenhum agente roda aqui.',
   'reply.reply': 'Responder',
   'reply.copy': 'Copiar',

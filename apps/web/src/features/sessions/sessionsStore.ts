@@ -8,7 +8,11 @@ export type View = 'chat' | 'files';
 interface SessionsState {
   sessions: Session[];
   activeId: string | null;
+  /** The integration group on screen instead of a session, or null. */
+  groupId: string | null;
   view: View;
+  openGroup(id: string): void;
+  closeGroup(): void;
   refresh(): Promise<void>;
   upsert(session: Session): void;
   remove(id: string): Promise<void>;
@@ -29,6 +33,7 @@ export const newestFirst = (list: Session[]): Session[] =>
 export const useSessions = create<SessionsState>()((set, get) => ({
   sessions: [],
   activeId: null,
+  groupId: null,
   view: 'chat',
   async refresh() {
     const sessions = newestFirst(await api.sessions());
@@ -62,7 +67,9 @@ export const useSessions = create<SessionsState>()((set, get) => ({
   async rename(id, name) {
     get().upsert(await api.renameSession(id, name));
   },
-  select: (id) => set({ activeId: id, view: 'chat' }),
+  select: (id) => set({ activeId: id, groupId: null, view: 'chat' }),
+  openGroup: (groupId) => set({ groupId, view: 'chat' }),
+  closeGroup: () => set({ groupId: null }),
   setView: (view) => set({ view }),
 }));
 

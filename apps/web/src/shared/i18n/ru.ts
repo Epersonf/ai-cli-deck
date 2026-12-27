@@ -706,6 +706,8 @@ export const ru: Messages = {
   'switcher.holdToSelect': 'Удерживайте для выбора',
   'switcher.archived': 'Archived',
   'integration.title': 'Интеграция',
+  'integration.general': 'Общий',
+  'integration.archived': 'Эта группа в архиве.',
   'integration.hint': 'Сообщения между вами и подключёнными клиентами. Введите @, чтобы отметить клиента. Агент здесь не запускается.',
   'reply.reply': 'Ответить',
   'reply.copy': 'Копировать',

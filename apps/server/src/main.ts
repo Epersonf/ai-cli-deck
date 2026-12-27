@@ -204,6 +204,7 @@ export async function startServer(): Promise<FastifyInstance> {
   const webhook = await createWebhook({ stateDir: paths.stateDir, bus, sessions });
   const externalExecAudit = await SqliteExternalExecAudit.open(join(paths.stateDir, 'external-exec-audit.sqlite'));
   const integration = new IntegrationChats({ publish: (signal) => bus.publish({ kind: 'integration', signal }), store: await SqliteIntegrationChatStore.open(join(paths.stateDir, 'integration-chats.sqlite')), newId: randomUUID, now: () => Date.now(), members: () => agentPairing.grants().map((grant) => grant.name) });
+  await integration.ensureGeneral();
   const externalExec = new ExternalCommandRunner(externalExecAudit, config.defaultCwd ?? homedir(), defaultShell(process.env, process.platform));
   const subscriptions = new Subscriptions({
     store: await SqliteSubscriptionStore.open(join(paths.stateDir, 'subscriptions.sqlite'), join(paths.configDir, 'subscriptions.key')),

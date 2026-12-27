@@ -8,40 +8,29 @@
   display: flex;
   flex-direction: column;
 }
-.integration-messages {
-  max-height: 60vh;
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
+.group-members {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.integration-messages li + li {
-  margin-top: 10px;
-}
-.integration-sender {
+.group-sender {
   display: flex;
   align-items: baseline;
   gap: 8px;
   color: var(--amber);
   font-size: 12px;
 }
-.integration-sender :is(small, time) {
+.group-sender small {
   color: var(--muted);
-  font-size: 11px;
+  font-weight: normal;
 }
-.integration-composer {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 10px;
-}
-.integration-composer textarea {
-  resize: vertical;
-}
-.mention-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+.group-archived {
+  margin: 0;
+  padding: 10px 22px;
+  text-align: center;
 }
 /* The wrapper that listens for a held finger must not change how the message is laid out. */
 .message-target {
@@ -49,8 +38,7 @@
 }
 @media (pointer: coarse) {
   .message-target .bubble,
-  .message-target > .assistant,
-  .message-target > .integration-message {
+  .message-target > .assistant {
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;

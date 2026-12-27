@@ -705,6 +705,8 @@ export const en = {
   'switcher.holdToSelect': 'Hold to select',
   'switcher.archived': 'Archived',
   'integration.title': 'Integration',
+  'integration.general': 'General',
+  'integration.archived': 'This group is archived.',
   'integration.hint': 'Messages between you and the integrated clients. Type @ to tag one. No agent runs here.',
   'reply.reply': 'Reply',
   'reply.copy': 'Copy',

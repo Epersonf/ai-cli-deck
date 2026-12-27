@@ -680,6 +680,8 @@ export const zh: Messages = {
   'switcher.holdToSelect': '长按以选择',
   'switcher.archived': 'Archived',
   'integration.title': '集成',
+  'integration.general': '综合',
+  'integration.archived': '此群组已归档。',
   'integration.hint': '你与集成客户端之间的消息。输入 @ 可提及某一个。这里不运行任何代理。',
   'reply.reply': '回复',
   'reply.copy': '复制',

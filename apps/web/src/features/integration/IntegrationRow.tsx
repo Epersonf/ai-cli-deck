@@ -1,16 +1,20 @@
 import { useState, type FormEvent } from 'react';
 import type { IntegrationEntry } from '../../shared/api/integrationApi';
+import { GENERAL_CHAT_ID } from '@deck/shared';
 import { useT } from '../../shared/i18n/store';
 import { KebabMenu } from '../../shared/ui/KebabMenu';
 import { useConfirm } from '../confirm/confirmStore';
 import { reportFailure } from '../sessions/reportFailure';
 import { sessionTime } from '../sessions/sessionTime';
+import { useSessions } from '../sessions/sessionsStore';
+import { groupTitle } from './groupTitle';
 import { useIntegration } from './integrationStore';
 
 /** One integration chat: read it, rename, archive or delete it. */
 export function IntegrationRow({ chat, onPick }: { chat: IntegrationEntry; onPick(): void }) {
   const t = useT();
   const [name, setName] = useState<string | null>(null);
+  const active = useSessions((s) => s.groupId === chat.id);
 
   const save = (event: FormEvent): void => {
     event.preventDefault();
@@ -48,16 +52,16 @@ export function IntegrationRow({ chat, onPick }: { chat: IntegrationEntry; onPic
   }
   return (
     <>
-      <button type="button" className="session-row" onClick={onPick}>
+      <button type="button" className={`session-row${active ? ' active' : ''}`} onClick={onPick}>
         <span className="dot session-status idle" aria-hidden="true" />
         <span className="session-main">
-          <strong>{chat.title}</strong>
+          <strong>{groupTitle(chat, t)}</strong>
           <time className="session-time" dateTime={chat.lastMessageAt ?? chat.createdAt}>
             {sessionTime(chat.lastMessageAt ?? chat.createdAt)}
           </time>
         </span>
       </button>
-      <KebabMenu
+      {chat.id !== GENERAL_CHAT_ID && <KebabMenu
         items={[
           { label: t('switcher.rename'), onSelect: () => setName(chat.title) },
           {
@@ -66,7 +70,7 @@ export function IntegrationRow({ chat, onPick }: { chat: IntegrationEntry; onPic
           },
           { label: t('integration.delete'), danger: true, onSelect: remove },
         ]}
-      />
+      />}
     </>
   );
 }

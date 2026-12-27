@@ -1,7 +1,9 @@
 import { ApprovalsBadge } from './features/approvals/ApprovalsBadge';
 import { sessionLabel } from './features/sessions/sessionLabel';
 import { useProfiles } from './features/sessions/profilesStore';
-import { useActiveSession } from './features/sessions/sessionsStore';
+import { useActiveSession, useSessions } from './features/sessions/sessionsStore';
+import { groupTitle } from './features/integration/groupTitle';
+import { useIntegration } from './features/integration/integrationStore';
 import { useT } from './shared/i18n/store';
 import { Gear } from './shared/ui/Gear';
 import { MenuIcon } from './shared/ui/Icons';
@@ -30,6 +32,8 @@ export function Topbar({
   const t = useT();
   const active = useActiveSession();
   const providers = useProfiles((s) => s.providers);
+  const groupId = useSessions((s) => s.groupId);
+  const group = useIntegration((s) => s.chats.find((chat) => chat.id === groupId));
   return (
     <header className="topbar">
       <button
@@ -44,9 +48,9 @@ export function Topbar({
       </button>
       <RemoteBadge />
       <strong className="current-name">
-        {active ? sessionLabel(active, providers) : t('switcher.empty')}
+        {groupId !== null ? groupTitle(group, t) : active ? sessionLabel(active, providers) : t('switcher.empty')}
       </strong>
-      {wide && hasSession && (
+      {wide && hasSession && groupId === null && (
         <button
           type="button"
           className={`tool${splitOn ? ' on' : ''}`}
