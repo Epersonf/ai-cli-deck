@@ -24,6 +24,7 @@ import { approvalRoutes } from './routes/approvals.js';
 import { agentPairingRoutes } from './agents/agentPairingRoutes.js';
 import { agentTagRoutes } from './agents/agentTagRoutes.js';
 import { agentRules } from './agents/agentRules.js';
+import { seenClientRoutes } from './agents/seenClientRoutes.js';
 import { agentMcpRoute } from './agents/mcp/agentMcpRoute.js';
 import { authRoutes } from './routes/auth.js';
 import { authOtpRoutes } from './routes/authOtp.js';
@@ -122,6 +123,7 @@ export async function createApp(c: Container): Promise<FastifyInstance> {
   agentTagRoutes(app, c);
   const agentFolders = (): string[] => (c.publicConfig.defaultCwd ? [c.publicConfig.defaultCwd] : []);
   agentRules(app, c, agentFolders);
+  seenClientRoutes(app, c);
   agentMcpRoute(app, c, agentFolders);
   agentRoutes(app, c);
   agentMemoryRoutes(app, c);

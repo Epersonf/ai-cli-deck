@@ -8,6 +8,8 @@ import { TagPairing } from './application/agents/TagPairing.js';
 import { FileAgentAudit } from './infrastructure/agents/FileAgentAudit.js';
 import { JsonGrantStore } from './infrastructure/agents/JsonGrantStore.js';
 import { JsonTagGrantStore } from './infrastructure/agents/JsonTagGrantStore.js';
+import { SeenClients } from './application/agents/SeenClients.js';
+import { JsonSeenClientStore } from './infrastructure/agents/JsonSeenClientStore.js';
 import { AgentAccess } from './interface/http/agents/AgentAccess.js';
 import { readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -133,6 +135,8 @@ export async function startServer(): Promise<FastifyInstance> {
   await agentPairing.restore();
   const tagPairing = new TagPairing({ now: () => Date.now(), store: new JsonTagGrantStore(join(paths.configDir, 'agent-tags.json')), audit: agentAudit });
   await tagPairing.restore();
+  const seenClients = new SeenClients({ now: () => Date.now(), store: new JsonSeenClientStore(join(paths.configDir, 'seen-clients.json')) });
+  await seenClients.restore();
   const launcher = new AgentLauncher({
     providers,
     briefingStore: new FileBriefingStore(join(paths.stateDir, 'briefings')),
@@ -203,7 +207,7 @@ export async function startServer(): Promise<FastifyInstance> {
   startWakeSignal(bus, tasks);
   const webhook = await createWebhook({ stateDir: paths.stateDir, bus, sessions });
   const externalExecAudit = await SqliteExternalExecAudit.open(join(paths.stateDir, 'external-exec-audit.sqlite'));
-  const integration = new IntegrationChats({ publish: (signal) => bus.publish({ kind: 'integration', signal }), store: await SqliteIntegrationChatStore.open(join(paths.stateDir, 'integration-chats.sqlite')), newId: randomUUID, now: () => Date.now(), members: () => agentPairing.grants().map((grant) => grant.name) });
+  const integration = new IntegrationChats({ publish: (signal) => bus.publish({ kind: 'integration', signal }), store: await SqliteIntegrationChatStore.open(join(paths.stateDir, 'integration-chats.sqlite')), newId: randomUUID, now: () => Date.now(), members: () => [...agentPairing.grants().map((grant) => grant.name), ...seenClients.list().map((client) => client.name)] });
   await integration.ensureGeneral();
   const externalExec = new ExternalCommandRunner(externalExecAudit, config.defaultCwd ?? homedir(), defaultShell(process.env, process.platform));
   const subscriptions = new Subscriptions({
@@ -267,6 +271,7 @@ export async function startServer(): Promise<FastifyInstance> {
     ...network,
     agentPairing,
     tagPairing,
+    seenClients,
     machine: createMachine({ defaultCwd: config.defaultCwd ?? homedir() }),
     publicConfig: { defaultCwd: config.defaultCwd ?? homedir() },
     auth,

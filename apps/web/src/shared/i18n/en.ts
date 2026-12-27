@@ -864,6 +864,8 @@ export const en = {
   'ag.scope.create': 'Create chats (they run with full access)',
   'ag.scope.full': 'Full access (everything the Deck token can do)',
   'ag.full.warning': 'Full access: can do everything available to a signed-in Deck user, including profiles, pairing and approving agents, tags, login, password and settings, chats, files, approvals, phone commands and secrets. Login credentials are still required to start a session. Approve only an agent you trust.',
+  'ag.seen.title': 'Clients without pairing',
+  'ag.seen.none': 'None yet. A token client shows here once it sends its name.',
   'ag.tags.title': 'Approved tags',
   'ag.tags.none': 'No tag approved.',
   'ag.tags.add': 'Approve a tag',

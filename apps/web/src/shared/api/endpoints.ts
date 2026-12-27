@@ -23,6 +23,7 @@ import {
   AgentToolsStatusSchema,
   ActiveIntegrationListSchema,
   DesktopUpdateSchema,
+  SeenClientSchema,
 } from '@deck/shared';
 import { z } from 'zod';
 import { extensionOf, request, sendRaw, withToken } from './client';
@@ -132,6 +133,8 @@ export const api = {
   approveAgent: (id: string, scopes: AgentScope[]) => request(z.object({ paired: z.boolean() }), 'POST', `/api/pairing/requests/${encodeURIComponent(id)}/approve`, { scopes }),
   setAgentScopes: (id: string, scopes: AgentScope[]) => request(z.unknown(), 'PUT', `/api/pairing/requests/${encodeURIComponent(id)}/scopes`, { scopes }),
   refuseAgent: (id: string) => request(z.unknown(), 'POST', `/api/pairing/requests/${encodeURIComponent(id)}/refuse`, {}),
+  seenClients: () => request(z.object({ clients: z.array(SeenClientSchema) }), 'GET', '/api/integrations/clients'),
+  forgetClient: (name: string) => request(z.unknown(), 'DELETE', `/api/integrations/clients/${encodeURIComponent(name)}`),
   agentTags: () => request(AgentTagsSchema, 'GET', '/api/pairing/tags'),
   approveAgentTag: (tag: string, scopes: AgentScope[]) => request(z.unknown(), 'POST', '/api/pairing/tags', { tag, scopes }),
   revokeAgentTag: (tag: string) => request(z.unknown(), 'DELETE', `/api/pairing/tags/${encodeURIComponent(tag)}`),

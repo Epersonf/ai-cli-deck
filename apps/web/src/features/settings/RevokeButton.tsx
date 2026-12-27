@@ -2,7 +2,7 @@ import { useT } from '../../shared/i18n/store';
 import { TrashIcon } from '../../shared/ui/Icons';
 
 interface Props {
-  action: 'revoke-agent' | 'revoke-tag';
+  action: 'revoke-agent' | 'revoke-tag' | 'forget-client';
   onRevoke(): void;
 }
 

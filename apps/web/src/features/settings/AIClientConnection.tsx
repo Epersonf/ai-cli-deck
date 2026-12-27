@@ -7,6 +7,7 @@ import { integrationPrompt } from './integrationPrompt';
 import { AIClientLogDialog, type LogEntry } from './AIClientLogDialog';
 import { AgentPairingPanel } from './AgentPairingPanel';
 import { AgentTagPanel } from './AgentTagPanel';
+import { SeenClientsPanel } from './SeenClientsPanel';
 import { connectionView } from './connectionView';
 
 type LinkStatus = {
@@ -127,6 +128,7 @@ export function AIClientConnection() {
       {error && <p className="hint error">{error}</p>}
       {status?.enabled && <AgentPairingPanel />}
       {status?.enabled && <AgentTagPanel />}
+      {status?.enabled && <SeenClientsPanel />}
       {logOpen && <AIClientLogDialog entries={log} onClose={() => setLogOpen(false)} />}
     </section>
   );

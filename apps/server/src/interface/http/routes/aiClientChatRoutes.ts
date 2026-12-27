@@ -1,4 +1,4 @@
-import { AGENT_EFFORTS, AGENT_MODES, CHAT_META, PermissionModeSchema } from '@deck/shared';
+import { AGENT_EFFORTS, AGENT_MODES, CHAT_META, PermissionModeSchema, DEFAULT_CLIENT_NAME } from '@deck/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { agentChatMode } from '../../../domain/agents/agentChatMode.js';
@@ -23,7 +23,7 @@ const CreateBody = z.object({
 });
 const MessageBody = z.object({
   text: z.string().min(1).max(20000),
-  author: z.string().trim().min(1).max(40).default('AI client'),
+  author: z.string().trim().min(1).max(40).default(DEFAULT_CLIENT_NAME),
   /** The id of the message this one answers. */
   replyTo: z.string().min(1).max(200).optional(),
   /** Agent parameters applied just before this message; they stay on the chat until changed. */

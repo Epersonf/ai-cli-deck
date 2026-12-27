@@ -34,6 +34,7 @@ export * from './desktopUpdate.js';
 export * from './chatOrigin.js';
 export * from './webhook.js';
 export * from './integration.js';
+export * from './seenClient.js';
 export * from './reply/excerptOf.js';
 export * from './reply/quoteReply.js';
 export * from './reply/splitQuote.js';

@@ -5,6 +5,8 @@ import { integrationKit } from '../../../testing/integrationKit.js';
 import type { AgentGrant } from '../../../domain/agents/AgentGrant.js';
 import type { Container } from '../../container.js';
 import { agentRules } from '../agents/agentRules.js';
+import { seenClientRoutes } from '../agents/seenClientRoutes.js';
+import { SeenClients } from '../../../application/agents/SeenClients.js';
 import { rememberAgent } from '../agents/agentOf.js';
 import { registerErrorHandler } from '../errors.js';
 import { markClientRequest } from '../clientRequest.js';
@@ -19,7 +21,8 @@ const duet: AgentGrant = { node: { id: 'n1', name: 'duet-1', ip: '100.64.0.9' },
 
 /** A request with `x-test-paired` counts as the approved agent, as the security hook would mark it. */
 async function app() {
-  const { chats } = await integrationKit();
+  const seenClients = new SeenClients({ now: () => Date.now(), store: { load: async () => [], save: async () => undefined } });
+  const { chats } = await integrationKit(undefined, undefined, () => seenClients.list().map((client) => client.name));
   const { subscriptions } = await subscriptionKit('scoped');
   const container = {
     subscriptions,
@@ -27,7 +30,8 @@ async function app() {
     sessions: { list: () => [], get: () => undefined },
     chats: { titles: async () => ({}) },
     providers: { get: () => undefined },
-    agentPairing: { record: () => undefined },
+    agentPairing: { record: () => undefined, grantOf: () => duet },
+    seenClients,
     resolveCwd: (path: string) => path,
   } as unknown as Container;
   const server = Fastify();
@@ -41,6 +45,7 @@ async function app() {
   chatRoutes(server, container);
   aiClientApiRoutes(server, container);
   subscriptionRoutes(server, container);
+  seenClientRoutes(server, container);
   await server.ready();
   return server;
 }
@@ -107,5 +112,19 @@ describe('integration chats through the normal chat routes', () => {
     expect((await server.inject('/api/subscriptions')).json()).toMatchObject({ subscriptions: [{ event: 'onFinish', kind: 'script', target: 'x' }] });
     expect((await server.inject({ method: 'DELETE', url: `/api/subscriptions/${made.json<{ id: string }>().id}` })).statusCode).toBe(204);
     expect(scopeOfRoute('POST', '/api/subscriptions')).toBe('read');
+  });
+
+  it('lists a token client by the name it gives, and names its messages with it', async () => {
+    const server = await app();
+    const created = await server.inject({ method: 'POST', url: '/api/chats', headers: paired, payload: { agent: 'integration', title: 'Group' } });
+    const url = `/api/chats/${created.json().id as string}`;
+    const named = { ...tokenClient, 'x-deck-client': 'Muse' };
+    await server.inject({ method: 'GET', url: `${url}/events?after=0`, headers: named });
+    expect((await server.inject({ method: 'GET', url: '/api/integrations/clients' })).json()).toMatchObject({ clients: [{ name: 'Muse', via: 'token' }] });
+    expect((await server.inject({ method: 'POST', url: `${url}/messages`, headers: named, payload: { text: 'here' } })).json()).toMatchObject({ author: 'Muse' });
+    await server.inject({ method: 'POST', url: `${url}/messages`, headers: tokenClient, payload: { text: 'also', author: 'Other' } });
+    expect((await server.inject({ method: 'GET', url: `${url}/events?after=0` })).json().members).toEqual(['Muse', 'Other']);
+    expect((await server.inject({ method: 'DELETE', url: '/api/integrations/clients/Muse' })).statusCode).toBe(204);
+    expect((await server.inject({ method: 'DELETE', url: '/api/integrations/clients/Muse' })).statusCode).toBe(404);
   });
 });

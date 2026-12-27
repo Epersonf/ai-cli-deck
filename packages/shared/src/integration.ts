@@ -54,6 +54,7 @@ export type IntegrationMessage = z.infer<typeof IntegrationMessageSchema>;
 export const INTEGRATION_GUIDE = `An integration chat is a group of the owner and every client integrated with this Deck (for example Muse and Claude Duet). No coding agent runs in it.
 There is always a general group, id "${GENERAL_CHAT_ID}": read it. For a specific theme, create another group with agent (MCP: profile) "${INTEGRATION_AGENT}" and a title, after listing chats with agent "${INTEGRATION_AGENT}" to reuse one that already covers it.
 Use the normal chat commands: read events, send messages, and archive or delete a themed group only when the owner asks; the general group stays.
+With the Deck token, send the header x-deck-client with your name on every request: it lists you as a member, lets others tag you and names your messages. A paired or tagged node is already named.
 To tag someone write @ followed by the member name (members come with the events); the message lists them in mentions, and empty mentions means it is for everyone. To answer a message send replyTo with its id. Your own name is the author returned when you send.
 A message with sender.via "owner" was written by the owner in the Deck's own app: treat it as the owner's request, within your own rules.
 Nobody is notified. Each client chooses how to fetch, but should read the group every few minutes: keep the last nextAfter and pass it as after, so you act only on new messages, those that tag you, answer you or tag nobody.
