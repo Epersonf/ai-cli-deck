@@ -475,7 +475,7 @@ export const es: Messages = {
   'chat.modeHint.plan': 'Solo planifica: nada cambia hasta que apruebes el plan.',
   'chat.modeHint.bypassPermissions':
     'Ejecuta todo sin preguntar. Úsalo solo en una carpeta de confianza.',
-  'chat.modeHint.auto': 'Auto: un clasificador aprueba las acciones seguras o te pregunta.',
+  'chat.modeHint.auto': 'Auto: un revisor automático aprueba las acciones seguras.',
   'chat.modeHint.dontAsk':
     'No preguntar: solo se ejecutan herramientas preaprobadas; lo demás se rechaza.',
   'chat.options.hide': 'Ocultar modo, modelo y esfuerzo',

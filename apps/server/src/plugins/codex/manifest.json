@@ -45,7 +45,7 @@
   "machine": true,
   "tests": ["**/*.test.ts"],
   "features": {
-    "modes": ["plan", "default", "bypassPermissions"],
+    "modes": ["plan", "default", "auto", "bypassPermissions"],
     "efforts": ["low", "medium", "high", "xhigh"],
     "compaction": "native",
     "autoCompactThreshold": true,

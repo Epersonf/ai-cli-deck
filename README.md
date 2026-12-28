@@ -138,8 +138,10 @@ a key share this machine's Antigravity account and settings. Existing conversati
 Deck are not imported. Native forks, file rollback, manual compaction, PDF attachments and account usage
 gauges are not currently supported for this agent; edits and side chats use the Deck's transcript fallback.
 
-Codex cannot ask for permission one action at a time when run headless, so the chat's permission mode
-selects its sandbox instead: ask first / accept edits = workspace write, plan = read only, bypass = full access.
+Codex modes set its sandbox and who answers when it needs to leave it: ask first = workspace write, you
+answer; auto = workspace write, Codex's automatic reviewer (`auto_review`) answers, so the chat never stops;
+plan = read only; bypass = full access, nothing is asked. The reviewer is an extra model call per request.
+Where the Codex sandbox cannot start (Android, PRoot), every command goes through that reviewer.
 
 ## Profiles
 

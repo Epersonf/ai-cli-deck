@@ -473,7 +473,7 @@ export const ja: Messages = {
   'chat.modeHint.plan': '計画のみ行い、承認するまで何も変更しません。',
   'chat.modeHint.bypassPermissions':
     '確認なしにすべて実行します。信頼できるフォルダーでのみ使ってください。',
-  'chat.modeHint.auto': '自動：分類器が安全な操作を承認し、そうでなければ確認します。',
+  'chat.modeHint.auto': '自動：自動レビュアーが安全な操作を承認します。',
   'chat.modeHint.dontAsk': '確認しない：事前承認済みのツールだけが実行され、他は拒否されます。',
   'chat.options.hide': 'モード・モデル・工数を隠す',
   'files.unpin': 'ピン留め解除：{folder} に戻す',

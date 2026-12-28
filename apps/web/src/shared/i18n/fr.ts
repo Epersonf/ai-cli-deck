@@ -477,7 +477,7 @@ export const fr: Messages = {
   'chat.modeHint.plan': 'Planifie seulement : rien ne change avant votre accord.',
   'chat.modeHint.bypassPermissions':
     'Exécute tout sans demander. À réserver à un dossier de confiance.',
-  'chat.modeHint.auto': 'Auto : un classificateur approuve les actions sûres ou vous demande.',
+  'chat.modeHint.auto': 'Auto : un réviseur automatique approuve les actions sûres.',
   'chat.modeHint.dontAsk':
     'Ne pas demander : seuls les outils pré-approuvés s’exécutent ; le reste est refusé.',
   'chat.options.hide': 'Masquer mode, modèle et effort',

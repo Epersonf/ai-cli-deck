@@ -473,7 +473,7 @@ export const it: Messages = {
   'chat.modeHint.plan': 'Solo pianifica: nulla cambia finché non approvi il piano.',
   'chat.modeHint.bypassPermissions':
     'Esegue tutto senza chiedere. Usalo solo in una cartella fidata.',
-  'chat.modeHint.auto': 'Auto: un classificatore approva le azioni sicure o ti chiede.',
+  'chat.modeHint.auto': 'Auto: un revisore automatico approva le azioni sicure.',
   'chat.modeHint.dontAsk':
     'Non chiedere: girano solo strumenti pre-approvati; il resto è rifiutato.',
   'chat.options.hide': 'Nascondi modalità, modello e impegno',

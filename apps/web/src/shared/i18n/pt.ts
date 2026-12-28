@@ -530,7 +530,7 @@ export const pt: Messages = {
   'chat.modeHint.plan': 'Cria um plano antes de fazer mudanças.',
   'chat.modeHint.bypassPermissions':
     'Executa tudo sem perguntar. Use só em uma pasta de confiança.',
-  'chat.modeHint.auto': 'O assistente decide quais permissões são necessárias.',
+  'chat.modeHint.auto': 'Automático: um revisor automático aprova as ações seguras.',
   'chat.modeHint.dontAsk': 'Não perguntar: só rodam ferramentas pré-aprovadas; o resto é recusado.',
   'chat.options.hide': 'Ocultar modo, modelo e esforço',
   'files.unpin': 'Desafixar: voltar para {folder}',

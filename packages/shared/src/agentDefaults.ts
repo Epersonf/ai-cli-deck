@@ -3,7 +3,7 @@ import { EffortSchema, type AgentKind, type Effort, type PermissionMode } from '
 /** Compatibility defaults for legacy JSON profiles; plugins advertise their own features. */
 export const AGENT_MODES: Record<AgentKind, readonly PermissionMode[]> = {
   claude: ['auto', 'default', 'acceptEdits', 'plan', 'bypassPermissions'],
-  codex: ['plan', 'default', 'bypassPermissions'],
+  codex: ['plan', 'default', 'auto', 'bypassPermissions'],
   antigravity: ['default', 'acceptEdits', 'plan', 'bypassPermissions'],
   grok: ['default', 'acceptEdits', 'bypassPermissions'],
   opencode: ['default', 'acceptEdits', 'plan'],

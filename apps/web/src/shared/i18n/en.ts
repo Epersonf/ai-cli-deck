@@ -522,7 +522,7 @@ export const en = {
   'chat.modeHint.plan': 'Only plans: nothing is changed until you approve the plan.',
   'chat.modeHint.bypassPermissions':
     'Runs everything without asking. Use only in a folder you trust.',
-  'chat.modeHint.auto': 'Auto: a classifier approves safe actions or asks you.',
+  'chat.modeHint.auto': 'Auto: an automatic reviewer approves safe actions.',
   'chat.modeHint.dontAsk': 'Don’t ask: only pre-approved tools run; everything else is refused.',
   'chat.options.hide': 'Hide mode, model and effort',
   'files.unpin': 'Unpin: go back to {folder}',

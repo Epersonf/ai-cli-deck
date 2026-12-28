@@ -454,7 +454,7 @@ export const zh: Messages = {
   'chat.modeHint.acceptEdits': '自动批准文件编辑；其他操作仍会询问。',
   'chat.modeHint.plan': '只做计划：在您批准计划前不会改动任何内容。',
   'chat.modeHint.bypassPermissions': '无需询问直接执行一切。仅在可信文件夹中使用。',
-  'chat.modeHint.auto': '自动：由分类器批准安全操作，否则询问您。',
+  'chat.modeHint.auto': '自动：由自动审查器批准安全操作。',
   'chat.modeHint.dontAsk': '不询问：只运行已预先批准的工具，其余一律拒绝。',
   'chat.options.hide': '隐藏模式、模型和力度',
   'files.unpin': '取消固定：返回 {folder}',
