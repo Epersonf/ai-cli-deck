@@ -14,6 +14,10 @@ describe('agent briefing', () => {
     }
   });
 
+  it('tells agents they can create and test scheduled routines', () => {
+    expect(agentGuide({ phone: false })).toContain('MCP tools `create_routine`, `list_routines`, `delete_routine`, and `run_routine`');
+  });
+
   it('tells agents about the phone only when the user turned phone access on', () => {
     expect(agentGuide({ phone: false })).not.toMatch(/PHONE|clideck phone/);
     const on = agentGuide({ phone: true });

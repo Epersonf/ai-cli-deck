@@ -64,6 +64,7 @@ import { embeddedRelease } from './routes/embeddedRelease.js';
 import { versionRoutes } from './routes/versionRoutes.js';
 import { installApkRoute } from './routes/installApkRoute.js';
 import { thermalRoutes } from './routes/thermal.js';
+import { routineRoutes } from './routes/routines.js';
 
 async function serveStatic(app: FastifyInstance, dir: string): Promise<void> {
   await app.register(fastifyStatic, { root: dir, wildcard: false });
@@ -117,6 +118,7 @@ export async function createApp(c: Container): Promise<FastifyInstance> {
   mcpRoutes(app, c);
   aiClientApiRoutes(app, c);
   subscriptionRoutes(app, c);
+  routineRoutes(app, c);
   aiClientTokenRoutes(app, c);
   aiClientLogRoute(app, new HelperOutput(process.env['DECK_TSNET_LOG'] ?? '/tmp/deck-tsnet.log'));
   agentPairingRoutes(app, c);

@@ -78,6 +78,7 @@ import { ProcUsageReader } from './application/usage/ProcUsageReader.js';
 import { ThermalExecutionGate } from './application/ThermalExecutionGate.js';
 import { HelperLog } from './application/crash/HelperLog.js';
 import { processCount } from './application/crash/processCount.js';
+import { routineWiring } from './infrastructure/routineWiring.js';
 import { CrashJournal } from './application/crash/CrashJournal.js';
 import { installCrashHandlers } from './application/crash/installCrashHandlers.js';
 import { freemem, totalmem } from 'node:os';
@@ -196,6 +197,7 @@ export async function startServer(): Promise<FastifyInstance> {
   await crashJournal.begin();
   if (process.env['DECK_EMBEDDED_SERVER'] !== '1') installCrashHandlers(crashJournal);
   await sessions.restore((id) => crashJournal.note(`${new Date().toISOString()} resumed ${id}`));
+  const routines = await routineWiring(sessions, bus, join(paths.stateDir, 'routines.sqlite'));
   const tasks = createTaskService({
     sessions,
     launcher,
@@ -204,7 +206,7 @@ export async function startServer(): Promise<FastifyInstance> {
     shellName,
     newId: () => system.newId(),
   });
-  startWakeSignal(bus, tasks);
+  startWakeSignal(bus, tasks, () => routines.service.hasAny());
   const webhook = await createWebhook({ stateDir: paths.stateDir, bus, sessions });
   const externalExecAudit = await SqliteExternalExecAudit.open(join(paths.stateDir, 'external-exec-audit.sqlite'));
   const integration = new IntegrationChats({ publish: (signal) => bus.publish({ kind: 'integration', signal }), store: await SqliteIntegrationChatStore.open(join(paths.stateDir, 'integration-chats.sqlite')), newId: randomUUID, now: () => Date.now(), members: () => [...agentPairing.grants().map((grant) => grant.name), ...seenClients.list().map((client) => client.name)] });
@@ -237,6 +239,7 @@ export async function startServer(): Promise<FastifyInstance> {
     sessions,
     integration,
     subscriptions,
+    routines: routines.service,
     webhook,
     phone,
     ...chatServices({ sessions, providers, system }),
@@ -299,7 +302,7 @@ export async function startServer(): Promise<FastifyInstance> {
         }
       : {}),
   });
-  app.addHook('onClose', async () => { remoteControl.close(); thermal.close(); chatUsage.stop(); crashJournal.stop(); await luaPlugins.close(); });
+  app.addHook('onClose', async () => { remoteControl.close(); thermal.close(); chatUsage.stop(); crashJournal.stop(); routines.stop(); await luaPlugins.close(); });
   await listen(app, {
     host: config.host,
     port: config.port,

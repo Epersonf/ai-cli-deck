@@ -14,6 +14,7 @@ import { useSubscriptions } from '../subscriptions/subscriptionsStore';
 import { DevicesDialog } from '../devices/DevicesDialog';
 import { IntegrationsDialog } from './IntegrationsDialog';
 import { ResourcesDialog } from './ResourcesDialog';
+import { useRoutines } from '../routines/routinesStore';
 
 export function SettingsDialog({ onClose }: { onClose(): void }) {
   const t = useT();
@@ -52,6 +53,9 @@ export function SettingsDialog({ onClose }: { onClose(): void }) {
           </button>
           <button type="button" onClick={() => (onClose(), useSubscriptions.getState().show())}>
             {t('subscriptions.title')}
+          </button>
+          <button type="button" onClick={() => (onClose(), useRoutines.getState().show())}>
+            {t('routines.title')}
           </button>
         </div>
         <div className="setting">

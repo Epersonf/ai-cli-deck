@@ -17,6 +17,7 @@ export interface AgentDeps extends Pick<
   | 'mcpServers'
   | 'luaPlugins'
   | 'storage'
+  | 'routines'
 > {
   agentTools?: Container['agentTools'];
   /** Model discovery for `listModels`; without them it reports no models. */

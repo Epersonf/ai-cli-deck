@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Existing transport dependency contract stays in this module. */
 import type { RemoteControlService } from '../application/RemoteControlService.js';
 import type { CrashJournal } from '../application/crash/CrashJournal.js';
 import type { ProviderPlugins } from '../infrastructure/plugins/registry.js';
@@ -61,6 +62,7 @@ import type { ExternalExecAudit } from '../application/ExternalExecAudit.js';
 import type { ExternalRuntimeEvents } from '../application/ExternalRuntimeEvents.js';
 import type { ChatUsageSampler } from '../application/usage/ChatUsageSampler.js';
 import type { ThermalExecutionGate } from '../application/ThermalExecutionGate.js';
+import type { RoutineService } from '../application/routines/RoutineService.js';
 export interface SecurityOptions {
   bindHost: string;
   allowedHosts?: readonly string[] | (() => readonly string[]);
@@ -86,6 +88,8 @@ export interface Container {
   integration?: IntegrationChats;
   /** Listeners of chat events. */
   subscriptions?: Subscriptions;
+  /** Scheduled messages sent by the Deck. */
+  routines?: RoutineService;
   chats: ChatService;
   chatActions: ChatActions;
   /** What agents do with the other chats: list, read, start, message, archive. */

@@ -21,6 +21,7 @@ on any Linux box, Windows and desktop browser.
 - Conversations are saved on disk and survive closing the browser and restarting the server; resume,
   fork, **edit a sent message** (optionally reverting the files) and open a **side chat**
 - Background tasks panel (dev servers, builds the agent left running) with Stop
+- Cron routines: ask an agent to schedule a message, inspect or delete it in Settings > Routines, or run it now to test; see [Routines](docs/routines.md)
 - Custom **MCP servers per Claude profile** (Settings > MCP servers: http, sse or a local command). A chat that is
   already open loads them when asked to reload (`clideck mcp reload`, or the `mcp_servers` tool): no new chat needed
 - **Tool diet** (Settings > Tools): Claude loads MCP tools on demand (tool search) instead of sending every schema each time

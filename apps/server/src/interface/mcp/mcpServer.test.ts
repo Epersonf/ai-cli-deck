@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Existing session MCP integration suite stays together. */
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { mkdtempSync } from 'node:fs';
@@ -20,10 +21,12 @@ import { buildMcpServer } from './mcpServer.js';
 import { createMachine } from '../../infrastructure/machine/machineWiring.js';
 import { SecretEnvWriter } from '../../infrastructure/machine/SecretEnvWriter.js';
 import { ThermalExecutionGate } from '../../application/ThermalExecutionGate.js';
+import { createRoutineKit } from '../../testing/routineKit.js';
 
-async function connect(graphify = false) {
+async function connect(graphify = false, routinesEnabled = false, provider: 'claude' | 'codex' = 'claude') {
   const h = createHarness();
-  const session = await h.sessions.create(agentBody('/work', true));
+  const session = await h.sessions.create({ ...agentBody('/work', true), provider });
+  const routineKit = routinesEnabled ? createRoutineKit([session.id]) : null;
   const approvals = new ApprovalService({
     sessions: h.sessions,
     worktrees: { add: () => Promise.reject(new Error('git must not run')) },
@@ -52,6 +55,7 @@ async function connect(graphify = false) {
         new FileLuaPluginStore(mkdtempSync(join(tmpdir(), 'mcp-lua-'))),
         new LuaScriptSandbox(),
       ),
+      ...(routineKit ? { routines: routineKit.service } : {}),
     },
     session.id,
   );
@@ -66,13 +70,25 @@ async function connect(graphify = false) {
   ).connect(serverSide);
   const client = new Client({ name: 'test', version: '0' });
   await client.connect(clientSide);
-  return client;
+  return Object.assign(client, { sessionId: session.id });
 }
 
 const textOf = (result: unknown): string =>
   (result as { content: Array<{ text: string }> }).content[0]?.text ?? '';
 
 describe('MCP server', () => {
+  it.each(['claude', 'codex'] as const)('offers routine tools to %s chat agents and defaults creation to the calling chat', async (provider) => {
+    const client = await connect(false, true, provider);
+    expect((await client.listTools()).tools.map(({ name }) => name)).toEqual(expect.arrayContaining(['create_routine', 'list_routines', 'delete_routine', 'run_routine']));
+    const created = JSON.parse(textOf(await client.callTool({
+      name: 'create_routine',
+      arguments: { cron: '0 9 * * *', message: 'check' },
+    }))) as { id: string; chatId: string };
+    expect(created.chatId).toBe(client.sessionId);
+    const result = JSON.parse(textOf(await client.callTool({ name: 'run_routine', arguments: { id: created.id } }))) as { outcome: string; note: string };
+    expect(result).toMatchObject({ outcome: 'sent', note: expect.stringContaining('queued') });
+  });
+
   it('exposes the generic secret tool and session tools', async () => {
     const client = await connect();
     const names = (await client.listTools()).tools.map((t) => t.name).sort();

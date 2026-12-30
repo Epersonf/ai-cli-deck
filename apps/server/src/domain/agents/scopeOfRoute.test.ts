@@ -19,6 +19,7 @@ describe('agent route scopes', () => {
       ['GET', '/api/pairing/agents'], ['POST', '/api/pairing/agents/r1/approve'], ['PUT', '/api/pairing/requests/r1/scopes'],
       ['POST', '/api/pairing/tags'], ['DELETE', '/api/pairing/tags/tag%3Aai'], ['GET', '/api/chats/../approvals'],
       ['PUT', '/api/settings'], ['POST', '/api/login'], ['DELETE', '/api/pairing/agents/n1'], ['GET', '/api/agent-mcp'],
+      ['GET', '/api/routines'], ['DELETE', '/api/routines/r1'], ['PUT', '/api/routines/time-zone'], ['POST', '/api/routines/r1/run'],
     ] as const) expect(scopeOfRoute(method, url), `${method} ${url}`).toBeNull();
   });
 });

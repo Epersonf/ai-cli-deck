@@ -104,10 +104,11 @@ export function liveServices(deps: {
 }
 
 /** Tells the Android app when work is running so it can sleep otherwise (see WakeSignal). */
-export function startWakeSignal(bus: EventBus, tasks: TaskService): void {
+export function startWakeSignal(bus: EventBus, tasks: TaskService, routinesExist: () => boolean = () => false): void {
   new WakeSignal({
     bus,
     tasksRunning: () => tasks.board.list().some((t) => t.status === 'running' && t.kind === 'process'),
+    routinesExist,
     emit: (line) => console.log(line),
   }).start();
 }

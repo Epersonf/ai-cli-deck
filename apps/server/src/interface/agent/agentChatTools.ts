@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Existing chat orchestration stays in this module. */
 import {
   AGENT_EFFORTS,
   AGENT_MODES,
@@ -9,6 +10,7 @@ import {
 import { invalid, notFound } from '../../domain/errors.js';
 import { toConfigPatch, type ChatParams } from '../../application/chatParams.js';
 import type { Container } from '../container.js';
+import { agentRoutineTools } from './agentRoutineTools.js';
 
 const DEPTH = 'agentChatDepth';
 const ROOT = 'agentChatRoot';
@@ -34,6 +36,7 @@ export function agentChatTools(
   originName?: string,
   catalog: Container['catalog'] = { refresh: async () => undefined, current: () => null, choices: () => [] } as never,
   models: Container['models'] = { defaultOf: () => null } as never,
+  routines?: Container['routines'],
 ) {
   const profile = (id: string) => {
     const found = providers.get(id);
@@ -64,6 +67,7 @@ export function agentChatTools(
     });
 
   return {
+    ...agentRoutineTools(routines, verify().id),
     listProfiles: () => providers.list().map(({ id, label }) => ({ id, label })),
     profileUsage: (profileId = verify().provider, refresh = false) => {
       profile(profileId);

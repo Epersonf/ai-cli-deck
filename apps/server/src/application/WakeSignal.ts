@@ -7,6 +7,8 @@ export interface WakeDeps {
   bus: EventBus;
   /** True while a background command (a task) is running. */
   tasksRunning(): boolean;
+  /** True while any saved routine needs the Android process awake for its next tick. */
+  routinesExist(): boolean;
   emit(line: string): void;
   /** How often running tasks are re-checked while the deck is idle. */
   pollMs?: number;
@@ -36,7 +38,7 @@ export class WakeSignal {
   }
 
   active(): boolean {
-    return this.busy.size > 0 || this.deps.tasksRunning();
+    return this.busy.size > 0 || this.deps.tasksRunning() || this.deps.routinesExist();
   }
 
   private update(): void {

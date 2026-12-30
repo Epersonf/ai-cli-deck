@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Existing application host stays in one composition module. */
 import { useAndroidBack } from './features/layout/useAndroidBack';
 import { useCallback, useEffect, useState } from 'react';
 import type { PublicConfig } from '@deck/shared';
@@ -33,6 +34,8 @@ import { useBackgroundPolling } from './useBackgroundPolling';
 import { useChatNotifications } from './features/chat/useChatNotifications';
 import { DesktopUpdateDialog } from './features/update/DesktopUpdateDialog';
 import { SecretRequestDialog } from './features/secrets/SecretRequestDialog';
+import { RoutinesHost } from './features/routines/RoutinesHost';
+import { routineApi } from './shared/api/routineApi';
 
 type Dialog = 'new' | 'settings' | 'switcher' | 'profile' | null;
 
@@ -53,6 +56,7 @@ export function App() {
   const closeSwitcher = (): void => (desktopShell ? setSidebarOpen(false) : setDialog(null));
 
   const reload = useCallback(() => {
+    void routineApi.setTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone).catch(() => undefined);
     api
       .config()
       .then((c) => (setConfig(c), setLocked(false)))
@@ -184,6 +188,7 @@ export function App() {
       <SecretRequestDialog />
       <ForkHost />
       <SubscriptionsHost />
+      <RoutinesHost />
       <SignInHost />
       <ToastHost />
       <MemoryHost onSettings={() => setDialog('settings')} />

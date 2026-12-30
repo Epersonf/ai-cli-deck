@@ -1,7 +1,9 @@
+/* eslint-disable max-lines -- Existing paired-agent MCP integration suite stays together. */
 import { describe, expect, it } from 'vitest';
 import { connect } from './connectAgent.js';
 import type { AgentScope } from '../../../../domain/agents/AgentScope.js';
 import { text } from './toolText.js';
+import { createRoutineKit } from '../../../../testing/routineKit.js';
 
 describe('MCP tools of a paired agent', () => {
   it.each([
@@ -18,6 +20,14 @@ describe('MCP tools of a paired agent', () => {
     const { names } = await connect(['full']);
     const scoped = await (await connect(['read', 'files', 'send', 'create'])).names();
     expect([...(await names())].sort()).toEqual([...scoped, 'add_mcp_server'].sort());
+  });
+
+  it('offers routine controls only to paired agents with full access', async () => {
+    const routines = createRoutineKit().service;
+    const full = await (await connect(['full'], 'plan', undefined, undefined, routines)).names();
+    const read = await (await connect(['read'], 'plan', undefined, undefined, routines)).names();
+    expect(full).toEqual(expect.arrayContaining(['create_routine', 'list_routines', 'delete_routine', 'run_routine']));
+    expect(read).not.toContain('create_routine');
   });
 
   it('never offers secrets, phone, memory, approvals, deleting or changing the permission mode', async () => {

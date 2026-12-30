@@ -15,6 +15,7 @@ import { pageItems } from './pagination.js';
 import { run, runAsync } from './mcpResult.js';
 import type { ThermalExecutionGate } from '../../application/ThermalExecutionGate.js';
 import { registerOverloadTools } from './overloadTools.js';
+import { registerRoutineTools } from './routineTools.js';
 
 /** One MCP server per request, bound to the calling session. No tool runs git or writes files. */
 export function buildMcpServer(
@@ -106,6 +107,8 @@ export function buildMcpServer(
   registerMemoryTool(server, tools);
   registerLuaPluginTools(server, tools);
   registerChatTools(server, tools, compact);
+  if (tools.createRoutine && tools.listRoutines && tools.deleteRoutine && tools.runRoutine)
+    registerRoutineTools(server, { createRoutine: tools.createRoutine, listRoutines: tools.listRoutines, deleteRoutine: tools.deleteRoutine, runRoutine: tools.runRoutine });
   if (overload) registerOverloadTools(server, overload.gate, overload.chatId);
   const storageUsage = tools.storageUsage;
   if (storageUsage)

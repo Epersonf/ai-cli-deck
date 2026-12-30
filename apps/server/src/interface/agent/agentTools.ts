@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Existing session tool factory stays in this module. */
 import type { McpServer } from '@deck/shared';
 import { McpAdditions } from '../../application/McpAdditions.js';
 import { mcpRequestedByUser } from '../../application/mcpRequestedByUser.js';
@@ -39,7 +40,7 @@ export function createAgentTools(deps: AgentDeps, sessionId: string, originName?
     memory: agentMemory(deps.memoryAccess, sessionId),
     ...agentSkillTools(deps.agentTools, self),
     ...agentPluginTools(deps.luaPlugins, self),
-    ...agentChatTools(deps.sessions, deps.providers, self, originName, deps.catalog, deps.models),
+    ...agentChatTools(deps.sessions, deps.providers, self, originName, deps.catalog, deps.models, deps.routines),
     ...agentMetaTools(deps, sessionId, self),
     ...agentSecretTools(deps, sessionId),
 

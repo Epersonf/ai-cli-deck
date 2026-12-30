@@ -7,8 +7,9 @@ import { agentMcpServer } from './agentMcpServer.js';
 import { fakeDeck } from './fakeDeck.js';
 
 /** Connects an MCP client to the server of an agent approved for these scopes, over a deck whose chats run in this mode. */
-export async function connect(scopes: AgentScope[], mode = 'plan', integration?: Container['integration'], subscriptions?: Container['subscriptions']) {
+export async function connect(scopes: AgentScope[], mode = 'plan', integration?: Container['integration'], subscriptions?: Container['subscriptions'], routines?: Container['routines']) {
   const { deck, spies } = fakeDeck(mode, integration, subscriptions);
+  if (routines) deck.routines = routines;
   const grant: AgentGrant = { node: { id: 'n1', name: 'duet', ip: '100.64.0.9' }, name: 'Duet', scopes, approvedAt: 'x' };
   const server = agentMcpServer(deck, grant, () => ['/work']);
   const [near, far] = InMemoryTransport.createLinkedPair();
