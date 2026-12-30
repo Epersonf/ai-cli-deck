@@ -41,15 +41,10 @@ describe('agent tools', () => {
     expect(deps.approvals.list('pending')).toHaveLength(1);
   });
 
-  it('refuses a proposal when worktrees are disabled for the session', async () => {
-    const { deps, b } = await setup();
-    expect(() => createAgentTools(deps, b.id).proposeWorktree('why')).toThrow('disabled');
-  });
-
   it('does not leak other sessions requests', async () => {
     const { deps, tools, a } = await setup();
     const { requestId } = tools.proposeWorktree('x');
-    const other = await deps.sessions.create(agentBody('/other', true));
+    const other = await deps.sessions.create(agentBody('/other'));
     expect(() => createAgentTools(deps, other.id).requestStatus(requestId)).toThrow('not found');
     expect(a.id).not.toBe(other.id);
   });

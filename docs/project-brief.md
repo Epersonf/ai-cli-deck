@@ -104,7 +104,7 @@ Expose an HTTP MCP endpoint per session: `http://127.0.0.1:<serverPort>/mcp/<ses
 
 ### Worktree flow
 
-- Worktrees are OFF by default, enabled per session when creating it.
+- Sessions always allow agents to request worktrees; users approve each request before creation.
 - When two sessions share the same cwd, show a visible warning badge in the UI.
 - An agent may only PROPOSE a worktree via `propose_worktree`. The UI shows the request with the reason and Approve and Reject buttons. Only after the user approves does the backend run `git worktree add` (new branch `deck/<sessionId>`, new sibling directory). Then the session cwd is updated and the agent is told the new path through the request status.
 - The approval rule is enforced server side in the application layer (`ApprovalService`), covered by tests: no code path creates a worktree without an approved request.

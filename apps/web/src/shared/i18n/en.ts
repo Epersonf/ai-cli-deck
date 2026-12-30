@@ -82,7 +82,6 @@ export const en = {
   'newSession.cli': 'Profile',
   'newSession.folder': 'Folder',
   'newSession.start': 'Start',
-  'newSession.worktree': 'Allow the agent to request a git worktree',
   'newSession.profilesUnavailable': 'Profiles are still loading. Try again in a moment.',
   'newSession.retryProfiles': 'Retry loading profiles',
   'provider.notInstalledSuffix': ' — not installed',

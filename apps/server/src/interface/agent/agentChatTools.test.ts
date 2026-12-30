@@ -99,7 +99,7 @@ describe('agent chat tools', () => {
   it('rejects self-messaging and reads chats across available profiles', async () => {
     const { tools, h, a } = await setupAgents();
     const other = await h.sessions.create({
-      ...{ provider: 'codex', cwd: '/work', useWorktree: false, chatId: null },
+      ...{ provider: 'codex', cwd: '/work', chatId: null },
     });
     await expect(tools.sendToChat(a.id, 'loop')).rejects.toThrow('cannot message itself');
     await expect(tools.readChat(other.id)).resolves.toMatchObject({ profile: 'Codex' });

@@ -1,7 +1,7 @@
 import type { ApprovalDecision, ApprovalRequest, McpServer, MemoryRequest, Session } from '@deck/shared';
 import { describeMcpServer } from './McpServers.js';
 import { existingDir } from './cwd.js';
-import { conflict, forbidden, notFound } from '../domain/errors.js';
+import { conflict, notFound } from '../domain/errors.js';
 import type { EventBus } from '../domain/events.js';
 import type { SystemPort, WorktreePort } from '../domain/ports.js';
 
@@ -61,7 +61,6 @@ export class ApprovalService {
   propose(sessionId: string, reason: string): ApprovalRequest {
     const session = this.deps.sessions.get(sessionId);
     if (!session) throw notFound(`Session ${sessionId}`);
-    if (!session.worktree.enabled) throw forbidden('Worktrees are disabled for this session');
     if (session.worktree.path !== null) throw conflict('Session already has a worktree');
     const pending = this.list('pending').find(
       (r) => r.sessionId === sessionId && r.kind === 'worktree',

@@ -82,7 +82,6 @@ export const zh: Messages = {
   'newSession.cli': '配置文件',
   'newSession.folder': '文件夹',
   'newSession.start': '开始',
-  'newSession.worktree': '允许智能体申请 git worktree',
   'newSession.profilesUnavailable': '配置档仍在加载，请稍后重试。',
   'newSession.retryProfiles': '重新加载配置档',
   'provider.notInstalledSuffix': ' — 未安装',

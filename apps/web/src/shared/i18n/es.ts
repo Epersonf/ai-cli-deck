@@ -86,7 +86,6 @@ export const es: Messages = {
   'newSession.cli': 'Perfil',
   'newSession.folder': 'Carpeta',
   'newSession.start': 'Iniciar',
-  'newSession.worktree': 'Permitir que el agente pida un git worktree',
   'newSession.profilesUnavailable':
     'Los perfiles siguen cargando. Vuelve a intentarlo en un momento.',
   'newSession.retryProfiles': 'Volver a cargar perfiles',

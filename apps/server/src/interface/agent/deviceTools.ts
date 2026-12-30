@@ -59,7 +59,7 @@ export function createDeviceTools(deps: DeviceDeps, origin?: Omit<ChatMessageOri
 
     /** Starts a chat session there with a profile's agent. */
     open: async (name: string, profile: string, cwd?: string) => {
-      const body = { provider: profile, cwd: cwd ?? '~', useWorktree: false };
+      const body = { provider: profile, cwd: cwd ?? '~' };
       const session = await call<Session>(name, 'POST', '/api/sessions', body);
       return { terminal: session.id, profile: session.provider, cwd: session.cwd };
     },

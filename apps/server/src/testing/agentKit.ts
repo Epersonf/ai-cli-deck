@@ -23,9 +23,9 @@ export async function setupAgents() {
     bus: h.bus,
     memory: { apply: (r) => applyMemoryRequest(h.memory, r) },
   });
-  const a = await h.sessions.create(agentBody('/work', true));
-  const b = await h.sessions.create(agentBody('/work', false));
-  const c = await h.sessions.create(agentBody('/other', false));
+  const a = await h.sessions.create(agentBody('/work'));
+  const b = await h.sessions.create(agentBody('/work'));
+  const c = await h.sessions.create(agentBody('/other'));
   const deps = {
     sessions: h.sessions,
     providers: h.providers,

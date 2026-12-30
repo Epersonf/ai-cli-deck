@@ -60,7 +60,7 @@ export class ChatOrchestration {
     if (instructions.trim() === '') throw invalid('Instructions are empty');
     this.created.set(callerId, made + 1);
     const session = await sessions.create(
-      { provider: me.provider, cwd: cwd ?? me.cwd, useWorktree: false, chatId: null },
+      { provider: me.provider, cwd: cwd ?? me.cwd, chatId: null },
       { meta: { [CHAT_META.depth]: String(depth + 1) }, ...(asChild && { treeParentId: callerId }) },
     );
     const origin = this.origin(callerId);

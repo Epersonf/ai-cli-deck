@@ -40,7 +40,7 @@ export function registerCreateTool(server: McpServer, ctx: AgentMcpContext): voi
     const target = deck.resolveCwd(cwd);
     if (!full && !folderAllowed(ctx.folders(), target)) throw forbidden('Agents may only create chats in the allowed folders');
     const chat = await deck.sessions.create(
-      { provider: profile, cwd: target, useWorktree: false, chatId: null, parentId: null },
+      { provider: profile, cwd: target, chatId: null, parentId: null },
       model ? { meta: { [CHAT_META.model]: model } } : {},
     );
     deck.sessions.configure(chat.id, { mode: mode ?? agentChatMode(provider), ...(model !== undefined && { model }), ...(effort !== undefined && { effort }) });

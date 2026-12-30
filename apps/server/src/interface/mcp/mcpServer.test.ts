@@ -23,7 +23,7 @@ import { ThermalExecutionGate } from '../../application/ThermalExecutionGate.js'
 
 async function connect(graphify = false) {
   const h = createHarness();
-  const session = await h.sessions.create(agentBody('/work', true));
+  const session = await h.sessions.create(agentBody('/work'));
   const approvals = new ApprovalService({
     sessions: h.sessions,
     worktrees: { add: () => Promise.reject(new Error('git must not run')) },

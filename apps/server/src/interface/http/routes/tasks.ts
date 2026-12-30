@@ -44,7 +44,6 @@ async function tasksTerminal(c: Container): Promise<Session> {
   const created = await c.sessions.create({
     provider: 'claude',
     cwd: '~',
-    useWorktree: false,
     chatId: null,
   });
   return c.sessions.rename(created.id, TASKS_TERMINAL);
