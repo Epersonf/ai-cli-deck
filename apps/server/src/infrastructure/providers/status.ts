@@ -4,6 +4,7 @@ import { homedir } from 'node:os';
 import { posix, win32 } from 'node:path';
 import type { ProviderInfo, SetupSpec } from '@deck/shared';
 import { pathKey } from '../config/platform.js';
+import { AsyncTtlCache } from './AsyncTtlCache.js';
 
 type Env = Readonly<Record<string, string | undefined>>;
 export type ProviderStatusInfo = Pick<ProviderInfo, 'status' | 'hint' | 'canInstall' | 'setupId'>;
@@ -53,6 +54,7 @@ export async function findExecutable(name: string, deps: StatusDeps): Promise<bo
   return false;
 }
 
+const BINARY_TTL_MS = 30_000;
 const READY: ProviderStatusInfo = { status: 'ready', hint: null, canInstall: false, setupId: null };
 
 /** Tells the UI whether an agent can run: Claude Code ships inside the SDK, Codex must be in PATH. */
@@ -79,7 +81,12 @@ export class ProviderStatusResolver {
     this.plugins.delete(id);
   }
 
-  async resolve(id: string): Promise<ProviderStatusInfo> {
+  /** Looking through PATH costs hundreds of disk calls: remember each binary for a short while. */
+  private readonly found = new AsyncTtlCache<boolean>(BINARY_TTL_MS);
+
+  /** `fresh` forgets what was remembered, e.g. right after an install. */
+  async resolve(id: string, options: { fresh?: boolean } = {}): Promise<ProviderStatusInfo> {
+    if (options.fresh) this.found.clear();
     const plugin = this.plugins.get(id);
     if (plugin)
       return (await plugin.installed())
@@ -93,7 +100,7 @@ export class ProviderStatusResolver {
     const spec = this.specs.find((s) => s.id === (this.aliases.get(id) ?? id));
     if (!spec) return READY;
     if (spec.id === 'claude' && this.deps.sdkBinary()) return READY;
-    if (await findExecutable(spec.binary, this.deps)) return READY;
+    if (await this.found.get(spec.binary, () => findExecutable(spec.binary, this.deps))) return READY;
     return {
       status: 'missing',
       hint: `${spec.binary} is not installed`,

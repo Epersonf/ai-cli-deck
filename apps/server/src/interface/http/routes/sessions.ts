@@ -12,6 +12,7 @@ import { removeProfile } from '../../../application/removeProfile.js';
 import { forbidden, notFound } from '../../../domain/errors.js';
 import type { Container } from '../../container.js';
 import { parseWith } from '../errors.js';
+import { listProviders } from './listProviders.js';
 import { phoneRoutes } from './phoneRoutes.js';
 
 const IdParams = z.object({ id: z.string().min(1) });
@@ -28,25 +29,7 @@ export function sessionRoutes(app: FastifyInstance, c: Container): void {
 
   app.get('/api/providers', async (_request, reply) => {
     reply.header('cache-control', 'no-store');
-    return Promise.all(
-      c.providers.list().map(async (provider) => ({
-        id: provider.id,
-        label: provider.label,
-        profile: c.profiles.has(provider.id),
-        remoteControl: c.remoteControl.info(provider.id),
-        agent: provider.agent,
-        keyState: provider.keyState?.() ?? 'none',
-        signIn: provider.signIn ?? 'account',
-        ...(provider.authentication
-          ? {
-              authMethods: provider.authentication.methods.filter(
-                (method) => method.flow !== 'key' || c.profiles.has(provider.id),
-              ),
-            }
-          : {}),
-        ...(await c.providerStatus(provider.id)),
-      })),
-    );
+    return listProviders(c);
   });
 
   app.get('/api/sessions', () => c.sessions.list());

@@ -122,7 +122,8 @@ export interface Container {
   providers: ProviderRegistry;
   bus: EventBus;
   publicConfig: PublicConfig;
-  providerStatus(id: string): Promise<ProviderStatusInfo>;
+  /** `fresh` skips what was remembered about installed CLIs (right after an install). */
+  providerStatus(id: string, options?: { fresh?: boolean }): Promise<ProviderStatusInfo>;
   profiles: ProfileService;
   templates: TemplateService;
   providerPlugins?: ProviderPlugins;

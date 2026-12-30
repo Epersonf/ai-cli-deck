@@ -14,8 +14,8 @@ export function installRoutes(app: FastifyInstance, c: Container): void {
   app.post('/api/providers/:id/install', async (request) => {
     const { id } = parseWith(IdParams, request.params);
     const plugin = c.providers.get(id)?.setup;
-    if (plugin) return { ...(await plugin.install()), status: await c.providerStatus(id) };
-    const status = await c.providerStatus(id);
+    if (plugin) return { ...(await plugin.install()), status: await c.providerStatus(id, { fresh: true }) };
+    const status = await c.providerStatus(id, { fresh: true });
     const spec = setupSpecFor(status.setupId ?? id);
     if (!spec?.install) throw notFound(`Installer for ${id}`);
     const [command = 'npm', ...args] = spec.install;
@@ -29,6 +29,6 @@ export function installRoutes(app: FastifyInstance, c: Container): void {
           resolve({ ok: error === null, output: `${stdout}${stderr}`.slice(-4000) }),
       );
     });
-    return { ...output, status: await c.providerStatus(id) };
+    return { ...output, status: await c.providerStatus(id, { fresh: true }) };
   });
 }

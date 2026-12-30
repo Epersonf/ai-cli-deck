@@ -74,7 +74,7 @@ export function FilesPanel({ sessionId, visible }: Props) {
       </div>
       {gitOpen ? (
         <ChangesPanel sessionId={sessionId} visible={visible} onClose={() => setGitOpen(false)} />
-      ) : (
+      ) : visible ? (
         <>
           <FileTree
             key={active.id}
@@ -96,7 +96,7 @@ export function FilesPanel({ sessionId, visible }: Props) {
             <p className="empty viewer-placeholder">{t('files.pick')}</p>
           )}
         </>
-      )}
+      ) : null}
     </section>
   );
 }

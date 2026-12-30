@@ -260,7 +260,7 @@ export async function startServer(): Promise<FastifyInstance> {
     secretEnv: new SecretEnvWriter(),
     providers,
     bus,
-    providerStatus: (id) => statusResolver.resolve(id),
+    providerStatus: (id, options) => statusResolver.resolve(id, options),
     ...profileWiring,
     remoteControl,
     tasks,

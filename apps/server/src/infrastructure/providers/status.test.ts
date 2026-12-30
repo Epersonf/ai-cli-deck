@@ -1,5 +1,5 @@
 import { SETUP_SPECS } from '@deck/shared';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ProviderStatusResolver, findExecutable, type StatusDeps } from './status.js';
 
 function deps(
@@ -72,6 +72,28 @@ describe('ProviderStatusResolver', () => {
 
   it('trusts anything it has no installer for', async () => {
     expect((await resolver(deps([])).resolve('whatever')).status).toBe('ready');
+  });
+
+  it('searches PATH once for profiles that share a CLI', async () => {
+    const base = deps([]);
+    const exists = vi.fn(base.exists);
+    const r = resolver({ ...base, exists });
+    r.alias('a', 'codex');
+    r.alias('b', 'codex');
+    await Promise.all([r.resolve('a'), r.resolve('b'), r.resolve('codex')]);
+    const first = exists.mock.calls.length;
+    await r.resolve('a');
+    expect(exists.mock.calls.length).toBe(first);
+    expect(first).toBe(2); // two PATH entries, searched once
+  });
+
+  it('sees a CLI that was installed after a fresh lookup is asked for', async () => {
+    const present = new Set<string>();
+    const r = resolver({ ...deps([]), exists: (p) => Promise.resolve(present.has(p)) });
+    expect((await r.resolve('codex')).status).toBe('missing');
+    present.add('/usr/bin/codex');
+    expect((await r.resolve('codex')).status).toBe('missing');
+    expect((await r.resolve('codex', { fresh: true })).status).toBe('ready');
   });
 
   it('checks the official agy binary for Antigravity profiles without offering npm installation', async () => {

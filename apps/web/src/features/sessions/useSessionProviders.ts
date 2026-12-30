@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { api } from '../../shared/api/endpoints';
 import { choices, pickDefault } from './profileChoices';
 import { useProfiles } from './profilesStore';
 import { useSessions } from './sessionsStore';
-import { loadProviders } from './loadProviders';
 
 const activeProvider = (): string => {
   const { sessions, activeId } = useSessions.getState();
@@ -19,12 +17,9 @@ export function useSessionProviders(profileId: string | null) {
   const refreshProviders = useCallback(async (): Promise<void> => {
     const version = ++requestVersion.current;
     try {
-      const list = await loadProviders(
-        () => api.providers(),
-        (milliseconds) => new Promise((resolve) => window.setTimeout(resolve, milliseconds)),
-      );
+      await useProfiles.getState().refresh();
       if (version !== requestVersion.current) return;
-      useProfiles.setState({ providers: list });
+      const list = useProfiles.getState().providers;
       setProviders(list);
       setProvider((current) =>
         list.some((item) => item.id === current && choices([item], profileId).length > 0)
