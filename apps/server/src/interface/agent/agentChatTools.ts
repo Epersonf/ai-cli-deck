@@ -91,7 +91,6 @@ export function agentChatTools(
       const body: CreateSessionBody = {
         provider: targetProfile.id,
         cwd: cwd ?? source.cwd,
-        useWorktree: false,
         chatId: null,
         parentId: sameProfile ? source.id : null,
       };

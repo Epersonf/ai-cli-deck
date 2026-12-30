@@ -117,9 +117,8 @@ export function createHarness(options: HarnessOptions = {}) {
 }
 
 /** The body of a new session with the built-in Claude provider. */
-export const agentBody = (cwd = '/work', useWorktree = false) => ({
+export const agentBody = (cwd = '/work') => ({
   provider: 'claude',
   cwd,
-  useWorktree,
   chatId: null,
 });

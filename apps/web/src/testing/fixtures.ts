@@ -7,7 +7,7 @@ export const makeSession = (id: string, cwd: string, provider = 'claude'): Sessi
   status: 'idle',
   createdAt: `2026-01-0${id.slice(1)}T00:00:00Z`,
   lastMessageAt: null,
-  worktree: { enabled: false, path: null, branch: null },
+  worktree: { enabled: true, path: null, branch: null },
   sharedCwdWith: [],
   name: null,
   parentId: null,

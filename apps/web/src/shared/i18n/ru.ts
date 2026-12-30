@@ -86,7 +86,6 @@ export const ru: Messages = {
   'newSession.cli': 'Профиль',
   'newSession.folder': 'Папка',
   'newSession.start': 'Запустить',
-  'newSession.worktree': 'Разрешить агенту запрашивать git worktree',
   'newSession.profilesUnavailable': 'Профили ещё загружаются. Повторите попытку чуть позже.',
   'newSession.retryProfiles': 'Загрузить профили повторно',
   'provider.notInstalledSuffix': ' — не установлен',

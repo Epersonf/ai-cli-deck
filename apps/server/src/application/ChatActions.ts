@@ -38,7 +38,6 @@ const newBody = (
 ): CreateSessionBody => ({
   provider,
   cwd,
-  useWorktree: false,
   chatId: null,
   parentId,
 });

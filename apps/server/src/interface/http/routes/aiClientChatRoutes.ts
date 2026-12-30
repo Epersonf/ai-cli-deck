@@ -53,7 +53,6 @@ export function aiClientChatRoutes(app: FastifyInstance, c: Container): void {
     const session = await c.sessions.create({
       provider: providerId,
       cwd: c.resolveCwd(body.cwd),
-      useWorktree: false,
       chatId: null,
       parentId: null,
     }, body.model ? { meta: { [CHAT_META.model]: body.model } } : {});

@@ -25,7 +25,7 @@ import { createRoutineKit } from '../../testing/routineKit.js';
 
 async function connect(graphify = false, routinesEnabled = false, provider: 'claude' | 'codex' = 'claude') {
   const h = createHarness();
-  const session = await h.sessions.create({ ...agentBody('/work', true), provider });
+  const session = await h.sessions.create({ ...agentBody('/work'), provider });
   const routineKit = routinesEnabled ? createRoutineKit([session.id]) : null;
   const approvals = new ApprovalService({
     sessions: h.sessions,

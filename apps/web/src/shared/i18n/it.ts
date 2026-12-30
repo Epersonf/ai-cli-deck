@@ -86,7 +86,6 @@ export const it: Messages = {
   'newSession.cli': 'Profilo',
   'newSession.folder': 'Cartella',
   'newSession.start': 'Avvia',
-  'newSession.worktree': 'Consenti all’agente di richiedere un git worktree',
   'newSession.profilesUnavailable': 'I profili si stanno ancora caricando. Riprova tra poco.',
   'newSession.retryProfiles': 'Ricarica i profili',
   'provider.notInstalledSuffix': ' — non installato',

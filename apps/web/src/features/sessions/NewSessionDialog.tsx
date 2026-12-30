@@ -22,7 +22,6 @@ export function NewSessionDialog({ defaultCwd, profileId, onProfile, onClose }: 
   const { providers, provider, setProvider, error: providerError, refreshProviders } =
     useSessionProviders(profileId);
   const [cwd, setCwd] = useState(() => loadRecent()[0] ?? defaultCwd ?? '');
-  const [useWorktree, setUseWorktree] = useState(false);
   const [busy, setBusy] = useState(false);
   const [picking, setPicking] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -46,7 +45,6 @@ export function NewSessionDialog({ defaultCwd, profileId, onProfile, onClose }: 
       const session = await api.createSession({
         provider,
         cwd: cwd.trim(),
-        useWorktree,
         chatId: null,
       });
       rememberFolder(session.cwd);
@@ -99,14 +97,6 @@ export function NewSessionDialog({ defaultCwd, profileId, onProfile, onClose }: 
             </button>
           </div>
         </div>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={useWorktree}
-            onChange={(e) => setUseWorktree(e.target.checked)}
-          />
-          {t('newSession.worktree')}
-        </label>
         {providerError !== null && <p className="notice error">{providerError}</p>}
         {formError !== null && <p className="notice error">{formError}</p>}
         <div className="dialog-actions">

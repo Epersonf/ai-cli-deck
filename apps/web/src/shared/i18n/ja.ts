@@ -85,7 +85,6 @@ export const ja: Messages = {
   'newSession.cli': 'プロファイル',
   'newSession.folder': 'フォルダー',
   'newSession.start': '開始',
-  'newSession.worktree': 'エージェントによる git worktree の要求を許可する',
   'newSession.profilesUnavailable': 'プロフィールを読み込み中です。少し待って再試行してください。',
   'newSession.retryProfiles': 'プロフィールを再読み込み',
   'provider.notInstalledSuffix': ' — 未インストール',

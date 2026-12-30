@@ -12,7 +12,7 @@ const session = (id: string): Session => ({
   status: 'idle',
   createdAt: '2026-01-01T00:00:00.000Z',
   lastMessageAt: null,
-  worktree: { enabled: false, path: null, branch: null },
+  worktree: { enabled: true, path: null, branch: null },
   sharedCwdWith: [],
   name: null,
   parentId: null,

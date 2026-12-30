@@ -97,7 +97,7 @@ An agent sees only the titles of another profile's notes, never their bodies.
 | GET             | `/config`, `/providers`                         | public config, available CLIs                                                                          |
 | PUT             | `/providers/:id/default-model`                  | `{model: string                                                                                        | null}` -> 204: the model chats without their own pick use (null: the agent's default) |
 | POST            | `/sessions/:id/notify-idle`                     | kept for old clients: answers 204 and does nothing (every finished answer notifies)                    |
-| GET/POST        | `/sessions`                                     | list / create (`{provider, cwd, useWorktree, chatId?}`)                                                |
+| GET/POST        | `/sessions`                                     | list / create (`{provider, cwd, chatId?}`; new sessions allow worktree requests)                       |
 | DELETE          | `/sessions/:id`                                 | stop and remove                                                                                        |
 | GET             | `/sessions/:id/tree?path=&hidden=&ignored=`     | folder listing; `hidden` adds dotfiles, `ignored` adds git-ignored entries                             |
 | GET             | `/sessions/:id/file?path=`                      | text content (512 KiB cap)                                                                             |
