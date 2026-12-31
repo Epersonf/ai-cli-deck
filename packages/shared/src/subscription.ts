@@ -6,6 +6,7 @@ export const CHAT_EVENTS = [
   'onFinish',
   'onError',
   'onPermissionRequest',
+  'onStop',
   'onCreate',
   'onRename',
   'onArchive',
@@ -15,7 +16,7 @@ export const CHAT_EVENTS = [
 export const ChatEventNameSchema = z.enum(CHAT_EVENTS);
 export type ChatEventName = z.infer<typeof ChatEventNameSchema>;
 
-export const SUBSCRIPTION_LIMITS = { total: 100, url: 2000, script: 4000, headers: 10, perMinute: 30, scriptSeconds: 60 } as const;
+export const SUBSCRIPTION_LIMITS = { total: 100, url: 2000, script: 4000, headers: 10, perMinute: 30, observersPerEvent: 4, scriptSeconds: 60 } as const;
 
 const fields = {
   event: ChatEventNameSchema,
@@ -24,6 +25,8 @@ const fields = {
   url: z.string().min(1).max(SUBSCRIPTION_LIMITS.url).optional(),
   headers: z.record(z.string().regex(/^[A-Za-z0-9-]{1,64}$/), z.string().max(2000)).optional(),
   script: z.string().min(1).max(SUBSCRIPTION_LIMITS.script).optional(),
+  /** The chat that receives events from `chatId`. */
+  observerChatId: z.string().min(1).max(200).optional(),
 };
 export const SubscriptionFieldsSchema = z.object({ ...fields, name: z.string().trim().min(1).max(40).optional() });
 export type SubscriptionFields = z.infer<typeof SubscriptionFieldsSchema>;
@@ -32,7 +35,8 @@ export const SubscriptionViewSchema = z.object({
   id: z.string(),
   event: ChatEventNameSchema,
   chatId: z.string().nullable(),
-  kind: z.enum(['url', 'script']),
+  kind: z.enum(['url', 'script', 'chat']),
+  observerChatId: z.string().nullable().default(null),
   /** The address without its query, or the command. */
   target: z.string(),
   /** Header values are never given back. */
@@ -42,6 +46,8 @@ export const SubscriptionViewSchema = z.object({
   lastDelivery: z.object({ at: z.string(), error: z.string().nullable() }).nullable(),
 });
 export type SubscriptionView = z.infer<typeof SubscriptionViewSchema>;
+
+export const CHAT_OBSERVER_GUIDE = `Chat observers: use subscribe_chat with event, subjectChatId, and observerChatId to deliver event messages from one Deck chat to another. The server sends a message only when the event happens; if the observer is answering, its message waits in the normal chat queue. Subscriptions persist across server restarts. A chat cannot observe itself, and links must remain acyclic. Duplicate links are rejected; each subject event allows at most ${SUBSCRIPTION_LIMITS.observersPerEvent} observers, and each observer receives at most ${SUBSCRIPTION_LIMITS.perMinute} notices per minute. Events include onFinish, onError, onPermissionRequest, onStop, onArchive, and onDelete.`;
 
 /** How to listen to events; the MCP server and the integration prompt both carry it. */
 export const SUBSCRIPTION_GUIDE = `Subscriptions: instead of only polling, subscribe to chat events. Events: ${CHAT_EVENTS.join(', ')}. Each subscription takes one event, an optional chatId (omitted: every chat) and either url or script; several subscriptions may listen to the same event.

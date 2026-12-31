@@ -58,6 +58,17 @@ afterEach(async () => {
 });
 
 describe('integration chats through the normal chat routes', () => {
+  it('manages chat observer subscriptions through the existing authenticated subscription routes', async () => {
+    const server = await app();
+    const created = await server.inject({ method: 'POST', url: '/api/subscriptions', payload: { event: 'onFinish', chatId: 'c1', observerChatId: 'c2' } });
+    expect(created.statusCode).toBe(201);
+    expect(created.json()).toMatchObject({ event: 'onFinish', kind: 'chat', chatId: 'c1', observerChatId: 'c2' });
+    expect((await server.inject('/api/subscriptions')).json()).toMatchObject({ subscriptions: [{ kind: 'chat', chatId: 'c1', observerChatId: 'c2' }] });
+    expect((await server.inject({ method: 'DELETE', url: `/api/subscriptions/${created.json<{ id: string }>().id}` })).statusCode).toBe(204);
+    const scoped = await server.inject({ method: 'POST', url: '/api/subscriptions', headers: paired, payload: { event: 'onFinish', chatId: 'c1', observerChatId: 'c2' } });
+    expect(scoped.statusCode).toBe(403);
+  }, 15_000);
+
   it('lets a paired agent and a token client talk, naming the paired one by its grant', async () => {
     const server = await app();
     const created = await server.inject({ method: 'POST', url: '/api/chats', headers: paired, payload: { agent: 'integration', title: 'Muse and Duet' } });

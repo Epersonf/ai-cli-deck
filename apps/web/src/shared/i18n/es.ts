@@ -738,6 +738,7 @@ export const es: Messages = {
   'subscriptions.empty': 'Aún no hay suscripciones.',
   'subscriptions.event': 'Evento',
   'subscriptions.chat': 'Chat',
+  'subscriptions.observerRelation': 'El observador recibe del chat observado',
   'subscriptions.allChats': 'Todos los chats',
   'subscriptions.action': 'Acción',
   'subscriptions.script': 'Script',

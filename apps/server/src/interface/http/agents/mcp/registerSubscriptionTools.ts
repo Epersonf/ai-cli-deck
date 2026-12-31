@@ -32,4 +32,27 @@ export function registerSubscriptionTools(server: McpServer, ctx: AgentMcpContex
     await subscriptions.remove(actor, id);
     return { removed: id };
   })));
+  server.registerTool('subscribe_chat', {
+    description: 'Subscribe observerChatId to one event from subjectChatId. The observer receives an event message and queues it while answering.',
+    inputSchema: {
+      event: fields.event.describe('The event in the subject chat'),
+      subjectChatId: z.string().min(1).max(200).describe('The chat whose event is observed'),
+      observerChatId: z.string().min(1).max(200).describe('The chat that receives event messages'),
+    },
+  }, audited(ctx, 'subscribe_chat', ({ event, subjectChatId, observerChatId }) =>
+    runAsync(() => subscriptions.add(actor, { event, chatId: subjectChatId, observerChatId }))));
+  server.registerTool('list_chat_subscriptions', {
+    description: 'List your chat observer subscriptions. Optionally limit the list to one observer chat.',
+    inputSchema: { observerChatId: z.string().min(1).max(200).optional() },
+  }, audited(ctx, 'list_chat_subscriptions', ({ observerChatId }) => run(() => subscriptions.list(actor).filter((item) =>
+    item.kind === 'chat' && (observerChatId === undefined || item.observerChatId === observerChatId)))));
+  server.registerTool('unsubscribe_chat', {
+    description: 'Remove one of your chat observer subscriptions.',
+    inputSchema: { id: z.string().min(1).max(128).describe('Subscription ID, from list_chat_subscriptions') },
+  }, audited(ctx, 'unsubscribe_chat', ({ id }) => runAsync(async () => {
+    const subscription = subscriptions.list(actor).find((item) => item.id === id && item.kind === 'chat');
+    if (!subscription) return { removed: false };
+    await subscriptions.remove(actor, id);
+    return { removed: true, id };
+  })));
 }

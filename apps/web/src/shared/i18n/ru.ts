@@ -727,6 +727,7 @@ export const ru: Messages = {
   'subscriptions.empty': 'Подписок пока нет.',
   'subscriptions.event': 'Событие',
   'subscriptions.chat': 'Чат',
+  'subscriptions.observerRelation': 'Наблюдатель получает события от чата-источника',
   'subscriptions.allChats': 'Все чаты',
   'subscriptions.action': 'Действие',
   'subscriptions.script': 'Скрипт',

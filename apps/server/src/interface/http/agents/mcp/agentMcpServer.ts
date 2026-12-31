@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
-import { INTEGRATION_GUIDE, SUBSCRIPTION_GUIDE } from '@deck/shared';
+import { CHAT_OBSERVER_GUIDE, INTEGRATION_GUIDE, SUBSCRIPTION_GUIDE } from '@deck/shared';
 import { covers } from '../../../../domain/agents/covers.js';
 import type { AgentGrant } from '../../../../domain/agents/AgentGrant.js';
 import type { Container } from '../../../container.js';
@@ -19,7 +19,7 @@ import { agentRoutineTools } from '../../../agent/agentRoutineTools.js';
 import { registerRoutineTools } from '../../../mcp/routineTools.js';
 
 const INSTRUCTIONS = 'Orchestrate chats of this deck: list them, read their events and recent server errors, send messages, stop runs and create chats. You only see the tools your approved scopes allow. Changing the permission mode of a chat, and creating chats outside the allowed folders, need full access.';
-const GUIDE = `${INSTRUCTIONS}\n\n${INTEGRATION_GUIDE}\n\n${SUBSCRIPTION_GUIDE}`;
+const GUIDE = `${INSTRUCTIONS}\n\n${INTEGRATION_GUIDE}\n\n${SUBSCRIPTION_GUIDE}\n\n${CHAT_OBSERVER_GUIDE}`;
 
 /** The MCP server of one paired agent: only the tools its approved scopes allow, and never secrets, phone, memory or approvals. */
 export function agentMcpServer(deck: Container, grant: AgentGrant, folders: () => readonly string[]): McpServer {

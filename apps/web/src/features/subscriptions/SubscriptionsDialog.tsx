@@ -33,7 +33,9 @@ function SubscriptionsDialog() {
               {items.map((item) => (
                 <li key={item.id}>
                   <strong>{item.event}</strong> <small>{item.owner}</small>
-                  <code>{item.target}</code>
+                  {item.kind === 'chat' ? (
+                    <><small>{t('subscriptions.observerRelation')}</small><code>{item.observerChatId ?? item.target} ← {item.chatId}</code></>
+                  ) : <code>{item.target}</code>}
                   {item.lastDelivery && (
                     <small>{sessionTime(item.lastDelivery.at)} {item.lastDelivery.error ?? t('subscriptions.delivered')}</small>
                   )}

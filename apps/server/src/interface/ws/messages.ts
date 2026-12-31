@@ -32,6 +32,7 @@ export function eventToMessage(event: DeckEvent, sessionId: string): ServerMessa
       return null;
     case 'removed':
     case 'turn-done':
+    case 'turn-stopped':
     case 'notify':
     case 'memory':
     case 'integration':

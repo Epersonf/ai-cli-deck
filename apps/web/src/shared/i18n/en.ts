@@ -726,6 +726,7 @@ export const en = {
   'subscriptions.empty': 'No subscriptions yet.',
   'subscriptions.event': 'Event',
   'subscriptions.chat': 'Chat',
+  'subscriptions.observerRelation': 'Observer receives from subject',
   'subscriptions.allChats': 'All chats',
   'subscriptions.action': 'Action',
   'subscriptions.script': 'Script',

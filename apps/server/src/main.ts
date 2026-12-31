@@ -217,6 +217,8 @@ export async function startServer(): Promise<FastifyInstance> {
     newId: randomUUID,
     now: () => Date.now(),
     chatExists: (id) => (integration.owns(id) ? integration.list().some((chat) => chat.id === id) : sessions.get(id) !== undefined),
+    chatProfile: (id) => sessions.get(id)?.provider ?? null,
+    sendToChat: (observerId, text) => sessions.sendOrQueue(observerId, text, [], false),
     accessOf: (nodeId) => {
       const scopes = [...(agentPairing.grantOf(nodeId)?.scopes ?? []), ...tagPairing.tags().filter((tag) => tag.nodes.some((node) => node.id === nodeId)).flatMap((tag) => tag.scopes)];
       return scopes.includes('full') ? 'full' : scopes.includes('read') ? 'scoped' : 'none';

@@ -35,13 +35,54 @@ describe('chat event subscriptions', () => {
   it('keeps scripts to full access and lets a paired agent see and remove only its own', async () => {
     const { subscriptions } = await subscriptionKit('scoped');
     await expect(subscriptions.add(duet, { event: 'onFinish', script: 'x' })).rejects.toThrow('full access');
-    await expect(subscriptions.add(duet, { event: 'onFinish' })).rejects.toThrow('either url or script');
+    await expect(subscriptions.add(duet, { event: 'onFinish' })).rejects.toThrow('exactly one');
+    await expect(subscriptions.add(duet, { event: 'onFinish', chatId: 'c1', observerChatId: 'c2' })).rejects.toThrow('full access');
     await expect(subscriptions.add(duet, { event: 'onFinish', chatId: 'nope', url: 'https://a.example' })).rejects.toThrow('not found');
     const theirs = await subscriptions.add(owner, { event: 'onFinish', url: 'https://a.example' });
     expect(subscriptions.list(duet)).toEqual([]);
     await expect(subscriptions.remove(duet, theirs.id)).rejects.toThrow('not found');
     await subscriptions.remove(owner, theirs.id);
     expect(subscriptions.list(owner)).toEqual([]);
+  });
+
+  it('persists chat observers, delivers through the chat queue, and removes links when a chat is deleted', async () => {
+    const { subscriptions, reopen, sendToChat } = await subscriptionKit();
+    const saved = await subscriptions.add(owner, { event: 'onFinish', chatId: 'c1', observerChatId: 'c2' });
+    await subscriptions.add(owner, { event: 'onDelete', chatId: 'c1', observerChatId: 'c2' });
+    await subscriptions.dispatch({ event: 'onFinish', chatId: 'c1', title: 'Build', message: 'Finished' });
+    expect(sendToChat).toHaveBeenCalledWith('c2', expect.stringContaining('Finished'));
+    expect((await reopen()).list(owner)).toContainEqual(expect.objectContaining({ id: saved.id, kind: 'chat', chatId: 'c1', observerChatId: 'c2' }));
+    await subscriptions.dispatch({ event: 'onDelete', chatId: 'c1', title: 'Build' });
+    expect(sendToChat).toHaveBeenCalledTimes(2);
+    expect(subscriptions.list(owner)).toEqual([]);
+  });
+
+  it('rejects self-observation, cycles, duplicate subscriptions, and observers outside the subject profile', async () => {
+    const { subscriptions } = await subscriptionKit();
+    await expect(subscriptions.add(owner, { event: 'onFinish', chatId: 'c1', observerChatId: 'c1' })).rejects.toThrow('itself');
+    await subscriptions.add(owner, { event: 'onFinish', chatId: 'c1', observerChatId: 'c2' });
+    await expect(subscriptions.add(owner, { event: 'onFinish', chatId: 'c1', observerChatId: 'c2' })).rejects.toThrow('already');
+    await expect(subscriptions.add(owner, { event: 'onError', chatId: 'c2', observerChatId: 'c1' })).rejects.toThrow('cycle');
+    await expect(subscriptions.add(owner, { event: 'onFinish', chatId: 'c1', observerChatId: 'other-profile' })).rejects.toThrow('not found');
+  });
+
+  it('keeps concurrent opposite subscriptions from creating a cycle', async () => {
+    const { subscriptions } = await subscriptionKit();
+    const results = await Promise.allSettled([
+      subscriptions.add(owner, { event: 'onFinish', chatId: 'c1', observerChatId: 'c2' }),
+      subscriptions.add(owner, { event: 'onFinish', chatId: 'c2', observerChatId: 'c1' }),
+    ]);
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+  });
+
+  it('caps chat observer fan-out and per-observer notifications', async () => {
+    const { subscriptions, sendToChat } = await subscriptionKit();
+    for (const observerChatId of ['c2', 'c3', 'c4', 'c5'])
+      await subscriptions.add(owner, { event: 'onFinish', chatId: 'c1', observerChatId });
+    await expect(subscriptions.add(owner, { event: 'onFinish', chatId: 'c1', observerChatId: 'c6' })).rejects.toThrow('Too many observers');
+    for (let sent = 0; sent <= SUBSCRIPTION_LIMITS.perMinute; sent += 1)
+      await subscriptions.dispatch({ event: 'onFinish', chatId: 'c1', title: 'Build', message: 'Finished' });
+    expect(sendToChat).toHaveBeenCalledTimes(4 * SUBSCRIPTION_LIMITS.perMinute);
   });
 
   it('stays quiet about a subscriber\'s own message, a revoked agent, and past the rate limit', async () => {

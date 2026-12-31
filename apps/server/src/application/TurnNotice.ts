@@ -1,9 +1,10 @@
 import type { EventBus } from '../domain/events.js';
 import type { ChatBook } from './ChatBook.js';
 
-/** Tells the deck when an answer ended by itself, as opposed to the person stopping it. */
+/** Reports when a turn ends by itself or is interrupted. */
 export class TurnNotice {
   private stopped = false;
+  private active = false;
 
   constructor(
     private readonly id: string,
@@ -14,15 +15,20 @@ export class TurnNotice {
   /** A message was handed to the agent. */
   began(): void {
     this.stopped = false;
+    this.active = true;
   }
 
-  /** The person stopped the answer: its ending is not news. */
+  /** Publishes a separate stop event; it does not turn the interrupted answer into a finish. */
   stop(): void {
+    if (!this.active) return;
     this.stopped = true;
+    this.active = false;
+    this.bus.publish({ kind: 'turn-stopped', sessionId: this.id });
   }
 
   ended(error: string | null): void {
     if (this.stopped) return;
+    this.active = false;
     this.bus.publish({
       kind: 'turn-done',
       sessionId: this.id,

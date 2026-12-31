@@ -742,6 +742,7 @@ export const fr: Messages = {
   'subscriptions.empty': 'Aucun abonnement pour le moment.',
   'subscriptions.event': 'Événement',
   'subscriptions.chat': 'Chat',
+  'subscriptions.observerRelation': 'L’observateur reçoit les événements du chat observé',
   'subscriptions.allChats': 'Tous les chats',
   'subscriptions.action': 'Action',
   'subscriptions.script': 'Script',

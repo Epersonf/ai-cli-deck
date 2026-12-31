@@ -730,6 +730,7 @@ export const ja: Messages = {
   'subscriptions.empty': '購読はまだありません。',
   'subscriptions.event': 'イベント',
   'subscriptions.chat': 'チャット',
+  'subscriptions.observerRelation': '観察側のチャットが対象チャットから受信',
   'subscriptions.allChats': 'すべてのチャット',
   'subscriptions.action': 'アクション',
   'subscriptions.script': 'スクリプト',

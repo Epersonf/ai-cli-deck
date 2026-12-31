@@ -16,6 +16,7 @@ export type DeckEvent =
   | { kind: 'config'; sessionId: string; config: ChatConfig }
   /** An answer ended on its own (not stopped by the person): `error` is why it failed, if it did. */
   | { kind: 'turn-done'; sessionId: string; error: string | null; answer: string }
+  | { kind: 'turn-stopped'; sessionId: string }
   /** Something worth telling the person about, on every connected device. */
   | {
       kind: 'notify';

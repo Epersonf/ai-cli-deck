@@ -50,6 +50,8 @@ export class ChatEventHub {
           ? { event: 'onFinish', ...chat, message: excerptOf(event.answer) }
           : { event: 'onError', ...chat, error: excerptOf(event.error) };
       }
+      case 'turn-stopped':
+        return { event: 'onStop', chatId: event.sessionId, title: this.title(event.sessionId) };
       default:
         return null;
     }

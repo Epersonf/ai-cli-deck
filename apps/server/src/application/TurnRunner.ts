@@ -69,7 +69,6 @@ export class TurnRunner {
     const begin = (release?: () => void): void => {
       if (controller.signal.aborted || this.current !== next) { release?.(); return; }
       this.slot.hold(release);
-      notice.began();
       book.add({ t: 'turn-start' });
       try {
         if (!this.run) {
@@ -85,6 +84,7 @@ export class TurnRunner {
         this.run.send({ id: next.id, text: next.prompt, images: next.images });
       } catch (error) { this.failStart(controller, error); }
     };
+    notice.began();
     this.slot.request(controller, begin, (error: unknown) => this.failStart(controller, error));
   }
 

@@ -26,4 +26,13 @@ describe('integration chats over the MCP of a paired agent', () => {
     await call('unsubscribe_event', { id: made.id });
     expect(text(await call('list_subscriptions', {}))).toBe('[]');
   });
+
+  it('lets a full agent subscribe a chat observer, list it, and unsubscribe it', async () => {
+    const { subscriptions } = await subscriptionKit('full');
+    const { call } = await connect(['full'], 'plan', undefined, subscriptions);
+    const saved = JSON.parse(text(await call('subscribe_chat', { event: 'onFinish', observerChatId: 'c2', subjectChatId: 'c1' }))) as { id: string };
+    expect(text(await call('list_chat_subscriptions', {}))).toContain(saved.id);
+    await call('unsubscribe_chat', { id: saved.id });
+    expect(text(await call('list_chat_subscriptions', {}))).toBe('[]');
+  });
 });

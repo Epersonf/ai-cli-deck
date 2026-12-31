@@ -701,6 +701,7 @@ export const zh: Messages = {
   'subscriptions.empty': '暂无订阅。',
   'subscriptions.event': '事件',
   'subscriptions.chat': '聊天',
+  'subscriptions.observerRelation': '观察者从被观察的聊天接收事件',
   'subscriptions.allChats': '所有聊天',
   'subscriptions.action': '操作',
   'subscriptions.script': '脚本',
