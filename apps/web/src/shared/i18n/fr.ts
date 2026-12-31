@@ -209,6 +209,7 @@ export const fr: Messages = {
   'tasks.title': 'Tâches en arrière-plan',
   'tasks.view': 'Voir la sortie',
   'tasks.clear': 'Effacer',
+  'tasks.clearFinished': 'Effacer les tâches terminées',
   'tasks.stopClear': 'Arrêter et effacer',
   'saver.title': 'Économie d’énergie',
   'saver.auto': 'Automatique (app Android ou batterie faible)',

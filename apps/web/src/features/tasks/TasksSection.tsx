@@ -17,9 +17,22 @@ export function TasksSection({ profileId }: { profileId: string }) {
       .removeTask(task.id)
       .then(() => useTasks.getState().refresh())
       .catch(() => undefined);
+  const finished = tasks.some((task) => task.status !== 'running');
+  const clearFinished = (): void =>
+    void api
+      .removeFinishedTasks(profileId)
+      .then(() => useTasks.getState().refresh())
+      .catch(() => undefined);
   return (
     <section className="tasks">
-      <h4>{t('tasks.title')}</h4>
+      <div className="tasks-heading">
+        <h4>{t('tasks.title')}</h4>
+        {finished && (
+          <button className="task-clear-finished" type="button" onClick={clearFinished}>
+            {t('tasks.clearFinished')}
+          </button>
+        )}
+      </div>
       <ul className="task-list">
         {tasks.map((task) => (
           <li key={task.id}>

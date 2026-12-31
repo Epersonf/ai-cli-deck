@@ -205,6 +205,7 @@ export const ja: Messages = {
   'tasks.title': 'バックグラウンドタスク',
   'tasks.view': '出力を見る',
   'tasks.clear': 'クリア',
+  'tasks.clearFinished': '完了済みをクリア',
   'tasks.stopClear': '停止してクリア',
   'saver.title': '省電力',
   'saver.auto': '自動（Androidアプリまたはバッテリー残量が少ないとき）',

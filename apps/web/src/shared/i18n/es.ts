@@ -206,6 +206,7 @@ export const es: Messages = {
   'tasks.title': 'Tareas en segundo plano',
   'tasks.view': 'Ver salida',
   'tasks.clear': 'Quitar',
+  'tasks.clearFinished': 'Quitar finalizadas',
   'tasks.stopClear': 'Detener y quitar',
   'saver.title': 'Ahorro de energía',
   'saver.auto': 'Automático (app Android o batería baja)',

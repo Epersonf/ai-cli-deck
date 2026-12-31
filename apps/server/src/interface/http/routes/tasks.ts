@@ -7,10 +7,16 @@ import type { Container } from '../../container.js';
 import { parseWith } from '../errors.js';
 
 const IdParams = z.object({ id: z.string().min(1) });
+const FinishedQuery = z.object({ profile: z.string().min(1).optional() });
 
 /** What the user sees of the background tasks: the list, a task's output, stop/clear,. */
 export function taskRoutes(app: FastifyInstance, c: Container): void {
   app.get('/api/tasks', () => c.tasks.board.list());
+
+  app.delete('/api/tasks/finished', (request, reply) => {
+    c.tasks.board.removeFinished(parseWith(FinishedQuery, request.query).profile);
+    return reply.code(204).send();
+  });
 
   app.post('/api/tasks', async (request) => {
     const body = parseWith(StartTaskBodySchema, request.body);

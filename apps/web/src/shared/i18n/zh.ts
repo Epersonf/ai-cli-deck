@@ -199,6 +199,7 @@ export const zh: Messages = {
   'tasks.title': '后台任务',
   'tasks.view': '查看输出',
   'tasks.clear': '清除',
+  'tasks.clearFinished': '清除已完成任务',
   'tasks.stopClear': '停止并清除',
   'saver.title': '节能',
   'saver.auto': '自动（Android 应用或电量低时）',

@@ -367,6 +367,22 @@ button.danger {
   letter-spacing: 0.1em;
   color: var(--muted);
 }
+
+.tasks-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.task-clear-finished {
+  border: 0;
+  padding: 4px 0;
+  color: var(--muted);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
 .task-list {
   display: grid;
   gap: 6px;

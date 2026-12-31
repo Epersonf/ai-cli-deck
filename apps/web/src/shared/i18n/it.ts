@@ -206,6 +206,7 @@ export const it: Messages = {
   'tasks.title': 'Attività in background',
   'tasks.view': 'Vedi output',
   'tasks.clear': 'Rimuovi',
+  'tasks.clearFinished': 'Rimuovi completate',
   'tasks.stopClear': 'Ferma e rimuovi',
   'saver.title': 'Risparmio energetico',
   'saver.auto': 'Automatico (app Android o batteria scarica)',

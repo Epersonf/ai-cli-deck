@@ -204,6 +204,7 @@ export const ru: Messages = {
   'tasks.title': 'Фоновые задачи',
   'tasks.view': 'Показать вывод',
   'tasks.clear': 'Убрать',
+  'tasks.clearFinished': 'Убрать завершённые',
   'tasks.stopClear': 'Остановить и убрать',
   'saver.title': 'Экономия энергии',
   'saver.auto': 'Автоматически (приложение Android или низкий заряд)',

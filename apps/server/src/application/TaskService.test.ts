@@ -33,6 +33,20 @@ describe('background tasks', () => {
     expect(tasks.board.list()[0]?.status).toBe('stopped');
   });
 
+  it('clears finished tasks and leaves running tasks in place', async () => {
+    const { h, tasks } = setup();
+    const owner = await h.sessions.create(agentBody());
+    const otherOwner = await h.sessions.create({ ...agentBody(), provider: 'codex' });
+    const running = tasks.runProcess(owner, 'sleep 99');
+    tasks.runProcess(owner, 'true');
+    h.processes.spawned.at(-1)?.finish(0);
+    const otherFinished = tasks.runProcess(otherOwner, 'true');
+    h.processes.spawned.at(-1)?.finish(0);
+
+    expect(tasks.board.removeFinished(owner.provider)).toBe(1);
+    expect(tasks.board.list().map((task) => task.id)).toEqual([running.id, otherFinished.id]);
+  });
+
   it('only lets a profile see and stop its own tasks', async () => {
     const { h, tasks } = setup();
     const mine = await h.sessions.create({ ...agentBody(), provider: 'claude' });

@@ -80,6 +80,17 @@ export class TaskBoard {
     this.entries.delete(id);
   }
 
+  /** Removes finished tasks without stopping running tasks. */
+  removeFinished(profile?: string): number {
+    let removed = 0;
+    for (const [id, entry] of this.entries) {
+      if (entry.task.status === 'running' || (profile && entry.task.profile !== profile)) continue;
+      this.entries.delete(id);
+      removed += 1;
+    }
+    return removed;
+  }
+
   /** Ticks every running task once; ends the ones whose terminal is gone. */
   async poll(now: number): Promise<void> {
     for (const entry of [...this.entries.values()]) {

@@ -220,6 +220,8 @@ export const api = {
   taskLog: (id: string) =>
     request(TaskLogSchema, 'GET', `/api/tasks/${encodeURIComponent(id)}/log`).then((r) => r.text),
   removeTask: (id: string) => request(z.void(), 'DELETE', `/api/tasks/${encodeURIComponent(id)}`),
+  removeFinishedTasks: (profile: string) =>
+    request(z.void(), 'DELETE', `/api/tasks/finished?profile=${encodeURIComponent(profile)}`),
   createProfile: (body: CreateProfileBody) => request(ProfileSchema, 'POST', '/api/profiles', body),
   deleteProfile: (id: string, force = false) =>
     request(

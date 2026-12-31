@@ -211,6 +211,7 @@ export const pt: Messages = {
   'tasks.title': 'Tarefas em segundo plano',
   'tasks.view': 'Ver saída',
   'tasks.clear': 'Limpar',
+  'tasks.clearFinished': 'Limpar finalizadas',
   'tasks.stopClear': 'Parar e limpar',
   'saver.title': 'Economia de energia',
   'tokenSaving.supported': 'Agents compatíveis: {agents}.',

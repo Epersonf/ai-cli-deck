@@ -204,6 +204,7 @@ export const en = {
   'tasks.title': 'Background tasks',
   'tasks.view': 'View output',
   'tasks.clear': 'Clear',
+  'tasks.clearFinished': 'Clear finished',
   'tasks.stopClear': 'Stop and clear',
   'saver.title': 'Energy saving',
   'tokenSaving.supported': 'Supported agents: {agents}.',
