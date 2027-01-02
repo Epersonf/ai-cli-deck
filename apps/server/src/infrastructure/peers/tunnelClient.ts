@@ -40,7 +40,8 @@ export function tunnelRequest(mux: Mux, request: TunnelRequest): Promise<TunnelR
     const fail = (reason: string): void => {
       finish();
       reject(new Error(reason));
-      body.destroy(new Error(reason));
+      // An error nobody listens for is uncaught and kills the process: without a reader the body just ends.
+      body.destroy(body.listenerCount('error') > 0 ? new Error(reason) : undefined);
     };
     const id = mux.open({
       frame(head, chunk) {

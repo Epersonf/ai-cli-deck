@@ -32,7 +32,7 @@ export class Mux {
   ) {
     this.nextId = initiator ? 1 : 2; // never the same id from both sides
     link.onFrame((head, body) => this.dispatch(head, body));
-    link.onClose(() => this.shut());
+    link.onClose((code) => this.shut(`the connection closed (code ${code})`));
     this.sleep();
   }
 
@@ -81,10 +81,11 @@ export class Mux {
     else this.closeListeners.push(listener);
   }
 
-  close(): void {
+  /** Ends the link; `reason` is what the requests it cuts off report. */
+  close(reason = 'this deck ended it'): void {
     this.clearTimers();
     this.link.close();
-    this.shut();
+    this.shut(reason);
   }
 
   private dispatch(head: Head, body: Buffer): void {
@@ -102,7 +103,7 @@ export class Mux {
   }
 
   private heartbeat(): void {
-    if (Date.now() - this.lastPong > DEAD_MS) return this.close();
+    if (Date.now() - this.lastPong > DEAD_MS) return this.close(`no reply to ping for ${DEAD_MS / 1000} s`);
     this.send({ k: 'ping' });
   }
 
@@ -120,7 +121,7 @@ export class Mux {
     if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
     this.heartbeatTimer = null;
     if (this.idleTimer) clearTimeout(this.idleTimer);
-    this.idleTimer = setTimeout(() => this.close(), IDLE_CLOSE_MS);
+    this.idleTimer = setTimeout(() => this.close(`idle for ${IDLE_CLOSE_MS / 1000} s`), IDLE_CLOSE_MS);
     this.idleTimer.unref?.();
   }
 
@@ -131,11 +132,11 @@ export class Mux {
     this.idleTimer = null;
   }
 
-  private shut(): void {
+  private shut(reason: string): void {
     if (this.closed) return;
     this.closed = true;
     this.clearTimers();
-    for (const handler of this.streams.values()) handler.drop('The link to the other deck closed');
+    for (const handler of this.streams.values()) handler.drop(`The link to the other deck closed: ${reason}`);
     this.streams.clear();
     this.closeListeners.splice(0).forEach((listener) => listener());
   }

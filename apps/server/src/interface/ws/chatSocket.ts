@@ -5,7 +5,7 @@ import type { Container } from '../container.js';
 import { acceptInput } from './inputDedup.js';
 import { loopLagMs } from './loopLag.js';
 import { eventToMessage } from './messages.js';
-import { withoutImageData } from '../../domain/chatImage.js';
+import { deviceEvents } from '../../domain/deviceEvents.js';
 
 const CLOSE_NOT_FOUND = 4404;
 
@@ -104,7 +104,7 @@ export function chatSocket(app: FastifyInstance, c: Container): void {
       else if (message.type === 'older')
         void c.sessions
           .older(id, message.before)
-          .then((page) => json({ type: 'older', ...page, events: withoutImageData(page.events) }))
+          .then((page) => json({ type: 'older', ...page, events: deviceEvents(page.events) }))
           .catch(inputFailed);
       else json({ type: 'pong', lag: loopLagMs() });
     });
@@ -114,7 +114,7 @@ export function chatSocket(app: FastifyInstance, c: Container): void {
       .then((chat) => {
         if (gone()) return;
         json({ type: 'status', session: c.sessions.get(id) ?? session });
-        json({ type: 'replay', ...chat, events: withoutImageData(chat.events) });
+        json({ type: 'replay', ...chat, events: deviceEvents(chat.events) });
         json({ type: 'usage', usage: c.sessions.usage(id) });
         json({ type: 'queue', items: c.sessions.queued(id) });
         for (const pending of c.approvals.list('pending')) {

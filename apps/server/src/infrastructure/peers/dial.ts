@@ -1,12 +1,12 @@
 import { isTailnetAddress } from '@deck/shared';
 import { WebSocket } from 'ws';
 import { SocksAgent, type SocksProxy } from '../network/socks5.js';
+import { MAX_FRAME } from './maxFrame.js';
 import { wsWire, type Wire } from './wire.js';
 
 const DIAL_MS = 4_000;
 /** Through the tailnet the first connection may need to find a route (direct or relayed). */
 const TAILNET_DIAL_MS = 15_000;
-const MAX_FRAME = 16 << 20;
 
 /** How to reach a tailnet address: the proxy of this deck's embedded Tailscale node (null: it is not connected). */
 export type TailnetRoute = () => Promise<SocksProxy | null>;

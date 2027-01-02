@@ -50,7 +50,7 @@ export class LinkPool {
     const mux = new Mux(link, initiator, serve ? serveWith(serve) : null);
     const previous = this.links.get(id);
     this.links.set(id, mux);
-    if (previous && previous !== mux && !previous.busy) previous.close();
+    if (previous && previous !== mux && !previous.busy) previous.close('replaced by a newer link');
     mux.onClose(() => {
       if (this.links.get(id) === mux) this.links.delete(id);
     });

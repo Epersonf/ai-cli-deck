@@ -1,3 +1,4 @@
+import { MAX_MESSAGE } from './maxFrame.js';
 import type { Mux } from './mux.js';
 
 /** A WebSocket-like end: the browser's, the target's, or the far side of the tunnel. */
@@ -32,6 +33,7 @@ export function bridge(mux: Mux, id: number, socket: PeerSocket): void {
   });
   socket.onMessage((data, binary) => {
     if (!open) return;
+    if (data.length > MAX_MESSAGE) return socket.close(4413, 'message too big for the link');
     if (!mux.overloaded) return mux.send({ k: 'm', s: id, b: binary }, data);
     socket.close(4408, 'too far behind'); // like a slow device on the deck itself
   });

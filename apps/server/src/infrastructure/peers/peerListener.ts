@@ -1,9 +1,8 @@
 import { createServer, type Server } from 'node:http';
 import { WebSocketServer } from 'ws';
+import { MAX_FRAME } from './maxFrame.js';
 import { wsWire, type Wire } from './wire.js';
 
-/** Messages above this are refused: frames are small chunks, never whole files. */
-const MAX_FRAME = 16 << 20;
 
 export interface ListenerHandlers {
   /** A deck asks to pair (`/pair`). */

@@ -9,18 +9,18 @@ class FakeLink implements SecureLink {
   readonly peerAddr = null;
   readonly sent: Head[] = [];
   closed = false;
-  private closeListeners: (() => void)[] = [];
+  private closeListeners: ((code: number) => void)[] = [];
 
   send(head: Head): void {
     this.sent.push(head);
   }
   onFrame(_listener: (head: Head, body: Buffer) => void): void {}
-  onClose(listener: () => void): void {
+  onClose(listener: (code: number) => void): void {
     this.closeListeners.push(listener);
   }
   close(): void {
     this.closed = true;
-    this.closeListeners.forEach((listener) => listener());
+    this.closeListeners.forEach((listener) => listener(1000));
   }
   buffered(): number {
     return 0;

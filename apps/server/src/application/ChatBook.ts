@@ -3,7 +3,7 @@ import type { EventBus } from '../domain/events.js';
 import type { ChatPage } from '../domain/ChatPage.js';
 import { ChatWindow } from '../domain/ChatWindow.js';
 import type { ChatLogPort } from '../domain/ports.js';
-import { withoutImageData } from '../domain/chatImage.js';
+import { deviceEvents } from '../domain/deviceEvents.js';
 import { KEEP_EVENTS, PAGE_EVENTS, closeDangling, lastAnswer, trimLog } from './chatRepair.js';
 import { resumeText } from './resumeText.js';
 
@@ -61,7 +61,7 @@ export class ChatBook {
     this.events.push(event);
     if (this.events.length > KEEP_EVENTS * 2) this.keepNewest();
     void this.log.append(this.id, [event]).catch(() => undefined);
-    const visible = event.t === 'image' ? withoutImageData([event])[0] : event;
+    const [visible] = deviceEvents([event]);
     if (visible) this.bus.publish({ kind: 'chat', sessionId: this.id, event: visible });
   }
 

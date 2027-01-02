@@ -11,6 +11,8 @@ export interface Wire {
 }
 
 export function wsWire(ws: WebSocket): Wire {
+  // A close follows every error; an error nobody listens for would kill the process.
+  ws.on('error', () => undefined);
   return {
     send: (data) => ws.send(data),
     close: (code, reason) => ws.close(code, reason),

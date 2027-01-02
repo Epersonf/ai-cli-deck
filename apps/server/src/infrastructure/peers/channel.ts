@@ -15,7 +15,8 @@ export interface SecureLink {
   readonly peerAddr: string | null;
   send(head: Head, body?: Uint8Array): void;
   onFrame(listener: (head: Head, body: Buffer) => void): void;
-  onClose(listener: () => void): void;
+  /** The listener gets the WebSocket close code of the link. */
+  onClose(listener: (code: number) => void): void;
   close(): void;
   buffered(): number;
 }
@@ -53,7 +54,7 @@ export function established(
       listener = next;
       pending.splice(0).forEach((frame) => next(frame.head, frame.body));
     },
-    onClose: (next) => wire.onClose(() => next()),
+    onClose: (next) => wire.onClose((code) => next(code)),
     close: () => wire.close(1000),
     buffered: () => wire.buffered(),
   };
