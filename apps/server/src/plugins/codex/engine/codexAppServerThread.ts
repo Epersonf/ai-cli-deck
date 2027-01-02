@@ -35,7 +35,8 @@ export async function openCodexThread(
     ...codexApproval(config.mode),
   };
   if (config.model) params['model'] = config.model;
-  if (spec.resumeId) params['threadId'] = spec.resumeId;
+  // The history would come back as one line, past what Node can hold as a string, and kill the deck.
+  if (spec.resumeId) Object.assign(params, { threadId: spec.resumeId, excludeTurns: true });
   const result = await server.request(method, params);
   const thread = obj(result['thread']);
   const id = str(thread?.['id']);
